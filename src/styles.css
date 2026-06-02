@@ -1,0 +1,250 @@
+@import "tailwindcss" source(none);
+@source "../src";
+@import "tw-animate-css";
+
+@custom-variant dark (&:is(.dark *));
+
+/*
+ * HOUSE OF NIHIRA — Ivory Maison Theme
+ * -------------------------------------------------------
+ * Palette:
+ *   - background:  Warm Ivory   #FAF7F2
+ *   - foreground:  Rich Ink     #1A1A1A
+ *   - primary:     Deep Emerald #1B4332
+ *   - surface:     Cream        #F2EDE4
+ *   - border:      Warm Sand    #E5DDD0
+ *   - gold:        Antique Gold #B8960C
+ *
+ * Typography:
+ *   - Display:  Playfair Display — editorial luxury serif
+ *   - Subhead:  Cormorant Garamond — high-contrast refinement
+ *   - Body:     Inter — clean modern sans
+ */
+
+@import url("https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,400;0,500;0,600;0,700;1,400;1,500&family=Cormorant+Garamond:ital,wght@0,300;0,400;0,500;1,300;1,400&family=Inter:wght@300;400;500;600&display=swap");
+
+@theme inline {
+  --radius-sm: calc(var(--radius) - 4px);
+  --radius-md: calc(var(--radius) - 2px);
+  --radius-lg: var(--radius);
+  --radius-xl: calc(var(--radius) + 4px);
+
+  --color-background: var(--background);
+  --color-foreground: var(--foreground);
+  --color-card: var(--card);
+  --color-card-foreground: var(--card-foreground);
+  --color-popover: var(--popover);
+  --color-popover-foreground: var(--popover-foreground);
+  --color-primary: var(--primary);
+  --color-primary-foreground: var(--primary-foreground);
+  --color-secondary: var(--secondary);
+  --color-secondary-foreground: var(--secondary-foreground);
+  --color-muted: var(--muted);
+  --color-muted-foreground: var(--muted-foreground);
+  --color-accent: var(--accent);
+  --color-accent-foreground: var(--accent-foreground);
+  --color-gold: var(--gold);
+  --color-gold-soft: var(--gold-soft);
+  --color-ivory: var(--ivory);
+  --color-ink: var(--ink);
+  --color-destructive: var(--destructive);
+  --color-destructive-foreground: var(--destructive-foreground);
+  --color-border: var(--border);
+  --color-input: var(--input);
+  --color-ring: var(--ring);
+
+  --font-display: "Playfair Display", "Cormorant Garamond", "Times New Roman", serif;
+  --font-serif: "Cormorant Garamond", "Times New Roman", serif;
+  --font-sans: "Inter", system-ui, sans-serif;
+
+  --shadow-luxe: 0 30px 80px -20px rgba(27, 67, 50, 0.18);
+  --shadow-soft: 0 10px 40px -10px rgba(26, 26, 26, 0.12);
+  --shadow-gold: 0 0 30px rgba(184, 150, 12, 0.15);
+}
+
+:root {
+  --radius: 0.125rem;
+
+  /* Ivory Maison — warm cream base */
+  --background: #FAF7F2;
+  --foreground: #1A1A1A;
+
+  --ivory: #FAF7F2;
+  --ink: #1A1A1A;
+
+  --card: #FFFFFF;
+  --card-foreground: #1A1A1A;
+  --popover: #FFFFFF;
+  --popover-foreground: #1A1A1A;
+
+  /* Deep Emerald — the HON signature */
+  --primary: #1B4332;
+  --primary-foreground: #FAF7F2;
+
+  --secondary: #F2EDE4;
+  --secondary-foreground: #1A1A1A;
+
+  --muted: #F2EDE4;
+  --muted-foreground: #6B6358;
+
+  /* Antique Gold */
+  --accent: #B8960C;
+  --accent-foreground: #FAF7F2;
+  --gold: #B8960C;
+  --gold-soft: #F5EDD0;
+
+  --destructive: #B91C1C;
+  --destructive-foreground: #FAF7F2;
+
+  --border: #E5DDD0;
+  --input: #EDE8E0;
+  --ring: #1B4332;
+}
+
+/* Dark mode — Deep Forest */
+.dark {
+  --background: #0A120D;
+  --foreground: #F0EDE8;
+  --ivory: #F0EDE8;
+  --ink: #0A120D;
+  --card: #0F1A12;
+  --card-foreground: #F0EDE8;
+  --popover: #0F1A12;
+  --popover-foreground: #F0EDE8;
+  --primary: #2D6A4F;
+  --primary-foreground: #F0EDE8;
+  --secondary: #162218;
+  --secondary-foreground: #F0EDE8;
+  --muted: #162218;
+  --muted-foreground: #8A9E8C;
+  --accent: #B8960C;
+  --accent-foreground: #0A120D;
+  --gold: #C9A82A;
+  --gold-soft: #1E2410;
+  --border: #1E3025;
+  --input: #162218;
+  --ring: #2D6A4F;
+}
+
+@layer base {
+  * { border-color: var(--color-border); }
+  html { scroll-behavior: smooth; }
+  body {
+    background-color: var(--color-background);
+    color: var(--color-foreground);
+    font-family: var(--font-sans);
+    font-feature-settings: "ss01", "cv11";
+    -webkit-font-smoothing: antialiased;
+    text-rendering: optimizeLegibility;
+  }
+  h1, h2, h3, h4 {
+    font-family: var(--font-display);
+    font-weight: 400;
+    letter-spacing: -0.01em;
+  }
+}
+
+@layer utilities {
+  .eyebrow {
+    font-family: var(--font-sans);
+    font-size: 0.65rem;
+    font-weight: 500;
+    letter-spacing: 0.38em;
+    text-transform: uppercase;
+    color: var(--color-muted-foreground);
+  }
+
+  .eyebrow-gold {
+    font-family: var(--font-sans);
+    font-size: 0.65rem;
+    font-weight: 500;
+    letter-spacing: 0.38em;
+    text-transform: uppercase;
+    color: var(--color-gold);
+  }
+
+  .link-underline {
+    position: relative;
+    display: inline-block;
+  }
+  .link-underline::after {
+    content: "";
+    position: absolute;
+    left: 0;
+    bottom: -2px;
+    height: 1px;
+    width: 100%;
+    background: currentColor;
+    transform: scaleX(0);
+    transform-origin: right;
+    transition: transform 0.5s cubic-bezier(0.65, 0, 0.35, 1);
+  }
+  .link-underline:hover::after {
+    transform: scaleX(1);
+    transform-origin: left;
+  }
+
+  .text-gradient-gold {
+    background: linear-gradient(135deg, #B8960C 0%, #D4AF37 40%, #9A7B0A 100%);
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+    background-clip: text;
+  }
+
+  .shimmer {
+    background: linear-gradient(110deg, transparent 30%, rgba(184,150,12,0.10) 50%, transparent 70%);
+    background-size: 200% 100%;
+    animation: shimmer 6s ease-in-out infinite;
+  }
+
+  .text-balance { text-wrap: balance; }
+
+  .animate-ken-burns { animation: ken-burns 20s ease-out forwards; }
+  .animate-fade-up {
+    opacity: 0;
+    animation: fade-up 1s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+  }
+  .animate-fade-in {
+    opacity: 0;
+    animation: fade-in 1.2s ease-out forwards;
+  }
+  .delay-100 { animation-delay: 0.1s; }
+  .delay-200 { animation-delay: 0.25s; }
+  .delay-300 { animation-delay: 0.4s; }
+  .delay-400 { animation-delay: 0.55s; }
+  .delay-500 { animation-delay: 0.7s; }
+  .delay-600 { animation-delay: 0.85s; }
+
+  .animate-marquee { animation: marquee 40s linear infinite; }
+
+  .border-gold { border-color: var(--color-gold); }
+
+  .bg-gold-pattern {
+    background-image: url("data:image/svg+xml,%3Csvg width='40' height='40' viewBox='0 0 40 40' xmlns='http://www.w3.org/2000/svg'%3E%3Cg fill='%23D4AF37' fill-opacity='0.03'%3E%3Cpath d='M20 0l20 20-20 20L0 20z'/%3E%3C/g%3E%3C/svg%3E");
+  }
+}
+
+@keyframes shimmer {
+  0%, 100% { background-position: 200% 0; }
+  50% { background-position: -200% 0; }
+}
+@keyframes ken-burns {
+  from { transform: scale(1); }
+  to { transform: scale(1.12); }
+}
+@keyframes fade-up {
+  from { opacity: 0; transform: translateY(28px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+@keyframes fade-in {
+  from { opacity: 0; }
+  to { opacity: 1; }
+}
+@keyframes marquee {
+  from { transform: translateX(0); }
+  to { transform: translateX(-50%); }
+}
+
+@media print {
+  .no-print { display: none !important; }
+}

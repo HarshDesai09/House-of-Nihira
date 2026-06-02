@@ -1,0 +1,976 @@
+import { useCallback, useEffect, useMemo, useRef, useState } from "react";
+import { createFileRoute, Link, notFound } from "@tanstack/react-router";
+import {
+  ArrowLeft,
+  ShieldCheck,
+  Truck,
+  Gem,
+  Heart,
+  Minus,
+  Plus,
+  Gift,
+  Sparkles,
+  Star,
+  X,
+  Bell,
+  ChevronDown,
+  Share2,
+  Pencil,
+  Check,
+  ChevronLeft,
+  ChevronRight,
+  Maximize2,
+} from "lucide-react";
+import { getProduct, PRODUCTS, type Product } from "@/data/products";
+import { STORE } from "@/data/brand";
+import { Header } from "@/components/site/Header";
+import { Footer } from "@/components/site/Footer";
+import { RecentlyViewed } from "@/components/site/RecentlyViewed";
+import { useCart, useWishlist, useCartDrawer, trackRecentlyViewed } from "@/store/cart";
+import { useCurrency } from "@/store/ui";
+
+export const Route = createFileRoute("/shop_/$productId")({
+  loader: ({ params }) => {
+    const product = getProduct(params.productId);
+    if (!product) throw notFound();
+    return { product };
+  },
+  notFoundComponent: () => (
+    <div className="min-h-screen flex flex-col items-center justify-center bg-background text-foreground p-6 text-center">
+      <p className="eyebrow">404</p>
+      <h1 className="mt-4 font-display text-5xl">Piece not found</h1>
+      <Link to="/shop" className="mt-8 link-underline text-[11px] uppercase tracking-[0.28em]">
+        Return to the collection
+      </Link>
+    </div>
+  ),
+  errorComponent: ({ error }) => (
+    <div className="min-h-screen flex items-center justify-center p-6 text-center">
+      <p>{error.message}</p>
+    </div>
+  ),
+  head: ({ loaderData }) => ({
+    meta: loaderData
+      ? [
+          { title: `${loaderData.product.name} — Time Machine Kiosk` },
+          { name: "description", content: loaderData.product.description },
+          { property: "og:title", content: loaderData.product.name },
+          { property: "og:description", content: loaderData.product.description },
+          { property: "og:image", content: loaderData.product.gallery[0] },
+        ]
+      : [],
+  }),
+  component: ProductPage,
+});
+
+// ── Review types & localStorage helpers ──────────────────────────────────────
+interface Review {
+  id: string;
+  name: string;
+  rating: number;
+  text: string;
+  date: string;
+}
+
+const REVIEWS_KEY = "tmk_reviews_v1";
+const NOTIFY_KEY = "tmk_notify_v1";
+
+function getReviews(productId: string): Review[] {
+  if (typeof window === "undefined") return [];
+  try {
+    const all = JSON.parse(localStorage.getItem(REVIEWS_KEY) ?? "{}") as Record<string, Review[]>;
+    return all[productId] ?? [];
+  } catch {
+    return [];
+  }
+}
+
+function saveReview(productId: string, review: Review) {
+  try {
+    const all = JSON.parse(localStorage.getItem(REVIEWS_KEY) ?? "{}") as Record<string, Review[]>;
+    all[productId] = [review, ...(all[productId] ?? [])];
+    localStorage.setItem(REVIEWS_KEY, JSON.stringify(all));
+  } catch {}
+}
+
+function isNotified(productId: string, email: string): boolean {
+  try {
+    const all = JSON.parse(localStorage.getItem(NOTIFY_KEY) ?? "{}") as Record<string, string[]>;
+    return (all[productId] ?? []).includes(email);
+  } catch {
+    return false;
+  }
+}
+
+function saveNotify(productId: string, email: string) {
+  try {
+    const all = JSON.parse(localStorage.getItem(NOTIFY_KEY) ?? "{}") as Record<string, string[]>;
+    all[productId] = [...new Set([...(all[productId] ?? []), email])];
+    localStorage.setItem(NOTIFY_KEY, JSON.stringify(all));
+  } catch {}
+}
+
+// ── Size Guide Modal ──────────────────────────────────────────────────────────
+const RING_SIZES = [
+  { us: "4", mm: "14.9", circumference: "46.8" },
+  { us: "4.5", mm: "15.3", circumference: "48.0" },
+  { us: "5", mm: "15.7", circumference: "49.3" },
+  { us: "5.5", mm: "16.1", circumference: "50.6" },
+  { us: "6", mm: "16.5", circumference: "51.9" },
+  { us: "6.5", mm: "16.9", circumference: "53.1" },
+  { us: "7", mm: "17.3", circumference: "54.4" },
+  { us: "7.5", mm: "17.7", circumference: "55.7" },
+  { us: "8", mm: "18.2", circumference: "57.2" },
+  { us: "8.5", mm: "18.6", circumference: "58.5" },
+  { us: "9", mm: "19.0", circumference: "59.7" },
+];
+
+function SizeGuideModal({ onClose }: { onClose: () => void }) {
+  const overlayRef = useRef<HTMLDivElement>(null);
+
+  useEffect(() => {
+    const onKey = (e: KeyboardEvent) => { if (e.key === "Escape") onClose(); };
+    window.addEventListener("keydown", onKey);
+    return () => window.removeEventListener("keydown", onKey);
+  }, [onClose]);
+
+  return (
+    <div
+      ref={overlayRef}
+      className="fixed inset-0 z-[70] flex items-center justify-center p-4 bg-foreground/50 backdrop-blur-sm"
+      onClick={(e) => { if (e.target === overlayRef.current) onClose(); }}
+    >
+      <div className="bg-background w-full max-w-lg max-h-[90vh] overflow-y-auto shadow-luxe">
+        <div className="flex items-center justify-between p-6 border-b border-border">
+          <div>
+            <p className="eyebrow">Sizing</p>
+            <h2 className="mt-1 font-display text-2xl">Ring Size Guide</h2>
+          </div>
+          <button onClick={onClose} className="p-2 hover:bg-secondary transition-colors">
+            <X className="h-5 w-5" />
+          </button>
+        </div>
+
+        <div className="p-6">
+          <p className="text-sm text-muted-foreground leading-relaxed mb-6">
+            Wrap a thin strip of paper around the base of your finger. Mark where it overlaps, then
+            measure the length in mm. That is your circumference — find it in the table below.
+          </p>
+
+          <div className="border border-border overflow-hidden">
+            <table className="w-full text-sm">
+              <thead>
+                <tr className="bg-secondary/40">
+                  <th className="py-3 px-4 text-left text-[10px] uppercase tracking-[0.22em] font-medium">US Size</th>
+                  <th className="py-3 px-4 text-left text-[10px] uppercase tracking-[0.22em] font-medium">Diameter (mm)</th>
+                  <th className="py-3 px-4 text-left text-[10px] uppercase tracking-[0.22em] font-medium">Circumference (mm)</th>
+                </tr>
+              </thead>
+              <tbody className="divide-y divide-border">
+                {RING_SIZES.map((row) => (
+                  <tr key={row.us} className="hover:bg-secondary/20 transition-colors">
+                    <td className="py-3 px-4 font-medium">{row.us}</td>
+                    <td className="py-3 px-4 text-muted-foreground">{row.mm}</td>
+                    <td className="py-3 px-4 text-muted-foreground">{row.circumference}</td>
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+          </div>
+
+          <p className="mt-6 text-xs text-muted-foreground leading-relaxed">
+            If you're between sizes, we recommend sizing up. Fingers swell slightly in heat. Come in
+            to our Arundel Mills atelier for a professional fitting at any time.
+          </p>
+
+          <Link
+            to="/visit"
+            onClick={onClose}
+            className="mt-6 block w-full text-center bg-foreground text-background py-3.5 text-[11px] uppercase tracking-[0.28em] hover:bg-primary transition-colors duration-500"
+          >
+            Book a Free Sizing
+          </Link>
+        </div>
+      </div>
+    </div>
+  );
+}
+
+// ── Star Rating component ─────────────────────────────────────────────────────
+function StarRating({
+  value,
+  onChange,
+  readonly = false,
+  size = "md",
+}: {
+  value: number;
+  onChange?: (v: number) => void;
+  readonly?: boolean;
+  size?: "sm" | "md";
+}) {
+  const [hover, setHover] = useState(0);
+  const cls = size === "sm" ? "h-3.5 w-3.5" : "h-5 w-5";
+  return (
+    <div className="flex gap-0.5">
+      {[1, 2, 3, 4, 5].map((n) => (
+        <button
+          key={n}
+          type="button"
+          disabled={readonly}
+          onClick={() => onChange?.(n)}
+          onMouseEnter={() => !readonly && setHover(n)}
+          onMouseLeave={() => !readonly && setHover(0)}
+          className={readonly ? "cursor-default" : "cursor-pointer"}
+        >
+          <Star
+            className={`${cls} ${(hover || value) >= n ? "fill-gold text-gold" : "text-border"}`}
+          />
+        </button>
+      ))}
+    </div>
+  );
+}
+
+// ── Reviews section ───────────────────────────────────────────────────────────
+function ReviewsSection({ productId }: { productId: string }) {
+  const [reviews, setReviews] = useState<Review[]>([]);
+  const [showForm, setShowForm] = useState(false);
+  const [rating, setRating] = useState(5);
+  const [name, setName] = useState("");
+  const [text, setText] = useState("");
+  const [submitted, setSubmitted] = useState(false);
+
+  useEffect(() => {
+    setReviews(getReviews(productId));
+  }, [productId]);
+
+  const avgRating = reviews.length
+    ? Math.round((reviews.reduce((s, r) => s + r.rating, 0) / reviews.length) * 10) / 10
+    : 0;
+
+  const handleSubmit = (e: React.FormEvent) => {
+    e.preventDefault();
+    const review: Review = {
+      id: Date.now().toString(),
+      name: name.trim(),
+      rating,
+      text: text.trim(),
+      date: new Date().toLocaleDateString("en-US", { year: "numeric", month: "long", day: "numeric" }),
+    };
+    saveReview(productId, review);
+    setReviews((prev) => [review, ...prev]);
+    setShowForm(false);
+    setSubmitted(true);
+    setName("");
+    setText("");
+    setRating(5);
+  };
+
+  return (
+    <section className="mt-0 py-20 lg:py-24 border-t border-border">
+      <div className="mx-auto max-w-7xl px-6 lg:px-10">
+        <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-6 mb-12">
+          <div>
+            <p className="eyebrow">Reviews</p>
+            <h2 className="mt-4 font-display text-3xl lg:text-4xl">
+              {reviews.length > 0
+                ? `${avgRating} out of 5 · ${reviews.length} ${reviews.length === 1 ? "review" : "reviews"}`
+                : "Be the first to review"}
+            </h2>
+            {reviews.length > 0 && (
+              <div className="mt-3">
+                <StarRating value={avgRating} readonly size="sm" />
+              </div>
+            )}
+          </div>
+          <button
+            onClick={() => setShowForm(!showForm)}
+            className="shrink-0 bg-foreground text-background px-7 py-3.5 text-[11px] uppercase tracking-[0.28em] hover:bg-primary transition-colors duration-500"
+          >
+            Write a Review
+          </button>
+        </div>
+
+        {submitted && (
+          <div className="mb-8 bg-primary/10 border border-primary/20 px-6 py-4 text-sm text-primary">
+            Thank you — your review has been posted.
+          </div>
+        )}
+
+        {showForm && (
+          <form onSubmit={handleSubmit} className="mb-12 bg-secondary/40 p-8 space-y-5">
+            <h3 className="font-display text-2xl">Your review</h3>
+            <div>
+              <p className="text-[11px] uppercase tracking-[0.24em] mb-3">Rating</p>
+              <StarRating value={rating} onChange={setRating} />
+            </div>
+            <input
+              required
+              value={name}
+              onChange={(e) => setName(e.target.value)}
+              placeholder="Your name"
+              className="w-full bg-background border border-border px-4 py-3 text-sm outline-none focus:border-foreground"
+            />
+            <textarea
+              required
+              value={text}
+              onChange={(e) => setText(e.target.value)}
+              rows={4}
+              placeholder="Tell us about your experience…"
+              className="w-full bg-background border border-border px-4 py-3 text-sm outline-none focus:border-foreground resize-none"
+            />
+            <div className="flex gap-3">
+              <button
+                type="submit"
+                className="bg-foreground text-background px-8 py-3.5 text-[11px] uppercase tracking-[0.28em] hover:bg-primary transition-colors duration-500"
+              >
+                Post Review
+              </button>
+              <button
+                type="button"
+                onClick={() => setShowForm(false)}
+                className="border border-border px-8 py-3.5 text-[11px] uppercase tracking-[0.28em] hover:border-foreground transition-colors"
+              >
+                Cancel
+              </button>
+            </div>
+          </form>
+        )}
+
+        {reviews.length > 0 ? (
+          <div className="grid sm:grid-cols-2 lg:grid-cols-3 gap-6">
+            {reviews.map((r) => (
+              <figure key={r.id} className="bg-secondary/40 p-6">
+                <StarRating value={r.rating} readonly size="sm" />
+                <blockquote className="mt-4 text-sm leading-relaxed text-foreground/85">
+                  "{r.text}"
+                </blockquote>
+                <figcaption className="mt-5 flex items-center justify-between">
+                  <span className="text-[11px] uppercase tracking-[0.22em] text-muted-foreground">{r.name}</span>
+                  <span className="text-[10px] text-muted-foreground">{r.date}</span>
+                </figcaption>
+              </figure>
+            ))}
+          </div>
+        ) : (
+          <div className="text-center py-16 border border-border">
+            <Star className="h-8 w-8 mx-auto text-border mb-4" />
+            <p className="text-muted-foreground">No reviews yet. Yours could be the first.</p>
+          </div>
+        )}
+      </div>
+    </section>
+  );
+}
+
+// ── Notify Me ────────────────────────────────────────────────────────────────
+function NotifyMe({ productId }: { productId: string }) {
+  const [open, setOpen] = useState(false);
+  const [email, setEmail] = useState("");
+  const [done, setDone] = useState(false);
+
+  const handleSubmit = (e: React.FormEvent) => {
+    e.preventDefault();
+    saveNotify(productId, email.trim());
+    setDone(true);
+  };
+
+  if (done) {
+    return (
+      <div className="flex items-center gap-2 text-sm text-primary">
+        <Bell className="h-4 w-4" />
+        You're on the waitlist — we'll notify you.
+      </div>
+    );
+  }
+
+  return (
+    <div>
+      <button
+        onClick={() => setOpen(!open)}
+        className="inline-flex items-center gap-2 text-[11px] uppercase tracking-[0.24em] text-muted-foreground hover:text-foreground transition-colors"
+      >
+        <Bell className="h-3.5 w-3.5" />
+        Notify me when available
+        <ChevronDown className={`h-3 w-3 transition-transform ${open ? "rotate-180" : ""}`} />
+      </button>
+      {open && (
+        <form onSubmit={handleSubmit} className="mt-3 flex gap-2">
+          <input
+            required
+            type="email"
+            value={email}
+            onChange={(e) => setEmail(e.target.value)}
+            placeholder="Your email"
+            className="flex-1 bg-background border border-border px-4 py-2.5 text-sm outline-none focus:border-foreground"
+          />
+          <button
+            type="submit"
+            className="bg-foreground text-background px-5 py-2.5 text-[11px] uppercase tracking-[0.24em] hover:bg-primary transition-colors"
+          >
+            Notify
+          </button>
+        </form>
+      )}
+    </div>
+  );
+}
+
+// ── Image Lightbox ────────────────────────────────────────────────────────────
+function Lightbox({ images, startIndex, onClose }: { images: string[]; startIndex: number; onClose: () => void }) {
+  const [idx, setIdx] = useState(startIndex);
+  const prev = () => setIdx((i) => (i - 1 + images.length) % images.length);
+  const next = () => setIdx((i) => (i + 1) % images.length);
+
+  useEffect(() => {
+    const onKey = (e: KeyboardEvent) => {
+      if (e.key === "Escape") onClose();
+      if (e.key === "ArrowLeft") prev();
+      if (e.key === "ArrowRight") next();
+    };
+    window.addEventListener("keydown", onKey);
+    document.body.style.overflow = "hidden";
+    return () => { window.removeEventListener("keydown", onKey); document.body.style.overflow = ""; };
+  }, [onClose]);
+
+  return (
+    <div className="fixed inset-0 z-[90] bg-black/95 flex items-center justify-center" onClick={onClose}>
+      <button onClick={onClose} className="absolute top-5 right-5 p-2 text-white/70 hover:text-white transition-colors"><X className="h-6 w-6" /></button>
+      <button onClick={(e) => { e.stopPropagation(); prev(); }} className="absolute left-4 p-3 text-white/70 hover:text-white transition-colors"><ChevronLeft className="h-7 w-7" /></button>
+      <img src={images[idx]} alt="" className="max-h-[90vh] max-w-[90vw] object-contain" onClick={(e) => e.stopPropagation()} />
+      <button onClick={(e) => { e.stopPropagation(); next(); }} className="absolute right-4 p-3 text-white/70 hover:text-white transition-colors"><ChevronRight className="h-7 w-7" /></button>
+      <div className="absolute bottom-5 flex gap-2">
+        {images.map((_, i) => <button key={i} onClick={(e) => { e.stopPropagation(); setIdx(i); }} className={`h-1.5 w-6 transition-colors ${i === idx ? "bg-white" : "bg-white/30"}`} />)}
+      </div>
+    </div>
+  );
+}
+
+// ── Complete the Set (Bundles) ────────────────────────────────────────────────
+function BundleSection({ product }: { product: Product }) {
+  const { convert } = useCurrency();
+  const { add } = useCart();
+  const bundleProducts = (product.bundlesWith ?? [])
+    .map((id) => PRODUCTS.find((p) => p.id === id))
+    .filter(Boolean) as Product[];
+
+  if (bundleProducts.length === 0) return null;
+
+  return (
+    <div className="mt-10 pt-8 border-t border-border">
+      <p className="text-[11px] uppercase tracking-[0.24em] mb-5">Complete the Set</p>
+      <div className="space-y-3">
+        {bundleProducts.map((p) => (
+          <div key={p.id} className="flex items-center gap-4 p-4 border border-border hover:border-muted-foreground transition-colors">
+            <div className="w-14 h-14 bg-secondary/40 overflow-hidden shrink-0">
+              <img src={p.gallery[0]} alt={p.name} className="h-full w-full object-cover" />
+            </div>
+            <div className="flex-1 min-w-0">
+              <p className="text-sm font-display leading-tight truncate">{p.name}</p>
+              <p className="text-xs text-muted-foreground mt-0.5">{convert(p.price)}</p>
+            </div>
+            <button
+              onClick={() => add(p.id, { qty: 1 })}
+              className="shrink-0 px-4 py-2 text-[10px] uppercase tracking-[0.22em] border border-border hover:bg-foreground hover:text-background hover:border-foreground transition-colors"
+            >
+              Add
+            </button>
+          </div>
+        ))}
+      </div>
+    </div>
+  );
+}
+
+// ── Sticky Add-to-Bag bar ────────────────────────────────────────────────────
+function StickyBuyBar({
+  product,
+  qty,
+  size,
+  onAdd,
+  triggerRef,
+  convert,
+}: {
+  product: Product;
+  qty: number;
+  size?: string;
+  onAdd: () => void;
+  triggerRef: React.RefObject<HTMLDivElement | null>;
+  convert: (n: number) => string;
+}) {
+  const [visible, setVisible] = useState(false);
+
+  useEffect(() => {
+    const observer = new IntersectionObserver(
+      ([entry]) => setVisible(!entry.isIntersecting),
+      { threshold: 0 },
+    );
+    if (triggerRef.current) observer.observe(triggerRef.current);
+    return () => observer.disconnect();
+  }, [triggerRef]);
+
+  if (!visible) return null;
+
+  return (
+    <div className="fixed bottom-0 inset-x-0 z-40 bg-background/95 backdrop-blur-xl border-t border-border shadow-luxe">
+      <div className="mx-auto max-w-7xl px-6 lg:px-10 py-4 flex items-center justify-between gap-6">
+        <div className="flex items-center gap-4 min-w-0">
+          <div className="w-12 h-12 bg-secondary/40 overflow-hidden shrink-0">
+            <img src={product.gallery[0]} alt={product.name} className="h-full w-full object-cover" />
+          </div>
+          <div className="min-w-0">
+            <p className="font-display text-lg truncate">{product.name}</p>
+            <p className="text-sm text-muted-foreground tabular-nums">
+              {convert(product.price * qty)}{size ? ` · Size ${size}` : ""}
+            </p>
+          </div>
+        </div>
+        <button
+          onClick={onAdd}
+          className="shrink-0 bg-foreground text-background px-8 py-3.5 text-[11px] uppercase tracking-[0.28em] hover:bg-primary transition-colors duration-500"
+        >
+          Add to Bag
+        </button>
+      </div>
+    </div>
+  );
+}
+
+// ── Share button ─────────────────────────────────────────────────────────────
+function ShareButton({ product }: { product: Product }) {
+  const [copied, setCopied] = useState(false);
+
+  const share = async () => {
+    const url = window.location.href;
+    if (navigator.share) {
+      await navigator.share({ title: product.name, text: product.description, url });
+    } else {
+      await navigator.clipboard.writeText(url);
+      setCopied(true);
+      setTimeout(() => setCopied(false), 2000);
+    }
+  };
+
+  return (
+    <button
+      onClick={share}
+      className="inline-flex items-center gap-2 text-[11px] uppercase tracking-[0.24em] text-muted-foreground hover:text-foreground transition-colors"
+    >
+      {copied ? <Check className="h-3.5 w-3.5 text-primary" /> : <Share2 className="h-3.5 w-3.5" />}
+      {copied ? "Link copied" : "Share"}
+    </button>
+  );
+}
+
+// ── Engraving option ─────────────────────────────────────────────────────────
+function EngravingOption({
+  eligible,
+  value,
+  onChange,
+}: {
+  eligible: boolean;
+  value: string;
+  onChange: (v: string) => void;
+}) {
+  const [open, setOpen] = useState(false);
+  if (!eligible) return null;
+  const MAX = 20;
+
+  return (
+    <div className="mt-5 border border-border p-4">
+      <button
+        onClick={() => setOpen(!open)}
+        className="flex w-full items-center justify-between gap-3 text-left"
+      >
+        <div className="flex items-center gap-2">
+          <Pencil className="h-4 w-4 text-primary" />
+          <span className="text-sm font-medium">Add engraving</span>
+          <span className="text-xs text-muted-foreground">+$45</span>
+        </div>
+        <ChevronDown className={`h-4 w-4 text-muted-foreground transition-transform ${open ? "rotate-180" : ""}`} />
+      </button>
+      {open && (
+        <div className="mt-4">
+          <input
+            value={value}
+            onChange={(e) => onChange(e.target.value.slice(0, MAX))}
+            placeholder="Your text (max 20 characters)"
+            className="w-full bg-background border border-border px-4 py-3 text-sm outline-none focus:border-foreground"
+          />
+          <div className="mt-1.5 flex justify-between text-[10px] text-muted-foreground">
+            <span>Personalised inside the band</span>
+            <span>{value.length}/{MAX}</span>
+          </div>
+        </div>
+      )}
+    </div>
+  );
+}
+
+// ── Main product page ─────────────────────────────────────────────────────────
+function ProductPage() {
+  const { product } = Route.useLoaderData() as { product: Product };
+  const { add } = useCart();
+  const { has, toggle } = useWishlist();
+  const { setOpen } = useCartDrawer();
+
+  const { convert } = useCurrency();
+  const [active, setActive] = useState(0);
+  const [size, setSize] = useState<string | undefined>(
+    product.sizes?.[Math.floor(product.sizes.length / 2)],
+  );
+  const [qty, setQty] = useState(1);
+  const [zoom, setZoom] = useState<{ x: number; y: number } | null>(null);
+  const [sizeGuideOpen, setSizeGuideOpen] = useState(false);
+  const [lightboxOpen, setLightboxOpen] = useState(false);
+  const [engraving, setEngraving] = useState("");
+  const buyBtnRef = useRef<HTMLDivElement>(null);
+
+  // Track recently viewed
+  useEffect(() => {
+    trackRecentlyViewed(product.id);
+  }, [product.id]);
+
+  const related = useMemo(
+    () =>
+      PRODUCTS.filter((p) => p.id !== product.id && p.category === product.category)
+        .concat(PRODUCTS.filter((p) => p.id !== product.id && p.category !== product.category))
+        .slice(0, 3),
+    [product.id, product.category],
+  );
+
+  const handleAdd = useCallback(() => {
+    add(product.id, { qty, size });
+  }, [add, product.id, qty, size]);
+
+  const handleBuyNow = useCallback(() => {
+    add(product.id, { qty, size });
+    setTimeout(() => setOpen(false), 0);
+    window.location.href = "/checkout";
+  }, [add, product.id, qty, size, setOpen]);
+
+  const engravingEligible = product.category === "rings" || product.category === "bracelets";
+
+  return (
+    <main className="min-h-screen bg-background text-foreground">
+      <Header />
+      <StickyBuyBar product={product} qty={qty} size={size} onAdd={handleAdd} triggerRef={buyBtnRef} convert={convert} />
+
+      {sizeGuideOpen && <SizeGuideModal onClose={() => setSizeGuideOpen(false)} />}
+      {lightboxOpen && <Lightbox images={product.gallery} startIndex={active} onClose={() => setLightboxOpen(false)} />}
+
+      <div className="pt-28 lg:pt-32">
+        <div className="mx-auto max-w-7xl px-6 lg:px-10">
+          <Link
+            to="/shop"
+            className="inline-flex items-center gap-2 text-[11px] uppercase tracking-[0.28em] text-muted-foreground hover:text-foreground transition-colors"
+          >
+            <ArrowLeft className="h-3.5 w-3.5" /> Back to Collection
+          </Link>
+        </div>
+
+        <div className="mx-auto max-w-7xl px-6 lg:px-10 mt-10 grid lg:grid-cols-12 gap-10 lg:gap-16">
+          {/* Gallery */}
+          <div className="lg:col-span-7">
+            <div
+              className="bg-secondary/40 aspect-[4/5] relative overflow-hidden cursor-zoom-in group/gallery"
+              onMouseMove={(e) => {
+                const rect = e.currentTarget.getBoundingClientRect();
+                setZoom({
+                  x: ((e.clientX - rect.left) / rect.width) * 100,
+                  y: ((e.clientY - rect.top) / rect.height) * 100,
+                });
+              }}
+              onMouseLeave={() => setZoom(null)}
+            >
+              <img
+                src={product.gallery[active]}
+                alt={product.name}
+                className="absolute inset-0 h-full w-full object-cover transition-transform duration-500"
+                style={
+                  zoom
+                    ? {
+                        transformOrigin: `${zoom.x}% ${zoom.y}%`,
+                        transform: "scale(2)",
+                      }
+                    : undefined
+                }
+                fetchPriority="high"
+              />
+              {product.badge && (
+                <span className={`absolute top-4 left-4 px-3 py-1.5 text-[10px] uppercase tracking-[0.22em] ${product.badge === "new" ? "bg-primary text-primary-foreground" : "bg-foreground text-background"}`}>
+                  {product.badge === "new" ? "New Arrival" : "Best Seller"}
+                </span>
+              )}
+              <button
+                onClick={() => setLightboxOpen(true)}
+                aria-label="View full screen"
+                className="absolute bottom-4 right-4 p-2 bg-background/80 backdrop-blur-sm opacity-0 group-hover/gallery:opacity-100 transition-opacity hover:bg-background"
+              >
+                <Maximize2 className="h-4 w-4" />
+              </button>
+            </div>
+            {product.gallery.length > 1 && (
+              <div className="mt-4 grid grid-cols-4 gap-3">
+                {product.gallery.map((src, i) => (
+                  <button
+                    key={src + i}
+                    onClick={() => setActive(i)}
+                    className={`aspect-square overflow-hidden bg-secondary/40 border transition-colors ${
+                      i === active ? "border-foreground" : "border-transparent hover:border-border"
+                    }`}
+                  >
+                    <img src={src} alt="" className="h-full w-full object-cover" />
+                  </button>
+                ))}
+              </div>
+            )}
+          </div>
+
+          {/* Info */}
+          <div className="lg:col-span-5 lg:sticky lg:top-32 self-start">
+            <p className="eyebrow">{product.collection}</p>
+            <h1 className="mt-4 font-display text-4xl lg:text-5xl leading-[1.05]">
+              {product.name}
+            </h1>
+            <p className="mt-3 text-sm text-muted-foreground">{product.meta}</p>
+            <div className="mt-5 flex items-center gap-4">
+              <p className="text-2xl tabular-nums">{convert(product.price)}</p>
+              {product.stock !== undefined && product.stock <= 3 && (
+                <span className={`px-2.5 py-1 text-[9px] uppercase tracking-[0.22em] ${product.stock === 1 ? "bg-destructive/10 text-destructive" : "bg-amber-50 text-amber-700"}`}>
+                  {product.stock === 1 ? "Last one" : `Only ${product.stock} left`}
+                </span>
+              )}
+            </div>
+
+            <p className="mt-7 text-base text-muted-foreground leading-relaxed">
+              {product.description}
+            </p>
+
+            {/* Size selector */}
+            {product.sizes && (
+              <div className="mt-8">
+                <div className="flex items-center justify-between">
+                  <p className="text-[11px] uppercase tracking-[0.24em]">
+                    {product.category === "rings" ? "Ring Size" : "Length"}
+                  </p>
+                  <button
+                    onClick={() => setSizeGuideOpen(true)}
+                    className="text-[11px] underline underline-offset-4 text-muted-foreground hover:text-foreground transition-colors"
+                  >
+                    Sizing guide
+                  </button>
+                </div>
+                <div className="mt-3 flex flex-wrap gap-2">
+                  {product.sizes.map((s) => (
+                    <button
+                      key={s}
+                      onClick={() => setSize(s)}
+                      className={`min-w-[3rem] px-4 py-2.5 text-sm border transition-colors ${
+                        size === s
+                          ? "bg-foreground text-background border-foreground"
+                          : "border-border hover:border-foreground"
+                      }`}
+                    >
+                      {s}
+                    </button>
+                  ))}
+                </div>
+              </div>
+            )}
+
+            {/* Qty */}
+            <div className="mt-8 flex items-center gap-6">
+              <p className="text-[11px] uppercase tracking-[0.24em]">Quantity</p>
+              <div className="inline-flex items-center border border-border">
+                <button
+                  aria-label="Decrease"
+                  onClick={() => setQty((q) => Math.max(1, q - 1))}
+                  className="p-2.5 hover:bg-secondary transition-colors"
+                >
+                  <Minus className="h-3.5 w-3.5" />
+                </button>
+                <span className="w-10 text-center text-sm tabular-nums">{qty}</span>
+                <button
+                  aria-label="Increase"
+                  onClick={() => setQty((q) => q + 1)}
+                  className="p-2.5 hover:bg-secondary transition-colors"
+                >
+                  <Plus className="h-3.5 w-3.5" />
+                </button>
+              </div>
+            </div>
+
+            {/* Engraving */}
+            <EngravingOption eligible={engravingEligible} value={engraving} onChange={setEngraving} />
+
+            {/* Actions */}
+            <div ref={buyBtnRef} className="mt-8 flex flex-col gap-3">
+              <button
+                onClick={handleAdd}
+                className="bg-foreground text-background px-8 py-4 text-[11px] uppercase tracking-[0.28em] hover:bg-primary transition-colors duration-500"
+              >
+                Add to Bag — {convert(product.price * qty)}
+              </button>
+              <button
+                onClick={handleBuyNow}
+                className="bg-primary text-primary-foreground px-8 py-4 text-[11px] uppercase tracking-[0.28em] hover:opacity-90 transition-opacity"
+              >
+                Buy It Now
+              </button>
+              <button
+                onClick={() => toggle(product.id)}
+                className="inline-flex items-center justify-center gap-2 border border-border px-8 py-4 text-[11px] uppercase tracking-[0.28em] hover:border-foreground transition-colors"
+              >
+                <Heart
+                  className={`h-4 w-4 ${has(product.id) ? "fill-primary text-primary" : ""}`}
+                />
+                {has(product.id) ? "Saved to Wishlist" : "Add to Wishlist"}
+              </button>
+            </div>
+
+            {/* Notify me + Share + WhatsApp */}
+            <div className="mt-5 flex flex-wrap items-center gap-5">
+              <NotifyMe productId={product.id} />
+              <ShareButton product={product} />
+            </div>
+            {/* WhatsApp inquiry */}
+            <a
+              href={`https://wa.me/${STORE.whatsapp}?text=${encodeURIComponent(`Hello House of Nihira! I am interested in the *${product.name}* (${product.sku}). Could you please share more details and availability?`)}`}
+              target="_blank"
+              rel="noopener noreferrer"
+              className="mt-4 flex items-center justify-center gap-2.5 w-full border border-[#25D366]/50 text-[#25D366] py-3.5 text-[11px] uppercase tracking-[0.26em] hover:bg-[#25D366] hover:text-black transition-all duration-500"
+            >
+              <svg className="h-4 w-4 fill-current" viewBox="0 0 24 24"><path d="M17.472 14.382c-.297-.149-1.758-.867-2.03-.967-.273-.099-.471-.148-.67.15-.197.297-.767.966-.94 1.164-.173.199-.347.223-.644.075-.297-.15-1.255-.463-2.39-1.475-.883-.788-1.48-1.761-1.653-2.059-.173-.297-.018-.458.13-.606.134-.133.298-.347.446-.52.149-.174.198-.298.298-.497.099-.198.05-.371-.025-.52-.075-.149-.669-1.612-.916-2.207-.242-.579-.487-.5-.669-.51-.173-.008-.371-.01-.57-.01-.198 0-.52.074-.792.372-.272.297-1.04 1.016-1.04 2.479 0 1.462 1.065 2.875 1.213 3.074.149.198 2.096 3.2 5.077 4.487.709.306 1.262.489 1.694.625.712.227 1.36.195 1.871.118.571-.085 1.758-.719 2.006-1.413.248-.694.248-1.289.173-1.413-.074-.124-.272-.198-.57-.347z"/><path d="M12 0C5.373 0 0 5.373 0 12c0 2.136.562 4.14 1.543 5.875L0 24l6.293-1.52A11.947 11.947 0 0012 24c6.627 0 12-5.373 12-12S18.627 0 12 0zm0 21.818a9.818 9.818 0 01-5.017-1.372l-.36-.214-3.733.902.938-3.636-.235-.374A9.818 9.818 0 012.182 12C2.182 6.577 6.577 2.182 12 2.182S21.818 6.577 21.818 12 17.423 21.818 12 21.818z"/></svg>
+              Enquire on WhatsApp
+            </a>
+
+            {/* Shipping / packaging */}
+            <div className="mt-8 grid grid-cols-1 sm:grid-cols-2 gap-3">
+              <div className="flex items-start gap-3 p-4 border border-border">
+                <Truck className="h-4 w-4 text-primary mt-0.5 shrink-0" />
+                <div>
+                  <p className="text-xs font-medium">Complimentary delivery</p>
+                  <p className="text-[11px] text-muted-foreground mt-0.5">
+                    Insured · Arrives in 3–5 business days
+                  </p>
+                </div>
+              </div>
+              <div className="flex items-start gap-3 p-4 border border-border">
+                <Gift className="h-4 w-4 text-primary mt-0.5 shrink-0" />
+                <div>
+                  <p className="text-xs font-medium">Signature packaging</p>
+                  <p className="text-[11px] text-muted-foreground mt-0.5">
+                    Ivory keepsake box & ribbon
+                  </p>
+                </div>
+              </div>
+            </div>
+
+            {/* Specs */}
+            <div className="mt-10 pt-8 border-t border-border">
+              <p className="eyebrow">Specifications</p>
+              <dl className="mt-5 divide-y divide-border">
+                {product.specs.map((s) => (
+                  <div key={s.label} className="grid grid-cols-2 gap-4 py-3">
+                    <dt className="text-sm text-muted-foreground">{s.label}</dt>
+                    <dd className="text-sm">{s.value}</dd>
+                  </div>
+                ))}
+              </dl>
+            </div>
+
+            {/* Details */}
+            <ul className="mt-8 pt-8 border-t border-border space-y-3">
+              {product.details.map((d) => (
+                <li key={d} className="flex items-start gap-3 text-sm text-muted-foreground">
+                  <Sparkles className="h-3.5 w-3.5 text-primary mt-1 shrink-0" />
+                  {d}
+                </li>
+              ))}
+            </ul>
+
+            <div className="mt-10 grid grid-cols-3 gap-4 pt-8 border-t border-border">
+              {[
+                { icon: Gem, label: "GIA Certified" },
+                { icon: Truck, label: "Free Shipping" },
+                { icon: ShieldCheck, label: "Lifetime Warranty" },
+              ].map((b) => (
+                <div key={b.label} className="text-center">
+                  <b.icon className="h-5 w-5 mx-auto text-primary" />
+                  <p className="mt-2 text-[10px] uppercase tracking-[0.22em] text-muted-foreground">
+                    {b.label}
+                  </p>
+                </div>
+              ))}
+            </div>
+
+            {/* Bundle */}
+            <BundleSection product={product} />
+
+            {/* Care guide link */}
+            <p className="mt-6 text-[11px] text-muted-foreground">
+              Not sure how to care for this piece?{" "}
+              <Link to="/care" className="underline underline-offset-4 hover:text-foreground transition-colors">
+                Read our care guide →
+              </Link>
+            </p>
+          </div>
+        </div>
+
+        {/* Reviews */}
+        <div className="mt-24 lg:mt-32">
+          <ReviewsSection productId={product.id} />
+        </div>
+
+        {/* Related */}
+        <section className="py-20 lg:py-28 border-t border-border">
+          <div className="mx-auto max-w-7xl px-6 lg:px-10">
+            <p className="eyebrow">Complete the Look</p>
+            <h2 className="mt-4 font-display text-3xl lg:text-4xl">You may also love</h2>
+            <div className="mt-12 grid grid-cols-1 md:grid-cols-3 gap-6 lg:gap-10">
+              {related.map((p) => (
+                <Link
+                  key={p.id}
+                  to="/shop/$productId"
+                  params={{ productId: p.id }}
+                  className="group block"
+                >
+                  <div className="relative overflow-hidden bg-secondary/40 aspect-[4/5]">
+                    <img
+                      src={p.gallery[0]}
+                      alt={p.name}
+                      loading="lazy"
+                      className="absolute inset-0 h-full w-full object-cover transition-transform duration-[1400ms] ease-out group-hover:scale-105"
+                    />
+                    {p.badge && (
+                      <span
+                        className={`absolute top-3 left-3 px-2.5 py-1 text-[9px] uppercase tracking-[0.22em] ${
+                          p.badge === "new"
+                            ? "bg-primary text-primary-foreground"
+                            : "bg-foreground text-background"
+                        }`}
+                      >
+                        {p.badge === "new" ? "New" : "Best Seller"}
+                      </span>
+                    )}
+                  </div>
+                  <div className="mt-5 flex items-start justify-between gap-3">
+                    <div>
+                      <h3 className="font-display text-xl">{p.name}</h3>
+                      <p className="mt-1 text-xs text-muted-foreground">{p.meta}</p>
+                    </div>
+                    <span className="text-sm tabular-nums">{convert(p.price)}</span>
+                  </div>
+                </Link>
+              ))}
+            </div>
+          </div>
+        </section>
+      </div>
+
+      <RecentlyViewed excludeId={product.id} />
+      <Footer />
+    </main>
+  );
+}
