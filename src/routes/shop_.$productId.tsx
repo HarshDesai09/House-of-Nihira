@@ -20,14 +20,17 @@ import {
   ChevronLeft,
   ChevronRight,
   Maximize2,
+  GitCompare,
 } from "lucide-react";
 import { getProduct, PRODUCTS, type Product } from "@/data/products";
 import { STORE } from "@/data/brand";
 import { Header } from "@/components/site/Header";
 import { Footer } from "@/components/site/Footer";
 import { RecentlyViewed } from "@/components/site/RecentlyViewed";
+import { EmiCalculator } from "@/components/site/EmiCalculator";
 import { useCart, useWishlist, useCartDrawer, trackRecentlyViewed } from "@/store/cart";
 import { useCurrency } from "@/store/ui";
+import { useCompare } from "@/store/compare";
 
 export const Route = createFileRoute("/shop_/$productId")({
   loader: ({ params }) => {
@@ -612,6 +615,7 @@ function ProductPage() {
   const { product } = Route.useLoaderData() as { product: Product };
   const { add } = useCart();
   const { has, toggle } = useWishlist();
+  const { toggle: toggleCompare, has: inCompare } = useCompare();
   const { setOpen } = useCartDrawer();
 
   const { convert } = useCurrency();
@@ -747,6 +751,9 @@ function ProductPage() {
               {product.description}
             </p>
 
+            {/* EMI calculator */}
+            <EmiCalculator price={product.price} />
+
             {/* Size selector */}
             {product.sizes && (
               <div className="mt-8">
@@ -818,15 +825,24 @@ function ProductPage() {
               >
                 Buy It Now
               </button>
-              <button
-                onClick={() => toggle(product.id)}
-                className="inline-flex items-center justify-center gap-2 border border-border px-8 py-4 text-[11px] uppercase tracking-[0.28em] hover:border-foreground transition-colors"
-              >
-                <Heart
-                  className={`h-4 w-4 ${has(product.id) ? "fill-primary text-primary" : ""}`}
-                />
-                {has(product.id) ? "Saved to Wishlist" : "Add to Wishlist"}
-              </button>
+              <div className="grid grid-cols-2 gap-3">
+                <button
+                  onClick={() => toggle(product.id)}
+                  className="inline-flex items-center justify-center gap-2 border border-border px-4 py-4 text-[11px] uppercase tracking-[0.2em] hover:border-foreground transition-colors"
+                >
+                  <Heart className={`h-4 w-4 ${has(product.id) ? "fill-primary text-primary" : ""}`} />
+                  {has(product.id) ? "Saved" : "Wishlist"}
+                </button>
+                <button
+                  onClick={() => toggleCompare(product.id, product.name)}
+                  className={`inline-flex items-center justify-center gap-2 border px-4 py-4 text-[11px] uppercase tracking-[0.2em] transition-colors ${
+                    inCompare(product.id) ? "border-primary text-primary" : "border-border hover:border-foreground"
+                  }`}
+                >
+                  <GitCompare className="h-4 w-4" />
+                  {inCompare(product.id) ? "Comparing" : "Compare"}
+                </button>
+              </div>
             </div>
 
             {/* Notify me + Share + WhatsApp */}

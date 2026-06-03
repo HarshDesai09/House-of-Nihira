@@ -3,11 +3,16 @@ import { Toaster } from "sonner";
 import appCss from "../styles.css?url";
 import { StoreProvider } from "@/store/cart";
 import { UIProvider } from "@/store/ui";
+import { AuthProvider } from "@/store/auth";
+import { LangProvider } from "@/store/lang";
+import { CompareProvider } from "@/store/compare";
 import { CartDrawer } from "@/components/site/CartDrawer";
-import { AnnouncementBanner } from "@/components/site/AnnouncementBanner";
+import { GoldRateTicker } from "@/components/site/GoldRateTicker";
 import { CookieConsent } from "@/components/site/CookieConsent";
 import { WhatsAppButton } from "@/components/site/WhatsAppButton";
 import { BackToTop } from "@/components/site/BackToTop";
+import { CompareBar } from "@/components/site/CompareBar";
+import { SpinToWin } from "@/components/site/SpinToWin";
 import { Header } from "@/components/site/Header";
 import { Footer } from "@/components/site/Footer";
 import { PRODUCTS, formatPrice } from "@/data/products";
@@ -60,11 +65,11 @@ export const Route = createRootRoute({
     meta: [
       { charSet: "utf-8" },
       { name: "viewport", content: "width=device-width, initial-scale=1" },
-      { title: "Time Machine Kiosk — Fine Jewelry, Diamonds & Custom Design · Hanover, MD" },
-      { name: "description", content: "Time Machine Kiosk — handcrafted diamond rings, gold chains, pendants, earrings and bespoke custom design. Visit us at Arundel Mills, Hanover, MD." },
-      { name: "author", content: "Time Machine Kiosk" },
-      { property: "og:title", content: "Time Machine Kiosk — Fine Jewelry" },
-      { property: "og:description", content: "Diamonds, gold chains and custom design at Arundel Mills, Hanover, MD." },
+      { title: "House of Nihira — Timeless Elegance. Crafted for Generations." },
+      { name: "description", content: "House of Nihira — handcrafted diamond, gold & bridal jewellery. BIS Hallmarked, IGI & GIA certified. Mumbai. Rings, necklaces, mangalsutra, bangles & more." },
+      { name: "author", content: "House of Nihira" },
+      { property: "og:title", content: "House of Nihira — Luxury Indian Jewellery" },
+      { property: "og:description", content: "Timeless Elegance. Crafted for Generations. Fine Indian jewellery — diamonds, gold, bridal sets, mangalsutra & more." },
       { property: "og:type", content: "website" },
       { name: "twitter:card", content: "summary_large_image" },
     ],
@@ -86,16 +91,26 @@ function RootShell({ children }: { children: React.ReactNode }) {
 
 function RootComponent() {
   return (
-    <UIProvider>
-      <StoreProvider>
-        <AnnouncementBanner />
-        <Outlet />
-        <CartDrawer />
-        <WhatsAppButton />
-        <BackToTop />
-        <CookieConsent />
-        <Toaster position="bottom-left" toastOptions={{ classNames: { toast: "font-sans text-sm", title: "font-medium" } }} />
-      </StoreProvider>
-    </UIProvider>
+    <LangProvider>
+      <UIProvider>
+        <AuthProvider>
+          <StoreProvider>
+            <CompareProvider>
+              <div className="fixed top-0 inset-x-0 z-[55]">
+                <GoldRateTicker />
+              </div>
+              <Outlet />
+              <CartDrawer />
+              <CompareBar />
+              <WhatsAppButton />
+              <BackToTop />
+              <SpinToWin />
+              <CookieConsent />
+              <Toaster position="bottom-left" toastOptions={{ classNames: { toast: "font-sans text-sm", title: "font-medium" } }} />
+            </CompareProvider>
+          </StoreProvider>
+        </AuthProvider>
+      </UIProvider>
+    </LangProvider>
   );
 }

@@ -11,23 +11,39 @@
 import { Route as rootRouteImport } from './routes/__root'
 import { Route as WishlistRouteImport } from './routes/wishlist'
 import { Route as VisitRouteImport } from './routes/visit'
+import { Route as VerifyRouteImport } from './routes/verify'
+import { Route as TryOnRouteImport } from './routes/try-on'
 import { Route as TrackRouteImport } from './routes/track'
+import { Route as ToolsRouteImport } from './routes/tools'
+import { Route as StylistRouteImport } from './routes/stylist'
+import { Route as StoresRouteImport } from './routes/stores'
 import { Route as SitemapRouteImport } from './routes/sitemap'
 import { Route as ShopRouteImport } from './routes/shop'
+import { Route as SavingsRouteImport } from './routes/savings'
 import { Route as ReturnsRouteImport } from './routes/returns'
+import { Route as RepairRouteImport } from './routes/repair'
 import { Route as RegistryRouteImport } from './routes/registry'
 import { Route as ReferRouteImport } from './routes/refer'
+import { Route as OccasionsRouteImport } from './routes/occasions'
 import { Route as LoyaltyRouteImport } from './routes/loyalty'
 import { Route as LookbookRouteImport } from './routes/lookbook'
+import { Route as LoginRouteImport } from './routes/login'
 import { Route as JournalRouteImport } from './routes/journal'
 import { Route as GiftCardsRouteImport } from './routes/gift-cards'
 import { Route as FaqRouteImport } from './routes/faq'
+import { Route as ConsultationRouteImport } from './routes/consultation'
 import { Route as ConfirmationRouteImport } from './routes/confirmation'
+import { Route as CompareRouteImport } from './routes/compare'
+import { Route as CommunityRouteImport } from './routes/community'
 import { Route as CheckoutRouteImport } from './routes/checkout'
 import { Route as CartRouteImport } from './routes/cart'
 import { Route as CareRouteImport } from './routes/care'
+import { Route as BuybackRouteImport } from './routes/buyback'
 import { Route as BuildRouteImport } from './routes/build'
+import { Route as BridalPlannerRouteImport } from './routes/bridal-planner'
+import { Route as BirthstoneRouteImport } from './routes/birthstone'
 import { Route as AtelierRouteImport } from './routes/atelier'
+import { Route as AccountRouteImport } from './routes/account'
 import { Route as AboutRouteImport } from './routes/about'
 import { Route as IndexRouteImport } from './routes/index'
 import { Route as ShopProductIdRouteImport } from './routes/shop_.$productId'
@@ -44,9 +60,34 @@ const VisitRoute = VisitRouteImport.update({
   path: '/visit',
   getParentRoute: () => rootRouteImport,
 } as any)
+const VerifyRoute = VerifyRouteImport.update({
+  id: '/verify',
+  path: '/verify',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const TryOnRoute = TryOnRouteImport.update({
+  id: '/try-on',
+  path: '/try-on',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const TrackRoute = TrackRouteImport.update({
   id: '/track',
   path: '/track',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const ToolsRoute = ToolsRouteImport.update({
+  id: '/tools',
+  path: '/tools',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const StylistRoute = StylistRouteImport.update({
+  id: '/stylist',
+  path: '/stylist',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const StoresRoute = StoresRouteImport.update({
+  id: '/stores',
+  path: '/stores',
   getParentRoute: () => rootRouteImport,
 } as any)
 const SitemapRoute = SitemapRouteImport.update({
@@ -59,9 +100,19 @@ const ShopRoute = ShopRouteImport.update({
   path: '/shop',
   getParentRoute: () => rootRouteImport,
 } as any)
+const SavingsRoute = SavingsRouteImport.update({
+  id: '/savings',
+  path: '/savings',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const ReturnsRoute = ReturnsRouteImport.update({
   id: '/returns',
   path: '/returns',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const RepairRoute = RepairRouteImport.update({
+  id: '/repair',
+  path: '/repair',
   getParentRoute: () => rootRouteImport,
 } as any)
 const RegistryRoute = RegistryRouteImport.update({
@@ -74,6 +125,11 @@ const ReferRoute = ReferRouteImport.update({
   path: '/refer',
   getParentRoute: () => rootRouteImport,
 } as any)
+const OccasionsRoute = OccasionsRouteImport.update({
+  id: '/occasions',
+  path: '/occasions',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const LoyaltyRoute = LoyaltyRouteImport.update({
   id: '/loyalty',
   path: '/loyalty',
@@ -82,6 +138,11 @@ const LoyaltyRoute = LoyaltyRouteImport.update({
 const LookbookRoute = LookbookRouteImport.update({
   id: '/lookbook',
   path: '/lookbook',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const LoginRoute = LoginRouteImport.update({
+  id: '/login',
+  path: '/login',
   getParentRoute: () => rootRouteImport,
 } as any)
 const JournalRoute = JournalRouteImport.update({
@@ -99,9 +160,24 @@ const FaqRoute = FaqRouteImport.update({
   path: '/faq',
   getParentRoute: () => rootRouteImport,
 } as any)
+const ConsultationRoute = ConsultationRouteImport.update({
+  id: '/consultation',
+  path: '/consultation',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const ConfirmationRoute = ConfirmationRouteImport.update({
   id: '/confirmation',
   path: '/confirmation',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const CompareRoute = CompareRouteImport.update({
+  id: '/compare',
+  path: '/compare',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const CommunityRoute = CommunityRouteImport.update({
+  id: '/community',
+  path: '/community',
   getParentRoute: () => rootRouteImport,
 } as any)
 const CheckoutRoute = CheckoutRouteImport.update({
@@ -119,14 +195,34 @@ const CareRoute = CareRouteImport.update({
   path: '/care',
   getParentRoute: () => rootRouteImport,
 } as any)
+const BuybackRoute = BuybackRouteImport.update({
+  id: '/buyback',
+  path: '/buyback',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const BuildRoute = BuildRouteImport.update({
   id: '/build',
   path: '/build',
   getParentRoute: () => rootRouteImport,
 } as any)
+const BridalPlannerRoute = BridalPlannerRouteImport.update({
+  id: '/bridal-planner',
+  path: '/bridal-planner',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const BirthstoneRoute = BirthstoneRouteImport.update({
+  id: '/birthstone',
+  path: '/birthstone',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const AtelierRoute = AtelierRouteImport.update({
   id: '/atelier',
   path: '/atelier',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const AccountRoute = AccountRouteImport.update({
+  id: '/account',
+  path: '/account',
   getParentRoute: () => rootRouteImport,
 } as any)
 const AboutRoute = AboutRouteImport.update({
@@ -158,23 +254,39 @@ const CollectionsSlugRoute = CollectionsSlugRouteImport.update({
 export interface FileRoutesByFullPath {
   '/': typeof IndexRoute
   '/about': typeof AboutRoute
+  '/account': typeof AccountRoute
   '/atelier': typeof AtelierRoute
+  '/birthstone': typeof BirthstoneRoute
+  '/bridal-planner': typeof BridalPlannerRoute
   '/build': typeof BuildRoute
+  '/buyback': typeof BuybackRoute
   '/care': typeof CareRoute
   '/cart': typeof CartRoute
   '/checkout': typeof CheckoutRoute
+  '/community': typeof CommunityRoute
+  '/compare': typeof CompareRoute
   '/confirmation': typeof ConfirmationRoute
+  '/consultation': typeof ConsultationRoute
   '/faq': typeof FaqRoute
   '/gift-cards': typeof GiftCardsRoute
   '/journal': typeof JournalRouteWithChildren
+  '/login': typeof LoginRoute
   '/lookbook': typeof LookbookRoute
   '/loyalty': typeof LoyaltyRoute
+  '/occasions': typeof OccasionsRoute
   '/refer': typeof ReferRoute
   '/registry': typeof RegistryRoute
+  '/repair': typeof RepairRoute
   '/returns': typeof ReturnsRoute
+  '/savings': typeof SavingsRoute
   '/shop': typeof ShopRoute
   '/sitemap': typeof SitemapRoute
+  '/stores': typeof StoresRoute
+  '/stylist': typeof StylistRoute
+  '/tools': typeof ToolsRoute
   '/track': typeof TrackRoute
+  '/try-on': typeof TryOnRoute
+  '/verify': typeof VerifyRoute
   '/visit': typeof VisitRoute
   '/wishlist': typeof WishlistRoute
   '/collections/$slug': typeof CollectionsSlugRoute
@@ -184,23 +296,39 @@ export interface FileRoutesByFullPath {
 export interface FileRoutesByTo {
   '/': typeof IndexRoute
   '/about': typeof AboutRoute
+  '/account': typeof AccountRoute
   '/atelier': typeof AtelierRoute
+  '/birthstone': typeof BirthstoneRoute
+  '/bridal-planner': typeof BridalPlannerRoute
   '/build': typeof BuildRoute
+  '/buyback': typeof BuybackRoute
   '/care': typeof CareRoute
   '/cart': typeof CartRoute
   '/checkout': typeof CheckoutRoute
+  '/community': typeof CommunityRoute
+  '/compare': typeof CompareRoute
   '/confirmation': typeof ConfirmationRoute
+  '/consultation': typeof ConsultationRoute
   '/faq': typeof FaqRoute
   '/gift-cards': typeof GiftCardsRoute
   '/journal': typeof JournalRouteWithChildren
+  '/login': typeof LoginRoute
   '/lookbook': typeof LookbookRoute
   '/loyalty': typeof LoyaltyRoute
+  '/occasions': typeof OccasionsRoute
   '/refer': typeof ReferRoute
   '/registry': typeof RegistryRoute
+  '/repair': typeof RepairRoute
   '/returns': typeof ReturnsRoute
+  '/savings': typeof SavingsRoute
   '/shop': typeof ShopRoute
   '/sitemap': typeof SitemapRoute
+  '/stores': typeof StoresRoute
+  '/stylist': typeof StylistRoute
+  '/tools': typeof ToolsRoute
   '/track': typeof TrackRoute
+  '/try-on': typeof TryOnRoute
+  '/verify': typeof VerifyRoute
   '/visit': typeof VisitRoute
   '/wishlist': typeof WishlistRoute
   '/collections/$slug': typeof CollectionsSlugRoute
@@ -211,23 +339,39 @@ export interface FileRoutesById {
   __root__: typeof rootRouteImport
   '/': typeof IndexRoute
   '/about': typeof AboutRoute
+  '/account': typeof AccountRoute
   '/atelier': typeof AtelierRoute
+  '/birthstone': typeof BirthstoneRoute
+  '/bridal-planner': typeof BridalPlannerRoute
   '/build': typeof BuildRoute
+  '/buyback': typeof BuybackRoute
   '/care': typeof CareRoute
   '/cart': typeof CartRoute
   '/checkout': typeof CheckoutRoute
+  '/community': typeof CommunityRoute
+  '/compare': typeof CompareRoute
   '/confirmation': typeof ConfirmationRoute
+  '/consultation': typeof ConsultationRoute
   '/faq': typeof FaqRoute
   '/gift-cards': typeof GiftCardsRoute
   '/journal': typeof JournalRouteWithChildren
+  '/login': typeof LoginRoute
   '/lookbook': typeof LookbookRoute
   '/loyalty': typeof LoyaltyRoute
+  '/occasions': typeof OccasionsRoute
   '/refer': typeof ReferRoute
   '/registry': typeof RegistryRoute
+  '/repair': typeof RepairRoute
   '/returns': typeof ReturnsRoute
+  '/savings': typeof SavingsRoute
   '/shop': typeof ShopRoute
   '/sitemap': typeof SitemapRoute
+  '/stores': typeof StoresRoute
+  '/stylist': typeof StylistRoute
+  '/tools': typeof ToolsRoute
   '/track': typeof TrackRoute
+  '/try-on': typeof TryOnRoute
+  '/verify': typeof VerifyRoute
   '/visit': typeof VisitRoute
   '/wishlist': typeof WishlistRoute
   '/collections/$slug': typeof CollectionsSlugRoute
@@ -239,23 +383,39 @@ export interface FileRouteTypes {
   fullPaths:
     | '/'
     | '/about'
+    | '/account'
     | '/atelier'
+    | '/birthstone'
+    | '/bridal-planner'
     | '/build'
+    | '/buyback'
     | '/care'
     | '/cart'
     | '/checkout'
+    | '/community'
+    | '/compare'
     | '/confirmation'
+    | '/consultation'
     | '/faq'
     | '/gift-cards'
     | '/journal'
+    | '/login'
     | '/lookbook'
     | '/loyalty'
+    | '/occasions'
     | '/refer'
     | '/registry'
+    | '/repair'
     | '/returns'
+    | '/savings'
     | '/shop'
     | '/sitemap'
+    | '/stores'
+    | '/stylist'
+    | '/tools'
     | '/track'
+    | '/try-on'
+    | '/verify'
     | '/visit'
     | '/wishlist'
     | '/collections/$slug'
@@ -265,23 +425,39 @@ export interface FileRouteTypes {
   to:
     | '/'
     | '/about'
+    | '/account'
     | '/atelier'
+    | '/birthstone'
+    | '/bridal-planner'
     | '/build'
+    | '/buyback'
     | '/care'
     | '/cart'
     | '/checkout'
+    | '/community'
+    | '/compare'
     | '/confirmation'
+    | '/consultation'
     | '/faq'
     | '/gift-cards'
     | '/journal'
+    | '/login'
     | '/lookbook'
     | '/loyalty'
+    | '/occasions'
     | '/refer'
     | '/registry'
+    | '/repair'
     | '/returns'
+    | '/savings'
     | '/shop'
     | '/sitemap'
+    | '/stores'
+    | '/stylist'
+    | '/tools'
     | '/track'
+    | '/try-on'
+    | '/verify'
     | '/visit'
     | '/wishlist'
     | '/collections/$slug'
@@ -291,23 +467,39 @@ export interface FileRouteTypes {
     | '__root__'
     | '/'
     | '/about'
+    | '/account'
     | '/atelier'
+    | '/birthstone'
+    | '/bridal-planner'
     | '/build'
+    | '/buyback'
     | '/care'
     | '/cart'
     | '/checkout'
+    | '/community'
+    | '/compare'
     | '/confirmation'
+    | '/consultation'
     | '/faq'
     | '/gift-cards'
     | '/journal'
+    | '/login'
     | '/lookbook'
     | '/loyalty'
+    | '/occasions'
     | '/refer'
     | '/registry'
+    | '/repair'
     | '/returns'
+    | '/savings'
     | '/shop'
     | '/sitemap'
+    | '/stores'
+    | '/stylist'
+    | '/tools'
     | '/track'
+    | '/try-on'
+    | '/verify'
     | '/visit'
     | '/wishlist'
     | '/collections/$slug'
@@ -318,23 +510,39 @@ export interface FileRouteTypes {
 export interface RootRouteChildren {
   IndexRoute: typeof IndexRoute
   AboutRoute: typeof AboutRoute
+  AccountRoute: typeof AccountRoute
   AtelierRoute: typeof AtelierRoute
+  BirthstoneRoute: typeof BirthstoneRoute
+  BridalPlannerRoute: typeof BridalPlannerRoute
   BuildRoute: typeof BuildRoute
+  BuybackRoute: typeof BuybackRoute
   CareRoute: typeof CareRoute
   CartRoute: typeof CartRoute
   CheckoutRoute: typeof CheckoutRoute
+  CommunityRoute: typeof CommunityRoute
+  CompareRoute: typeof CompareRoute
   ConfirmationRoute: typeof ConfirmationRoute
+  ConsultationRoute: typeof ConsultationRoute
   FaqRoute: typeof FaqRoute
   GiftCardsRoute: typeof GiftCardsRoute
   JournalRoute: typeof JournalRouteWithChildren
+  LoginRoute: typeof LoginRoute
   LookbookRoute: typeof LookbookRoute
   LoyaltyRoute: typeof LoyaltyRoute
+  OccasionsRoute: typeof OccasionsRoute
   ReferRoute: typeof ReferRoute
   RegistryRoute: typeof RegistryRoute
+  RepairRoute: typeof RepairRoute
   ReturnsRoute: typeof ReturnsRoute
+  SavingsRoute: typeof SavingsRoute
   ShopRoute: typeof ShopRoute
   SitemapRoute: typeof SitemapRoute
+  StoresRoute: typeof StoresRoute
+  StylistRoute: typeof StylistRoute
+  ToolsRoute: typeof ToolsRoute
   TrackRoute: typeof TrackRoute
+  TryOnRoute: typeof TryOnRoute
+  VerifyRoute: typeof VerifyRoute
   VisitRoute: typeof VisitRoute
   WishlistRoute: typeof WishlistRoute
   CollectionsSlugRoute: typeof CollectionsSlugRoute
@@ -357,11 +565,46 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof VisitRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/verify': {
+      id: '/verify'
+      path: '/verify'
+      fullPath: '/verify'
+      preLoaderRoute: typeof VerifyRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/try-on': {
+      id: '/try-on'
+      path: '/try-on'
+      fullPath: '/try-on'
+      preLoaderRoute: typeof TryOnRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/track': {
       id: '/track'
       path: '/track'
       fullPath: '/track'
       preLoaderRoute: typeof TrackRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/tools': {
+      id: '/tools'
+      path: '/tools'
+      fullPath: '/tools'
+      preLoaderRoute: typeof ToolsRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/stylist': {
+      id: '/stylist'
+      path: '/stylist'
+      fullPath: '/stylist'
+      preLoaderRoute: typeof StylistRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/stores': {
+      id: '/stores'
+      path: '/stores'
+      fullPath: '/stores'
+      preLoaderRoute: typeof StoresRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/sitemap': {
@@ -378,11 +621,25 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof ShopRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/savings': {
+      id: '/savings'
+      path: '/savings'
+      fullPath: '/savings'
+      preLoaderRoute: typeof SavingsRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/returns': {
       id: '/returns'
       path: '/returns'
       fullPath: '/returns'
       preLoaderRoute: typeof ReturnsRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/repair': {
+      id: '/repair'
+      path: '/repair'
+      fullPath: '/repair'
+      preLoaderRoute: typeof RepairRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/registry': {
@@ -399,6 +656,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof ReferRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/occasions': {
+      id: '/occasions'
+      path: '/occasions'
+      fullPath: '/occasions'
+      preLoaderRoute: typeof OccasionsRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/loyalty': {
       id: '/loyalty'
       path: '/loyalty'
@@ -411,6 +675,13 @@ declare module '@tanstack/react-router' {
       path: '/lookbook'
       fullPath: '/lookbook'
       preLoaderRoute: typeof LookbookRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/login': {
+      id: '/login'
+      path: '/login'
+      fullPath: '/login'
+      preLoaderRoute: typeof LoginRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/journal': {
@@ -434,11 +705,32 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof FaqRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/consultation': {
+      id: '/consultation'
+      path: '/consultation'
+      fullPath: '/consultation'
+      preLoaderRoute: typeof ConsultationRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/confirmation': {
       id: '/confirmation'
       path: '/confirmation'
       fullPath: '/confirmation'
       preLoaderRoute: typeof ConfirmationRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/compare': {
+      id: '/compare'
+      path: '/compare'
+      fullPath: '/compare'
+      preLoaderRoute: typeof CompareRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/community': {
+      id: '/community'
+      path: '/community'
+      fullPath: '/community'
+      preLoaderRoute: typeof CommunityRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/checkout': {
@@ -462,6 +754,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof CareRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/buyback': {
+      id: '/buyback'
+      path: '/buyback'
+      fullPath: '/buyback'
+      preLoaderRoute: typeof BuybackRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/build': {
       id: '/build'
       path: '/build'
@@ -469,11 +768,32 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof BuildRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/bridal-planner': {
+      id: '/bridal-planner'
+      path: '/bridal-planner'
+      fullPath: '/bridal-planner'
+      preLoaderRoute: typeof BridalPlannerRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/birthstone': {
+      id: '/birthstone'
+      path: '/birthstone'
+      fullPath: '/birthstone'
+      preLoaderRoute: typeof BirthstoneRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/atelier': {
       id: '/atelier'
       path: '/atelier'
       fullPath: '/atelier'
       preLoaderRoute: typeof AtelierRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/account': {
+      id: '/account'
+      path: '/account'
+      fullPath: '/account'
+      preLoaderRoute: typeof AccountRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/about': {
@@ -528,23 +848,39 @@ const JournalRouteWithChildren =
 const rootRouteChildren: RootRouteChildren = {
   IndexRoute: IndexRoute,
   AboutRoute: AboutRoute,
+  AccountRoute: AccountRoute,
   AtelierRoute: AtelierRoute,
+  BirthstoneRoute: BirthstoneRoute,
+  BridalPlannerRoute: BridalPlannerRoute,
   BuildRoute: BuildRoute,
+  BuybackRoute: BuybackRoute,
   CareRoute: CareRoute,
   CartRoute: CartRoute,
   CheckoutRoute: CheckoutRoute,
+  CommunityRoute: CommunityRoute,
+  CompareRoute: CompareRoute,
   ConfirmationRoute: ConfirmationRoute,
+  ConsultationRoute: ConsultationRoute,
   FaqRoute: FaqRoute,
   GiftCardsRoute: GiftCardsRoute,
   JournalRoute: JournalRouteWithChildren,
+  LoginRoute: LoginRoute,
   LookbookRoute: LookbookRoute,
   LoyaltyRoute: LoyaltyRoute,
+  OccasionsRoute: OccasionsRoute,
   ReferRoute: ReferRoute,
   RegistryRoute: RegistryRoute,
+  RepairRoute: RepairRoute,
   ReturnsRoute: ReturnsRoute,
+  SavingsRoute: SavingsRoute,
   ShopRoute: ShopRoute,
   SitemapRoute: SitemapRoute,
+  StoresRoute: StoresRoute,
+  StylistRoute: StylistRoute,
+  ToolsRoute: ToolsRoute,
   TrackRoute: TrackRoute,
+  TryOnRoute: TryOnRoute,
+  VerifyRoute: VerifyRoute,
   VisitRoute: VisitRoute,
   WishlistRoute: WishlistRoute,
   CollectionsSlugRoute: CollectionsSlugRoute,

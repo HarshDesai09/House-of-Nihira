@@ -9,3 +9,6 @@ dist/
 Thumbs.db
 .cache/
 .vite/
+
+# Local dev database (FileStore)
+.data/

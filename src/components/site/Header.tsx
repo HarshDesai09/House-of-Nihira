@@ -1,9 +1,12 @@
 import { useEffect, useRef, useState } from "react";
 import { Link, useRouterState } from "@tanstack/react-router";
-import { Search, Heart, ShoppingBag, Menu, X, Moon, Sun, ChevronDown } from "lucide-react";
+import { Search, Heart, ShoppingBag, Menu, X, Moon, Sun, ChevronDown, User, GitCompare } from "lucide-react";
 import { BRAND as BRAND_INFO } from "@/data/brand";
 import { useCart, useCartDrawer, useWishlist } from "@/store/cart";
 import { useDark, useCurrency, CURRENCIES, type Currency } from "@/store/ui";
+import { useAuth } from "@/store/auth";
+import { useLang } from "@/store/lang";
+import { useCompare } from "@/store/compare";
 import { PRODUCTS, formatPrice, type Category } from "@/data/products";
 
 const BRAND = BRAND_INFO.name;
@@ -115,6 +118,9 @@ export function Header() {
   const { setOpen: setCartOpen } = useCartDrawer();
   const { dark, toggle: toggleDark } = useDark();
   const { currency, setCurrency } = useCurrency();
+  const { isLoggedIn } = useAuth();
+  const { lang, setLang } = useLang();
+  const { count: compareCount } = useCompare();
 
   const onHome = location.pathname === "/";
 
@@ -133,7 +139,7 @@ export function Header() {
     <>
       {searchOpen && <SearchOverlay onClose={() => setSearchOpen(false)} />}
 
-      <header className={`fixed inset-x-0 z-50 transition-all duration-700 ${
+      <header className={`fixed inset-x-0 top-9 z-50 transition-all duration-700 ${
         solid ? "bg-background/95 backdrop-blur-xl border-b border-border text-foreground" : "bg-transparent text-ivory"
       }`}>
         <div className="mx-auto max-w-7xl px-6 lg:px-10">
@@ -157,8 +163,11 @@ export function Header() {
                   </div>
                 )}
               </div>
-              <Link to="/build" className={`text-[11px] uppercase tracking-[0.24em] transition-colors duration-300 ${solid ? "hover:text-gold" : "text-ivory/85 hover:text-gold"}`}>
-                Ring Builder
+              <Link to="/occasions" className={`text-[11px] uppercase tracking-[0.24em] transition-colors duration-300 ${solid ? "hover:text-gold" : "text-ivory/85 hover:text-gold"}`}>
+                Occasions
+              </Link>
+              <Link to="/try-on" className={`text-[11px] uppercase tracking-[0.24em] transition-colors duration-300 ${solid ? "hover:text-gold" : "text-ivory/85 hover:text-gold"}`}>
+                Try-On
               </Link>
               <Link to="/atelier" className={`text-[11px] uppercase tracking-[0.24em] transition-colors duration-300 ${solid ? "hover:text-gold" : "text-ivory/85 hover:text-gold"}`}>
                 Custom Design
@@ -187,9 +196,18 @@ export function Header() {
                 <Link to="/visit" className={`text-[11px] uppercase tracking-[0.24em] transition-colors ${solid ? "hover:text-gold" : "text-ivory/85 hover:text-gold"}`}>Visit</Link>
               </nav>
 
+              {/* Language toggle */}
+              <button
+                onClick={() => setLang(lang === "en" ? "hi" : "en")}
+                aria-label="Toggle language"
+                className="text-[10px] uppercase tracking-[0.14em] hover:text-gold transition-colors font-medium"
+              >
+                {lang === "en" ? "हिं" : "EN"}
+              </button>
+
               {/* Currency */}
               <select value={currency} onChange={(e) => setCurrency(e.target.value as Currency)}
-                className="bg-transparent text-[10px] uppercase tracking-[0.18em] border-none outline-none cursor-pointer hover:text-gold transition-colors">
+                className="bg-transparent text-[10px] uppercase tracking-[0.18em] border-none outline-none cursor-pointer hover:text-gold transition-colors hidden sm:block">
                 {CURRENCIES.map((c) => <option key={c} value={c}>{c}</option>)}
               </select>
 
@@ -202,6 +220,17 @@ export function Header() {
               <button aria-label="Search" onClick={() => setSearchOpen(true)} className="hover:text-gold transition-colors">
                 <Search className="h-[18px] w-[18px]" />
               </button>
+
+              {/* Compare */}
+              <Link to="/compare" aria-label="Compare" className="relative hidden sm:block hover:text-gold transition-colors">
+                <GitCompare className="h-[18px] w-[18px]" />
+                {compareCount > 0 && <span className="absolute -top-1.5 -right-2 text-[9px] font-medium tabular-nums text-gold">{compareCount}</span>}
+              </Link>
+
+              {/* Account — auth aware */}
+              <Link to={isLoggedIn ? "/account" : "/login"} aria-label="My account" className="hidden sm:block hover:text-gold transition-colors">
+                <User className="h-[18px] w-[18px]" />
+              </Link>
 
               {/* Wishlist */}
               <Link to="/wishlist" aria-label="Wishlist" className="relative hidden sm:block hover:text-gold transition-colors">
@@ -240,12 +269,25 @@ export function Header() {
               ))}
               <div className="my-5 border-t border-border" />
               {[
+                { label: isLoggedIn ? "My Account" : "Login / Sign Up", to: isLoggedIn ? "/account" : "/login" },
+                { label: "Find Your Style", to: "/stylist" },
+                { label: "Virtual Try-On", to: "/try-on" },
+                { label: "Compare Pieces", to: "/compare" },
+                { label: "Birthstone Finder", to: "/birthstone" },
+                { label: "Bridal Planner", to: "/bridal-planner" },
+                { label: "Price Calculators", to: "/tools" },
+                { label: "Shop by Occasion", to: "/occasions" },
                 { label: "Ring Builder", to: "/build" },
                 { label: "Custom Design", to: "/atelier" },
-                { label: "Bridal", to: "/shop" },
+                { label: "Gold Savings Plan", to: "/savings" },
+                { label: "Book Consultation", to: "/consultation" },
+                { label: "Repair & Restoration", to: "/repair" },
+                { label: "#MyNihira Community", to: "/community" },
+                { label: "Verify Certificate", to: "/verify" },
+                { label: "Buyback & Exchange", to: "/buyback" },
+                { label: "Our Stores", to: "/stores" },
                 { label: "Journal", to: "/journal" },
                 { label: "About Us", to: "/about" },
-                { label: "Visit Store", to: "/visit" },
                 { label: "FAQ", to: "/faq" },
                 { label: "Wishlist", to: "/wishlist" },
                 { label: "Bag", to: "/cart" },

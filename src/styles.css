@@ -199,6 +199,9 @@
 
   .text-balance { text-wrap: balance; }
 
+  .no-scrollbar::-webkit-scrollbar { display: none; }
+  .no-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
+
   .animate-ken-burns { animation: ken-burns 20s ease-out forwards; }
   .animate-fade-up {
     opacity: 0;

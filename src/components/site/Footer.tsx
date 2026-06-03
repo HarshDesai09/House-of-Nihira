@@ -69,12 +69,15 @@ export function Footer() {
             <ul className="space-y-2.5">
               {[
                 { label: "Our Story", to: "/about" },
-                { label: "Custom Design", to: "/atelier" },
-                { label: "Ring Builder", to: "/build" },
-                { label: "Lookbook", to: "/lookbook" },
+                { label: "Find Your Style", to: "/stylist" },
+                { label: "Virtual Try-On", to: "/try-on" },
+                { label: "Birthstone Finder", to: "/birthstone" },
+                { label: "Bridal Planner", to: "/bridal-planner" },
+                { label: "Price Calculators", to: "/tools" },
+                { label: "Shop by Occasion", to: "/occasions" },
+                { label: "#MyNihira", to: "/community" },
+                { label: "Gold Savings Plan", to: "/savings" },
                 { label: "Journal", to: "/journal" },
-                { label: "Press", to: "/" },
-                { label: "Careers", to: "/" },
               ].map((item) => (
                 <li key={item.label}>
                   <Link to={item.to as never} className="text-sm text-primary-foreground/60 hover:text-[#B8960C] transition-colors">
@@ -90,15 +93,16 @@ export function Footer() {
             <h4 className="eyebrow text-ivory/50 mb-5">Help</h4>
             <ul className="space-y-2.5 mb-8">
               {[
+                { label: "My Account", to: "/account" },
+                { label: "Our Stores", to: "/stores" },
+                { label: "Repair & Restoration", to: "/repair" },
+                { label: "Verify Certificate", to: "/verify" },
+                { label: "Buyback & Exchange", to: "/buyback" },
                 { label: "FAQ", to: "/faq" },
                 { label: "Care Guide", to: "/care" },
-                { label: "Returns & Exchanges", to: "/returns" },
+                { label: "Returns", to: "/returns" },
                 { label: "Track Order", to: "/track" },
-                { label: "Gift Cards", to: "/gift-cards" },
-                { label: "Loyalty Programme", to: "/loyalty" },
-                { label: "Gift Registry", to: "/registry" },
-                { label: "Refer a Friend", to: "/refer" },
-                { label: "Sitemap", to: "/sitemap" },
+                { label: "Compare", to: "/compare" },
               ].map((item) => (
                 <li key={item.label}>
                   <Link to={item.to as never} className="text-sm text-primary-foreground/60 hover:text-[#B8960C] transition-colors">

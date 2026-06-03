@@ -195,3 +195,6 @@ export const useGift = () => {
 
 export const lineProduct = (l: CartLine): Product | undefined =>
   PRODUCTS.find((p) => p.id === l.id);
+
+/** Luxury gift-wrapping fee (INR) — shared by cart & checkout. */
+export const GIFT_WRAP_PRICE = 1500;

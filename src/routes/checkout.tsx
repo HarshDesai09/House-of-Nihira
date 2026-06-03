@@ -1,65 +1,76 @@
 /**
- * /checkout — premium checkout flow with shipping, billing, payment.
- * Mock submission: validates with Zod, then routes to /confirmation.
+ * /checkout — real backend-wired checkout.
+ * Validates address, creates the order server-side (subtotal + coupon + 3% GST),
+ * creates a Razorpay order, runs payment (Razorpay widget in prod / simulated in
+ * dev), confirms it on the server, then routes to /confirmation with the real id.
  */
 import { useState } from "react";
 import { createFileRoute, Link, useNavigate } from "@tanstack/react-router";
 import { z } from "zod";
-import { Lock, ShieldCheck, Truck, Gift } from "lucide-react";
+import { Lock, ShieldCheck, Truck, Gift, CreditCard, Smartphone, Banknote, Check } from "lucide-react";
 import { Header } from "@/components/site/Header";
 import { Footer } from "@/components/site/Footer";
-import { useCart, lineProduct } from "@/store/cart";
-import { formatPrice } from "@/data/products";
+import { useCart, lineProduct, useGift, GIFT_WRAP_PRICE } from "@/store/cart";
+import { useCurrency } from "@/store/ui";
+import { useAuth } from "@/store/auth";
+import { createOrderFn, validateCouponFn, confirmPaymentFn } from "@/rpc";
 
 export const Route = createFileRoute("/checkout")({
   component: CheckoutPage,
   head: () => ({
     meta: [
-      { title: "Secure Checkout — Time Machine Kiosk" },
-      { name: "description", content: "Complete your order securely." },
+      { title: "Secure Checkout — House of Nihira" },
+      { name: "description", content: "Complete your order securely with Razorpay, UPI, or Cash on Delivery." },
     ],
   }),
 });
 
 const schema = z.object({
-  email: z.string().trim().email("Enter a valid email").max(255),
   firstName: z.string().trim().min(1, "Required").max(60),
   lastName: z.string().trim().min(1, "Required").max(60),
+  email: z.string().trim().email("Enter a valid email").max(255),
+  phone: z.string().trim().regex(/^\d{10}$/, "10-digit mobile"),
   address: z.string().trim().min(3, "Required").max(180),
   city: z.string().trim().min(1, "Required").max(80),
   state: z.string().trim().min(1, "Required").max(80),
-  zip: z.string().trim().min(3, "Required").max(12),
-  phone: z.string().trim().min(7, "Required").max(20),
-  cardName: z.string().trim().min(2, "Required").max(80),
-  cardNumber: z
-    .string()
-    .trim()
-    .regex(/^[\d\s]{12,23}$/, "Enter a valid card number"),
-  expiry: z
-    .string()
-    .trim()
-    .regex(/^(0[1-9]|1[0-2])\/(\d{2})$/, "MM/YY"),
-  cvc: z
-    .string()
-    .trim()
-    .regex(/^\d{3,4}$/, "3–4 digits"),
-  promo: z.string().optional(),
+  pincode: z.string().trim().regex(/^\d{6}$/, "6-digit PIN"),
 });
-
 type Form = z.infer<typeof schema>;
 type Errors = Partial<Record<keyof Form, string>>;
+type PayMethod = "razorpay" | "upi" | "cod";
+
+const GST_RATE = 0.03;
+
+function loadRazorpay(): Promise<boolean> {
+  return new Promise((resolve) => {
+    if ((window as any).Razorpay) return resolve(true);
+    const s = document.createElement("script");
+    s.src = "https://checkout.razorpay.com/v1/checkout.js";
+    s.onload = () => resolve(true);
+    s.onerror = () => resolve(false);
+    document.body.appendChild(s);
+  });
+}
 
 function CheckoutPage() {
   const { items, subtotal, clear } = useCart();
+  const { giftWrap, giftNote } = useGift();
+  const { convert } = useCurrency();
+  const { token } = useAuth();
   const navigate = useNavigate();
+
   const [submitting, setSubmitting] = useState(false);
   const [errors, setErrors] = useState<Errors>({});
-  const [promoApplied, setPromoApplied] = useState(false);
+  const [payMethod, setPayMethod] = useState<PayMethod>("razorpay");
+  const [coupon, setCoupon] = useState<{ code: string; discount: number; label: string } | null>(null);
+  const [couponMsg, setCouponMsg] = useState("");
+  const [orderError, setOrderError] = useState("");
 
-  const shipping = 0;
-  const discount = promoApplied ? Math.round(subtotal * 0.1) : 0;
-  const tax = Math.round((subtotal - discount) * 0.06);
-  const total = subtotal - discount + shipping + tax;
+  const wrapFee = giftWrap ? GIFT_WRAP_PRICE : 0;
+  const goods = subtotal + wrapFee;
+  const discount = coupon?.discount ?? 0;
+  const tax = Math.round((goods - discount) * GST_RATE);
+  const total = goods - discount + tax;
 
   if (items.length === 0) {
     return (
@@ -68,10 +79,7 @@ function CheckoutPage() {
         <section className="pt-44 pb-28 mx-auto max-w-3xl px-6 text-center">
           <h1 className="font-display text-5xl">Your bag is empty</h1>
           <p className="mt-4 text-muted-foreground">Add a piece before checking out.</p>
-          <Link
-            to="/shop"
-            className="mt-8 inline-block bg-foreground text-background px-7 py-3.5 text-[11px] uppercase tracking-[0.28em] hover:bg-primary transition-colors"
-          >
+          <Link to="/shop" className="mt-8 inline-block bg-primary text-primary-foreground px-7 py-3.5 text-[11px] uppercase tracking-[0.28em] hover:opacity-90 transition-colors">
             Discover the Collection
           </Link>
         </section>
@@ -80,40 +88,134 @@ function CheckoutPage() {
     );
   }
 
-  const onSubmit = async (e: React.FormEvent<HTMLFormElement>) => {
-    e.preventDefault();
-    setSubmitting(true);
-    const formData = new FormData(e.currentTarget);
-    const data = Object.fromEntries(formData) as Record<string, string>;
-    const parsed = schema.safeParse(data);
-    if (!parsed.success) {
-      const errs: Errors = {};
-      parsed.error.issues.forEach((i) => {
-        const k = i.path[0] as keyof Form;
-        if (!errs[k]) errs[k] = i.message;
-      });
-      setErrors(errs);
-      setSubmitting(false);
-      return;
+  const applyPromo = async () => {
+    const input = document.querySelector<HTMLInputElement>('input[name="promo"]');
+    const code = input?.value.trim().toUpperCase();
+    if (!code) return;
+    setCouponMsg("");
+    const res = await validateCouponFn({ data: { code, subtotal: goods } });
+    if (res.ok) {
+      setCoupon({ code, discount: res.discount, label: res.label ?? "Applied" });
+      setCouponMsg("");
+    } else {
+      setCoupon(null);
+      setCouponMsg(res.error ?? "Invalid code");
     }
-    setErrors({});
-    const orderId = "TMK-" + Math.random().toString(36).slice(2, 8).toUpperCase();
-    await new Promise((r) => setTimeout(r, 700));
+  };
+
+  const buildItems = () => {
+    const list = items
+      .map((l) => {
+        const p = lineProduct(l);
+        if (!p) return null;
+        return { productId: l.id, name: p.name, sku: p.sku, qty: l.qty, size: l.size, price: p.price };
+      })
+      .filter(Boolean) as { productId: string; name: string; sku: string; qty: number; size?: string; price: number }[];
+    if (giftWrap) list.push({ productId: "gift-wrap", name: "Luxury Gift Wrapping", sku: "HON-GIFT", qty: 1, price: GIFT_WRAP_PRICE });
+    return list;
+  };
+
+  const finishOrder = (orderId: string) => {
     clear();
     navigate({ to: "/confirmation", search: { o: orderId } });
   };
 
-  const applyPromo = () => {
-    const input = document.querySelector<HTMLInputElement>('input[name="promo"]');
-    if (input?.value.trim().toUpperCase() === "LUMIERE10") setPromoApplied(true);
+  const onSubmit = async (e: React.FormEvent<HTMLFormElement>) => {
+    e.preventDefault();
+    setOrderError("");
+    const fd = new FormData(e.currentTarget);
+    const data = Object.fromEntries(fd) as Record<string, string>;
+    const parsed = schema.safeParse(data);
+    if (!parsed.success) {
+      const errs: Errors = {};
+      parsed.error.issues.forEach((i) => { const k = i.path[0] as keyof Form; if (!errs[k]) errs[k] = i.message; });
+      setErrors(errs);
+      return;
+    }
+    setErrors({});
+    setSubmitting(true);
+
+    try {
+      const address = {
+        name: `${parsed.data.firstName} ${parsed.data.lastName}`,
+        email: parsed.data.email,
+        phone: parsed.data.phone,
+        line1: parsed.data.address,
+        city: parsed.data.city,
+        state: parsed.data.state,
+        pincode: parsed.data.pincode,
+        ...(giftNote ? { giftNote } : {}),
+      };
+
+      const res = await createOrderFn({
+        data: {
+          items: buildItems(),
+          couponCode: coupon?.code,
+          address,
+          paymentMethod: payMethod,
+          token: token ?? undefined,
+        },
+      });
+
+      if (!res.ok || !res.order) {
+        setOrderError(res.error ?? "Could not place order. Please try again.");
+        setSubmitting(false);
+        return;
+      }
+      const { order, razorpay } = res;
+
+      // Cash on Delivery — no online payment
+      if (payMethod === "cod") {
+        finishOrder(order.id);
+        return;
+      }
+
+      // Razorpay / UPI
+      if (razorpay?.keyId) {
+        // Production: open the Razorpay checkout widget
+        const ready = await loadRazorpay();
+        if (!ready) { setOrderError("Could not load payment gateway."); setSubmitting(false); return; }
+        const rzp = new (window as any).Razorpay({
+          key: razorpay.keyId,
+          amount: razorpay.amount,
+          currency: "INR",
+          order_id: razorpay.id,
+          name: "House of Nihira",
+          description: `Order ${order.id}`,
+          prefill: { name: address.name, email: address.email, contact: address.phone },
+          theme: { color: "#1B4332" },
+          handler: async (resp: any) => {
+            await confirmPaymentFn({ data: { orderId: order.id, reference: resp.razorpay_payment_id } });
+            finishOrder(order.id);
+          },
+          modal: { ondismiss: () => setSubmitting(false) },
+        });
+        rzp.open();
+        return;
+      }
+
+      // Development (no Razorpay keys): simulate a successful payment
+      await new Promise((r) => setTimeout(r, 800));
+      await confirmPaymentFn({ data: { orderId: order.id, reference: "pay_DEMO" + Date.now().toString(36) } });
+      finishOrder(order.id);
+    } catch {
+      setOrderError("Something went wrong. Please try again.");
+      setSubmitting(false);
+    }
   };
+
+  const PAY_OPTIONS: { id: PayMethod; label: string; sub: string; icon: React.ElementType }[] = [
+    { id: "razorpay", label: "Card / Netbanking", sub: "Visa, Mastercard, Rupay, all banks", icon: CreditCard },
+    { id: "upi", label: "UPI", sub: "GPay, PhonePe, Paytm & more", icon: Smartphone },
+    { id: "cod", label: "Cash on Delivery", sub: "Pay when your piece arrives", icon: Banknote },
+  ];
 
   return (
     <main className="min-h-screen bg-background text-foreground">
       <Header />
       <section className="pt-32 lg:pt-40 pb-20 lg:pb-28">
         <div className="mx-auto max-w-7xl px-6 lg:px-10">
-          <p className="eyebrow inline-flex items-center gap-2">
+          <p className="eyebrow-gold inline-flex items-center gap-2">
             <Lock className="h-3 w-3" /> Secure Checkout
           </p>
           <h1 className="mt-4 font-display text-4xl lg:text-5xl">Checkout</h1>
@@ -121,50 +223,54 @@ function CheckoutPage() {
           <form onSubmit={onSubmit} className="mt-10 grid lg:grid-cols-12 gap-12">
             <div className="lg:col-span-7 space-y-12">
               <Section title="Contact">
-                <Field name="email" label="Email" type="email" error={errors.email} />
-                <Field name="phone" label="Phone" error={errors.phone} />
-              </Section>
-
-              <Section title="Shipping address">
                 <div className="grid grid-cols-2 gap-4">
                   <Field name="firstName" label="First name" error={errors.firstName} />
                   <Field name="lastName" label="Last name" error={errors.lastName} />
                 </div>
-                <Field name="address" label="Address" error={errors.address} />
+                <Field name="email" label="Email" type="email" error={errors.email} />
+                <Field name="phone" label="Mobile number" placeholder="10-digit number" error={errors.phone} />
+              </Section>
+
+              <Section title="Shipping address">
+                <Field name="address" label="Flat / House no., Street, Area" error={errors.address} />
                 <div className="grid grid-cols-3 gap-4">
                   <Field name="city" label="City" error={errors.city} />
                   <Field name="state" label="State" error={errors.state} />
-                  <Field name="zip" label="ZIP" error={errors.zip} />
+                  <Field name="pincode" label="PIN code" placeholder="6-digit" error={errors.pincode} />
                 </div>
               </Section>
 
-              <Section title="Payment">
-                <Field name="cardName" label="Cardholder name" error={errors.cardName} />
-                <Field
-                  name="cardNumber"
-                  label="Card number"
-                  placeholder="1234 5678 9012 3456"
-                  error={errors.cardNumber}
-                />
-                <div className="grid grid-cols-2 gap-4">
-                  <Field
-                    name="expiry"
-                    label="Expiry (MM/YY)"
-                    placeholder="08/27"
-                    error={errors.expiry}
-                  />
-                  <Field name="cvc" label="CVC" placeholder="123" error={errors.cvc} />
+              <Section title="Payment method">
+                <div className="space-y-3">
+                  {PAY_OPTIONS.map((o) => (
+                    <button
+                      key={o.id}
+                      type="button"
+                      onClick={() => setPayMethod(o.id)}
+                      className={`flex w-full items-center gap-4 p-4 border text-left transition-colors ${
+                        payMethod === o.id ? "border-primary bg-secondary/50" : "border-border hover:border-muted-foreground"
+                      }`}
+                    >
+                      <o.icon className={`h-5 w-5 shrink-0 ${payMethod === o.id ? "text-primary" : "text-muted-foreground"}`} />
+                      <div className="flex-1">
+                        <p className="text-sm font-medium">{o.label}</p>
+                        <p className="text-[11px] text-muted-foreground">{o.sub}</p>
+                      </div>
+                      <span className={`h-4 w-4 rounded-full border flex items-center justify-center ${payMethod === o.id ? "border-primary" : "border-muted-foreground"}`}>
+                        {payMethod === o.id && <span className="h-2 w-2 rounded-full bg-primary" />}
+                      </span>
+                    </button>
+                  ))}
                 </div>
-                <p className="text-[11px] text-muted-foreground inline-flex items-center gap-2">
-                  <ShieldCheck className="h-3.5 w-3.5 text-primary" /> 256-bit SSL encryption · Demo
-                  checkout — no real charge.
+                <p className="text-[11px] text-muted-foreground inline-flex items-center gap-2 mt-2">
+                  <ShieldCheck className="h-3.5 w-3.5 text-primary" /> Payments secured by Razorpay · 256-bit encryption
                 </p>
               </Section>
             </div>
 
             {/* Order summary */}
-            <aside className="lg:col-span-5 lg:sticky lg:top-32 self-start bg-secondary/40 p-8">
-              <p className="eyebrow">Order Summary</p>
+            <aside className="lg:col-span-5 lg:sticky lg:top-32 self-start bg-secondary/50 p-8">
+              <p className="eyebrow-gold">Order Summary</p>
               <ul className="mt-6 divide-y divide-border">
                 {items.map((l) => {
                   const p = lineProduct(l);
@@ -172,66 +278,66 @@ function CheckoutPage() {
                   return (
                     <li key={p.id + (l.size ?? "")} className="py-4 flex gap-4">
                       <div className="relative w-16 h-20 bg-background overflow-hidden shrink-0">
-                        <img
-                          src={p.gallery[0]}
-                          alt={p.name}
-                          className="absolute inset-0 h-full w-full object-cover"
-                        />
-                        <span className="absolute -top-1.5 -right-1.5 h-5 w-5 rounded-full bg-foreground text-background text-[10px] flex items-center justify-center tabular-nums">
-                          {l.qty}
-                        </span>
+                        <img src={p.gallery[0]} alt={p.name} className="absolute inset-0 h-full w-full object-cover" />
+                        <span className="absolute -top-1.5 -right-1.5 h-5 w-5 rounded-full bg-primary text-primary-foreground text-[10px] flex items-center justify-center tabular-nums">{l.qty}</span>
                       </div>
                       <div className="flex-1 min-w-0">
                         <p className="font-display text-base leading-tight truncate">{p.name}</p>
-                        <p className="text-[11px] text-muted-foreground truncate">
-                          {p.collection}
-                          {l.size ? ` · Size ${l.size}` : ""}
-                        </p>
+                        <p className="text-[11px] text-muted-foreground truncate">{p.collection}{l.size ? ` · Size ${l.size}` : ""}</p>
                       </div>
-                      <span className="text-sm tabular-nums">{formatPrice(p.price * l.qty)}</span>
+                      <span className="text-sm tabular-nums">{convert(p.price * l.qty)}</span>
                     </li>
                   );
                 })}
+                {giftWrap && (
+                  <li className="py-4 flex items-center gap-4">
+                    <div className="w-16 h-20 bg-background flex items-center justify-center shrink-0"><Gift className="h-5 w-5 text-primary" /></div>
+                    <div className="flex-1"><p className="font-display text-base">Luxury Gift Wrapping</p><p className="text-[11px] text-muted-foreground">Ivory box & satin ribbon</p></div>
+                    <span className="text-sm tabular-nums">{convert(GIFT_WRAP_PRICE)}</span>
+                  </li>
+                )}
               </ul>
 
+              {/* Promo */}
               <div className="mt-6 pt-6 border-t border-border">
                 <div className="flex gap-2">
-                  <input
-                    name="promo"
-                    placeholder="Promo code"
-                    className="flex-1 bg-background border border-border px-4 py-3 text-sm outline-none focus:border-foreground"
-                  />
-                  <button
-                    type="button"
-                    onClick={applyPromo}
-                    className="px-5 text-[11px] uppercase tracking-[0.22em] border border-border hover:border-foreground transition-colors"
-                  >
-                    Apply
-                  </button>
+                  <input name="promo" placeholder="Promo code (e.g. NIHIRA10)" className="flex-1 bg-background border border-border px-4 py-3 text-sm outline-none focus:border-primary" />
+                  <button type="button" onClick={applyPromo} className="px-5 text-[11px] uppercase tracking-[0.22em] border border-border hover:border-primary transition-colors">Apply</button>
                 </div>
-                {promoApplied && (
-                  <p className="mt-2 text-xs text-primary">LUMIERE10 applied — 10% off</p>
-                )}
+                {coupon && <p className="mt-2 text-xs text-primary inline-flex items-center gap-1"><Check className="h-3.5 w-3.5" /> {coupon.code} — {coupon.label}</p>}
+                {couponMsg && <p className="mt-2 text-xs text-destructive">{couponMsg}</p>}
               </div>
 
               <dl className="mt-6 space-y-2 text-sm">
-                <Row label="Subtotal" value={formatPrice(subtotal)} />
-                {promoApplied && <Row label="Discount" value={`−${formatPrice(discount)}`} />}
+                <Row label="Subtotal" value={convert(goods)} />
+                {discount > 0 && <Row label="Discount" value={`− ${convert(discount)}`} />}
                 <Row label="Shipping" value="Complimentary" />
-                <Row label="Estimated tax" value={formatPrice(tax)} />
+                <Row label="GST (3%)" value={convert(tax)} />
               </dl>
               <div className="mt-4 pt-4 border-t border-border flex justify-between text-base">
                 <span>Total</span>
-                <span className="tabular-nums">{formatPrice(total)}</span>
+                <span className="tabular-nums text-primary font-medium">{convert(total)}</span>
               </div>
+
+              {orderError && <p className="mt-4 text-xs text-destructive">{orderError}</p>}
 
               <button
                 type="submit"
                 disabled={submitting}
-                className="mt-6 w-full bg-foreground text-background py-4 text-[11px] uppercase tracking-[0.28em] hover:bg-primary transition-colors duration-500 disabled:opacity-60"
+                className="mt-6 w-full bg-primary text-primary-foreground py-4 text-[11px] uppercase tracking-[0.28em] hover:opacity-90 transition-opacity duration-300 disabled:opacity-60"
               >
-                {submitting ? "Processing…" : `Place Order — ${formatPrice(total)}`}
+                {submitting
+                  ? "Processing…"
+                  : payMethod === "cod"
+                    ? `Place Order — ${convert(total)}`
+                    : `Pay ${convert(total)}`}
               </button>
+
+              {!token && (
+                <p className="mt-3 text-[11px] text-center text-muted-foreground">
+                  <Link to="/login" className="underline underline-offset-2 hover:text-foreground">Login</Link> to save this order to your account
+                </p>
+              )}
 
               <div className="mt-6 grid grid-cols-3 gap-3 text-center">
                 {[
@@ -241,9 +347,7 @@ function CheckoutPage() {
                 ].map((b) => (
                   <div key={b.label}>
                     <b.icon className="h-4 w-4 mx-auto text-primary" />
-                    <p className="mt-2 text-[10px] uppercase tracking-[0.2em] text-muted-foreground">
-                      {b.label}
-                    </p>
+                    <p className="mt-2 text-[10px] uppercase tracking-[0.2em] text-muted-foreground">{b.label}</p>
                   </div>
                 ))}
               </div>
@@ -265,32 +369,16 @@ function Section({ title, children }: { title: string; children: React.ReactNode
   );
 }
 
-function Field({
-  name,
-  label,
-  type = "text",
-  placeholder,
-  error,
-}: {
-  name: string;
-  label: string;
-  type?: string;
-  placeholder?: string;
-  error?: string;
-}) {
+function Field({ name, label, type = "text", placeholder, error }: { name: string; label: string; type?: string; placeholder?: string; error?: string }) {
   return (
     <label className="block">
-      <span className="block text-[11px] uppercase tracking-[0.22em] text-muted-foreground">
-        {label}
-      </span>
+      <span className="block text-[11px] uppercase tracking-[0.22em] text-muted-foreground">{label}</span>
       <input
         name={name}
         type={type}
         placeholder={placeholder}
         autoComplete="on"
-        className={`mt-2 w-full bg-background border px-4 py-3 text-sm outline-none transition-colors ${
-          error ? "border-destructive" : "border-border focus:border-foreground"
-        }`}
+        className={`mt-2 w-full bg-background border px-4 py-3 text-sm outline-none transition-colors ${error ? "border-destructive" : "border-border focus:border-primary"}`}
       />
       {error && <span className="mt-1 block text-xs text-destructive">{error}</span>}
     </label>

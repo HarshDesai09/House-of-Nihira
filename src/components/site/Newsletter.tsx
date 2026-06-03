@@ -1,5 +1,6 @@
 import { useState } from "react";
 import { ArrowRight } from "lucide-react";
+import { captureLeadFn } from "@/rpc";
 
 export function Newsletter() {
   const [email, setEmail] = useState("");
@@ -34,7 +35,12 @@ export function Newsletter() {
           </div>
         ) : (
           <form
-            onSubmit={(e) => { e.preventDefault(); if (email.trim()) setDone(true); }}
+            onSubmit={(e) => {
+              e.preventDefault();
+              if (!email.trim()) return;
+              setDone(true);
+              captureLeadFn({ data: { email: email.trim(), source: "newsletter" } }).catch(() => {});
+            }}
             className="mt-10 flex items-center gap-0 border-b border-primary-foreground/25 focus-within:border-[#B8960C] transition-colors max-w-sm mx-auto"
           >
             <input

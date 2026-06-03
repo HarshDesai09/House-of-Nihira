@@ -1,4 +1,5 @@
 import { createContext, useCallback, useContext, useEffect, useState } from "react";
+import { goldRatesFn } from "@/rpc";
 
 // ── Currency ──────────────────────────────────────────────────────────────────
 export type Currency = "INR" | "USD" | "GBP" | "AED";
@@ -24,10 +25,50 @@ interface DarkCtx {
 
 const DarkContext = createContext<DarkCtx | null>(null);
 
+// ── Live Gold Rates (per gram, INR) ───────────────────────────────────────────
+export interface GoldRates {
+  k24: number;
+  k22: number;
+  k18: number;
+  silver: number;
+  updatedAt: string;
+  trend: "up" | "down";
+  changePct: number;
+  source?: "live" | "simulated";
+}
+
+// Reference rates for the first paint (SSR). The real values are fetched from
+// the backend `goldRatesFn` (goldapi.io, server-side, cached) right after mount.
+const BASE_RATES = { k24: 7485, k22: 6862, k18: 5614, silver: 92 };
+
+function computeRates(): GoldRates {
+  const now = new Date();
+  const seed = now.getHours() * 60 + Math.floor(now.getMinutes() / 5) * 5;
+  const wobble = Math.sin(seed / 30) * 0.012; // ±1.2%
+  const factor = 1 + wobble;
+  return {
+    k24: Math.round(BASE_RATES.k24 * factor),
+    k22: Math.round(BASE_RATES.k22 * factor),
+    k18: Math.round(BASE_RATES.k18 * factor),
+    silver: Math.round(BASE_RATES.silver * factor),
+    updatedAt: now.toLocaleTimeString("en-IN", { hour: "2-digit", minute: "2-digit" }),
+    trend: wobble >= 0 ? "up" : "down",
+    changePct: Math.abs(wobble * 100),
+    source: "simulated",
+  };
+}
+
+interface GoldCtx {
+  rates: GoldRates;
+}
+
+const GoldContext = createContext<GoldCtx | null>(null);
+
 // ── Provider ──────────────────────────────────────────────────────────────────
 export function UIProvider({ children }: { children: React.ReactNode }) {
   const [currency, setCurrencyState] = useState<Currency>("INR");
   const [dark, setDark] = useState(false);
+  const [rates, setRates] = useState<GoldRates>(() => computeRates());
 
   useEffect(() => {
     const saved = localStorage.getItem(CURRENCY_KEY) as Currency | null;
@@ -38,6 +79,17 @@ export function UIProvider({ children }: { children: React.ReactNode }) {
     const isDark = savedDark ? savedDark === "1" : prefersDark;
     setDark(isDark);
     document.documentElement.classList.toggle("dark", isDark);
+
+    // Pull real rates from the backend (goldapi.io, server-side cached).
+    // Falls back to the local simulation if the call fails.
+    const refresh = () => {
+      goldRatesFn()
+        .then((r) => setRates(r as GoldRates))
+        .catch(() => setRates(computeRates()));
+    };
+    refresh();
+    const interval = setInterval(refresh, 5 * 60 * 1000); // re-check every 5 min
+    return () => clearInterval(interval);
   }, []);
 
   const setCurrency = useCallback((c: Currency) => {
@@ -64,7 +116,9 @@ export function UIProvider({ children }: { children: React.ReactNode }) {
   return (
     <CurrencyContext.Provider value={{ currency, setCurrency, convert }}>
       <DarkContext.Provider value={{ dark, toggle }}>
-        {children}
+        <GoldContext.Provider value={{ rates }}>
+          {children}
+        </GoldContext.Provider>
       </DarkContext.Provider>
     </CurrencyContext.Provider>
   );
@@ -80,6 +134,12 @@ export const useDark = () => {
   const ctx = useContext(DarkContext);
   if (!ctx) throw new Error("useDark outside UIProvider");
   return ctx;
+};
+
+export const useGoldRates = () => {
+  const ctx = useContext(GoldContext);
+  if (!ctx) throw new Error("useGoldRates outside UIProvider");
+  return ctx.rates;
 };
 
 export const CURRENCIES: Currency[] = ["INR", "USD", "GBP", "AED"];

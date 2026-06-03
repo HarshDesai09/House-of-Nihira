@@ -4,4 +4,29 @@
   "compatibility_date": "2025-09-24",
   "compatibility_flags": ["nodejs_compat"],
   "main": "@tanstack/react-start/server-entry",
+
+  // ── House of Nihira backend bindings ──────────────────────────────────────
+  // D1 (serverless SQLite). Create with:
+  //   npx wrangler d1 create nihira-db
+  // then paste the returned database_id below and run:
+  //   npx wrangler d1 migrations apply nihira-db --local   (dev)
+  //   npx wrangler d1 migrations apply nihira-db --remote   (prod)
+  "d1_databases": [
+    {
+      "binding": "DB",
+      "database_name": "nihira-db",
+      "database_id": "REPLACE_WITH_YOUR_D1_DATABASE_ID",
+      "migrations_dir": "migrations"
+    }
+  ],
+
+  // Secrets (set with `npx wrangler secret put <NAME>`):
+  //   SESSION_SECRET        — HMAC key for session tokens
+  //   MSG91_AUTH_KEY        — SMS gateway for OTP delivery
+  //   RAZORPAY_KEY_ID       — Razorpay public key
+  //   RAZORPAY_KEY_SECRET   — Razorpay secret key
+  //   GOLDAPI_KEY           — goldapi.io key for live gold/silver rates
+  "vars": {
+    "NODE_ENV": "production"
+  }
 }

@@ -9,6 +9,7 @@ import { BestSellers } from "@/components/site/BestSellers";
 import { WhyNihira } from "@/components/site/WhyNihira";
 import { Testimonials } from "@/components/site/Testimonials";
 import { InstagramGallery } from "@/components/site/InstagramGallery";
+import { DiscoverTools } from "@/components/site/DiscoverTools";
 import { PressSection } from "@/components/site/PressSection";
 import { RecentlyViewed } from "@/components/site/RecentlyViewed";
 import { Newsletter } from "@/components/site/Newsletter";
@@ -41,6 +42,7 @@ function Index() {
       <Featured />
       <BridalBanner />
       <BestSellers />
+      <DiscoverTools />
       <WhyNihira />
       <Testimonials />
       <InstagramGallery />

@@ -9,7 +9,10 @@
     "build:dev": "vite build --mode development",
     "preview": "vite preview",
     "lint": "eslint .",
-    "format": "prettier --write ."
+    "format": "prettier --write .",
+    "db:create": "wrangler d1 create nihira-db",
+    "db:migrate:local": "wrangler d1 migrations apply nihira-db --local",
+    "db:migrate": "wrangler d1 migrations apply nihira-db --remote"
   },
   "dependencies": {
     "@cloudflare/vite-plugin": "^1.25.5",
