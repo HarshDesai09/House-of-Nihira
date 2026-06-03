@@ -1,5 +1,6 @@
 import { createContext, useCallback, useContext, useEffect, useState } from "react";
 import { goldRatesFn } from "@/rpc";
+import { THEMES, DEFAULT_THEME, applyTheme, type Theme } from "@/store/themes";
 
 // ── Currency ──────────────────────────────────────────────────────────────────
 export type Currency = "INR" | "USD" | "GBP" | "AED";
@@ -24,6 +25,17 @@ interface DarkCtx {
 }
 
 const DarkContext = createContext<DarkCtx | null>(null);
+
+// ── Theme ─────────────────────────────────────────────────────────────────────
+const THEME_KEY = "hon_theme_v1";
+
+interface ThemeCtx {
+  theme: string;
+  setTheme: (id: string) => void;
+  themes: Theme[];
+}
+
+const ThemeContext = createContext<ThemeCtx | null>(null);
 
 // ── Live Gold Rates (per gram, INR) ───────────────────────────────────────────
 export interface GoldRates {
@@ -68,6 +80,7 @@ const GoldContext = createContext<GoldCtx | null>(null);
 export function UIProvider({ children }: { children: React.ReactNode }) {
   const [currency, setCurrencyState] = useState<Currency>("INR");
   const [dark, setDark] = useState(false);
+  const [theme, setThemeState] = useState<string>(DEFAULT_THEME);
   const [rates, setRates] = useState<GoldRates>(() => computeRates());
 
   useEffect(() => {
@@ -79,6 +92,11 @@ export function UIProvider({ children }: { children: React.ReactNode }) {
     const isDark = savedDark ? savedDark === "1" : prefersDark;
     setDark(isDark);
     document.documentElement.classList.toggle("dark", isDark);
+
+    // Apply the saved theme (or default) on first load
+    const savedTheme = localStorage.getItem(THEME_KEY) || DEFAULT_THEME;
+    setThemeState(savedTheme);
+    applyTheme(savedTheme, isDark);
 
     // Pull real rates from the backend (goldapi.io, server-side cached).
     // Falls back to the local simulation if the call fails.
@@ -109,16 +127,25 @@ export function UIProvider({ children }: { children: React.ReactNode }) {
       const next = !d;
       document.documentElement.classList.toggle("dark", next);
       localStorage.setItem(DARK_KEY, next ? "1" : "0");
+      applyTheme(localStorage.getItem(THEME_KEY) || DEFAULT_THEME, next);
       return next;
     });
+  }, []);
+
+  const setTheme = useCallback((id: string) => {
+    setThemeState(id);
+    localStorage.setItem(THEME_KEY, id);
+    applyTheme(id, document.documentElement.classList.contains("dark"));
   }, []);
 
   return (
     <CurrencyContext.Provider value={{ currency, setCurrency, convert }}>
       <DarkContext.Provider value={{ dark, toggle }}>
-        <GoldContext.Provider value={{ rates }}>
-          {children}
-        </GoldContext.Provider>
+        <ThemeContext.Provider value={{ theme, setTheme, themes: THEMES }}>
+          <GoldContext.Provider value={{ rates }}>
+            {children}
+          </GoldContext.Provider>
+        </ThemeContext.Provider>
       </DarkContext.Provider>
     </CurrencyContext.Provider>
   );
@@ -133,6 +160,12 @@ export const useCurrency = () => {
 export const useDark = () => {
   const ctx = useContext(DarkContext);
   if (!ctx) throw new Error("useDark outside UIProvider");
+  return ctx;
+};
+
+export const useTheme = () => {
+  const ctx = useContext(ThemeContext);
+  if (!ctx) throw new Error("useTheme outside UIProvider");
   return ctx;
 };
 
