@@ -1,10 +1,13 @@
 import { Link } from "@tanstack/react-router";
 import hands from "@/assets/atelier-hands.jpg";
 import { NEW_ARRIVALS } from "@/data/products";
+import { useProductOverrides, isActive } from "@/data/overrides";
 import { useCurrency } from "@/store/ui";
 
 export function Featured() {
   const { convert } = useCurrency();
+  useProductOverrides(); // re-render once admin overrides load
+  const items = NEW_ARRIVALS.filter(isActive);
   return (
     <section id="featured" className="bg-secondary py-24 lg:py-36">
       <div className="mx-auto max-w-7xl px-6 lg:px-10">
@@ -44,7 +47,7 @@ export function Featured() {
           </Link>
         </div>
         <div className="grid grid-cols-2 lg:grid-cols-4 gap-5 lg:gap-7">
-          {NEW_ARRIVALS.map((p) => (
+          {items.map((p) => (
             <Link key={p.id} to="/shop/$productId" params={{ productId: p.id }} className="group block">
               <div className="relative overflow-hidden bg-background/20 aspect-[3/4]">
                 <img

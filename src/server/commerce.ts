@@ -339,6 +339,47 @@ export async function getProductStock(productId: string) {
   return getStore().getStock(productId);
 }
 
+// ── Product overrides (admin edits name/price/image/active) ───────────────────
+
+/** Admin: all product overrides, keyed by productId on the client. */
+export async function adminListProducts(token?: string) {
+  if (!(await requireAdmin(token))) return { ok: false as const, error: "Unauthorized" };
+  return { ok: true as const, overrides: await getStore().listProductOverrides() };
+}
+
+/**
+ * Admin: upsert an override for one product. Pass only the fields you want to
+ * change; omitted fields keep their current override (or the catalog default).
+ */
+export async function adminSetProduct(
+  token: string | undefined,
+  productId: string,
+  patch: { name?: string; price?: number; image?: string; active?: boolean },
+) {
+  if (!(await requireAdmin(token))) return { ok: false as const, error: "Unauthorized" };
+  if (!productId) return { ok: false as const, error: "Missing product" };
+  const clean: { name?: string; price?: number; image?: string; active?: boolean } = {};
+  if (patch.name !== undefined) {
+    const n = patch.name.trim();
+    if (!n) return { ok: false as const, error: "Name cannot be empty" };
+    clean.name = n.slice(0, 120);
+  }
+  if (patch.price !== undefined) {
+    const p = Math.round(patch.price);
+    if (!Number.isFinite(p) || p < 0) return { ok: false as const, error: "Price must be a positive number" };
+    clean.price = p;
+  }
+  if (patch.image !== undefined) clean.image = patch.image.trim();
+  if (patch.active !== undefined) clean.active = !!patch.active;
+  await getStore().setProductOverride(productId, clean);
+  return { ok: true as const, overrides: await getStore().listProductOverrides() };
+}
+
+/** Public: all product overrides, applied to the static catalog on the client. */
+export async function getProductOverrides() {
+  return getStore().listProductOverrides();
+}
+
 // ── Razorpay webhook ─────────────────────────────────────────────────────────
 /**
  * Verifies a Razorpay webhook signature (HMAC-SHA256 of the raw body with the

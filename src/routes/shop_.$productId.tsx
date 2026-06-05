@@ -30,6 +30,7 @@ import { RecentlyViewed } from "@/components/site/RecentlyViewed";
 import { EmiCalculator } from "@/components/site/EmiCalculator";
 import { JsonLd, productSchema } from "@/components/site/JsonLd";
 import { submitReviewFn, listReviewsFn } from "@/rpc";
+import { useProductOverrides } from "@/data/overrides";
 import { useCart, useWishlist, useCartDrawer, trackRecentlyViewed } from "@/store/cart";
 import { useCurrency } from "@/store/ui";
 import { useCompare } from "@/store/compare";
@@ -610,6 +611,8 @@ function EngravingOption({
 // ── Main product page ─────────────────────────────────────────────────────────
 function ProductPage() {
   const { product } = Route.useLoaderData() as { product: Product };
+  useProductOverrides(); // re-render once admin overrides load
+  const unavailable = product.active === false;
   const { add } = useCart();
   const { has, toggle } = useWishlist();
   const { toggle: toggleCompare, has: inCompare } = useCompare();
@@ -662,6 +665,13 @@ function ProductPage() {
       {lightboxOpen && <Lightbox images={product.gallery} startIndex={active} onClose={() => setLightboxOpen(false)} />}
 
       <div className="pt-28 lg:pt-32">
+        {unavailable && (
+          <div className="mx-auto max-w-7xl px-6 lg:px-10 mb-6">
+            <div className="border border-border bg-secondary/50 px-5 py-4 text-sm text-muted-foreground">
+              This piece is currently unavailable. Explore the rest of <Link to="/shop" className="text-primary link-underline">the collection</Link>.
+            </div>
+          </div>
+        )}
         <div className="mx-auto max-w-7xl px-6 lg:px-10">
           <Link
             to="/shop"

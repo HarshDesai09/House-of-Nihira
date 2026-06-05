@@ -81,6 +81,17 @@ CREATE TABLE IF NOT EXISTS inventory (
   stock       INTEGER NOT NULL DEFAULT 0
 );
 
+-- Admin overrides for catalog products (name/price/image/active).
+-- NULL columns fall back to the static catalog in src/data/products.ts.
+CREATE TABLE IF NOT EXISTS product_overrides (
+  product_id  TEXT PRIMARY KEY,
+  name        TEXT,
+  price       INTEGER,
+  image       TEXT,
+  active       INTEGER,
+  updated_at  TEXT NOT NULL
+);
+
 CREATE TABLE IF NOT EXISTS gift_cards (
   code        TEXT PRIMARY KEY,
   amount      INTEGER NOT NULL,

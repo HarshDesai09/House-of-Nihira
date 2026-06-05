@@ -102,6 +102,19 @@ export const productStockFn = createServerFn({ method: "POST" })
   .inputValidator((d: { productId: string }) => d)
   .handler(async ({ data }) => (await import("@/server/commerce")).getProductStock(data.productId));
 
+// ── Product overrides (admin edits name/price/image/active) ────────────────────
+
+export const adminProductsFn = createServerFn({ method: "POST" })
+  .inputValidator((d: { token?: string }) => d)
+  .handler(async ({ data }) => (await import("@/server/commerce")).adminListProducts(data.token));
+
+export const adminSetProductFn = createServerFn({ method: "POST" })
+  .inputValidator((d: { token?: string; productId: string; patch: { name?: string; price?: number; image?: string; active?: boolean } }) => d)
+  .handler(async ({ data }) => (await import("@/server/commerce")).adminSetProduct(data.token, data.productId, data.patch));
+
+export const productOverridesFn = createServerFn({ method: "GET" })
+  .handler(async () => (await import("@/server/commerce")).getProductOverrides());
+
 // ── Loyalty ──────────────────────────────────────────────────────────────────
 export const myPointsFn = createServerFn({ method: "POST" })
   .inputValidator((d: { token?: string }) => d)

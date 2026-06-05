@@ -5,7 +5,7 @@
  */
 import type {
   Store, User, OtpRecord, Order, Lead, RepairRequest, ContactMessage, Coupon, StockRecord,
-  GiftCard, ReturnRequest, Review,
+  GiftCard, ReturnRequest, Review, ProductOverride,
 } from "./types";
 import { DEFAULT_COUPONS } from "./coupons";
 
@@ -176,6 +176,27 @@ export class D1Store implements Store {
     return results.map((r: any) => ({ productId: r.product_id, stock: r.stock }));
   }
 
+  async listProductOverrides(): Promise<ProductOverride[]> {
+    const { results } = await this.db.prepare("SELECT * FROM product_overrides").all<any>();
+    return results.map(mapOverride);
+  }
+  async setProductOverride(productId: string, patch: Partial<Omit<ProductOverride, "productId" | "updatedAt">>): Promise<ProductOverride> {
+    const existing = await this.db.prepare("SELECT * FROM product_overrides WHERE product_id = ?").bind(productId).first<any>();
+    const cur = existing ? mapOverride(existing) : { productId, updatedAt: "" };
+    const merged: ProductOverride = { ...cur, ...patch, productId, updatedAt: new Date().toISOString() };
+    await this.db.prepare(
+      "INSERT OR REPLACE INTO product_overrides (product_id, name, price, image, active, updated_at) VALUES (?, ?, ?, ?, ?, ?)"
+    ).bind(
+      productId,
+      merged.name ?? null,
+      merged.price ?? null,
+      merged.image ?? null,
+      merged.active === undefined ? null : merged.active ? 1 : 0,
+      merged.updatedAt,
+    ).run();
+    return merged;
+  }
+
   async addPoints(userId: string, delta: number): Promise<number> {
     await this.db.prepare("UPDATE users SET points = MAX(0, points + ?) WHERE id = ?").bind(delta, userId).run();
     const row = await this.db.prepare("SELECT points FROM users WHERE id = ?").bind(userId).first<any>();
@@ -226,6 +247,17 @@ export class D1Store implements Store {
 
 function mapReturn(r: any): ReturnRequest {
   return { id: r.id, orderId: r.order_id, name: r.name, email: r.email ?? undefined, reason: r.reason, type: r.type, notes: r.notes ?? undefined, status: r.status, createdAt: r.created_at };
+}
+
+function mapOverride(r: any): ProductOverride {
+  return {
+    productId: r.product_id,
+    name: r.name ?? undefined,
+    price: r.price ?? undefined,
+    image: r.image ?? undefined,
+    active: r.active === null || r.active === undefined ? undefined : !!r.active,
+    updatedAt: r.updated_at,
+  };
 }
 
 function mapRepair(r: any): RepairRequest {

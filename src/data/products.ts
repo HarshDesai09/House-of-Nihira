@@ -45,6 +45,8 @@ export interface Product {
   bundlesWith?: string[];
   certification?: string;
   weightGrams?: number;
+  /** Admin override: false hides the product from the storefront. Default active. */
+  active?: boolean;
 }
 
 const indianSizes = ["4", "5", "6", "7", "8", "9", "10", "11", "12", "13", "14", "15"];

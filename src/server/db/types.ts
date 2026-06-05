@@ -121,6 +121,20 @@ export interface StockRecord {
   stock: number;
 }
 
+/**
+ * Admin-editable overrides for a catalog product. Any field left undefined
+ * falls back to the static value in src/data/products.ts. `active: false`
+ * hides the product from the storefront.
+ */
+export interface ProductOverride {
+  productId: string;
+  name?: string;
+  price?: number;
+  image?: string;
+  active?: boolean;
+  updatedAt: string;
+}
+
 export interface Store {
   // Users
   createUser(u: Omit<User, "id" | "createdAt" | "points"> & { points?: number }): Promise<User>;
@@ -164,6 +178,10 @@ export interface Store {
   getStock(productId: string): Promise<number | null>;
   setStock(productId: string, stock: number): Promise<void>;
   listStock(): Promise<StockRecord[]>;
+
+  // Product overrides (admin-edited name/price/image/active)
+  listProductOverrides(): Promise<ProductOverride[]>;
+  setProductOverride(productId: string, patch: Partial<Omit<ProductOverride, "productId" | "updatedAt">>): Promise<ProductOverride>;
 
   // Loyalty points
   addPoints(userId: string, delta: number): Promise<number>;

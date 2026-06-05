@@ -3,6 +3,7 @@ import { createFileRoute, Link } from "@tanstack/react-router";
 import { z } from "zod";
 import { Heart, ChevronDown, X, ShoppingBag } from "lucide-react";
 import { PRODUCTS, formatPrice, CATEGORY_LABEL, type Category, type Product } from "@/data/products";
+import { useProductOverrides, isActive } from "@/data/overrides";
 import { Header } from "@/components/site/Header";
 import { Footer } from "@/components/site/Footer";
 import { RecentlyViewed } from "@/components/site/RecentlyViewed";
@@ -166,8 +167,10 @@ function ShopPage() {
   const [quickView, setQuickView] = useState<Product | null>(null);
   const [minPrice, setMinPrice] = useState("");
   const [maxPrice, setMaxPrice] = useState("");
+  useProductOverrides(); // re-render once admin overrides load
 
   const filtered = (c ? PRODUCTS.filter((p) => p.category === c) : PRODUCTS).filter((p) => {
+    if (!isActive(p)) return false;
     const min = minPrice ? parseInt(minPrice) : 0;
     const max = maxPrice ? parseInt(maxPrice) : Infinity;
     return p.price >= min && p.price <= max;

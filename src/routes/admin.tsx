@@ -3,11 +3,12 @@ import { createFileRoute } from "@tanstack/react-router";
 import {
   Lock, LayoutDashboard, Package, Users, Sparkles, Wrench,
   TrendingUp, LogOut, RefreshCw, IndianRupee, Mail, Tag, Boxes, Plus, Trash2, Check, RotateCcw,
+  Pencil, X, Eye, EyeOff,
 } from "lucide-react";
 import {
   adminLoginFn, adminDataFn, adminSetOrderStatusFn, adminSetRepairStatusFn,
   adminListCouponsFn, adminUpsertCouponFn, adminDeleteCouponFn, adminInventoryFn, adminSetStockFn,
-  adminSetReturnStatusFn,
+  adminSetReturnStatusFn, adminProductsFn, adminSetProductFn,
 } from "@/rpc";
 import { PRODUCTS, formatPrice } from "@/data/products";
 
@@ -335,19 +336,45 @@ function Returns({ returns, onStatus }: { returns: any[]; onStatus: (id: string,
   );
 }
 
+interface Override { productId: string; name?: string; price?: number; image?: string; active?: boolean }
+
 function Products({ token }: { token: string }) {
   const [stockMap, setStockMap] = useState<Record<string, number>>({});
+  const [overrides, setOverrides] = useState<Record<string, Override>>({});
   const [edits, setEdits] = useState<Record<string, string>>({});
   const [saved, setSaved] = useState<string | null>(null);
   const [q, setQ] = useState("");
+  const [editing, setEditing] = useState<string | null>(null);
+  const [form, setForm] = useState({ name: "", price: "", image: "" });
+  const [formErr, setFormErr] = useState("");
+  const [busy, setBusy] = useState(false);
+
+  const applyOverrides = (rows: Override[]) => {
+    const m: Record<string, Override> = {};
+    rows.forEach((o) => (m[o.productId] = o));
+    setOverrides(m);
+  };
 
   useEffect(() => {
     adminInventoryFn({ data: { token } }).then((r: any) => {
       if (r.ok) { const m: Record<string, number> = {}; r.stock.forEach((s: any) => (m[s.productId] = s.stock)); setStockMap(m); }
     });
+    adminProductsFn({ data: { token } }).then((r: any) => { if (r.ok) applyOverrides(r.overrides); });
   }, [token]);
 
-  const save = async (id: string) => {
+  // Effective product values (admin override merged over the catalog default)
+  const eff = (p: any) => {
+    const o = overrides[p.id] ?? {};
+    return {
+      name: o.name ?? p.name,
+      price: o.price ?? p.price,
+      image: o.image ?? p.gallery[0],
+      active: o.active ?? true,
+      edited: !!(o.name !== undefined || o.price !== undefined || o.image !== undefined),
+    };
+  };
+
+  const saveStock = async (id: string) => {
     const v = parseInt(edits[id] ?? "");
     if (isNaN(v)) return;
     await adminSetStockFn({ data: { token, productId: id, stock: v } });
@@ -356,7 +383,36 @@ function Products({ token }: { token: string }) {
     setSaved(id); setTimeout(() => setSaved(null), 1500);
   };
 
-  const list = PRODUCTS.filter((p) => !q || p.name.toLowerCase().includes(q.toLowerCase()) || p.sku.toLowerCase().includes(q.toLowerCase()));
+  const openEdit = (p: any) => {
+    const e = eff(p);
+    setEditing(p.id);
+    setForm({ name: e.name, price: String(e.price), image: e.image });
+    setFormErr("");
+  };
+
+  const saveEdit = async (p: any) => {
+    setBusy(true); setFormErr("");
+    const res = (await adminSetProductFn({ data: { token, productId: p.id, patch: {
+      name: form.name.trim(),
+      price: parseInt(form.price) || 0,
+      image: form.image.trim(),
+    } } })) as any;
+    setBusy(false);
+    if (res.ok) { applyOverrides(res.overrides); setEditing(null); }
+    else setFormErr(res.error ?? "Could not save");
+  };
+
+  const toggleActive = async (p: any) => {
+    const next = !eff(p).active;
+    const res = (await adminSetProductFn({ data: { token, productId: p.id, patch: { active: next } } })) as any;
+    if (res.ok) applyOverrides(res.overrides);
+  };
+
+  const list = PRODUCTS.filter((p) => {
+    const e = eff(p);
+    const needle = q.toLowerCase();
+    return !q || e.name.toLowerCase().includes(needle) || p.sku.toLowerCase().includes(needle);
+  });
 
   return (
     <div>
@@ -364,29 +420,72 @@ function Products({ token }: { token: string }) {
         <h3 className="font-display text-xl">Products & Inventory <span className="text-sm text-muted-foreground">({PRODUCTS.length})</span></h3>
         <input value={q} onChange={(e) => setQ(e.target.value)} placeholder="Search name or SKU…" className="bg-card border border-border px-3 py-2 text-sm outline-none focus:border-primary w-56" />
       </div>
-      <p className="text-xs text-muted-foreground mb-4">Set a stock number to enforce it at checkout. Leave blank (—) for unlimited.</p>
+      <p className="text-xs text-muted-foreground mb-4">Edit a product's name, price, or image with the pencil. Toggle the eye to show/hide it on the storefront. Set a stock number to enforce it at checkout (blank = unlimited).</p>
       <div className="border border-border divide-y divide-border bg-card max-h-[70vh] overflow-y-auto no-scrollbar">
         {list.map((p) => {
+          const e = eff(p);
           const tracked = p.id in stockMap;
+          const isEditing = editing === p.id;
           return (
-            <div key={p.id} className="p-3 flex items-center gap-4">
-              <div className="w-10 h-10 bg-secondary overflow-hidden shrink-0"><img src={p.gallery[0]} alt="" className="h-full w-full object-cover" /></div>
-              <div className="flex-1 min-w-0">
-                <p className="text-sm font-medium truncate">{p.name}</p>
-                <p className="text-[11px] text-muted-foreground">{p.sku} · {formatPrice(p.price)}</p>
+            <div key={p.id} className={`p-3 ${!e.active ? "opacity-55" : ""}`}>
+              <div className="flex items-center gap-4">
+                <div className="w-10 h-10 bg-secondary overflow-hidden shrink-0"><img src={e.image} alt="" className="h-full w-full object-cover" /></div>
+                <div className="flex-1 min-w-0">
+                  <p className="text-sm font-medium truncate flex items-center gap-2">
+                    {e.name}
+                    {e.edited && <span className="text-[9px] uppercase tracking-[0.16em] text-primary border border-primary/30 px-1.5 py-0.5">Edited</span>}
+                    {!e.active && <span className="text-[9px] uppercase tracking-[0.16em] text-destructive border border-destructive/40 px-1.5 py-0.5">Hidden</span>}
+                  </p>
+                  <p className="text-[11px] text-muted-foreground">{p.sku} · {formatPrice(e.price)}</p>
+                </div>
+                <div className="flex items-center gap-1.5 shrink-0">
+                  <button onClick={() => toggleActive(p)} className="p-1.5 text-muted-foreground hover:text-foreground hover:bg-secondary transition-colors" aria-label={e.active ? "Hide product" : "Show product"} title={e.active ? "Hide from storefront" : "Show on storefront"}>
+                    {e.active ? <Eye className="h-4 w-4" /> : <EyeOff className="h-4 w-4" />}
+                  </button>
+                  <button onClick={() => (isEditing ? setEditing(null) : openEdit(p))} className="p-1.5 text-muted-foreground hover:text-primary hover:bg-secondary transition-colors" aria-label="Edit product">
+                    {isEditing ? <X className="h-4 w-4" /> : <Pencil className="h-4 w-4" />}
+                  </button>
+                  <span className="ml-1 text-[10px] uppercase tracking-[0.18em] text-muted-foreground">Stock</span>
+                  <input
+                    value={edits[p.id] ?? (tracked ? String(stockMap[p.id]) : "")}
+                    onChange={(ev) => setEdits((s) => ({ ...s, [p.id]: ev.target.value.replace(/\D/g, "") }))}
+                    placeholder="—"
+                    className={`w-14 text-center text-sm bg-background border px-2 py-1.5 outline-none focus:border-primary ${tracked && stockMap[p.id] === 0 ? "border-destructive text-destructive" : "border-border"}`}
+                  />
+                  <button onClick={() => saveStock(p.id)} className="p-1.5 text-primary hover:bg-secondary transition-colors" aria-label="Save stock">
+                    <Check className={`h-4 w-4 ${saved === p.id ? "" : "opacity-40"}`} />
+                  </button>
+                </div>
               </div>
-              <div className="flex items-center gap-2 shrink-0">
-                <span className="text-[10px] uppercase tracking-[0.18em] text-muted-foreground">Stock</span>
-                <input
-                  value={edits[p.id] ?? (tracked ? String(stockMap[p.id]) : "")}
-                  onChange={(e) => setEdits((s) => ({ ...s, [p.id]: e.target.value.replace(/\D/g, "") }))}
-                  placeholder="—"
-                  className={`w-16 text-center text-sm bg-background border px-2 py-1.5 outline-none focus:border-primary ${tracked && stockMap[p.id] === 0 ? "border-destructive text-destructive" : "border-border"}`}
-                />
-                <button onClick={() => save(p.id)} className="p-1.5 text-primary hover:bg-secondary transition-colors" aria-label="Save stock">
-                  {saved === p.id ? <Check className="h-4 w-4" /> : <Check className="h-4 w-4 opacity-40" />}
-                </button>
-              </div>
+
+              {isEditing && (
+                <div className="mt-3 ml-14 border-l-2 border-primary/40 pl-4 grid sm:grid-cols-[1fr_auto] gap-3 items-start">
+                  <div className="space-y-2.5">
+                    <div>
+                      <label className="block text-[10px] uppercase tracking-[0.18em] text-muted-foreground mb-1">Name</label>
+                      <input value={form.name} onChange={(ev) => setForm((f) => ({ ...f, name: ev.target.value }))} className="w-full bg-background border border-border px-3 py-2 text-sm outline-none focus:border-primary" />
+                    </div>
+                    <div className="grid grid-cols-2 gap-3">
+                      <div>
+                        <label className="block text-[10px] uppercase tracking-[0.18em] text-muted-foreground mb-1">Price (₹)</label>
+                        <input value={form.price} onChange={(ev) => setForm((f) => ({ ...f, price: ev.target.value.replace(/\D/g, "") }))} inputMode="numeric" className="w-full bg-background border border-border px-3 py-2 text-sm outline-none focus:border-primary tabular-nums" />
+                      </div>
+                      <div>
+                        <label className="block text-[10px] uppercase tracking-[0.18em] text-muted-foreground mb-1">Image URL</label>
+                        <input value={form.image} onChange={(ev) => setForm((f) => ({ ...f, image: ev.target.value }))} placeholder="https://…" className="w-full bg-background border border-border px-3 py-2 text-sm outline-none focus:border-primary" />
+                      </div>
+                    </div>
+                    {formErr && <p className="text-xs text-destructive">{formErr}</p>}
+                    <div className="flex items-center gap-2 pt-1">
+                      <button onClick={() => saveEdit(p)} disabled={busy} className="bg-primary text-primary-foreground px-5 py-2 text-[11px] uppercase tracking-[0.22em] hover:opacity-90 transition-opacity disabled:opacity-50">{busy ? "Saving…" : "Save Changes"}</button>
+                      <button onClick={() => setEditing(null)} className="px-4 py-2 text-[11px] uppercase tracking-[0.22em] text-muted-foreground hover:text-foreground transition-colors">Cancel</button>
+                    </div>
+                  </div>
+                  <div className="w-24 h-28 bg-secondary overflow-hidden shrink-0 border border-border">
+                    <img src={form.image || e.image} alt="" className="h-full w-full object-cover" onError={(ev) => ((ev.target as HTMLImageElement).style.opacity = "0.2")} />
+                  </div>
+                </div>
+              )}
             </div>
           );
         })}

@@ -17,6 +17,19 @@ import { PwaRegister } from "@/components/site/PwaRegister";
 import { Header } from "@/components/site/Header";
 import { Footer } from "@/components/site/Footer";
 import { PRODUCTS, formatPrice } from "@/data/products";
+import { applyProductOverrides } from "@/data/overrides";
+import { productOverridesFn } from "@/rpc";
+import { useEffect } from "react";
+
+/** Fetch admin product overrides once and apply them to the in-memory catalog. */
+function ProductOverridesLoader() {
+  useEffect(() => {
+    productOverridesFn()
+      .then((rows) => applyProductOverrides(rows as any[]))
+      .catch(() => {});
+  }, []);
+  return null;
+}
 
 function NotFoundComponent() {
   const featured = PRODUCTS.filter((p) => p.badge).slice(0, 4);
@@ -114,6 +127,7 @@ function RootComponent() {
               <div className="fixed top-0 inset-x-0 z-[55]">
                 <GoldRateTicker />
               </div>
+              <ProductOverridesLoader />
               <Outlet />
               <CartDrawer />
               <CompareBar />

@@ -7,7 +7,7 @@ import { promises as fs } from "node:fs";
 import path from "node:path";
 import type {
   Store, User, OtpRecord, Order, Lead, RepairRequest, ContactMessage, Coupon, StockRecord,
-  GiftCard, ReturnRequest, Review,
+  GiftCard, ReturnRequest, Review, ProductOverride,
 } from "./types";
 import { DEFAULT_COUPONS } from "./coupons";
 
@@ -20,6 +20,7 @@ interface DB {
   contacts: ContactMessage[];
   coupons: Coupon[];
   stock: StockRecord[];
+  productOverrides: ProductOverride[];
   giftCards: GiftCard[];
   returns: ReturnRequest[];
   reviews: Review[];
@@ -28,7 +29,7 @@ interface DB {
 const DATA_DIR = path.resolve(process.cwd(), ".data");
 const DB_PATH = path.join(DATA_DIR, "db.json");
 
-const empty: DB = { users: [], otps: [], orders: [], leads: [], repairs: [], contacts: [], coupons: [], stock: [], giftCards: [], returns: [], reviews: [] };
+const empty: DB = { users: [], otps: [], orders: [], leads: [], repairs: [], contacts: [], coupons: [], stock: [], productOverrides: [], giftCards: [], returns: [], reviews: [] };
 
 async function read(): Promise<DB> {
   try {
@@ -198,6 +199,22 @@ export class FileStore implements Store {
   async listStock(): Promise<StockRecord[]> {
     const db = await read();
     return db.stock;
+  }
+
+  async listProductOverrides(): Promise<ProductOverride[]> {
+    const db = await read();
+    return db.productOverrides;
+  }
+  async setProductOverride(productId: string, patch: Partial<Omit<ProductOverride, "productId" | "updatedAt">>): Promise<ProductOverride> {
+    const db = await read();
+    let rec = db.productOverrides.find((o) => o.productId === productId);
+    if (!rec) {
+      rec = { productId, updatedAt: now() };
+      db.productOverrides.push(rec);
+    }
+    Object.assign(rec, patch, { updatedAt: now() });
+    await write(db);
+    return rec;
   }
 
   async addPoints(userId: string, delta: number): Promise<number> {

@@ -1,12 +1,15 @@
 import { Link } from "@tanstack/react-router";
 import { Heart } from "lucide-react";
 import { BESTSELLERS } from "@/data/products";
+import { useProductOverrides, isActive } from "@/data/overrides";
 import { useWishlist } from "@/store/cart";
 import { useCurrency } from "@/store/ui";
 
 export function BestSellers() {
   const { has, toggle } = useWishlist();
   const { convert } = useCurrency();
+  useProductOverrides(); // re-render once admin overrides load
+  const items = BESTSELLERS.filter(isActive);
 
   return (
     <section className="py-24 lg:py-36 bg-background">
@@ -22,7 +25,7 @@ export function BestSellers() {
         </div>
 
         <div className="grid grid-cols-2 lg:grid-cols-4 gap-5 lg:gap-8">
-          {BESTSELLERS.map((p) => (
+          {items.map((p) => (
             <div key={p.id} className="group">
               <div className="relative overflow-hidden bg-secondary aspect-[3/4]">
                 <Link to="/shop/$productId" params={{ productId: p.id }} className="block absolute inset-0">
