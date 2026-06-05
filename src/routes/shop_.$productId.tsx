@@ -516,7 +516,7 @@ function StickyBuyBar({
   if (!visible) return null;
 
   return (
-    <div className="fixed bottom-0 inset-x-0 z-40 bg-background/95 backdrop-blur-xl border-t border-border shadow-luxe">
+    <div className="fixed bottom-0 inset-x-0 z-[80] bg-background/95 backdrop-blur-xl border-t border-border shadow-luxe">
       <div className="mx-auto max-w-7xl px-6 lg:px-10 py-4 flex items-center justify-between gap-6">
         <div className="flex items-center gap-4 min-w-0">
           <div className="w-12 h-12 bg-secondary/40 overflow-hidden shrink-0">
