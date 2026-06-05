@@ -3,6 +3,7 @@ import { createFileRoute, Link } from "@tanstack/react-router";
 import { Check, RotateCcw } from "lucide-react";
 import { Header } from "@/components/site/Header";
 import { Footer } from "@/components/site/Footer";
+import { submitReturnFn } from "@/rpc";
 
 export const Route = createFileRoute("/returns")({
   component: ReturnsPage,
@@ -18,10 +19,37 @@ function ReturnsPage() {
   const [submitted, setSubmitted] = useState(false);
   const [type, setType] = useState<"return" | "exchange">("return");
   const [reason, setReason] = useState("");
+  const [orderId, setOrderId] = useState("");
+  const [first, setFirst] = useState("");
+  const [last, setLast] = useState("");
+  const [email, setEmail] = useState("");
+  const [notes, setNotes] = useState("");
+  const [sending, setSending] = useState(false);
+  const [err, setErr] = useState("");
 
-  const handleSubmit = (e: React.FormEvent) => {
+  const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
-    setSubmitted(true);
+    if (sending) return;
+    setSending(true);
+    setErr("");
+    try {
+      const res = await submitReturnFn({
+        data: {
+          orderId: orderId.trim(),
+          name: `${first.trim()} ${last.trim()}`.trim(),
+          email: email.trim() || undefined,
+          reason,
+          type,
+          notes: notes.trim() || undefined,
+        },
+      });
+      if (!res.ok) { setErr(res.error ?? "We couldn't find that order. Please check your order number."); return; }
+      setSubmitted(true);
+    } catch {
+      setErr("Something went wrong. Please try again.");
+    } finally {
+      setSending(false);
+    }
   };
 
   const REASONS = ["Changed my mind", "Wrong size", "Doesn't match description", "Received wrong item", "Quality issue", "Other"];
@@ -96,12 +124,12 @@ function ReturnsPage() {
                 ))}
               </div>
 
-              <input required placeholder="Order number (e.g. TMK-AB1234)" className="w-full bg-background border border-border px-4 py-3 text-sm outline-none focus:border-foreground" />
+              <input required value={orderId} onChange={(e) => setOrderId(e.target.value)} placeholder="Order number (e.g. HON-AB1234)" className="w-full bg-background border border-border px-4 py-3 text-sm outline-none focus:border-foreground" />
               <div className="grid grid-cols-2 gap-3">
-                <input required placeholder="First name" className="bg-background border border-border px-4 py-3 text-sm outline-none focus:border-foreground" />
-                <input required placeholder="Last name" className="bg-background border border-border px-4 py-3 text-sm outline-none focus:border-foreground" />
+                <input required value={first} onChange={(e) => setFirst(e.target.value)} placeholder="First name" className="bg-background border border-border px-4 py-3 text-sm outline-none focus:border-foreground" />
+                <input required value={last} onChange={(e) => setLast(e.target.value)} placeholder="Last name" className="bg-background border border-border px-4 py-3 text-sm outline-none focus:border-foreground" />
               </div>
-              <input required type="email" placeholder="Email address" className="w-full bg-background border border-border px-4 py-3 text-sm outline-none focus:border-foreground" />
+              <input required type="email" value={email} onChange={(e) => setEmail(e.target.value)} placeholder="Email address" className="w-full bg-background border border-border px-4 py-3 text-sm outline-none focus:border-foreground" />
 
               <div>
                 <label className="block text-[11px] uppercase tracking-[0.22em] text-muted-foreground mb-2">Reason</label>
@@ -120,10 +148,12 @@ function ReturnsPage() {
                 <input placeholder="Preferred size or exchange details" className="w-full bg-background border border-border px-4 py-3 text-sm outline-none focus:border-foreground" />
               )}
 
-              <textarea rows={3} placeholder="Additional notes (optional)…" className="w-full bg-background border border-border px-4 py-3 text-sm outline-none focus:border-foreground resize-none" />
+              <textarea rows={3} value={notes} onChange={(e) => setNotes(e.target.value)} placeholder="Additional notes (optional)…" className="w-full bg-background border border-border px-4 py-3 text-sm outline-none focus:border-foreground resize-none" />
 
-              <button type="submit" className="w-full bg-foreground text-background py-4 text-[11px] uppercase tracking-[0.28em] hover:bg-primary transition-colors duration-500">
-                Submit {type === "return" ? "Return" : "Exchange"} Request
+              {err && <p className="text-sm text-destructive">{err}</p>}
+
+              <button type="submit" disabled={sending} className="w-full bg-foreground text-background py-4 text-[11px] uppercase tracking-[0.28em] hover:bg-primary transition-colors duration-500 disabled:opacity-40 disabled:cursor-not-allowed">
+                {sending ? "Submitting…" : `Submit ${type === "return" ? "Return" : "Exchange"} Request`}
               </button>
             </form>
           )}

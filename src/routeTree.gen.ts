@@ -15,15 +15,18 @@ import { Route as VerifyRouteImport } from './routes/verify'
 import { Route as TryOnRouteImport } from './routes/try-on'
 import { Route as TrackRouteImport } from './routes/track'
 import { Route as ToolsRouteImport } from './routes/tools'
+import { Route as TermsRouteImport } from './routes/terms'
 import { Route as StylistRouteImport } from './routes/stylist'
 import { Route as StoresRouteImport } from './routes/stores'
 import { Route as SitemapRouteImport } from './routes/sitemap'
 import { Route as ShopRouteImport } from './routes/shop'
+import { Route as ShippingPolicyRouteImport } from './routes/shipping-policy'
 import { Route as SavingsRouteImport } from './routes/savings'
 import { Route as ReturnsRouteImport } from './routes/returns'
 import { Route as RepairRouteImport } from './routes/repair'
 import { Route as RegistryRouteImport } from './routes/registry'
 import { Route as ReferRouteImport } from './routes/refer'
+import { Route as PrivacyRouteImport } from './routes/privacy'
 import { Route as OccasionsRouteImport } from './routes/occasions'
 import { Route as LoyaltyRouteImport } from './routes/loyalty'
 import { Route as LookbookRouteImport } from './routes/lookbook'
@@ -81,6 +84,11 @@ const ToolsRoute = ToolsRouteImport.update({
   path: '/tools',
   getParentRoute: () => rootRouteImport,
 } as any)
+const TermsRoute = TermsRouteImport.update({
+  id: '/terms',
+  path: '/terms',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const StylistRoute = StylistRouteImport.update({
   id: '/stylist',
   path: '/stylist',
@@ -99,6 +107,11 @@ const SitemapRoute = SitemapRouteImport.update({
 const ShopRoute = ShopRouteImport.update({
   id: '/shop',
   path: '/shop',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const ShippingPolicyRoute = ShippingPolicyRouteImport.update({
+  id: '/shipping-policy',
+  path: '/shipping-policy',
   getParentRoute: () => rootRouteImport,
 } as any)
 const SavingsRoute = SavingsRouteImport.update({
@@ -124,6 +137,11 @@ const RegistryRoute = RegistryRouteImport.update({
 const ReferRoute = ReferRouteImport.update({
   id: '/refer',
   path: '/refer',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const PrivacyRoute = PrivacyRouteImport.update({
+  id: '/privacy',
+  path: '/privacy',
   getParentRoute: () => rootRouteImport,
 } as any)
 const OccasionsRoute = OccasionsRouteImport.update({
@@ -281,15 +299,18 @@ export interface FileRoutesByFullPath {
   '/lookbook': typeof LookbookRoute
   '/loyalty': typeof LoyaltyRoute
   '/occasions': typeof OccasionsRoute
+  '/privacy': typeof PrivacyRoute
   '/refer': typeof ReferRoute
   '/registry': typeof RegistryRoute
   '/repair': typeof RepairRoute
   '/returns': typeof ReturnsRoute
   '/savings': typeof SavingsRoute
+  '/shipping-policy': typeof ShippingPolicyRoute
   '/shop': typeof ShopRoute
   '/sitemap': typeof SitemapRoute
   '/stores': typeof StoresRoute
   '/stylist': typeof StylistRoute
+  '/terms': typeof TermsRoute
   '/tools': typeof ToolsRoute
   '/track': typeof TrackRoute
   '/try-on': typeof TryOnRoute
@@ -324,15 +345,18 @@ export interface FileRoutesByTo {
   '/lookbook': typeof LookbookRoute
   '/loyalty': typeof LoyaltyRoute
   '/occasions': typeof OccasionsRoute
+  '/privacy': typeof PrivacyRoute
   '/refer': typeof ReferRoute
   '/registry': typeof RegistryRoute
   '/repair': typeof RepairRoute
   '/returns': typeof ReturnsRoute
   '/savings': typeof SavingsRoute
+  '/shipping-policy': typeof ShippingPolicyRoute
   '/shop': typeof ShopRoute
   '/sitemap': typeof SitemapRoute
   '/stores': typeof StoresRoute
   '/stylist': typeof StylistRoute
+  '/terms': typeof TermsRoute
   '/tools': typeof ToolsRoute
   '/track': typeof TrackRoute
   '/try-on': typeof TryOnRoute
@@ -368,15 +392,18 @@ export interface FileRoutesById {
   '/lookbook': typeof LookbookRoute
   '/loyalty': typeof LoyaltyRoute
   '/occasions': typeof OccasionsRoute
+  '/privacy': typeof PrivacyRoute
   '/refer': typeof ReferRoute
   '/registry': typeof RegistryRoute
   '/repair': typeof RepairRoute
   '/returns': typeof ReturnsRoute
   '/savings': typeof SavingsRoute
+  '/shipping-policy': typeof ShippingPolicyRoute
   '/shop': typeof ShopRoute
   '/sitemap': typeof SitemapRoute
   '/stores': typeof StoresRoute
   '/stylist': typeof StylistRoute
+  '/terms': typeof TermsRoute
   '/tools': typeof ToolsRoute
   '/track': typeof TrackRoute
   '/try-on': typeof TryOnRoute
@@ -413,15 +440,18 @@ export interface FileRouteTypes {
     | '/lookbook'
     | '/loyalty'
     | '/occasions'
+    | '/privacy'
     | '/refer'
     | '/registry'
     | '/repair'
     | '/returns'
     | '/savings'
+    | '/shipping-policy'
     | '/shop'
     | '/sitemap'
     | '/stores'
     | '/stylist'
+    | '/terms'
     | '/tools'
     | '/track'
     | '/try-on'
@@ -456,15 +486,18 @@ export interface FileRouteTypes {
     | '/lookbook'
     | '/loyalty'
     | '/occasions'
+    | '/privacy'
     | '/refer'
     | '/registry'
     | '/repair'
     | '/returns'
     | '/savings'
+    | '/shipping-policy'
     | '/shop'
     | '/sitemap'
     | '/stores'
     | '/stylist'
+    | '/terms'
     | '/tools'
     | '/track'
     | '/try-on'
@@ -499,15 +532,18 @@ export interface FileRouteTypes {
     | '/lookbook'
     | '/loyalty'
     | '/occasions'
+    | '/privacy'
     | '/refer'
     | '/registry'
     | '/repair'
     | '/returns'
     | '/savings'
+    | '/shipping-policy'
     | '/shop'
     | '/sitemap'
     | '/stores'
     | '/stylist'
+    | '/terms'
     | '/tools'
     | '/track'
     | '/try-on'
@@ -543,15 +579,18 @@ export interface RootRouteChildren {
   LookbookRoute: typeof LookbookRoute
   LoyaltyRoute: typeof LoyaltyRoute
   OccasionsRoute: typeof OccasionsRoute
+  PrivacyRoute: typeof PrivacyRoute
   ReferRoute: typeof ReferRoute
   RegistryRoute: typeof RegistryRoute
   RepairRoute: typeof RepairRoute
   ReturnsRoute: typeof ReturnsRoute
   SavingsRoute: typeof SavingsRoute
+  ShippingPolicyRoute: typeof ShippingPolicyRoute
   ShopRoute: typeof ShopRoute
   SitemapRoute: typeof SitemapRoute
   StoresRoute: typeof StoresRoute
   StylistRoute: typeof StylistRoute
+  TermsRoute: typeof TermsRoute
   ToolsRoute: typeof ToolsRoute
   TrackRoute: typeof TrackRoute
   TryOnRoute: typeof TryOnRoute
@@ -606,6 +645,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof ToolsRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/terms': {
+      id: '/terms'
+      path: '/terms'
+      fullPath: '/terms'
+      preLoaderRoute: typeof TermsRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/stylist': {
       id: '/stylist'
       path: '/stylist'
@@ -632,6 +678,13 @@ declare module '@tanstack/react-router' {
       path: '/shop'
       fullPath: '/shop'
       preLoaderRoute: typeof ShopRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/shipping-policy': {
+      id: '/shipping-policy'
+      path: '/shipping-policy'
+      fullPath: '/shipping-policy'
+      preLoaderRoute: typeof ShippingPolicyRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/savings': {
@@ -667,6 +720,13 @@ declare module '@tanstack/react-router' {
       path: '/refer'
       fullPath: '/refer'
       preLoaderRoute: typeof ReferRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/privacy': {
+      id: '/privacy'
+      path: '/privacy'
+      fullPath: '/privacy'
+      preLoaderRoute: typeof PrivacyRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/occasions': {
@@ -889,15 +949,18 @@ const rootRouteChildren: RootRouteChildren = {
   LookbookRoute: LookbookRoute,
   LoyaltyRoute: LoyaltyRoute,
   OccasionsRoute: OccasionsRoute,
+  PrivacyRoute: PrivacyRoute,
   ReferRoute: ReferRoute,
   RegistryRoute: RegistryRoute,
   RepairRoute: RepairRoute,
   ReturnsRoute: ReturnsRoute,
   SavingsRoute: SavingsRoute,
+  ShippingPolicyRoute: ShippingPolicyRoute,
   ShopRoute: ShopRoute,
   SitemapRoute: SitemapRoute,
   StoresRoute: StoresRoute,
   StylistRoute: StylistRoute,
+  TermsRoute: TermsRoute,
   ToolsRoute: ToolsRoute,
   TrackRoute: TrackRoute,
   TryOnRoute: TryOnRoute,

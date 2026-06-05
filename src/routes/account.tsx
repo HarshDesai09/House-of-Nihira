@@ -9,7 +9,7 @@ import { Footer } from "@/components/site/Footer";
 import { PRODUCTS, formatPrice } from "@/data/products";
 import { useWishlist } from "@/store/cart";
 import { useAuth } from "@/store/auth";
-import { myOrdersFn } from "@/rpc";
+import { myOrdersFn, myPointsFn } from "@/rpc";
 
 export const Route = createFileRoute("/account")({
   component: AccountPage,
@@ -52,6 +52,13 @@ function AccountPage() {
   const { ids } = useWishlist();
   const { user, isLoggedIn, logout, token } = useAuth();
   const [realOrders, setRealOrders] = useState<AccountOrder[] | null>(null);
+  const [realPoints, setRealPoints] = useState<number | null>(null);
+
+  // Pull the customer's real loyalty balance from the backend
+  useEffect(() => {
+    if (!token) return;
+    myPointsFn({ data: { token } }).then((p) => setRealPoints(p as number)).catch(() => {});
+  }, [token]);
 
   // Pull the customer's real orders from the backend
   useEffect(() => {
@@ -75,7 +82,7 @@ function AccountPage() {
   const orders: AccountOrder[] = realOrders && realOrders.length > 0 ? realOrders : DEMO_ORDERS;
 
   const wishlistProducts = PRODUCTS.filter((p) => ids.includes(p.id));
-  const loyaltyPoints = 4850;
+  const loyaltyPoints = realPoints ?? 0;
   const lifetimeSpend = orders.reduce((s, o) => s + o.total, 0);
 
   // Gate: prompt login if not authenticated

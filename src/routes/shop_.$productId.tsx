@@ -29,6 +29,7 @@ import { Footer } from "@/components/site/Footer";
 import { RecentlyViewed } from "@/components/site/RecentlyViewed";
 import { EmiCalculator } from "@/components/site/EmiCalculator";
 import { JsonLd, productSchema } from "@/components/site/JsonLd";
+import { submitReviewFn, listReviewsFn } from "@/rpc";
 import { useCart, useWishlist, useCartDrawer, trackRecentlyViewed } from "@/store/cart";
 import { useCurrency } from "@/store/ui";
 import { useCompare } from "@/store/compare";
@@ -76,25 +77,17 @@ interface Review {
   date: string;
 }
 
-const REVIEWS_KEY = "tmk_reviews_v1";
 const NOTIFY_KEY = "tmk_notify_v1";
 
-function getReviews(productId: string): Review[] {
-  if (typeof window === "undefined") return [];
-  try {
-    const all = JSON.parse(localStorage.getItem(REVIEWS_KEY) ?? "{}") as Record<string, Review[]>;
-    return all[productId] ?? [];
-  } catch {
-    return [];
-  }
-}
-
-function saveReview(productId: string, review: Review) {
-  try {
-    const all = JSON.parse(localStorage.getItem(REVIEWS_KEY) ?? "{}") as Record<string, Review[]>;
-    all[productId] = [review, ...(all[productId] ?? [])];
-    localStorage.setItem(REVIEWS_KEY, JSON.stringify(all));
-  } catch {}
+// Map a backend review (createdAt) to the UI shape (human date)
+function mapReview(r: any): Review {
+  return {
+    id: r.id,
+    name: r.name,
+    rating: r.rating,
+    text: r.text,
+    date: new Date(r.createdAt).toLocaleDateString("en-US", { year: "numeric", month: "long", day: "numeric" }),
+  };
 }
 
 function isNotified(productId: string, email: string): boolean {
@@ -244,25 +237,28 @@ function ReviewsSection({ productId }: { productId: string }) {
   const [text, setText] = useState("");
   const [submitted, setSubmitted] = useState(false);
 
+  const loadReviews = () => {
+    listReviewsFn({ data: { productId } })
+      .then((rows) => setReviews((rows as any[]).map(mapReview)))
+      .catch(() => {});
+  };
+
   useEffect(() => {
-    setReviews(getReviews(productId));
+    loadReviews();
   }, [productId]);
 
   const avgRating = reviews.length
     ? Math.round((reviews.reduce((s, r) => s + r.rating, 0) / reviews.length) * 10) / 10
     : 0;
 
-  const handleSubmit = (e: React.FormEvent) => {
+  const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
-    const review: Review = {
-      id: Date.now().toString(),
-      name: name.trim(),
-      rating,
-      text: text.trim(),
-      date: new Date().toLocaleDateString("en-US", { year: "numeric", month: "long", day: "numeric" }),
-    };
-    saveReview(productId, review);
-    setReviews((prev) => [review, ...prev]);
+    const res = await submitReviewFn({ data: { productId, name: name.trim(), rating, text: text.trim() } });
+    if ((res as any)?.review) {
+      setReviews((prev) => [mapReview((res as any).review), ...prev]);
+    } else {
+      loadReviews();
+    }
     setShowForm(false);
     setSubmitted(true);
     setName("");

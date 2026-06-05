@@ -10,6 +10,37 @@ export interface User {
   name: string;
   phone: string;
   email?: string;
+  points: number;
+  createdAt: string;
+}
+
+export interface GiftCard {
+  code: string;
+  amount: number;   // original value
+  balance: number;  // remaining value
+  to?: string;
+  message?: string;
+  createdAt: string;
+}
+
+export interface ReturnRequest {
+  id: string;
+  orderId: string;
+  name: string;
+  email?: string;
+  reason: string;
+  type: "return" | "exchange";
+  notes?: string;
+  status: "requested" | "approved" | "received" | "refunded" | "rejected";
+  createdAt: string;
+}
+
+export interface Review {
+  id: string;
+  productId: string;
+  name: string;
+  rating: number;
+  text: string;
   createdAt: string;
 }
 
@@ -40,7 +71,7 @@ export interface Order {
   total: number;
   couponCode?: string;
   status: "pending" | "confirmed" | "crafting" | "shipped" | "delivered" | "cancelled";
-  payment: { method: string; reference?: string; status: "created" | "paid" | "failed" };
+  payment: { method: string; reference?: string; status: "created" | "paid" | "failed"; pointsUsed?: number; giftUsed?: number; giftCode?: string };
   address: Record<string, string>;
   createdAt: string;
 }
@@ -92,7 +123,7 @@ export interface StockRecord {
 
 export interface Store {
   // Users
-  createUser(u: Omit<User, "id" | "createdAt">): Promise<User>;
+  createUser(u: Omit<User, "id" | "createdAt" | "points"> & { points?: number }): Promise<User>;
   getUserByPhone(phone: string): Promise<User | null>;
   getUserById(id: string): Promise<User | null>;
   updateUser(id: string, patch: Partial<Pick<User, "name" | "email">>): Promise<User | null>;
@@ -133,4 +164,21 @@ export interface Store {
   getStock(productId: string): Promise<number | null>;
   setStock(productId: string, stock: number): Promise<void>;
   listStock(): Promise<StockRecord[]>;
+
+  // Loyalty points
+  addPoints(userId: string, delta: number): Promise<number>;
+
+  // Gift cards
+  createGiftCard(g: Omit<GiftCard, "createdAt">): Promise<GiftCard>;
+  getGiftCard(code: string): Promise<GiftCard | null>;
+  setGiftCardBalance(code: string, balance: number): Promise<void>;
+
+  // Returns
+  createReturn(r: Omit<ReturnRequest, "id" | "createdAt" | "status">): Promise<ReturnRequest>;
+  listReturns(): Promise<ReturnRequest[]>;
+  updateReturn(id: string, status: ReturnRequest["status"]): Promise<ReturnRequest | null>;
+
+  // Reviews
+  createReview(r: Omit<Review, "id" | "createdAt">): Promise<Review>;
+  listReviews(productId: string): Promise<Review[]>;
 }

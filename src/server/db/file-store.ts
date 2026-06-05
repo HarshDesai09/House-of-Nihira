@@ -7,6 +7,7 @@ import { promises as fs } from "node:fs";
 import path from "node:path";
 import type {
   Store, User, OtpRecord, Order, Lead, RepairRequest, ContactMessage, Coupon, StockRecord,
+  GiftCard, ReturnRequest, Review,
 } from "./types";
 import { DEFAULT_COUPONS } from "./coupons";
 
@@ -19,12 +20,15 @@ interface DB {
   contacts: ContactMessage[];
   coupons: Coupon[];
   stock: StockRecord[];
+  giftCards: GiftCard[];
+  returns: ReturnRequest[];
+  reviews: Review[];
 }
 
 const DATA_DIR = path.resolve(process.cwd(), ".data");
 const DB_PATH = path.join(DATA_DIR, "db.json");
 
-const empty: DB = { users: [], otps: [], orders: [], leads: [], repairs: [], contacts: [], coupons: [], stock: [] };
+const empty: DB = { users: [], otps: [], orders: [], leads: [], repairs: [], contacts: [], coupons: [], stock: [], giftCards: [], returns: [], reviews: [] };
 
 async function read(): Promise<DB> {
   try {
@@ -46,7 +50,7 @@ const now = () => new Date().toISOString();
 export class FileStore implements Store {
   async createUser(u: Omit<User, "id" | "createdAt">): Promise<User> {
     const db = await read();
-    const user: User = { ...u, id: uid(), createdAt: now() };
+    const user: User = { ...u, points: u.points ?? 0, id: uid(), createdAt: now() };
     db.users.push(user);
     await write(db);
     return user;
@@ -194,5 +198,63 @@ export class FileStore implements Store {
   async listStock(): Promise<StockRecord[]> {
     const db = await read();
     return db.stock;
+  }
+
+  async addPoints(userId: string, delta: number): Promise<number> {
+    const db = await read();
+    const u = db.users.find((x) => x.id === userId);
+    if (!u) return 0;
+    u.points = Math.max(0, (u.points ?? 0) + delta);
+    await write(db);
+    return u.points;
+  }
+
+  async createGiftCard(g: Omit<GiftCard, "createdAt">): Promise<GiftCard> {
+    const db = await read();
+    const card: GiftCard = { ...g, createdAt: now() };
+    db.giftCards.push(card);
+    await write(db);
+    return card;
+  }
+  async getGiftCard(code: string): Promise<GiftCard | null> {
+    const db = await read();
+    return db.giftCards.find((c) => c.code === code) ?? null;
+  }
+  async setGiftCardBalance(code: string, balance: number): Promise<void> {
+    const db = await read();
+    const c = db.giftCards.find((x) => x.code === code);
+    if (c) { c.balance = Math.max(0, balance); await write(db); }
+  }
+
+  async createReturn(r: Omit<ReturnRequest, "id" | "createdAt" | "status">): Promise<ReturnRequest> {
+    const db = await read();
+    const ret: ReturnRequest = { ...r, id: uid(), status: "requested", createdAt: now() };
+    db.returns.push(ret);
+    await write(db);
+    return ret;
+  }
+  async listReturns(): Promise<ReturnRequest[]> {
+    const db = await read();
+    return [...db.returns].reverse();
+  }
+  async updateReturn(id: string, status: ReturnRequest["status"]): Promise<ReturnRequest | null> {
+    const db = await read();
+    const r = db.returns.find((x) => x.id === id);
+    if (!r) return null;
+    r.status = status;
+    await write(db);
+    return r;
+  }
+
+  async createReview(r: Omit<Review, "id" | "createdAt">): Promise<Review> {
+    const db = await read();
+    const rev: Review = { ...r, id: uid(), createdAt: now() };
+    db.reviews.push(rev);
+    await write(db);
+    return rev;
+  }
+  async listReviews(productId: string): Promise<Review[]> {
+    const db = await read();
+    return db.reviews.filter((r) => r.productId === productId).reverse();
   }
 }

@@ -23,11 +23,14 @@ export async function validateCoupon(code: string, subtotal: number): Promise<{ 
 export interface CreateOrderInput {
   items: OrderItem[];
   couponCode?: string;
+  redeemPoints?: number;
+  giftCardCode?: string;
   address: Record<string, string>;
   paymentMethod: "razorpay" | "upi" | "cod";
 }
 
 const GST_RATE = 0.03; // 3% on jewellery
+const POINTS_PER_RUPEE = 1 / 100; // earn 1 point per ₹100 spent
 
 export async function createOrder(input: CreateOrderInput, token?: string): Promise<{ ok: boolean; order?: Order; razorpay?: RazorpayOrder; error?: string }> {
   if (!input.items?.length) return { ok: false, error: "Cart is empty" };
@@ -50,9 +53,35 @@ export async function createOrder(input: CreateOrderInput, token?: string): Prom
   }
   const shipping = 0; // complimentary insured shipping
   const tax = Math.round((subtotal - discount) * GST_RATE);
-  const total = subtotal - discount + shipping + tax;
+  let payable = subtotal - discount + shipping + tax;
 
   const session = await getSession(token);
+
+  // Loyalty points redemption (1 point = ₹1), capped at the user's balance.
+  let pointsUsed = 0;
+  if (input.redeemPoints && session) {
+    const user = await store.getUserById(session.id);
+    const avail = user?.points ?? 0;
+    pointsUsed = Math.min(Math.floor(input.redeemPoints), avail, payable);
+    if (pointsUsed > 0) { await store.addPoints(session.id, -pointsUsed); payable -= pointsUsed; }
+  }
+
+  // Gift-card redemption, capped at remaining balance and what's still payable.
+  let giftUsed = 0;
+  let giftCode: string | undefined;
+  if (input.giftCardCode) {
+    const card = await store.getGiftCard(input.giftCardCode.trim().toUpperCase());
+    if (card && card.balance > 0) {
+      giftUsed = Math.min(card.balance, payable);
+      if (giftUsed > 0) {
+        await store.setGiftCardBalance(card.code, card.balance - giftUsed);
+        payable -= giftUsed;
+        giftCode = card.code;
+      }
+    }
+  }
+
+  const total = payable;
 
   // Create a Razorpay order (or stub) so the client can open checkout
   const razorpay = await createRazorpayOrder(total);
@@ -63,7 +92,7 @@ export async function createOrder(input: CreateOrderInput, token?: string): Prom
     subtotal, discount, shipping, tax, total,
     couponCode: input.couponCode,
     status: "pending",
-    payment: { method: input.paymentMethod, reference: razorpay?.id, status: "created" },
+    payment: { method: input.paymentMethod, reference: razorpay?.id, status: "created", pointsUsed: pointsUsed || undefined, giftUsed: giftUsed || undefined, giftCode },
     address: input.address,
   });
 
@@ -96,9 +125,22 @@ export async function confirmPayment(orderId: string, reference: string): Promis
     status: "confirmed",
     payment: { ...order.payment, reference, status: "paid" },
   });
+  // Award loyalty points (1 per ₹100 paid) to the customer
+  if (order.userId) {
+    const earned = Math.floor(order.total * POINTS_PER_RUPEE);
+    if (earned > 0) await store.addPoints(order.userId, earned);
+  }
   // Email the customer their confirmation once payment is captured
   if (updated) sendOrderConfirmation(updated).catch(() => {});
   return { ok: true, order: updated ?? order };
+}
+
+/** Read a customer's loyalty balance. */
+export async function getMyPoints(token?: string): Promise<number> {
+  const session = await getSession(token);
+  if (!session) return 0;
+  const user = await getStore().getUserById(session.id);
+  return user?.points ?? 0;
 }
 
 export async function getOrder(id: string) {
@@ -164,6 +206,47 @@ export async function submitContact(input: { name: string; email: string; phone?
   return { ok: true, id: msg.id };
 }
 
+// ── Gift cards ───────────────────────────────────────────────────────────────
+function giftCode(): string {
+  const part = () => [...crypto.getRandomValues(new Uint8Array(2))].map((b) => "ABCDEFGHJKLMNPQRSTUVWXYZ23456789"[b % 31]).join("");
+  return `HON-${part()}-${part()}`;
+}
+
+export async function issueGiftCard(amount: number, to?: string, message?: string) {
+  if (!amount || amount < 500) return { ok: false as const, error: "Minimum gift card value is ₹500" };
+  const card = await getStore().createGiftCard({ code: giftCode(), amount, balance: amount, to, message });
+  return { ok: true as const, code: card.code, amount: card.amount };
+}
+
+export async function checkGiftCard(code: string) {
+  const card = await getStore().getGiftCard(code.trim().toUpperCase());
+  if (!card) return { ok: false as const, error: "Invalid gift card code" };
+  if (card.balance <= 0) return { ok: false as const, error: "This gift card has no balance left" };
+  return { ok: true as const, code: card.code, balance: card.balance, amount: card.amount };
+}
+
+// ── Returns ──────────────────────────────────────────────────────────────────
+export async function submitReturn(input: { orderId: string; name: string; email?: string; reason: string; type: "return" | "exchange"; notes?: string }) {
+  if (!input.orderId?.trim() || !input.name?.trim() || !input.reason?.trim()) {
+    return { ok: false as const, error: "Please fill in the required fields" };
+  }
+  const ret = await getStore().createReturn(input);
+  notifyStore(`New ${input.type} request · ${input.orderId}`, { Order: input.orderId, Name: input.name, Reason: input.reason }).catch(() => {});
+  return { ok: true as const, id: ret.id };
+}
+
+// ── Reviews ──────────────────────────────────────────────────────────────────
+export async function submitReview(input: { productId: string; name: string; rating: number; text: string }) {
+  if (!input.productId || !input.name?.trim() || !input.text?.trim()) return { ok: false as const, error: "Please complete your review" };
+  const rating = Math.max(1, Math.min(5, Math.round(input.rating)));
+  const rev = await getStore().createReview({ productId: input.productId, name: input.name.trim(), rating, text: input.text.trim() });
+  return { ok: true as const, review: rev };
+}
+
+export async function listReviews(productId: string) {
+  return getStore().listReviews(productId);
+}
+
 // ── Admin ────────────────────────────────────────────────────────────────────
 import { signToken, verifyToken } from "./crypto";
 
@@ -184,8 +267,8 @@ async function requireAdmin(token?: string): Promise<boolean> {
 export async function adminData(token?: string) {
   if (!(await requireAdmin(token))) return { ok: false as const, error: "Unauthorized" };
   const store = getStore();
-  const [orders, users, leads, repairs] = await Promise.all([
-    store.listAllOrders(), store.listUsers(), store.listLeads(), store.listRepairs(),
+  const [orders, users, leads, repairs, returns] = await Promise.all([
+    store.listAllOrders(), store.listUsers(), store.listLeads(), store.listRepairs(), store.listReturns(),
   ]);
   const revenue = orders.filter((o) => o.payment.status === "paid").reduce((s, o) => s + o.total, 0);
   const stats = {
@@ -195,8 +278,16 @@ export async function adminData(token?: string) {
     leads: leads.length,
     repairs: repairs.length,
     pendingRepairs: repairs.filter((r) => r.status === "received").length,
+    returns: returns.length,
+    pendingReturns: returns.filter((r) => r.status === "requested").length,
   };
-  return { ok: true as const, stats, orders, users, leads, repairs };
+  return { ok: true as const, stats, orders, users, leads, repairs, returns };
+}
+
+export async function adminSetReturnStatus(token: string | undefined, returnId: string, status: "requested" | "approved" | "received" | "refunded" | "rejected") {
+  if (!(await requireAdmin(token))) return { ok: false as const, error: "Unauthorized" };
+  const ret = await getStore().updateReturn(returnId, status);
+  return { ok: true as const, ret };
 }
 
 export async function adminSetOrderStatus(token: string | undefined, orderId: string, status: Order["status"]) {

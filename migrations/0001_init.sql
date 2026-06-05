@@ -7,6 +7,7 @@ CREATE TABLE IF NOT EXISTS users (
   name        TEXT NOT NULL,
   phone       TEXT NOT NULL UNIQUE,
   email       TEXT,
+  points      INTEGER NOT NULL DEFAULT 0,
   created_at  TEXT NOT NULL
 );
 CREATE INDEX IF NOT EXISTS idx_users_phone ON users(phone);
@@ -79,3 +80,34 @@ CREATE TABLE IF NOT EXISTS inventory (
   product_id  TEXT PRIMARY KEY,
   stock       INTEGER NOT NULL DEFAULT 0
 );
+
+CREATE TABLE IF NOT EXISTS gift_cards (
+  code        TEXT PRIMARY KEY,
+  amount      INTEGER NOT NULL,
+  balance     INTEGER NOT NULL,
+  recipient   TEXT,
+  message     TEXT,
+  created_at  TEXT NOT NULL
+);
+
+CREATE TABLE IF NOT EXISTS returns (
+  id          TEXT PRIMARY KEY,
+  order_id    TEXT NOT NULL,
+  name        TEXT NOT NULL,
+  email       TEXT,
+  reason      TEXT NOT NULL,
+  type        TEXT NOT NULL DEFAULT 'return',
+  notes       TEXT,
+  status      TEXT NOT NULL DEFAULT 'requested',
+  created_at  TEXT NOT NULL
+);
+
+CREATE TABLE IF NOT EXISTS reviews (
+  id          TEXT PRIMARY KEY,
+  product_id  TEXT NOT NULL,
+  name        TEXT NOT NULL,
+  rating      INTEGER NOT NULL,
+  text        TEXT NOT NULL,
+  created_at  TEXT NOT NULL
+);
+CREATE INDEX IF NOT EXISTS idx_reviews_product ON reviews(product_id);

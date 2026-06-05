@@ -2,11 +2,12 @@ import { useState, useEffect, useCallback } from "react";
 import { createFileRoute } from "@tanstack/react-router";
 import {
   Lock, LayoutDashboard, Package, Users, Sparkles, Wrench,
-  TrendingUp, LogOut, RefreshCw, IndianRupee, Mail, Tag, Boxes, Plus, Trash2, Check,
+  TrendingUp, LogOut, RefreshCw, IndianRupee, Mail, Tag, Boxes, Plus, Trash2, Check, RotateCcw,
 } from "lucide-react";
 import {
   adminLoginFn, adminDataFn, adminSetOrderStatusFn, adminSetRepairStatusFn,
   adminListCouponsFn, adminUpsertCouponFn, adminDeleteCouponFn, adminInventoryFn, adminSetStockFn,
+  adminSetReturnStatusFn,
 } from "@/rpc";
 import { PRODUCTS, formatPrice } from "@/data/products";
 
@@ -24,13 +25,14 @@ const TOKEN_KEY = "hon_admin_token_v1";
 const inr = (n: number) => "₹" + n.toLocaleString("en-IN");
 const fmtDate = (s: string) => new Date(s).toLocaleString("en-IN", { day: "numeric", month: "short", hour: "2-digit", minute: "2-digit" });
 
-type Tab = "overview" | "orders" | "products" | "coupons" | "customers" | "leads" | "repairs";
+type Tab = "overview" | "orders" | "products" | "coupons" | "customers" | "leads" | "repairs" | "returns";
 const ORDER_STATUSES = ["pending", "confirmed", "crafting", "shipped", "delivered", "cancelled"];
 const REPAIR_STATUSES = ["received", "quoted", "in-progress", "completed"];
+const RETURN_STATUSES = ["requested", "approved", "received", "refunded", "rejected"];
 
 interface AdminData {
-  stats: { orders: number; revenue: number; customers: number; leads: number; repairs: number; pendingRepairs: number };
-  orders: any[]; users: any[]; leads: any[]; repairs: any[];
+  stats: { orders: number; revenue: number; customers: number; leads: number; repairs: number; pendingRepairs: number; returns: number; pendingReturns: number };
+  orders: any[]; users: any[]; leads: any[]; repairs: any[]; returns: any[];
 }
 
 function AdminPage() {
@@ -75,6 +77,11 @@ function AdminPage() {
     await adminSetRepairStatusFn({ data: { token, repairId, status } });
     load(token);
   };
+  const setReturnStatus = async (returnId: string, status: string) => {
+    if (!token) return;
+    await adminSetReturnStatusFn({ data: { token, returnId, status } });
+    load(token);
+  };
 
   // ── Login screen ──────────────────────────────────────────────
   if (!token) {
@@ -114,6 +121,7 @@ function AdminPage() {
     { id: "customers", label: "Customers", icon: Users, badge: data?.users.length },
     { id: "leads", label: "Leads", icon: Sparkles, badge: data?.leads.length },
     { id: "repairs", label: "Repairs", icon: Wrench, badge: data?.stats.pendingRepairs },
+    { id: "returns", label: "Returns", icon: RotateCcw, badge: data?.stats.pendingReturns },
   ];
 
   return (
@@ -165,8 +173,10 @@ function AdminPage() {
             <Customers users={data.users} />
           ) : tab === "leads" ? (
             <Leads leads={data.leads} />
-          ) : (
+          ) : tab === "repairs" ? (
             <Repairs repairs={data.repairs} onStatus={setRepairStatus} />
+          ) : (
+            <Returns returns={data.returns} onStatus={setReturnStatus} />
           )}
         </main>
       </div>
@@ -193,6 +203,8 @@ function Overview({ data }: { data: AdminData }) {
         <Stat icon={Package} label="Orders" value={String(stats.orders)} />
         <Stat icon={Users} label="Customers" value={String(stats.customers)} />
         <Stat icon={TrendingUp} label="Leads Captured" value={String(stats.leads)} />
+        <Stat icon={Wrench} label="Pending Repairs" value={String(stats.pendingRepairs)} />
+        <Stat icon={RotateCcw} label="Pending Returns" value={String(stats.pendingReturns)} />
       </div>
       <div>
         <h3 className="font-display text-xl mb-4">Latest Orders</h3>
@@ -291,6 +303,31 @@ function Repairs({ repairs, onStatus }: { repairs: any[]; onStatus: (id: string,
           <select value={r.status} onChange={(e) => onStatus(r.id, e.target.value)}
             className="text-xs bg-background border border-border px-2 py-1.5 outline-none focus:border-primary capitalize">
             {REPAIR_STATUSES.map((s) => <option key={s} value={s}>{s}</option>)}
+          </select>
+        </div>
+      ))}
+    </div>
+  );
+}
+
+function Returns({ returns, onStatus }: { returns: any[]; onStatus: (id: string, s: string) => void }) {
+  if (returns.length === 0) return <Empty text="No return requests yet." />;
+  return (
+    <div className="border border-border divide-y divide-border bg-card">
+      {returns.map((r) => (
+        <div key={r.id} className="p-4 flex flex-wrap items-center gap-4">
+          <div className="min-w-0 flex-1">
+            <div className="flex items-center gap-2">
+              <span className="text-sm font-medium">{r.name}</span>
+              <StatusPill s={r.status} />
+              <span className="text-[10px] uppercase tracking-[0.18em] text-primary capitalize">{r.type}</span>
+              <span className="text-[10px] tabular-nums text-muted-foreground">{r.orderId}</span>
+            </div>
+            <p className="text-xs text-muted-foreground mt-1 truncate">{r.reason}{r.notes ? ` · ${r.notes}` : ""}{r.email ? ` · ${r.email}` : ""}</p>
+          </div>
+          <select value={r.status} onChange={(e) => onStatus(r.id, e.target.value)}
+            className="text-xs bg-background border border-border px-2 py-1.5 outline-none focus:border-primary capitalize">
+            {RETURN_STATUSES.map((s) => <option key={s} value={s}>{s}</option>)}
           </select>
         </div>
       ))}

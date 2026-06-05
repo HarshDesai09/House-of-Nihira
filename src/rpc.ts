@@ -101,3 +101,35 @@ export const adminSetStockFn = createServerFn({ method: "POST" })
 export const productStockFn = createServerFn({ method: "POST" })
   .inputValidator((d: { productId: string }) => d)
   .handler(async ({ data }) => (await import("@/server/commerce")).getProductStock(data.productId));
+
+// ── Loyalty ──────────────────────────────────────────────────────────────────
+export const myPointsFn = createServerFn({ method: "POST" })
+  .inputValidator((d: { token?: string }) => d)
+  .handler(async ({ data }) => (await import("@/server/commerce")).getMyPoints(data.token));
+
+// ── Gift cards ───────────────────────────────────────────────────────────────
+export const issueGiftCardFn = createServerFn({ method: "POST" })
+  .inputValidator((d: { amount: number; to?: string; message?: string }) => d)
+  .handler(async ({ data }) => (await import("@/server/commerce")).issueGiftCard(data.amount, data.to, data.message));
+
+export const checkGiftCardFn = createServerFn({ method: "POST" })
+  .inputValidator((d: { code: string }) => d)
+  .handler(async ({ data }) => (await import("@/server/commerce")).checkGiftCard(data.code));
+
+// ── Returns ──────────────────────────────────────────────────────────────────
+export const submitReturnFn = createServerFn({ method: "POST" })
+  .inputValidator((d: { orderId: string; name: string; email?: string; reason: string; type: "return" | "exchange"; notes?: string }) => d)
+  .handler(async ({ data }) => (await import("@/server/commerce")).submitReturn(data));
+
+export const adminSetReturnStatusFn = createServerFn({ method: "POST" })
+  .inputValidator((d: { token?: string; returnId: string; status: string }) => d)
+  .handler(async ({ data }) => (await import("@/server/commerce")).adminSetReturnStatus(data.token, data.returnId, data.status as any));
+
+// ── Reviews ──────────────────────────────────────────────────────────────────
+export const submitReviewFn = createServerFn({ method: "POST" })
+  .inputValidator((d: { productId: string; name: string; rating: number; text: string }) => d)
+  .handler(async ({ data }) => (await import("@/server/commerce")).submitReview(data));
+
+export const listReviewsFn = createServerFn({ method: "POST" })
+  .inputValidator((d: { productId: string }) => d)
+  .handler(async ({ data }) => (await import("@/server/commerce")).listReviews(data.productId));

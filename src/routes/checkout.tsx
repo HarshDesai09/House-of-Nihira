@@ -13,7 +13,9 @@ import { Footer } from "@/components/site/Footer";
 import { useCart, lineProduct, useGift, GIFT_WRAP_PRICE } from "@/store/cart";
 import { useCurrency } from "@/store/ui";
 import { useAuth } from "@/store/auth";
-import { createOrderFn, validateCouponFn, confirmPaymentFn } from "@/rpc";
+import { createOrderFn, validateCouponFn, confirmPaymentFn, myPointsFn, checkGiftCardFn } from "@/rpc";
+import { useEffect } from "react";
+import { Sparkles, CreditCard as Gift2 } from "lucide-react";
 
 export const Route = createFileRoute("/checkout")({
   component: CheckoutPage,
@@ -66,11 +68,24 @@ function CheckoutPage() {
   const [couponMsg, setCouponMsg] = useState("");
   const [orderError, setOrderError] = useState("");
 
+  // Loyalty + gift card
+  const [points, setPoints] = useState(0);
+  const [usePoints, setUsePoints] = useState(false);
+  const [giftCard, setGiftCard] = useState<{ code: string; balance: number } | null>(null);
+  const [giftMsg, setGiftMsg] = useState("");
+
+  useEffect(() => {
+    if (token) myPointsFn({ data: { token } }).then((p) => setPoints(p as number)).catch(() => {});
+  }, [token]);
+
   const wrapFee = giftWrap ? GIFT_WRAP_PRICE : 0;
   const goods = subtotal + wrapFee;
   const discount = coupon?.discount ?? 0;
   const tax = Math.round((goods - discount) * GST_RATE);
-  const total = goods - discount + tax;
+  const afterTax = goods - discount + tax;
+  const pointsApplied = usePoints ? Math.min(points, afterTax) : 0;
+  const giftApplied = giftCard ? Math.min(giftCard.balance, afterTax - pointsApplied) : 0;
+  const total = afterTax - pointsApplied - giftApplied;
 
   if (items.length === 0) {
     return (
@@ -87,6 +102,16 @@ function CheckoutPage() {
       </main>
     );
   }
+
+  const applyGiftCard = async () => {
+    const input = document.querySelector<HTMLInputElement>('input[name="giftcard"]');
+    const code = input?.value.trim().toUpperCase();
+    if (!code) return;
+    setGiftMsg("");
+    const res = await checkGiftCardFn({ data: { code } });
+    if (res.ok) { setGiftCard({ code: res.code, balance: res.balance }); setGiftMsg(""); }
+    else { setGiftCard(null); setGiftMsg(res.error ?? "Invalid gift card"); }
+  };
 
   const applyPromo = async () => {
     const input = document.querySelector<HTMLInputElement>('input[name="promo"]');
@@ -151,6 +176,8 @@ function CheckoutPage() {
         data: {
           items: buildItems(),
           couponCode: coupon?.code,
+          redeemPoints: usePoints ? points : undefined,
+          giftCardCode: giftCard?.code,
           address,
           paymentMethod: payMethod,
           token: token ?? undefined,
@@ -308,11 +335,34 @@ function CheckoutPage() {
                 {couponMsg && <p className="mt-2 text-xs text-destructive">{couponMsg}</p>}
               </div>
 
+              {/* Gift card */}
+              <div className="mt-4">
+                <div className="flex gap-2">
+                  <input name="giftcard" placeholder="Gift card code (HON-XXXX-XXXX)" className="flex-1 bg-background border border-border px-4 py-3 text-sm outline-none focus:border-primary" />
+                  <button type="button" onClick={applyGiftCard} className="px-5 text-[11px] uppercase tracking-[0.22em] border border-border hover:border-primary transition-colors">Apply</button>
+                </div>
+                {giftCard && <p className="mt-2 text-xs text-primary inline-flex items-center gap-1"><Gift2 className="h-3.5 w-3.5" /> {giftCard.code} — {convert(giftCard.balance)} available</p>}
+                {giftMsg && <p className="mt-2 text-xs text-destructive">{giftMsg}</p>}
+              </div>
+
+              {/* Loyalty points */}
+              {token && points > 0 && (
+                <label className="mt-4 flex items-center justify-between gap-3 cursor-pointer border border-border p-3">
+                  <span className="flex items-center gap-2 text-sm">
+                    <Sparkles className="h-4 w-4 text-primary" />
+                    Use {points.toLocaleString("en-IN")} Maison Points <span className="text-muted-foreground">(− {convert(Math.min(points, afterTax))})</span>
+                  </span>
+                  <input type="checkbox" checked={usePoints} onChange={(e) => setUsePoints(e.target.checked)} className="accent-primary h-4 w-4" />
+                </label>
+              )}
+
               <dl className="mt-6 space-y-2 text-sm">
                 <Row label="Subtotal" value={convert(goods)} />
                 {discount > 0 && <Row label="Discount" value={`− ${convert(discount)}`} />}
                 <Row label="Shipping" value="Complimentary" />
                 <Row label="GST (3%)" value={convert(tax)} />
+                {pointsApplied > 0 && <Row label="Maison Points" value={`− ${convert(pointsApplied)}`} />}
+                {giftApplied > 0 && <Row label="Gift Card" value={`− ${convert(giftApplied)}`} />}
               </dl>
               <div className="mt-4 pt-4 border-t border-border flex justify-between text-base">
                 <span>Total</span>

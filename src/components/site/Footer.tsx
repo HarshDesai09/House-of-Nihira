@@ -128,8 +128,9 @@ export function Footer() {
         <div className="mx-auto max-w-7xl px-6 lg:px-10 py-5 flex flex-col sm:flex-row items-center justify-between gap-3 text-xs text-primary-foreground/35">
           <p>© {year} {BRAND.name}. All rights reserved.</p>
           <div className="flex items-center gap-5 flex-wrap justify-center">
-            <Link to="/faq" className="hover:text-ivory transition-colors">Privacy Policy</Link>
-            <Link to="/faq" className="hover:text-ivory transition-colors">Terms of Use</Link>
+            <Link to="/privacy" className="hover:text-ivory transition-colors">Privacy Policy</Link>
+            <Link to="/terms" className="hover:text-ivory transition-colors">Terms of Use</Link>
+            <Link to="/shipping-policy" className="hover:text-ivory transition-colors">Shipping & Refunds</Link>
             <Link to="/returns" className="hover:text-ivory transition-colors">Returns</Link>
             <Link to="/sitemap" className="hover:text-ivory transition-colors">Sitemap</Link>
           </div>

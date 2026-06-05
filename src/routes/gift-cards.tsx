@@ -3,6 +3,7 @@ import { createFileRoute, Link } from "@tanstack/react-router";
 import { Gift, Copy, Check } from "lucide-react";
 import { Header } from "@/components/site/Header";
 import { Footer } from "@/components/site/Footer";
+import { issueGiftCardFn } from "@/rpc";
 
 export const Route = createFileRoute("/gift-cards")({
   component: GiftCardsPage,
@@ -60,20 +61,32 @@ function GiftCardsPage() {
   const [message, setMessage] = useState("");
   const [issued, setIssued] = useState<GiftCard | null>(null);
 
+  const [issuing, setIssuing] = useState(false);
+  const [issueErr, setIssueErr] = useState("");
   const finalAmount = custom ? Math.min(parseInt(custom) || 0, CUSTOM_MAX) : amount;
 
-  const handleSubmit = (e: React.FormEvent) => {
+  const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
-    if (finalAmount < 50) return;
-    const gc: GiftCard = {
-      code: generateCode(),
-      amount: finalAmount,
-      to: to.trim(),
-      message: message.trim(),
-      date: new Date().toLocaleDateString("en-US", { year: "numeric", month: "long", day: "numeric" }),
-    };
-    saveGiftCard(gc);
-    setIssued(gc);
+    if (finalAmount < 50 || issuing) return;
+    setIssuing(true);
+    setIssueErr("");
+    try {
+      const res = await issueGiftCardFn({ data: { amount: finalAmount, to: to.trim(), message: message.trim() } });
+      if (!res.ok) { setIssueErr(res.error ?? "Could not issue gift card. Please try again."); return; }
+      const gc: GiftCard = {
+        code: res.code,
+        amount: finalAmount,
+        to: to.trim(),
+        message: message.trim(),
+        date: new Date().toLocaleDateString("en-US", { year: "numeric", month: "long", day: "numeric" }),
+      };
+      saveGiftCard(gc);
+      setIssued(gc);
+    } catch {
+      setIssueErr("Could not issue gift card. Please try again.");
+    } finally {
+      setIssuing(false);
+    }
   };
 
   if (issued) {
@@ -201,12 +214,13 @@ function GiftCardsPage() {
               </div>
               <button
                 type="submit"
-                disabled={finalAmount < 50}
+                disabled={finalAmount < 50 || issuing}
                 className="bg-foreground text-background px-8 py-4 text-[11px] uppercase tracking-[0.28em] hover:bg-primary transition-colors duration-500 disabled:opacity-40 disabled:cursor-not-allowed"
               >
-                Issue Gift Card
+                {issuing ? "Issuing…" : "Issue Gift Card"}
               </button>
             </div>
+            {issueErr && <p className="mt-4 text-sm text-destructive">{issueErr}</p>}
           </form>
 
           <div className="mt-16 grid sm:grid-cols-3 gap-6">
