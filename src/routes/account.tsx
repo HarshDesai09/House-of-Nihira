@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useState, useEffect } from "react";
 import { createFileRoute, Link } from "@tanstack/react-router";
 import {
   Package, Heart, MapPin, FileText, Award, Sparkles,
@@ -9,6 +9,7 @@ import { Footer } from "@/components/site/Footer";
 import { PRODUCTS, formatPrice } from "@/data/products";
 import { useWishlist } from "@/store/cart";
 import { useAuth } from "@/store/auth";
+import { myOrdersFn } from "@/rpc";
 
 export const Route = createFileRoute("/account")({
   component: AccountPage,
@@ -31,8 +32,17 @@ const TABS: { id: Tab; label: string; icon: React.ElementType }[] = [
   { id: "addresses", label: "Addresses", icon: MapPin },
 ];
 
-// Demo orders — in production these come from the backend
-const DEMO_ORDERS = [
+interface AccountOrder {
+  id: string;
+  date: string;
+  status: string;
+  total: number;
+  items: string[];
+  productId?: string;
+}
+
+// Sample orders shown only if the user has no real purchases yet.
+const DEMO_ORDERS: AccountOrder[] = [
   { id: "HON-2026-0481", date: "12 May 2026", status: "Delivered", total: 125000, items: ["Classic Diamond Mangalsutra"], productId: "hon-diamond-mangalsutra-classic" },
   { id: "HON-2026-0322", date: "28 Mar 2026", status: "Delivered", total: 89999, items: ["Eternal Diamond Solitaire Ring"], productId: "hon-eternal-diamond-solitaire" },
 ];
@@ -40,11 +50,33 @@ const DEMO_ORDERS = [
 function AccountPage() {
   const [tab, setTab] = useState<Tab>("overview");
   const { ids } = useWishlist();
-  const { user, isLoggedIn, logout } = useAuth();
+  const { user, isLoggedIn, logout, token } = useAuth();
+  const [realOrders, setRealOrders] = useState<AccountOrder[] | null>(null);
+
+  // Pull the customer's real orders from the backend
+  useEffect(() => {
+    if (!token) return;
+    myOrdersFn({ data: { token } })
+      .then((res) => {
+        const mapped: AccountOrder[] = (res as any[]).map((o) => ({
+          id: o.id,
+          date: new Date(o.createdAt).toLocaleDateString("en-IN", { day: "numeric", month: "short", year: "numeric" }),
+          status: o.status.charAt(0).toUpperCase() + o.status.slice(1),
+          total: o.total,
+          items: o.items.map((i: any) => i.name),
+          productId: o.items[0]?.productId,
+        }));
+        setRealOrders(mapped);
+      })
+      .catch(() => setRealOrders([]));
+  }, [token]);
+
+  // Use real orders when the customer has any; otherwise show samples.
+  const orders: AccountOrder[] = realOrders && realOrders.length > 0 ? realOrders : DEMO_ORDERS;
 
   const wishlistProducts = PRODUCTS.filter((p) => ids.includes(p.id));
   const loyaltyPoints = 4850;
-  const lifetimeSpend = DEMO_ORDERS.reduce((s, o) => s + o.total, 0);
+  const lifetimeSpend = orders.reduce((s, o) => s + o.total, 0);
 
   // Gate: prompt login if not authenticated
   if (!isLoggedIn) {
@@ -118,7 +150,7 @@ function AccountPage() {
               <div className="space-y-8">
                 <div className="grid sm:grid-cols-3 gap-5">
                   {[
-                    { label: "Total Orders", value: DEMO_ORDERS.length, icon: Package },
+                    { label: "Total Orders", value: orders.length, icon: Package },
                     { label: "Maison Points", value: loyaltyPoints.toLocaleString("en-IN"), icon: Award },
                     { label: "Lifetime Spend", value: formatPrice(lifetimeSpend), icon: Sparkles },
                   ].map((s) => (
@@ -132,7 +164,7 @@ function AccountPage() {
 
                 <div>
                   <h3 className="font-display text-2xl mb-4">Recent Order</h3>
-                  {DEMO_ORDERS.slice(0, 1).map((o) => (
+                  {orders.slice(0, 1).map((o) => (
                     <OrderRow key={o.id} order={o} />
                   ))}
                 </div>
@@ -160,7 +192,7 @@ function AccountPage() {
               <div>
                 <h3 className="font-display text-2xl mb-6">My Orders</h3>
                 <div className="space-y-4">
-                  {DEMO_ORDERS.map((o) => <OrderRow key={o.id} order={o} />)}
+                  {orders.map((o) => <OrderRow key={o.id} order={o} />)}
                 </div>
               </div>
             )}
@@ -190,7 +222,7 @@ function AccountPage() {
               <div>
                 <h3 className="font-display text-2xl mb-6">My Certificates</h3>
                 <div className="space-y-3">
-                  {DEMO_ORDERS.map((o) => {
+                  {orders.map((o) => {
                     const product = PRODUCTS.find((p) => p.id === o.productId);
                     return (
                       <div key={o.id} className="border border-border p-5 flex items-center justify-between gap-4">
@@ -263,7 +295,7 @@ function AccountPage() {
   );
 }
 
-function OrderRow({ order }: { order: typeof DEMO_ORDERS[number] }) {
+function OrderRow({ order }: { order: AccountOrder }) {
   const product = PRODUCTS.find((p) => p.id === order.productId);
   return (
     <div className="border border-border p-5 flex items-center gap-5">

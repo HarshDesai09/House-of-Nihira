@@ -43,6 +43,7 @@ import { Route as BuildRouteImport } from './routes/build'
 import { Route as BridalPlannerRouteImport } from './routes/bridal-planner'
 import { Route as BirthstoneRouteImport } from './routes/birthstone'
 import { Route as AtelierRouteImport } from './routes/atelier'
+import { Route as AdminRouteImport } from './routes/admin'
 import { Route as AccountRouteImport } from './routes/account'
 import { Route as AboutRouteImport } from './routes/about'
 import { Route as IndexRouteImport } from './routes/index'
@@ -220,6 +221,11 @@ const AtelierRoute = AtelierRouteImport.update({
   path: '/atelier',
   getParentRoute: () => rootRouteImport,
 } as any)
+const AdminRoute = AdminRouteImport.update({
+  id: '/admin',
+  path: '/admin',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const AccountRoute = AccountRouteImport.update({
   id: '/account',
   path: '/account',
@@ -255,6 +261,7 @@ export interface FileRoutesByFullPath {
   '/': typeof IndexRoute
   '/about': typeof AboutRoute
   '/account': typeof AccountRoute
+  '/admin': typeof AdminRoute
   '/atelier': typeof AtelierRoute
   '/birthstone': typeof BirthstoneRoute
   '/bridal-planner': typeof BridalPlannerRoute
@@ -297,6 +304,7 @@ export interface FileRoutesByTo {
   '/': typeof IndexRoute
   '/about': typeof AboutRoute
   '/account': typeof AccountRoute
+  '/admin': typeof AdminRoute
   '/atelier': typeof AtelierRoute
   '/birthstone': typeof BirthstoneRoute
   '/bridal-planner': typeof BridalPlannerRoute
@@ -340,6 +348,7 @@ export interface FileRoutesById {
   '/': typeof IndexRoute
   '/about': typeof AboutRoute
   '/account': typeof AccountRoute
+  '/admin': typeof AdminRoute
   '/atelier': typeof AtelierRoute
   '/birthstone': typeof BirthstoneRoute
   '/bridal-planner': typeof BridalPlannerRoute
@@ -384,6 +393,7 @@ export interface FileRouteTypes {
     | '/'
     | '/about'
     | '/account'
+    | '/admin'
     | '/atelier'
     | '/birthstone'
     | '/bridal-planner'
@@ -426,6 +436,7 @@ export interface FileRouteTypes {
     | '/'
     | '/about'
     | '/account'
+    | '/admin'
     | '/atelier'
     | '/birthstone'
     | '/bridal-planner'
@@ -468,6 +479,7 @@ export interface FileRouteTypes {
     | '/'
     | '/about'
     | '/account'
+    | '/admin'
     | '/atelier'
     | '/birthstone'
     | '/bridal-planner'
@@ -511,6 +523,7 @@ export interface RootRouteChildren {
   IndexRoute: typeof IndexRoute
   AboutRoute: typeof AboutRoute
   AccountRoute: typeof AccountRoute
+  AdminRoute: typeof AdminRoute
   AtelierRoute: typeof AtelierRoute
   BirthstoneRoute: typeof BirthstoneRoute
   BridalPlannerRoute: typeof BridalPlannerRoute
@@ -789,6 +802,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AtelierRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/admin': {
+      id: '/admin'
+      path: '/admin'
+      fullPath: '/admin'
+      preLoaderRoute: typeof AdminRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/account': {
       id: '/account'
       path: '/account'
@@ -849,6 +869,7 @@ const rootRouteChildren: RootRouteChildren = {
   IndexRoute: IndexRoute,
   AboutRoute: AboutRoute,
   AccountRoute: AccountRoute,
+  AdminRoute: AdminRoute,
   AtelierRoute: AtelierRoute,
   BirthstoneRoute: BirthstoneRoute,
   BridalPlannerRoute: BridalPlannerRoute,

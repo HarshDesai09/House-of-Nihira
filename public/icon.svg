@@ -1,0 +1,6 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="512" height="512" viewBox="0 0 512 512">
+  <rect width="512" height="512" fill="#0A120D"/>
+  <rect x="28" y="28" width="456" height="456" fill="none" stroke="#B8960C" stroke-width="4"/>
+  <text x="256" y="300" font-family="Georgia, 'Times New Roman', serif" font-size="220" font-weight="500" fill="#D4AF37" text-anchor="middle" letter-spacing="-8">HN</text>
+  <text x="256" y="380" font-family="Inter, Arial, sans-serif" font-size="34" letter-spacing="14" fill="#B8960C" text-anchor="middle">NIHIRA</text>
+</svg>

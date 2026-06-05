@@ -1,0 +1,59 @@
+/**
+ * Transactional email.
+ * Prod: sends via Resend (set RESEND_API_KEY). Dev: logs to the server console.
+ * Used for order confirmations (to customer) and store alerts (new lead / repair).
+ */
+import type { Order } from "./db";
+
+const RESEND_KEY = () => (globalThis as any).process?.env?.RESEND_API_KEY as string | undefined;
+const FROM = (globalThis as any).process?.env?.EMAIL_FROM || "House of Nihira <orders@houseofnihira.com>";
+const STORE_EMAIL = (globalThis as any).process?.env?.STORE_EMAIL || "hello@houseofnihira.com";
+
+const inr = (n: number) => "₹" + n.toLocaleString("en-IN");
+
+async function send(to: string, subject: string, html: string): Promise<void> {
+  const key = RESEND_KEY();
+  if (key) {
+    try {
+      await fetch("https://api.resend.com/emails", {
+        method: "POST",
+        headers: { "Content-Type": "application/json", Authorization: `Bearer ${key}` },
+        body: JSON.stringify({ from: FROM, to, subject, html }),
+      });
+    } catch (e) {
+      console.error("[email] send failed", e);
+    }
+  } else {
+    console.log(`[EMAIL → ${to}] ${subject}`);
+  }
+}
+
+export async function sendOrderConfirmation(order: Order): Promise<void> {
+  const to = order.address.email;
+  if (!to) return;
+  const rows = order.items
+    .map((i) => `<tr><td>${i.name}${i.qty > 1 ? ` × ${i.qty}` : ""}</td><td align="right">${inr(i.price * i.qty)}</td></tr>`)
+    .join("");
+  const html = `
+    <div style="font-family:Inter,Arial,sans-serif;max-width:560px;margin:auto;color:#1a1a1a">
+      <h1 style="font-family:Georgia,serif;color:#1B4332">Thank you for your order</h1>
+      <p>Your House of Nihira order <strong>${order.id}</strong> is confirmed and being prepared in our Mumbai atelier.</p>
+      <table width="100%" style="border-collapse:collapse;margin:16px 0">
+        ${rows}
+        <tr><td style="border-top:1px solid #eee;padding-top:8px">Subtotal</td><td align="right" style="border-top:1px solid #eee;padding-top:8px">${inr(order.subtotal)}</td></tr>
+        ${order.discount ? `<tr><td>Discount</td><td align="right">− ${inr(order.discount)}</td></tr>` : ""}
+        <tr><td>GST (3%)</td><td align="right">${inr(order.tax)}</td></tr>
+        <tr><td><strong>Total</strong></td><td align="right"><strong>${inr(order.total)}</strong></td></tr>
+      </table>
+      <p style="color:#6b6358;font-size:13px">Free insured delivery · Lifetime warranty · ${STORE_EMAIL}</p>
+    </div>`;
+  await send(to, `Order Confirmed — ${order.id} · House of Nihira`, html);
+}
+
+/** Alert the store team to a new lead or repair request. */
+export async function notifyStore(subject: string, lines: Record<string, string>): Promise<void> {
+  const body = Object.entries(lines)
+    .map(([k, v]) => `<p style="margin:4px 0"><strong>${k}:</strong> ${v}</p>`)
+    .join("");
+  await send(STORE_EMAIL, subject, `<div style="font-family:Inter,Arial,sans-serif">${body}</div>`);
+}

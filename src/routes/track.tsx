@@ -3,6 +3,7 @@ import { createFileRoute } from "@tanstack/react-router";
 import { Package, Truck, CheckCircle, MapPin, Search } from "lucide-react";
 import { Header } from "@/components/site/Header";
 import { Footer } from "@/components/site/Footer";
+import { getOrderFn } from "@/rpc";
 
 export const Route = createFileRoute("/track")({
   component: TrackPage,
@@ -30,14 +31,25 @@ const STEPS: OrderStep[] = [
   { id: "delivered", label: "Delivered", icon: MapPin, description: "Your order has been delivered. Enjoy your piece." },
 ];
 
-function mockLookup(orderNo: string): { status: OrderStatus; eta: string; carrier: string; tracking: string } | null {
+interface TrackResult { status: OrderStatus; eta: string; carrier: string; tracking: string }
+
+// Map a real backend order status to the timeline status.
+function mapStatus(s: string): OrderStatus {
+  if (s === "shipped") return "shipped";
+  if (s === "delivered") return "delivered";
+  if (s === "crafting") return "crafting";
+  return "processing"; // pending / confirmed / cancelled
+}
+
+// Fallback for demo order numbers not in the database.
+function mockLookup(orderNo: string): TrackResult | null {
   if (!orderNo.trim() || orderNo.length < 5) return null;
   const hash = orderNo.split("").reduce((s, c) => s + c.charCodeAt(0), 0);
   const statuses: OrderStatus[] = ["processing", "crafting", "shipped", "delivered"];
   const status = statuses[hash % 4];
   return {
     status,
-    eta: status === "delivered" ? "Delivered" : "Est. June 6, 2026",
+    eta: status === "delivered" ? "Delivered" : "Est. 3–5 business days",
     carrier: "FedEx Priority",
     tracking: "7489" + Math.abs(hash).toString().slice(0, 8),
   };
@@ -45,13 +57,31 @@ function mockLookup(orderNo: string): { status: OrderStatus; eta: string; carrie
 
 function TrackPage() {
   const [input, setInput] = useState("");
-  const [result, setResult] = useState<ReturnType<typeof mockLookup>>(null);
+  const [result, setResult] = useState<TrackResult | null>(null);
   const [searched, setSearched] = useState(false);
 
-  const handleSubmit = (e: React.FormEvent) => {
+  const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
-    setResult(mockLookup(input));
+    const id = input.trim();
     setSearched(true);
+    // Try the real order first
+    try {
+      const order = (await getOrderFn({ data: { id } })) as any;
+      if (order) {
+        const st = mapStatus(order.status);
+        setResult({
+          status: st,
+          eta: st === "delivered" ? "Delivered" : "Est. 3–5 business days",
+          carrier: order.payment?.method === "cod" ? "Cash on Delivery" : "FedEx Priority · Insured",
+          tracking: order.payment?.reference || order.id,
+        });
+        return;
+      }
+    } catch {
+      /* fall through to demo lookup */
+    }
+    // Fallback for sample order numbers
+    setResult(mockLookup(id));
   };
 
   const currentIndex = result ? STEPS.findIndex((s) => s.id === result.status) : -1;

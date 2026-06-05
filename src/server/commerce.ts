@@ -3,22 +3,13 @@
  */
 import { getStore, type Order, type OrderItem } from "./db";
 import { getSession } from "./auth";
+import { sendOrderConfirmation, notifyStore } from "./email";
 
-// ── Coupons ────────────────────────────────────────────────────────────────
-interface Coupon { type: "percent" | "flat" | "shipping" | "wrap"; value: number; minOrder?: number; label: string }
-
-const COUPONS: Record<string, Coupon> = {
-  NIHIRA10: { type: "percent", value: 10, label: "10% off" },
-  NIHIRA5: { type: "percent", value: 5, label: "5% off" },
-  NIHIRA2000: { type: "flat", value: 2000, minOrder: 20000, label: "₹2,000 off" },
-  NIHIRA5000: { type: "flat", value: 5000, minOrder: 50000, label: "₹5,000 off" },
-  SHIPFREE: { type: "shipping", value: 0, label: "Free shipping" },
-  WRAPFREE: { type: "wrap", value: 0, label: "Free gift wrap" },
-};
-
-export function validateCoupon(code: string, subtotal: number): { ok: boolean; discount: number; label?: string; error?: string } {
-  const c = COUPONS[code.trim().toUpperCase()];
-  if (!c) return { ok: false, discount: 0, error: "Invalid coupon code" };
+// ── Coupons (store-backed, editable from admin) ──────────────────────────────
+export async function validateCoupon(code: string, subtotal: number): Promise<{ ok: boolean; discount: number; label?: string; error?: string }> {
+  const coupons = await getStore().listCoupons();
+  const c = coupons.find((x) => x.code === code.trim().toUpperCase());
+  if (!c || !c.active) return { ok: false, discount: 0, error: "Invalid coupon code" };
   if (c.minOrder && subtotal < c.minOrder) {
     return { ok: false, discount: 0, error: `Minimum order ₹${c.minOrder.toLocaleString("en-IN")} for this code` };
   }
@@ -41,10 +32,20 @@ const GST_RATE = 0.03; // 3% on jewellery
 export async function createOrder(input: CreateOrderInput, token?: string): Promise<{ ok: boolean; order?: Order; razorpay?: RazorpayOrder; error?: string }> {
   if (!input.items?.length) return { ok: false, error: "Cart is empty" };
 
+  const store = getStore();
+
+  // Inventory enforcement — block items whose tracked stock is insufficient.
+  for (const item of input.items) {
+    const stock = await store.getStock(item.productId);
+    if (stock !== null && stock < item.qty) {
+      return { ok: false, error: `Sorry, "${item.name}" is ${stock === 0 ? "out of stock" : `down to ${stock} left`}.` };
+    }
+  }
+
   const subtotal = input.items.reduce((s, i) => s + i.price * i.qty, 0);
   let discount = 0;
   if (input.couponCode) {
-    const c = validateCoupon(input.couponCode, subtotal);
+    const c = await validateCoupon(input.couponCode, subtotal);
     if (c.ok) discount = c.discount;
   }
   const shipping = 0; // complimentary insured shipping
@@ -56,7 +57,7 @@ export async function createOrder(input: CreateOrderInput, token?: string): Prom
   // Create a Razorpay order (or stub) so the client can open checkout
   const razorpay = await createRazorpayOrder(total);
 
-  const order = await getStore().createOrder({
+  const order = await store.createOrder({
     userId: session?.id ?? null,
     items: input.items,
     subtotal, discount, shipping, tax, total,
@@ -66,8 +67,26 @@ export async function createOrder(input: CreateOrderInput, token?: string): Prom
     address: input.address,
   });
 
+  // Decrement tracked inventory for ordered items
+  for (const item of input.items) {
+    const stock = await store.getStock(item.productId);
+    if (stock !== null) await store.setStock(item.productId, Math.max(0, stock - item.qty));
+  }
+
+  // Notify the store of the new order (fire-and-forget)
+  notifyStore(`New order ${order.id} · ${inrFmt(order.total)}`, {
+    Order: order.id,
+    Customer: order.address.name ?? "—",
+    Phone: order.address.phone ?? "—",
+    Total: inrFmt(order.total),
+    Payment: order.payment.method,
+    Items: order.items.map((i) => `${i.name} ×${i.qty}`).join(", "),
+  }).catch(() => {});
+
   return { ok: true, order, razorpay };
 }
+
+const inrFmt = (n: number) => "₹" + n.toLocaleString("en-IN");
 
 export async function confirmPayment(orderId: string, reference: string): Promise<{ ok: boolean; order?: Order }> {
   const store = getStore();
@@ -77,6 +96,8 @@ export async function confirmPayment(orderId: string, reference: string): Promis
     status: "confirmed",
     payment: { ...order.payment, reference, status: "paid" },
   });
+  // Email the customer their confirmation once payment is captured
+  if (updated) sendOrderConfirmation(updated).catch(() => {});
   return { ok: true, order: updated ?? order };
 }
 
@@ -117,6 +138,7 @@ async function createRazorpayOrder(amountInr: number): Promise<RazorpayOrder> {
 export async function captureLead(email: string, source: "spin" | "newsletter" | "waitlist", rewardCode?: string, phone?: string) {
   if (!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(email)) return { ok: false, error: "Invalid email" };
   const lead = await getStore().createLead({ email, source, rewardCode, phone });
+  notifyStore(`New ${source} lead`, { Email: email, Source: source, Reward: rewardCode ?? "—" }).catch(() => {});
   return { ok: true, id: lead.id };
 }
 
@@ -126,6 +148,9 @@ export async function submitRepair(input: { name: string; phone: string; email?:
     return { ok: false, error: "Please fill in the required fields" };
   }
   const rep = await getStore().createRepair(input);
+  notifyStore(`New repair request · ${input.service}`, {
+    Name: input.name, Phone: input.phone, Service: input.service, Details: input.description,
+  }).catch(() => {});
   return { ok: true, id: rep.id };
 }
 
@@ -135,5 +160,123 @@ export async function submitContact(input: { name: string; email: string; phone?
     return { ok: false, error: "Please fill in all required fields" };
   }
   const msg = await getStore().createContact(input);
+  notifyStore("New contact message", { Name: input.name, Email: input.email, Message: input.message }).catch(() => {});
   return { ok: true, id: msg.id };
+}
+
+// ── Admin ────────────────────────────────────────────────────────────────────
+import { signToken, verifyToken } from "./crypto";
+
+const ADMIN_PIN = () => (globalThis as any).process?.env?.ADMIN_PIN || "nihira2010";
+
+export async function adminLogin(pin: string): Promise<{ ok: boolean; token?: string; error?: string }> {
+  if (pin !== ADMIN_PIN()) return { ok: false, error: "Incorrect PIN" };
+  const token = await signToken("admin", "admin");
+  return { ok: true, token };
+}
+
+async function requireAdmin(token?: string): Promise<boolean> {
+  if (!token) return false;
+  const payload = await verifyToken(token);
+  return payload?.sub === "admin";
+}
+
+export async function adminData(token?: string) {
+  if (!(await requireAdmin(token))) return { ok: false as const, error: "Unauthorized" };
+  const store = getStore();
+  const [orders, users, leads, repairs] = await Promise.all([
+    store.listAllOrders(), store.listUsers(), store.listLeads(), store.listRepairs(),
+  ]);
+  const revenue = orders.filter((o) => o.payment.status === "paid").reduce((s, o) => s + o.total, 0);
+  const stats = {
+    orders: orders.length,
+    revenue,
+    customers: users.length,
+    leads: leads.length,
+    repairs: repairs.length,
+    pendingRepairs: repairs.filter((r) => r.status === "received").length,
+  };
+  return { ok: true as const, stats, orders, users, leads, repairs };
+}
+
+export async function adminSetOrderStatus(token: string | undefined, orderId: string, status: Order["status"]) {
+  if (!(await requireAdmin(token))) return { ok: false as const, error: "Unauthorized" };
+  const order = await getStore().updateOrder(orderId, { status });
+  return { ok: true as const, order };
+}
+
+export async function adminSetRepairStatus(token: string | undefined, repairId: string, status: "received" | "quoted" | "in-progress" | "completed") {
+  if (!(await requireAdmin(token))) return { ok: false as const, error: "Unauthorized" };
+  const repair = await getStore().updateRepair(repairId, status);
+  return { ok: true as const, repair };
+}
+
+// ── Admin: coupons ───────────────────────────────────────────────────────────
+export async function adminListCoupons(token?: string) {
+  if (!(await requireAdmin(token))) return { ok: false as const, error: "Unauthorized" };
+  return { ok: true as const, coupons: await getStore().listCoupons() };
+}
+
+export async function adminUpsertCoupon(token: string | undefined, coupon: { code: string; type: string; value: number; minOrder?: number; label: string; active: boolean }) {
+  if (!(await requireAdmin(token))) return { ok: false as const, error: "Unauthorized" };
+  const code = coupon.code.trim().toUpperCase();
+  if (!code) return { ok: false as const, error: "Code required" };
+  await getStore().upsertCoupon({ ...coupon, code, type: coupon.type as any });
+  return { ok: true as const, coupons: await getStore().listCoupons() };
+}
+
+export async function adminDeleteCoupon(token: string | undefined, code: string) {
+  if (!(await requireAdmin(token))) return { ok: false as const, error: "Unauthorized" };
+  await getStore().deleteCoupon(code);
+  return { ok: true as const, coupons: await getStore().listCoupons() };
+}
+
+// ── Admin: inventory ─────────────────────────────────────────────────────────
+export async function adminInventory(token?: string) {
+  if (!(await requireAdmin(token))) return { ok: false as const, error: "Unauthorized" };
+  return { ok: true as const, stock: await getStore().listStock() };
+}
+
+export async function adminSetStock(token: string | undefined, productId: string, stock: number) {
+  if (!(await requireAdmin(token))) return { ok: false as const, error: "Unauthorized" };
+  await getStore().setStock(productId, Math.max(0, Math.floor(stock)));
+  return { ok: true as const };
+}
+
+/** Public: live stock for a product (null = unlimited / not tracked). */
+export async function getProductStock(productId: string) {
+  return getStore().getStock(productId);
+}
+
+// ── Razorpay webhook ─────────────────────────────────────────────────────────
+/**
+ * Verifies a Razorpay webhook signature (HMAC-SHA256 of the raw body with the
+ * webhook secret) and confirms the order server-side. In production, point your
+ * Razorpay webhook at a Worker route that calls this. Far more robust than
+ * trusting the browser's payment callback.
+ */
+export async function handleRazorpayWebhook(rawBody: string, signature: string): Promise<{ ok: boolean; error?: string }> {
+  const secret = (globalThis as any).process?.env?.RAZORPAY_WEBHOOK_SECRET as string | undefined;
+  if (!secret) return { ok: false, error: "Webhook secret not configured" };
+
+  // HMAC-SHA256 verify
+  const key = await crypto.subtle.importKey("raw", new TextEncoder().encode(secret), { name: "HMAC", hash: "SHA-256" }, false, ["sign"]);
+  const sigBuf = await crypto.subtle.sign("HMAC", key, new TextEncoder().encode(rawBody));
+  const expected = [...new Uint8Array(sigBuf)].map((b) => b.toString(16).padStart(2, "0")).join("");
+  if (expected !== signature) return { ok: false, error: "Invalid signature" };
+
+  try {
+    const event = JSON.parse(rawBody);
+    if (event.event === "payment.captured" || event.event === "order.paid") {
+      const rzpOrderId = event.payload?.payment?.entity?.order_id ?? event.payload?.order?.entity?.id;
+      const paymentId = event.payload?.payment?.entity?.id ?? "webhook";
+      // Find our order by the stored razorpay reference
+      const orders = await getStore().listAllOrders();
+      const order = orders.find((o) => o.payment.reference === rzpOrderId);
+      if (order) await confirmPayment(order.id, paymentId);
+    }
+    return { ok: true };
+  } catch {
+    return { ok: false, error: "Bad payload" };
+  }
 }

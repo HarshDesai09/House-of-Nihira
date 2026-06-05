@@ -4,8 +4,9 @@
  * server entry. Schema lives in migrations/0001_init.sql.
  */
 import type {
-  Store, User, OtpRecord, Order, Lead, RepairRequest, ContactMessage,
+  Store, User, OtpRecord, Order, Lead, RepairRequest, ContactMessage, Coupon, StockRecord,
 } from "./types";
+import { DEFAULT_COUPONS } from "./coupons";
 
 // Minimal D1 typing so we don't need @cloudflare/workers-types at build time.
 export interface D1Database {
@@ -111,6 +112,12 @@ export class D1Store implements Store {
     return rep;
   }
 
+  async updateRepair(id: string, status: RepairRequest["status"]): Promise<RepairRequest | null> {
+    await this.db.prepare("UPDATE repairs SET status = ? WHERE id = ?").bind(status, id).run();
+    const row = await this.db.prepare("SELECT * FROM repairs WHERE id = ?").bind(id).first<any>();
+    return row ? mapRepair(row) : null;
+  }
+
   async createContact(c: Omit<ContactMessage, "id" | "createdAt">): Promise<ContactMessage> {
     const msg: ContactMessage = { ...c, id: uid(), createdAt: now() };
     await this.db
@@ -119,6 +126,58 @@ export class D1Store implements Store {
       .run();
     return msg;
   }
+
+  async listAllOrders(): Promise<Order[]> {
+    const { results } = await this.db.prepare("SELECT * FROM orders ORDER BY created_at DESC").all<any>();
+    return results.map(mapOrder);
+  }
+  async listUsers(): Promise<User[]> {
+    const { results } = await this.db.prepare("SELECT * FROM users ORDER BY created_at DESC").all<any>();
+    return results.map(mapUser);
+  }
+  async listLeads(): Promise<Lead[]> {
+    const { results } = await this.db.prepare("SELECT * FROM leads ORDER BY created_at DESC").all<any>();
+    return results.map((r: any) => ({ id: r.id, email: r.email, phone: r.phone ?? undefined, source: r.source, rewardCode: r.reward_code ?? undefined, createdAt: r.created_at }));
+  }
+  async listRepairs(): Promise<RepairRequest[]> {
+    const { results } = await this.db.prepare("SELECT * FROM repairs ORDER BY created_at DESC").all<any>();
+    return results.map(mapRepair);
+  }
+
+  async listCoupons(): Promise<Coupon[]> {
+    const { results } = await this.db.prepare("SELECT * FROM coupons").all<any>();
+    if (results.length === 0) {
+      for (const c of DEFAULT_COUPONS) {
+        await this.db.prepare("INSERT OR IGNORE INTO coupons (code, type, value, min_order, label, active) VALUES (?, ?, ?, ?, ?, ?)")
+          .bind(c.code, c.type, c.value, c.minOrder ?? null, c.label, c.active ? 1 : 0).run();
+      }
+      return [...DEFAULT_COUPONS];
+    }
+    return results.map((r: any) => ({ code: r.code, type: r.type, value: r.value, minOrder: r.min_order ?? undefined, label: r.label, active: !!r.active }));
+  }
+  async upsertCoupon(c: Coupon): Promise<void> {
+    await this.db.prepare("INSERT OR REPLACE INTO coupons (code, type, value, min_order, label, active) VALUES (?, ?, ?, ?, ?, ?)")
+      .bind(c.code, c.type, c.value, c.minOrder ?? null, c.label, c.active ? 1 : 0).run();
+  }
+  async deleteCoupon(code: string): Promise<void> {
+    await this.db.prepare("DELETE FROM coupons WHERE code = ?").bind(code).run();
+  }
+
+  async getStock(productId: string): Promise<number | null> {
+    const row = await this.db.prepare("SELECT stock FROM inventory WHERE product_id = ?").bind(productId).first<any>();
+    return row ? row.stock : null;
+  }
+  async setStock(productId: string, stock: number): Promise<void> {
+    await this.db.prepare("INSERT OR REPLACE INTO inventory (product_id, stock) VALUES (?, ?)").bind(productId, stock).run();
+  }
+  async listStock(): Promise<StockRecord[]> {
+    const { results } = await this.db.prepare("SELECT * FROM inventory").all<any>();
+    return results.map((r: any) => ({ productId: r.product_id, stock: r.stock }));
+  }
+}
+
+function mapRepair(r: any): RepairRequest {
+  return { id: r.id, name: r.name, phone: r.phone, email: r.email ?? undefined, service: r.service, description: r.description, photoName: r.photo_name ?? undefined, status: r.status, createdAt: r.created_at };
 }
 
 function mapUser(row: any): User {

@@ -6,8 +6,9 @@
 import { promises as fs } from "node:fs";
 import path from "node:path";
 import type {
-  Store, User, OtpRecord, Order, Lead, RepairRequest, ContactMessage,
+  Store, User, OtpRecord, Order, Lead, RepairRequest, ContactMessage, Coupon, StockRecord,
 } from "./types";
+import { DEFAULT_COUPONS } from "./coupons";
 
 interface DB {
   users: User[];
@@ -16,12 +17,14 @@ interface DB {
   leads: Lead[];
   repairs: RepairRequest[];
   contacts: ContactMessage[];
+  coupons: Coupon[];
+  stock: StockRecord[];
 }
 
 const DATA_DIR = path.resolve(process.cwd(), ".data");
 const DB_PATH = path.join(DATA_DIR, "db.json");
 
-const empty: DB = { users: [], otps: [], orders: [], leads: [], repairs: [], contacts: [] };
+const empty: DB = { users: [], otps: [], orders: [], leads: [], repairs: [], contacts: [], coupons: [], stock: [] };
 
 async function read(): Promise<DB> {
   try {
@@ -121,6 +124,14 @@ export class FileStore implements Store {
     await write(db);
     return rep;
   }
+  async updateRepair(id: string, status: RepairRequest["status"]): Promise<RepairRequest | null> {
+    const db = await read();
+    const r = db.repairs.find((x) => x.id === id);
+    if (!r) return null;
+    r.status = status;
+    await write(db);
+    return r;
+  }
 
   async createContact(c: Omit<ContactMessage, "id" | "createdAt">): Promise<ContactMessage> {
     const db = await read();
@@ -128,5 +139,60 @@ export class FileStore implements Store {
     db.contacts.push(msg);
     await write(db);
     return msg;
+  }
+
+  async listAllOrders(): Promise<Order[]> {
+    const db = await read();
+    return [...db.orders].reverse();
+  }
+  async listUsers(): Promise<User[]> {
+    const db = await read();
+    return [...db.users].reverse();
+  }
+  async listLeads(): Promise<Lead[]> {
+    const db = await read();
+    return [...db.leads].reverse();
+  }
+  async listRepairs(): Promise<RepairRequest[]> {
+    const db = await read();
+    return [...db.repairs].reverse();
+  }
+
+  async listCoupons(): Promise<Coupon[]> {
+    const db = await read();
+    if (db.coupons.length === 0) {
+      db.coupons = [...DEFAULT_COUPONS];
+      await write(db);
+    }
+    return db.coupons;
+  }
+  async upsertCoupon(c: Coupon): Promise<void> {
+    const db = await read();
+    if (db.coupons.length === 0) db.coupons = [...DEFAULT_COUPONS];
+    const i = db.coupons.findIndex((x) => x.code === c.code);
+    if (i >= 0) db.coupons[i] = c;
+    else db.coupons.push(c);
+    await write(db);
+  }
+  async deleteCoupon(code: string): Promise<void> {
+    const db = await read();
+    db.coupons = db.coupons.filter((c) => c.code !== code);
+    await write(db);
+  }
+
+  async getStock(productId: string): Promise<number | null> {
+    const db = await read();
+    return db.stock.find((s) => s.productId === productId)?.stock ?? null;
+  }
+  async setStock(productId: string, stock: number): Promise<void> {
+    const db = await read();
+    const rec = db.stock.find((s) => s.productId === productId);
+    if (rec) rec.stock = stock;
+    else db.stock.push({ productId, stock });
+    await write(db);
+  }
+  async listStock(): Promise<StockRecord[]> {
+    const db = await read();
+    return db.stock;
   }
 }

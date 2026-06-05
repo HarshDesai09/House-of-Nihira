@@ -12,7 +12,8 @@
     "format": "prettier --write .",
     "db:create": "wrangler d1 create nihira-db",
     "db:migrate:local": "wrangler d1 migrations apply nihira-db --local",
-    "db:migrate": "wrangler d1 migrations apply nihira-db --remote"
+    "db:migrate": "wrangler d1 migrations apply nihira-db --remote",
+    "gen:sitemap": "node scripts/gen-sitemap.mjs"
   },
   "dependencies": {
     "@cloudflare/vite-plugin": "^1.25.5",

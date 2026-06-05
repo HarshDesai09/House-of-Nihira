@@ -28,6 +28,7 @@ import { Header } from "@/components/site/Header";
 import { Footer } from "@/components/site/Footer";
 import { RecentlyViewed } from "@/components/site/RecentlyViewed";
 import { EmiCalculator } from "@/components/site/EmiCalculator";
+import { JsonLd, productSchema } from "@/components/site/JsonLd";
 import { useCart, useWishlist, useCartDrawer, trackRecentlyViewed } from "@/store/cart";
 import { useCurrency } from "@/store/ui";
 import { useCompare } from "@/store/compare";
@@ -657,6 +658,7 @@ function ProductPage() {
 
   return (
     <main className="min-h-screen bg-background text-foreground">
+      <JsonLd data={productSchema(product)} />
       <Header />
       <StickyBuyBar product={product} qty={qty} size={size} onAdd={handleAdd} triggerRef={buyBtnRef} convert={convert} />
 

@@ -15,6 +15,7 @@ import { RecentlyViewed } from "@/components/site/RecentlyViewed";
 import { Newsletter } from "@/components/site/Newsletter";
 import { VisitStore } from "@/components/site/VisitStore";
 import { Footer } from "@/components/site/Footer";
+import { JsonLd, organizationSchema, websiteSchema } from "@/components/site/JsonLd";
 
 export const Route = createFileRoute("/")({
   component: Index,
@@ -35,6 +36,8 @@ export const Route = createFileRoute("/")({
 function Index() {
   return (
     <main className="min-h-screen bg-background text-foreground">
+      <JsonLd data={organizationSchema()} />
+      <JsonLd data={websiteSchema()} />
       <Header />
       <Hero />
       <TrustRibbon />

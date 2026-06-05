@@ -13,6 +13,7 @@ import { WhatsAppButton } from "@/components/site/WhatsAppButton";
 import { BackToTop } from "@/components/site/BackToTop";
 import { CompareBar } from "@/components/site/CompareBar";
 import { SpinToWin } from "@/components/site/SpinToWin";
+import { PwaRegister } from "@/components/site/PwaRegister";
 import { Header } from "@/components/site/Header";
 import { Footer } from "@/components/site/Footer";
 import { PRODUCTS, formatPrice } from "@/data/products";
@@ -71,9 +72,23 @@ export const Route = createRootRoute({
       { property: "og:title", content: "House of Nihira — Luxury Indian Jewellery" },
       { property: "og:description", content: "Timeless Elegance. Crafted for Generations. Fine Indian jewellery — diamonds, gold, bridal sets, mangalsutra & more." },
       { property: "og:type", content: "website" },
+      { property: "og:site_name", content: "House of Nihira" },
+      { property: "og:image", content: "https://houseofnihira.com/og-image.jpg" },
       { name: "twitter:card", content: "summary_large_image" },
+      { name: "twitter:image", content: "https://houseofnihira.com/og-image.jpg" },
+      // PWA
+      { name: "theme-color", content: "#1B4332" },
+      { name: "apple-mobile-web-app-capable", content: "yes" },
+      { name: "apple-mobile-web-app-status-bar-style", content: "black-translucent" },
+      { name: "apple-mobile-web-app-title", content: "Nihira" },
     ],
-    links: [{ rel: "stylesheet", href: appCss }],
+    links: [
+      { rel: "stylesheet", href: appCss },
+      { rel: "manifest", href: "/manifest.webmanifest" },
+      { rel: "icon", type: "image/svg+xml", href: "/icon.svg" },
+      { rel: "apple-touch-icon", href: "/icon.svg" },
+      { rel: "canonical", href: "https://houseofnihira.com/" },
+    ],
   }),
   shellComponent: RootShell,
   component: RootComponent,
@@ -105,6 +120,7 @@ function RootComponent() {
               <WhatsAppButton />
               <BackToTop />
               <SpinToWin />
+              <PwaRegister />
               <CookieConsent />
               <Toaster position="bottom-left" toastOptions={{ classNames: { toast: "font-sans text-sm", title: "font-medium" } }} />
             </CompareProvider>

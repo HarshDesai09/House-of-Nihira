@@ -60,3 +60,44 @@ export const submitRepairFn = createServerFn({ method: "POST" })
 export const submitContactFn = createServerFn({ method: "POST" })
   .inputValidator((d: { name: string; email: string; phone?: string; message: string }) => d)
   .handler(async ({ data }) => (await import("@/server/commerce")).submitContact(data));
+
+// ── Admin ────────────────────────────────────────────────────────────────────
+export const adminLoginFn = createServerFn({ method: "POST" })
+  .inputValidator((d: { pin: string }) => d)
+  .handler(async ({ data }) => (await import("@/server/commerce")).adminLogin(data.pin));
+
+export const adminDataFn = createServerFn({ method: "POST" })
+  .inputValidator((d: { token?: string }) => d)
+  .handler(async ({ data }) => (await import("@/server/commerce")).adminData(data.token));
+
+export const adminSetOrderStatusFn = createServerFn({ method: "POST" })
+  .inputValidator((d: { token?: string; orderId: string; status: string }) => d)
+  .handler(async ({ data }) => (await import("@/server/commerce")).adminSetOrderStatus(data.token, data.orderId, data.status as any));
+
+export const adminSetRepairStatusFn = createServerFn({ method: "POST" })
+  .inputValidator((d: { token?: string; repairId: string; status: string }) => d)
+  .handler(async ({ data }) => (await import("@/server/commerce")).adminSetRepairStatus(data.token, data.repairId, data.status as any));
+
+export const adminListCouponsFn = createServerFn({ method: "POST" })
+  .inputValidator((d: { token?: string }) => d)
+  .handler(async ({ data }) => (await import("@/server/commerce")).adminListCoupons(data.token));
+
+export const adminUpsertCouponFn = createServerFn({ method: "POST" })
+  .inputValidator((d: { token?: string; coupon: { code: string; type: string; value: number; minOrder?: number; label: string; active: boolean } }) => d)
+  .handler(async ({ data }) => (await import("@/server/commerce")).adminUpsertCoupon(data.token, data.coupon));
+
+export const adminDeleteCouponFn = createServerFn({ method: "POST" })
+  .inputValidator((d: { token?: string; code: string }) => d)
+  .handler(async ({ data }) => (await import("@/server/commerce")).adminDeleteCoupon(data.token, data.code));
+
+export const adminInventoryFn = createServerFn({ method: "POST" })
+  .inputValidator((d: { token?: string }) => d)
+  .handler(async ({ data }) => (await import("@/server/commerce")).adminInventory(data.token));
+
+export const adminSetStockFn = createServerFn({ method: "POST" })
+  .inputValidator((d: { token?: string; productId: string; stock: number }) => d)
+  .handler(async ({ data }) => (await import("@/server/commerce")).adminSetStock(data.token, data.productId, data.stock));
+
+export const productStockFn = createServerFn({ method: "POST" })
+  .inputValidator((d: { productId: string }) => d)
+  .handler(async ({ data }) => (await import("@/server/commerce")).getProductStock(data.productId));

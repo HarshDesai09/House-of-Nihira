@@ -75,6 +75,21 @@ export interface ContactMessage {
   createdAt: string;
 }
 
+export interface Coupon {
+  code: string;
+  type: "percent" | "flat" | "shipping" | "wrap";
+  value: number;
+  minOrder?: number;
+  label: string;
+  active: boolean;
+}
+
+/** Per-product inventory override. If a product has no record, it's unlimited. */
+export interface StockRecord {
+  productId: string;
+  stock: number;
+}
+
 export interface Store {
   // Users
   createUser(u: Omit<User, "id" | "createdAt">): Promise<User>;
@@ -98,7 +113,24 @@ export interface Store {
 
   // Repair
   createRepair(r: Omit<RepairRequest, "id" | "createdAt" | "status">): Promise<RepairRequest>;
+  updateRepair(id: string, status: RepairRequest["status"]): Promise<RepairRequest | null>;
 
   // Contact
   createContact(c: Omit<ContactMessage, "id" | "createdAt">): Promise<ContactMessage>;
+
+  // Admin — list everything
+  listAllOrders(): Promise<Order[]>;
+  listUsers(): Promise<User[]>;
+  listLeads(): Promise<Lead[]>;
+  listRepairs(): Promise<RepairRequest[]>;
+
+  // Coupons
+  listCoupons(): Promise<Coupon[]>;
+  upsertCoupon(c: Coupon): Promise<void>;
+  deleteCoupon(code: string): Promise<void>;
+
+  // Inventory
+  getStock(productId: string): Promise<number | null>;
+  setStock(productId: string, stock: number): Promise<void>;
+  listStock(): Promise<StockRecord[]>;
 }

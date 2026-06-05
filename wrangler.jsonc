@@ -26,6 +26,10 @@
   //   RAZORPAY_KEY_ID       — Razorpay public key
   //   RAZORPAY_KEY_SECRET   — Razorpay secret key
   //   GOLDAPI_KEY           — goldapi.io key for live gold/silver rates
+  //   ADMIN_PIN             — passphrase for the /admin dashboard
+  //   RESEND_API_KEY        — Resend key for transactional email
+  //   EMAIL_FROM            — "House of Nihira <orders@yourdomain>"
+  //   STORE_EMAIL           — inbox for new-order / lead / repair alerts
   "vars": {
     "NODE_ENV": "production"
   }

@@ -65,3 +65,17 @@ CREATE TABLE IF NOT EXISTS contacts (
   message     TEXT NOT NULL,
   created_at  TEXT NOT NULL
 );
+
+CREATE TABLE IF NOT EXISTS coupons (
+  code        TEXT PRIMARY KEY,
+  type        TEXT NOT NULL,        -- percent | flat | shipping | wrap
+  value       INTEGER NOT NULL DEFAULT 0,
+  min_order   INTEGER,
+  label       TEXT NOT NULL,
+  active      INTEGER NOT NULL DEFAULT 1
+);
+
+CREATE TABLE IF NOT EXISTS inventory (
+  product_id  TEXT PRIMARY KEY,
+  stock       INTEGER NOT NULL DEFAULT 0
+);
