@@ -3,7 +3,7 @@ import { createFileRoute } from "@tanstack/react-router";
 import {
   Lock, LayoutDashboard, Package, Users, Sparkles, Wrench,
   TrendingUp, LogOut, RefreshCw, IndianRupee, Mail, Tag, Boxes, Plus, Trash2, Check, RotateCcw,
-  Pencil, X, Eye, EyeOff,
+  Pencil, X, Eye, EyeOff, Upload,
 } from "lucide-react";
 import {
   adminLoginFn, adminDataFn, adminSetOrderStatusFn, adminSetRepairStatusFn,
@@ -338,6 +338,35 @@ function Returns({ returns, onStatus }: { returns: any[]; onStatus: (id: string,
 
 interface Override { productId: string; name?: string; price?: number; image?: string; active?: boolean }
 
+/**
+ * Read an uploaded image file, downscale it to fit `maxDim`, and return a
+ * compressed JPEG data URL. Keeps the stored override small enough for the DB
+ * while avoiding any need for a file server (works on Cloudflare Workers).
+ */
+function fileToDataUrl(file: File, maxDim = 1000, quality = 0.82): Promise<string> {
+  return new Promise((resolve, reject) => {
+    const reader = new FileReader();
+    reader.onload = () => {
+      const img = new Image();
+      img.onload = () => {
+        const scale = Math.min(1, maxDim / Math.max(img.width, img.height));
+        const w = Math.round(img.width * scale);
+        const h = Math.round(img.height * scale);
+        const canvas = document.createElement("canvas");
+        canvas.width = w; canvas.height = h;
+        const ctx = canvas.getContext("2d");
+        if (!ctx) { reject(new Error("Canvas unsupported")); return; }
+        ctx.drawImage(img, 0, 0, w, h);
+        resolve(canvas.toDataURL("image/jpeg", quality));
+      };
+      img.onerror = () => reject(new Error("Could not read that image"));
+      img.src = reader.result as string;
+    };
+    reader.onerror = () => reject(new Error("Could not read that file"));
+    reader.readAsDataURL(file);
+  });
+}
+
 function Products({ token }: { token: string }) {
   const [stockMap, setStockMap] = useState<Record<string, number>>({});
   const [overrides, setOverrides] = useState<Record<string, Override>>({});
@@ -348,6 +377,21 @@ function Products({ token }: { token: string }) {
   const [form, setForm] = useState({ name: "", price: "", image: "" });
   const [formErr, setFormErr] = useState("");
   const [busy, setBusy] = useState(false);
+  const [uploading, setUploading] = useState(false);
+
+  const handleUpload = async (file?: File) => {
+    if (!file) return;
+    if (!file.type.startsWith("image/")) { setFormErr("Please choose an image file"); return; }
+    setUploading(true); setFormErr("");
+    try {
+      const dataUrl = await fileToDataUrl(file);
+      setForm((f) => ({ ...f, image: dataUrl }));
+    } catch (e: any) {
+      setFormErr(e?.message ?? "Could not process that image");
+    } finally {
+      setUploading(false);
+    }
+  };
 
   const applyOverrides = (rows: Override[]) => {
     const m: Record<string, Override> = {};
@@ -465,14 +509,26 @@ function Products({ token }: { token: string }) {
                       <label className="block text-[10px] uppercase tracking-[0.18em] text-muted-foreground mb-1">Name</label>
                       <input value={form.name} onChange={(ev) => setForm((f) => ({ ...f, name: ev.target.value }))} className="w-full bg-background border border-border px-3 py-2 text-sm outline-none focus:border-primary" />
                     </div>
-                    <div className="grid grid-cols-2 gap-3">
-                      <div>
-                        <label className="block text-[10px] uppercase tracking-[0.18em] text-muted-foreground mb-1">Price (₹)</label>
-                        <input value={form.price} onChange={(ev) => setForm((f) => ({ ...f, price: ev.target.value.replace(/\D/g, "") }))} inputMode="numeric" className="w-full bg-background border border-border px-3 py-2 text-sm outline-none focus:border-primary tabular-nums" />
-                      </div>
-                      <div>
-                        <label className="block text-[10px] uppercase tracking-[0.18em] text-muted-foreground mb-1">Image URL</label>
-                        <input value={form.image} onChange={(ev) => setForm((f) => ({ ...f, image: ev.target.value }))} placeholder="https://…" className="w-full bg-background border border-border px-3 py-2 text-sm outline-none focus:border-primary" />
+                    <div>
+                      <label className="block text-[10px] uppercase tracking-[0.18em] text-muted-foreground mb-1">Price (₹)</label>
+                      <input value={form.price} onChange={(ev) => setForm((f) => ({ ...f, price: ev.target.value.replace(/\D/g, "") }))} inputMode="numeric" className="w-full bg-background border border-border px-3 py-2 text-sm outline-none focus:border-primary tabular-nums" />
+                    </div>
+                    <div>
+                      <label className="block text-[10px] uppercase tracking-[0.18em] text-muted-foreground mb-1">Image</label>
+                      <div className="flex items-center gap-2">
+                        <label className="inline-flex items-center gap-2 cursor-pointer bg-background border border-border px-3 py-2 text-[11px] uppercase tracking-[0.2em] hover:border-primary transition-colors shrink-0">
+                          <Upload className="h-3.5 w-3.5" />
+                          {uploading ? "Processing…" : "Upload"}
+                          <input type="file" accept="image/*" className="hidden" disabled={uploading} onChange={(ev) => { handleUpload(ev.target.files?.[0]); ev.target.value = ""; }} />
+                        </label>
+                        {form.image.startsWith("data:") ? (
+                          <span className="flex items-center gap-2 text-xs text-primary min-w-0">
+                            <Check className="h-3.5 w-3.5 shrink-0" /> Uploaded image
+                            <button type="button" onClick={() => setForm((f) => ({ ...f, image: "" }))} className="text-muted-foreground hover:text-destructive" aria-label="Remove uploaded image"><X className="h-3.5 w-3.5" /></button>
+                          </span>
+                        ) : (
+                          <input value={form.image} onChange={(ev) => setForm((f) => ({ ...f, image: ev.target.value }))} placeholder="…or paste an image URL" className="flex-1 min-w-0 bg-background border border-border px-3 py-2 text-sm outline-none focus:border-primary" />
+                        )}
                       </div>
                     </div>
                     {formErr && <p className="text-xs text-destructive">{formErr}</p>}

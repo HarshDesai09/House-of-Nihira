@@ -369,7 +369,11 @@ export async function adminSetProduct(
     if (!Number.isFinite(p) || p < 0) return { ok: false as const, error: "Price must be a positive number" };
     clean.price = p;
   }
-  if (patch.image !== undefined) clean.image = patch.image.trim();
+  if (patch.image !== undefined) {
+    const img = patch.image.trim();
+    if (img.length > 3_000_000) return { ok: false as const, error: "Image is too large — please use a smaller file" };
+    clean.image = img;
+  }
   if (patch.active !== undefined) clean.active = !!patch.active;
   await getStore().setProductOverride(productId, clean);
   return { ok: true as const, overrides: await getStore().listProductOverrides() };
