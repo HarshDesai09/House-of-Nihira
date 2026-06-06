@@ -11,7 +11,7 @@
  * once the overrides have been applied.
  */
 import { useSyncExternalStore } from "react";
-import { PRODUCTS, type Product } from "./products";
+import { PRODUCTS, type Product, type Category } from "./products";
 
 export interface RawOverride {
   productId: string;
@@ -36,6 +36,42 @@ export function applyProductOverrides(overrides: RawOverride[]) {
   }
   version++;
   listeners.forEach((l) => l());
+}
+
+export interface RawCustomProduct {
+  id: string;
+  sku: string;
+  name: string;
+  category: string;
+  collection: string;
+  price: number;
+  image: string;
+  description: string;
+  active?: boolean;
+}
+
+/** Append admin-created products to the in-memory catalog (idempotent). */
+export function addCustomProducts(items: RawCustomProduct[]) {
+  let changed = false;
+  for (const c of items) {
+    if (PRODUCTS.some((p) => p.id === c.id)) continue;
+    PRODUCTS.push({
+      id: c.id,
+      sku: c.sku,
+      name: c.name,
+      category: (c.category as Category) || "rings",
+      collection: c.collection || "Bespoke",
+      meta: "Bespoke creation",
+      price: c.price,
+      gallery: c.image ? [c.image] : [],
+      description: c.description || "",
+      details: ["Handcrafted in our Mumbai atelier", "BIS Hallmarked gold", "Certificate of authenticity included"],
+      specs: [],
+      active: c.active ?? true,
+    });
+    changed = true;
+  }
+  if (changed) { version++; listeners.forEach((l) => l()); }
 }
 
 /** A product is shown on the storefront unless explicitly deactivated. */

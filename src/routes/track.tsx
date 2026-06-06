@@ -72,8 +72,9 @@ function TrackPage() {
         setResult({
           status: st,
           eta: st === "delivered" ? "Delivered" : "Est. 3–5 business days",
-          carrier: order.payment?.method === "cod" ? "Cash on Delivery" : "FedEx Priority · Insured",
-          tracking: order.payment?.reference || order.id,
+          // Prefer the real tracking number/carrier set by the store team
+          carrier: order.tracking?.carrier || (order.payment?.method === "cod" ? "Cash on Delivery" : "FedEx Priority · Insured"),
+          tracking: order.tracking?.number || order.payment?.reference || order.id,
         });
         return;
       }

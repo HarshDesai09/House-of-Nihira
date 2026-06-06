@@ -32,6 +32,7 @@ CREATE TABLE IF NOT EXISTS orders (
   status      TEXT NOT NULL DEFAULT 'pending',
   payment     TEXT NOT NULL,        -- JSON {method, reference, status}
   address     TEXT NOT NULL,        -- JSON
+  tracking    TEXT,                 -- JSON {number, carrier, updatedAt}
   created_at  TEXT NOT NULL,
   FOREIGN KEY (user_id) REFERENCES users(id)
 );
@@ -98,6 +99,7 @@ CREATE TABLE IF NOT EXISTS gift_cards (
   balance     INTEGER NOT NULL,
   recipient   TEXT,
   message     TEXT,
+  active      INTEGER NOT NULL DEFAULT 1,
   created_at  TEXT NOT NULL
 );
 
@@ -119,6 +121,27 @@ CREATE TABLE IF NOT EXISTS reviews (
   name        TEXT NOT NULL,
   rating      INTEGER NOT NULL,
   text        TEXT NOT NULL,
+  hidden      INTEGER NOT NULL DEFAULT 0,
   created_at  TEXT NOT NULL
 );
 CREATE INDEX IF NOT EXISTS idx_reviews_product ON reviews(product_id);
+
+-- Admin-created products (the static catalog lives in src/data/products.ts).
+CREATE TABLE IF NOT EXISTS custom_products (
+  id          TEXT PRIMARY KEY,
+  sku         TEXT NOT NULL,
+  name        TEXT NOT NULL,
+  category    TEXT NOT NULL,
+  collection  TEXT NOT NULL,
+  price       INTEGER NOT NULL,
+  image       TEXT NOT NULL,
+  description TEXT NOT NULL,
+  active      INTEGER NOT NULL DEFAULT 1,
+  created_at  TEXT NOT NULL
+);
+
+-- Store settings (GST %, free-ship threshold, gold override, admin PIN, …).
+CREATE TABLE IF NOT EXISTS settings (
+  key         TEXT PRIMARY KEY,
+  value       TEXT NOT NULL
+);

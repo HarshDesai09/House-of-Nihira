@@ -7,7 +7,7 @@ import { promises as fs } from "node:fs";
 import path from "node:path";
 import type {
   Store, User, OtpRecord, Order, Lead, RepairRequest, ContactMessage, Coupon, StockRecord,
-  GiftCard, ReturnRequest, Review, ProductOverride,
+  GiftCard, ReturnRequest, Review, ProductOverride, CustomProduct, Setting,
 } from "./types";
 import { DEFAULT_COUPONS } from "./coupons";
 
@@ -24,12 +24,14 @@ interface DB {
   giftCards: GiftCard[];
   returns: ReturnRequest[];
   reviews: Review[];
+  customProducts: CustomProduct[];
+  settings: Setting[];
 }
 
 const DATA_DIR = path.resolve(process.cwd(), ".data");
 const DB_PATH = path.join(DATA_DIR, "db.json");
 
-const empty: DB = { users: [], otps: [], orders: [], leads: [], repairs: [], contacts: [], coupons: [], stock: [], productOverrides: [], giftCards: [], returns: [], reviews: [] };
+const empty: DB = { users: [], otps: [], orders: [], leads: [], repairs: [], contacts: [], coupons: [], stock: [], productOverrides: [], giftCards: [], returns: [], reviews: [], customProducts: [], settings: [] };
 
 async function read(): Promise<DB> {
   try {
@@ -273,5 +275,75 @@ export class FileStore implements Store {
   async listReviews(productId: string): Promise<Review[]> {
     const db = await read();
     return db.reviews.filter((r) => r.productId === productId).reverse();
+  }
+  async listAllReviews(): Promise<Review[]> {
+    const db = await read();
+    return [...db.reviews].reverse();
+  }
+  async setReviewHidden(id: string, hidden: boolean): Promise<void> {
+    const db = await read();
+    const r = db.reviews.find((x) => x.id === id);
+    if (r) { r.hidden = hidden; await write(db); }
+  }
+  async deleteReview(id: string): Promise<void> {
+    const db = await read();
+    db.reviews = db.reviews.filter((x) => x.id !== id);
+    await write(db);
+  }
+
+  async setOrderTracking(id: string, tracking: Order["tracking"]): Promise<Order | null> {
+    const db = await read();
+    const o = db.orders.find((x) => x.id === id);
+    if (!o) return null;
+    o.tracking = tracking;
+    await write(db);
+    return o;
+  }
+
+  async listGiftCards(): Promise<GiftCard[]> {
+    const db = await read();
+    return [...db.giftCards].reverse();
+  }
+  async setGiftCardActive(code: string, active: boolean): Promise<void> {
+    const db = await read();
+    const c = db.giftCards.find((x) => x.code === code);
+    if (c) { c.active = active; await write(db); }
+  }
+
+  async listCustomProducts(): Promise<CustomProduct[]> {
+    const db = await read();
+    return [...db.customProducts].reverse();
+  }
+  async createCustomProduct(p: Omit<CustomProduct, "createdAt">): Promise<CustomProduct> {
+    const db = await read();
+    const cp: CustomProduct = { ...p, createdAt: now() };
+    db.customProducts.push(cp);
+    await write(db);
+    return cp;
+  }
+  async updateCustomProduct(id: string, patch: Partial<Omit<CustomProduct, "id" | "createdAt">>): Promise<CustomProduct | null> {
+    const db = await read();
+    const cp = db.customProducts.find((x) => x.id === id);
+    if (!cp) return null;
+    Object.assign(cp, patch);
+    await write(db);
+    return cp;
+  }
+  async deleteCustomProduct(id: string): Promise<void> {
+    const db = await read();
+    db.customProducts = db.customProducts.filter((x) => x.id !== id);
+    await write(db);
+  }
+
+  async listSettings(): Promise<Setting[]> {
+    const db = await read();
+    return db.settings;
+  }
+  async setSetting(key: string, value: string): Promise<void> {
+    const db = await read();
+    const s = db.settings.find((x) => x.key === key);
+    if (s) s.value = value;
+    else db.settings.push({ key, value });
+    await write(db);
   }
 }

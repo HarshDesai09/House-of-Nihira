@@ -3,14 +3,21 @@ import { createFileRoute } from "@tanstack/react-router";
 import {
   Lock, LayoutDashboard, Package, Users, Sparkles, Wrench,
   TrendingUp, LogOut, RefreshCw, IndianRupee, Mail, Tag, Boxes, Plus, Trash2, Check, RotateCcw,
-  Pencil, X, Eye, EyeOff, Upload,
+  Pencil, X, Eye, EyeOff, Upload, BarChart3, Star, CreditCard, Settings as SettingsIcon,
+  Truck, Printer, Download, FileText, AlertTriangle,
 } from "lucide-react";
+import {
+  LineChart, Line, BarChart, Bar, XAxis, YAxis, Tooltip, ResponsiveContainer, Cell,
+} from "recharts";
 import {
   adminLoginFn, adminDataFn, adminSetOrderStatusFn, adminSetRepairStatusFn,
   adminListCouponsFn, adminUpsertCouponFn, adminDeleteCouponFn, adminInventoryFn, adminSetStockFn,
   adminSetReturnStatusFn, adminProductsFn, adminSetProductFn,
+  adminSetTrackingFn, adminCreateOrderFn, adminSetReviewHiddenFn, adminDeleteReviewFn,
+  adminSetGiftCardActiveFn, adminAdjustPointsFn, adminCreateProductFn, adminUpdateProductFn, adminDeleteProductFn,
+  adminBulkPriceFn, adminBulkStockFn, adminSetSettingsFn, issueGiftCardFn,
 } from "@/rpc";
-import { PRODUCTS, formatPrice } from "@/data/products";
+import { PRODUCTS, formatPrice, CATEGORY_LABEL, type Category } from "@/data/products";
 
 export const Route = createFileRoute("/admin")({
   component: AdminPage,
@@ -26,14 +33,27 @@ const TOKEN_KEY = "hon_admin_token_v1";
 const inr = (n: number) => "₹" + n.toLocaleString("en-IN");
 const fmtDate = (s: string) => new Date(s).toLocaleString("en-IN", { day: "numeric", month: "short", hour: "2-digit", minute: "2-digit" });
 
-type Tab = "overview" | "orders" | "products" | "coupons" | "customers" | "leads" | "repairs" | "returns";
+type Tab = "overview" | "analytics" | "orders" | "products" | "coupons" | "customers" | "leads" | "repairs" | "returns" | "reviews" | "giftcards" | "settings";
 const ORDER_STATUSES = ["pending", "confirmed", "crafting", "shipped", "delivered", "cancelled"];
 const REPAIR_STATUSES = ["received", "quoted", "in-progress", "completed"];
 const RETURN_STATUSES = ["requested", "approved", "received", "refunded", "rejected"];
+const LOW_STOCK = 3;
 
 interface AdminData {
-  stats: { orders: number; revenue: number; customers: number; leads: number; repairs: number; pendingRepairs: number; returns: number; pendingReturns: number };
+  stats: { orders: number; revenue: number; customers: number; leads: number; repairs: number; pendingRepairs: number; returns: number; pendingReturns: number; reviews: number; giftCards: number };
   orders: any[]; users: any[]; leads: any[]; repairs: any[]; returns: any[];
+  reviews: any[]; giftCards: any[]; customProducts: any[]; settings: Record<string, string>;
+}
+
+// Minimal CSV export helper
+function downloadCSV(filename: string, rows: (string | number)[][]) {
+  const esc = (v: string | number) => `"${String(v ?? "").replace(/"/g, '""')}"`;
+  const csv = rows.map((r) => r.map(esc).join(",")).join("\n");
+  const blob = new Blob([csv], { type: "text/csv" });
+  const url = URL.createObjectURL(blob);
+  const a = document.createElement("a");
+  a.href = url; a.download = filename; a.click();
+  URL.revokeObjectURL(url);
 }
 
 function AdminPage() {
@@ -114,15 +134,20 @@ function AdminPage() {
   }
 
   // ── Dashboard ─────────────────────────────────────────────────
+  const reload = () => token && load(token);
   const TABS: { id: Tab; label: string; icon: React.ElementType; badge?: number }[] = [
     { id: "overview", label: "Overview", icon: LayoutDashboard },
+    { id: "analytics", label: "Analytics", icon: BarChart3 },
     { id: "orders", label: "Orders", icon: Package, badge: data?.orders.length },
     { id: "products", label: "Products", icon: Boxes },
     { id: "coupons", label: "Coupons", icon: Tag },
     { id: "customers", label: "Customers", icon: Users, badge: data?.users.length },
+    { id: "reviews", label: "Reviews", icon: Star, badge: data?.stats.reviews },
+    { id: "giftcards", label: "Gift Cards", icon: CreditCard, badge: data?.stats.giftCards },
     { id: "leads", label: "Leads", icon: Sparkles, badge: data?.leads.length },
     { id: "repairs", label: "Repairs", icon: Wrench, badge: data?.stats.pendingRepairs },
     { id: "returns", label: "Returns", icon: RotateCcw, badge: data?.stats.pendingReturns },
+    { id: "settings", label: "Settings", icon: SettingsIcon },
   ];
 
   return (
@@ -163,21 +188,29 @@ function AdminPage() {
           {!data ? (
             <p className="text-muted-foreground text-sm">Loading…</p>
           ) : tab === "overview" ? (
-            <Overview data={data} />
+            <Overview data={data} onJump={setTab} />
+          ) : tab === "analytics" ? (
+            <Analytics data={data} />
           ) : tab === "orders" ? (
-            <Orders orders={data.orders} onStatus={setOrderStatus} />
+            <Orders orders={data.orders} onStatus={setOrderStatus} token={token} reload={reload} />
           ) : tab === "products" ? (
-            <Products token={token} />
+            <Products token={token} customProducts={data.customProducts} reload={reload} />
           ) : tab === "coupons" ? (
             <Coupons token={token} />
           ) : tab === "customers" ? (
-            <Customers users={data.users} />
+            <Customers users={data.users} orders={data.orders} token={token} reload={reload} />
+          ) : tab === "reviews" ? (
+            <ReviewsTab reviews={data.reviews} token={token} reload={reload} />
+          ) : tab === "giftcards" ? (
+            <GiftCardsTab giftCards={data.giftCards} token={token} reload={reload} />
           ) : tab === "leads" ? (
             <Leads leads={data.leads} />
           ) : tab === "repairs" ? (
             <Repairs repairs={data.repairs} onStatus={setRepairStatus} />
-          ) : (
+          ) : tab === "returns" ? (
             <Returns returns={data.returns} onStatus={setReturnStatus} />
+          ) : (
+            <Settings settings={data.settings} token={token} reload={reload} />
           )}
         </main>
       </div>
@@ -195,7 +228,7 @@ function Stat({ icon: Icon, label, value }: { icon: React.ElementType; label: st
   );
 }
 
-function Overview({ data }: { data: AdminData }) {
+function Overview({ data, onJump }: { data: AdminData; onJump: (t: Tab) => void }) {
   const { stats } = data;
   return (
     <div className="space-y-8">
@@ -207,8 +240,27 @@ function Overview({ data }: { data: AdminData }) {
         <Stat icon={Wrench} label="Pending Repairs" value={String(stats.pendingRepairs)} />
         <Stat icon={RotateCcw} label="Pending Returns" value={String(stats.pendingReturns)} />
       </div>
+
+      {(stats.pendingRepairs > 0 || stats.pendingReturns > 0) && (
+        <div className="flex flex-wrap gap-3">
+          {stats.pendingReturns > 0 && (
+            <button onClick={() => onJump("returns")} className="inline-flex items-center gap-2 text-xs border border-primary/30 text-primary px-3 py-2 hover:bg-primary/5 transition-colors">
+              <AlertTriangle className="h-3.5 w-3.5" /> {stats.pendingReturns} return{stats.pendingReturns > 1 ? "s" : ""} awaiting action
+            </button>
+          )}
+          {stats.pendingRepairs > 0 && (
+            <button onClick={() => onJump("repairs")} className="inline-flex items-center gap-2 text-xs border border-primary/30 text-primary px-3 py-2 hover:bg-primary/5 transition-colors">
+              <AlertTriangle className="h-3.5 w-3.5" /> {stats.pendingRepairs} repair{stats.pendingRepairs > 1 ? "s" : ""} to review
+            </button>
+          )}
+        </div>
+      )}
+
       <div>
-        <h3 className="font-display text-xl mb-4">Latest Orders</h3>
+        <div className="flex items-center justify-between mb-4">
+          <h3 className="font-display text-xl">Latest Orders</h3>
+          <button onClick={() => onJump("orders")} className="text-[11px] uppercase tracking-[0.22em] text-primary hover:underline">View all →</button>
+        </div>
         <Orders orders={data.orders.slice(0, 5)} onStatus={() => {}} compact />
       </div>
     </div>
@@ -221,48 +273,294 @@ function StatusPill({ s }: { s: string }) {
   return <span className={`text-[9px] uppercase tracking-[0.18em] px-2 py-0.5 ${tone}`}>{s}</span>;
 }
 
-function Orders({ orders, onStatus, compact }: { orders: any[]; onStatus: (id: string, s: string) => void; compact?: boolean }) {
+function Orders({ orders, onStatus, compact, token, reload }: { orders: any[]; onStatus: (id: string, s: string) => void; compact?: boolean; token?: string; reload?: () => void }) {
+  const [detail, setDetail] = useState<any | null>(null);
+  const [manual, setManual] = useState(false);
+  const [q, setQ] = useState("");
+  const [statusFilter, setStatusFilter] = useState("");
+
+  const list = orders.filter((o) => {
+    if (statusFilter && o.status !== statusFilter) return false;
+    if (!q) return true;
+    const n = q.toLowerCase();
+    return o.id.toLowerCase().includes(n) || (o.address?.name ?? "").toLowerCase().includes(n) || (o.address?.phone ?? "").includes(n);
+  });
+
+  const exportCsv = () => {
+    const rows: (string | number)[][] = [["Order ID", "Date", "Customer", "Phone", "Status", "Payment", "Total", "Items"]];
+    orders.forEach((o) => rows.push([
+      o.id, new Date(o.createdAt).toLocaleString("en-IN"), o.address?.name ?? "Guest", o.address?.phone ?? "",
+      o.status, `${o.payment?.status}/${o.payment?.method}`, o.total, o.items.map((i: any) => `${i.name} x${i.qty}`).join("; "),
+    ]));
+    downloadCSV(`nihira-orders-${Date.now()}.csv`, rows);
+  };
+
+  if (orders.length === 0 && !compact) return (
+    <div>
+      <div className="flex justify-between items-center mb-4"><h3 className="font-display text-xl">Orders</h3>{token && <button onClick={() => setManual(true)} className="inline-flex items-center gap-2 text-[11px] uppercase tracking-[0.22em] border border-border px-3 py-2 hover:border-primary"><Plus className="h-3.5 w-3.5" /> Manual order</button>}</div>
+      <Empty text="No orders yet." />
+      {manual && token && <ManualOrderModal token={token} onClose={() => setManual(false)} onDone={() => { setManual(false); reload?.(); }} />}
+    </div>
+  );
   if (orders.length === 0) return <Empty text="No orders yet." />;
+
   return (
-    <div className="border border-border divide-y divide-border bg-card">
-      {orders.map((o) => (
-        <div key={o.id} className="p-4 flex flex-wrap items-center gap-4">
-          <div className="min-w-0 flex-1">
-            <div className="flex items-center gap-2 flex-wrap">
-              <span className="text-sm font-medium tabular-nums">{o.id}</span>
-              <StatusPill s={o.status} />
-              <span className="text-[10px] text-muted-foreground">{o.payment?.status === "paid" ? "Paid" : "Unpaid"} · {o.payment?.method}</span>
-            </div>
-            <p className="text-xs text-muted-foreground mt-1 truncate">
-              {o.address?.name ?? "Guest"} · {o.items.map((i: any) => `${i.name} ×${i.qty}`).join(", ")} · {fmtDate(o.createdAt)}
-            </p>
-          </div>
-          <span className="text-sm tabular-nums shrink-0">{inr(o.total)}</span>
-          {!compact && (
-            <select value={o.status} onChange={(e) => onStatus(o.id, e.target.value)}
-              className="text-xs bg-background border border-border px-2 py-1.5 outline-none focus:border-primary capitalize">
-              {ORDER_STATUSES.map((s) => <option key={s} value={s}>{s}</option>)}
-            </select>
-          )}
+    <div>
+      {!compact && (
+        <div className="flex flex-wrap items-center gap-3 mb-4">
+          <h3 className="font-display text-xl mr-auto">Orders <span className="text-sm text-muted-foreground">({orders.length})</span></h3>
+          <input value={q} onChange={(e) => setQ(e.target.value)} placeholder="Search id / name / phone…" className="bg-card border border-border px-3 py-2 text-sm outline-none focus:border-primary w-48" />
+          <select value={statusFilter} onChange={(e) => setStatusFilter(e.target.value)} className="text-xs bg-card border border-border px-2 py-2 outline-none focus:border-primary capitalize">
+            <option value="">All statuses</option>
+            {ORDER_STATUSES.map((s) => <option key={s} value={s}>{s}</option>)}
+          </select>
+          <button onClick={exportCsv} className="inline-flex items-center gap-2 text-[11px] uppercase tracking-[0.22em] border border-border px-3 py-2 hover:border-primary"><Download className="h-3.5 w-3.5" /> CSV</button>
+          {token && <button onClick={() => setManual(true)} className="inline-flex items-center gap-2 text-[11px] uppercase tracking-[0.22em] border border-border px-3 py-2 hover:border-primary"><Plus className="h-3.5 w-3.5" /> Manual</button>}
         </div>
-      ))}
+      )}
+      <div className="border border-border divide-y divide-border bg-card">
+        {list.map((o) => (
+          <div key={o.id} className="p-4 flex flex-wrap items-center gap-4">
+            <button onClick={() => setDetail(o)} className="min-w-0 flex-1 text-left group">
+              <div className="flex items-center gap-2 flex-wrap">
+                <span className="text-sm font-medium tabular-nums group-hover:text-primary transition-colors">{o.id}</span>
+                <StatusPill s={o.status} />
+                <span className="text-[10px] text-muted-foreground">{o.payment?.status === "paid" ? "Paid" : "Unpaid"} · {o.payment?.method}</span>
+                {o.tracking?.number && <span className="text-[9px] uppercase tracking-[0.18em] text-primary inline-flex items-center gap-1"><Truck className="h-3 w-3" /> {o.tracking.number}</span>}
+              </div>
+              <p className="text-xs text-muted-foreground mt-1 truncate">
+                {o.address?.name ?? "Guest"} · {o.items.map((i: any) => `${i.name} ×${i.qty}`).join(", ")} · {fmtDate(o.createdAt)}
+              </p>
+            </button>
+            <span className="text-sm tabular-nums shrink-0">{inr(o.total)}</span>
+            {!compact && (
+              <select value={o.status} onChange={(e) => onStatus(o.id, e.target.value)}
+                className="text-xs bg-background border border-border px-2 py-1.5 outline-none focus:border-primary capitalize">
+                {ORDER_STATUSES.map((s) => <option key={s} value={s}>{s}</option>)}
+              </select>
+            )}
+          </div>
+        ))}
+      </div>
+      {detail && <OrderDetailModal order={detail} token={token} onClose={() => setDetail(null)} onSaved={() => { setDetail(null); reload?.(); }} />}
+      {manual && token && <ManualOrderModal token={token} onClose={() => setManual(false)} onDone={() => { setManual(false); reload?.(); }} />}
     </div>
   );
 }
 
-function Customers({ users }: { users: any[] }) {
-  if (users.length === 0) return <Empty text="No customers yet." />;
+function Modal({ children, onClose, wide }: { children: React.ReactNode; onClose: () => void; wide?: boolean }) {
   return (
-    <div className="border border-border divide-y divide-border bg-card">
-      {users.map((u) => (
-        <div key={u.id} className="p-4 flex items-center justify-between gap-4">
-          <div>
-            <p className="text-sm font-medium">{u.name}</p>
-            <p className="text-xs text-muted-foreground">+91 {u.phone}{u.email ? ` · ${u.email}` : ""}</p>
-          </div>
-          <span className="text-[10px] text-muted-foreground">{fmtDate(u.createdAt)}</span>
+    <div className="fixed inset-0 z-[100] bg-black/50 flex items-start justify-center overflow-y-auto p-4 sm:p-8" onClick={onClose}>
+      <div className={`bg-card border border-border w-full ${wide ? "max-w-3xl" : "max-w-lg"} my-auto`} onClick={(e) => e.stopPropagation()}>
+        {children}
+      </div>
+    </div>
+  );
+}
+
+function OrderDetailModal({ order, token, onClose, onSaved }: { order: any; token?: string; onClose: () => void; onSaved: () => void }) {
+  const [num, setNum] = useState(order.tracking?.number ?? "");
+  const [carrier, setCarrier] = useState(order.tracking?.carrier ?? "");
+  const [busy, setBusy] = useState(false);
+
+  const saveTracking = async () => {
+    if (!token) return;
+    setBusy(true);
+    await adminSetTrackingFn({ data: { token, orderId: order.id, number: num.trim(), carrier: carrier.trim() } });
+    setBusy(false); onSaved();
+  };
+
+  return (
+    <Modal onClose={onClose} wide>
+      <div className="flex items-center justify-between p-5 border-b border-border print:hidden">
+        <h3 className="font-display text-xl">Order {order.id}</h3>
+        <div className="flex items-center gap-2">
+          <button onClick={() => window.print()} className="inline-flex items-center gap-2 text-[11px] uppercase tracking-[0.22em] border border-border px-3 py-2 hover:border-primary"><Printer className="h-3.5 w-3.5" /> Invoice</button>
+          <button onClick={onClose} aria-label="Close"><X className="h-5 w-5 text-muted-foreground hover:text-foreground" /></button>
         </div>
-      ))}
+      </div>
+      <div className="p-6 space-y-6 print:p-0" id="invoice">
+        <div className="hidden print:block mb-6">
+          <p className="font-display text-2xl tracking-[0.2em] uppercase">House of Nihira</p>
+          <p className="text-xs text-muted-foreground">Invoice · {order.id} · {new Date(order.createdAt).toLocaleDateString("en-IN")}</p>
+        </div>
+        <div className="grid sm:grid-cols-2 gap-6 text-sm">
+          <div>
+            <p className="text-[10px] uppercase tracking-[0.2em] text-muted-foreground mb-2">Customer</p>
+            <p>{order.address?.name ?? "Guest"}</p>
+            {order.address?.phone && <p className="text-muted-foreground">+91 {order.address.phone}</p>}
+            {order.address?.email && <p className="text-muted-foreground">{order.address.email}</p>}
+            <p className="text-muted-foreground mt-1">{[order.address?.line1, order.address?.city, order.address?.pincode].filter(Boolean).join(", ")}</p>
+          </div>
+          <div>
+            <p className="text-[10px] uppercase tracking-[0.2em] text-muted-foreground mb-2">Order</p>
+            <p>Status: <span className="capitalize">{order.status}</span></p>
+            <p>Payment: {order.payment?.status} · {order.payment?.method}</p>
+            {order.payment?.pointsUsed ? <p className="text-muted-foreground">Points used: {order.payment.pointsUsed}</p> : null}
+            {order.payment?.giftUsed ? <p className="text-muted-foreground">Gift card: {inr(order.payment.giftUsed)} ({order.payment.giftCode})</p> : null}
+          </div>
+        </div>
+        <table className="w-full text-sm">
+          <thead><tr className="text-left text-[10px] uppercase tracking-[0.18em] text-muted-foreground border-b border-border"><th className="py-2">Item</th><th>SKU</th><th className="text-center">Qty</th><th className="text-right">Price</th></tr></thead>
+          <tbody>
+            {order.items.map((i: any, idx: number) => (
+              <tr key={idx} className="border-b border-border/60"><td className="py-2">{i.name}{i.size ? ` · ${i.size}` : ""}</td><td className="text-muted-foreground">{i.sku}</td><td className="text-center tabular-nums">{i.qty}</td><td className="text-right tabular-nums">{inr(i.price * i.qty)}</td></tr>
+            ))}
+          </tbody>
+        </table>
+        <div className="ml-auto sm:w-56 text-sm space-y-1">
+          <Row label="Subtotal" value={inr(order.subtotal)} />
+          {order.discount > 0 && <Row label="Discount" value={`− ${inr(order.discount)}`} />}
+          <Row label="GST" value={inr(order.tax)} />
+          <div className="flex justify-between pt-2 border-t border-border font-medium"><span>Total</span><span className="tabular-nums">{inr(order.total)}</span></div>
+        </div>
+
+        {token && (
+          <div className="border-t border-border pt-5 print:hidden">
+            <p className="text-[10px] uppercase tracking-[0.2em] text-muted-foreground mb-3 inline-flex items-center gap-2"><Truck className="h-3.5 w-3.5" /> Shipping tracking</p>
+            <div className="flex flex-wrap gap-2">
+              <input value={num} onChange={(e) => setNum(e.target.value)} placeholder="Tracking number" className="flex-1 min-w-[140px] bg-background border border-border px-3 py-2 text-sm outline-none focus:border-primary" />
+              <input value={carrier} onChange={(e) => setCarrier(e.target.value)} placeholder="Carrier (e.g. FedEx)" className="flex-1 min-w-[140px] bg-background border border-border px-3 py-2 text-sm outline-none focus:border-primary" />
+              <button onClick={saveTracking} disabled={busy} className="bg-primary text-primary-foreground px-5 py-2 text-[11px] uppercase tracking-[0.22em] hover:opacity-90 disabled:opacity-50">{busy ? "Saving…" : "Save"}</button>
+            </div>
+            <p className="mt-2 text-[11px] text-muted-foreground">Shows on the customer's Track Order page.</p>
+          </div>
+        )}
+      </div>
+    </Modal>
+  );
+}
+
+function ManualOrderModal({ token, onClose, onDone }: { token: string; onClose: () => void; onDone: () => void }) {
+  const [rows, setRows] = useState<{ productId: string; qty: number }[]>([{ productId: PRODUCTS[0]?.id ?? "", qty: 1 }]);
+  const [name, setName] = useState("");
+  const [phone, setPhone] = useState("");
+  const [method, setMethod] = useState("cod");
+  const [markPaid, setMarkPaid] = useState(true);
+  const [busy, setBusy] = useState(false);
+  const [err, setErr] = useState("");
+
+  const total = rows.reduce((s, r) => { const p = PRODUCTS.find((x) => x.id === r.productId); return s + (p ? p.price * r.qty : 0); }, 0);
+
+  const submit = async () => {
+    if (!name.trim()) { setErr("Customer name required"); return; }
+    setBusy(true); setErr("");
+    const items = rows.map((r) => { const p = PRODUCTS.find((x) => x.id === r.productId)!; return { productId: p.id, name: p.name, sku: p.sku, qty: r.qty, price: p.price }; });
+    const res = (await adminCreateOrderFn({ data: { token, items, address: { name: name.trim(), phone: phone.trim() }, paymentMethod: method, markPaid } })) as any;
+    setBusy(false);
+    if (res.ok) onDone(); else setErr(res.error ?? "Could not create order");
+  };
+
+  return (
+    <Modal onClose={onClose}>
+      <div className="flex items-center justify-between p-5 border-b border-border">
+        <h3 className="font-display text-xl">Manual order</h3>
+        <button onClick={onClose} aria-label="Close"><X className="h-5 w-5 text-muted-foreground hover:text-foreground" /></button>
+      </div>
+      <div className="p-6 space-y-4">
+        <div className="grid grid-cols-2 gap-3">
+          <input value={name} onChange={(e) => setName(e.target.value)} placeholder="Customer name" className="bg-background border border-border px-3 py-2 text-sm outline-none focus:border-primary" />
+          <input value={phone} onChange={(e) => setPhone(e.target.value)} placeholder="Phone" className="bg-background border border-border px-3 py-2 text-sm outline-none focus:border-primary" />
+        </div>
+        <div className="space-y-2">
+          {rows.map((r, idx) => (
+            <div key={idx} className="flex gap-2">
+              <select value={r.productId} onChange={(e) => setRows((rs) => rs.map((x, i) => i === idx ? { ...x, productId: e.target.value } : x))} className="flex-1 bg-background border border-border px-2 py-2 text-sm outline-none focus:border-primary">
+                {PRODUCTS.map((p) => <option key={p.id} value={p.id}>{p.name} — {inr(p.price)}</option>)}
+              </select>
+              <input type="number" min={1} value={r.qty} onChange={(e) => setRows((rs) => rs.map((x, i) => i === idx ? { ...x, qty: Math.max(1, parseInt(e.target.value) || 1) } : x))} className="w-16 bg-background border border-border px-2 py-2 text-sm text-center outline-none focus:border-primary" />
+              {rows.length > 1 && <button onClick={() => setRows((rs) => rs.filter((_, i) => i !== idx))} className="px-2 text-muted-foreground hover:text-destructive"><Trash2 className="h-4 w-4" /></button>}
+            </div>
+          ))}
+          <button onClick={() => setRows((rs) => [...rs, { productId: PRODUCTS[0]?.id ?? "", qty: 1 }])} className="text-[11px] uppercase tracking-[0.2em] text-primary inline-flex items-center gap-1"><Plus className="h-3.5 w-3.5" /> Add item</button>
+        </div>
+        <div className="flex items-center justify-between gap-3">
+          <select value={method} onChange={(e) => setMethod(e.target.value)} className="bg-background border border-border px-2 py-2 text-sm outline-none focus:border-primary">
+            <option value="cod">COD</option><option value="upi">UPI</option><option value="razorpay">Card/Online</option>
+          </select>
+          <label className="flex items-center gap-2 text-sm cursor-pointer"><input type="checkbox" checked={markPaid} onChange={(e) => setMarkPaid(e.target.checked)} className="accent-primary" /> Mark as paid</label>
+          <span className="ml-auto text-sm tabular-nums">Total: {inr(total)}</span>
+        </div>
+        {err && <p className="text-xs text-destructive">{err}</p>}
+        <button onClick={submit} disabled={busy} className="w-full bg-primary text-primary-foreground py-3 text-[11px] uppercase tracking-[0.24em] hover:opacity-90 disabled:opacity-50">{busy ? "Creating…" : "Create order"}</button>
+      </div>
+    </Modal>
+  );
+}
+
+function Customers({ users, orders, token, reload }: { users: any[]; orders: any[]; token: string; reload: () => void }) {
+  const [open, setOpen] = useState<string | null>(null);
+  const [q, setQ] = useState("");
+  const [adjust, setAdjust] = useState("");
+  const [busy, setBusy] = useState(false);
+
+  if (users.length === 0) return <Empty text="No customers yet." />;
+
+  const list = users.filter((u) => !q || u.name?.toLowerCase().includes(q.toLowerCase()) || (u.phone ?? "").includes(q) || (u.email ?? "").toLowerCase().includes(q.toLowerCase()));
+
+  const exportCsv = () => {
+    const rows: (string | number)[][] = [["Name", "Phone", "Email", "Points", "Orders", "Joined"]];
+    users.forEach((u) => { const cnt = orders.filter((o) => o.userId === u.id).length; rows.push([u.name ?? "", u.phone ?? "", u.email ?? "", u.points ?? 0, cnt, new Date(u.createdAt).toLocaleDateString("en-IN")]); });
+    downloadCSV(`nihira-customers-${Date.now()}.csv`, rows);
+  };
+
+  const doAdjust = async (userId: string, sign: number) => {
+    const v = parseInt(adjust);
+    if (isNaN(v) || v === 0) return;
+    setBusy(true);
+    await adminAdjustPointsFn({ data: { token, userId, delta: sign * Math.abs(v) } });
+    setBusy(false); setAdjust(""); reload();
+  };
+
+  return (
+    <div>
+      <div className="flex flex-wrap items-center gap-3 mb-4">
+        <h3 className="font-display text-xl mr-auto">Customers <span className="text-sm text-muted-foreground">({users.length})</span></h3>
+        <input value={q} onChange={(e) => setQ(e.target.value)} placeholder="Search…" className="bg-card border border-border px-3 py-2 text-sm outline-none focus:border-primary w-48" />
+        <button onClick={exportCsv} className="inline-flex items-center gap-2 text-[11px] uppercase tracking-[0.22em] border border-border px-3 py-2 hover:border-primary"><Download className="h-3.5 w-3.5" /> CSV</button>
+      </div>
+      <div className="border border-border divide-y divide-border bg-card">
+        {list.map((u) => {
+          const myOrders = orders.filter((o) => o.userId === u.id);
+          const spent = myOrders.filter((o) => o.payment?.status === "paid").reduce((s, o) => s + o.total, 0);
+          const isOpen = open === u.id;
+          return (
+            <div key={u.id} className="p-4">
+              <button onClick={() => { setOpen(isOpen ? null : u.id); setAdjust(""); }} className="w-full flex items-center justify-between gap-4 text-left">
+                <div className="min-w-0">
+                  <p className="text-sm font-medium">{u.name}</p>
+                  <p className="text-xs text-muted-foreground">+91 {u.phone}{u.email ? ` · ${u.email}` : ""}</p>
+                </div>
+                <div className="text-right shrink-0">
+                  <p className="text-sm tabular-nums text-primary">{(u.points ?? 0).toLocaleString("en-IN")} pts</p>
+                  <p className="text-[10px] text-muted-foreground">{myOrders.length} order{myOrders.length !== 1 ? "s" : ""} · {inr(spent)}</p>
+                </div>
+              </button>
+              {isOpen && (
+                <div className="mt-4 pl-1 border-l-2 border-primary/30 ml-1 space-y-4">
+                  <div className="pl-4">
+                    <p className="text-[10px] uppercase tracking-[0.2em] text-muted-foreground mb-2">Order history</p>
+                    {myOrders.length === 0 ? <p className="text-xs text-muted-foreground">No orders yet.</p> : (
+                      <ul className="space-y-1">
+                        {myOrders.map((o) => <li key={o.id} className="text-xs flex justify-between gap-3"><span className="tabular-nums">{o.id} · <span className="capitalize text-muted-foreground">{o.status}</span></span><span className="tabular-nums">{inr(o.total)}</span></li>)}
+                      </ul>
+                    )}
+                  </div>
+                  <div className="pl-4">
+                    <p className="text-[10px] uppercase tracking-[0.2em] text-muted-foreground mb-2">Adjust loyalty points</p>
+                    <div className="flex items-center gap-2">
+                      <input value={adjust} onChange={(e) => setAdjust(e.target.value.replace(/\D/g, ""))} placeholder="Amount" className="w-24 bg-background border border-border px-3 py-2 text-sm outline-none focus:border-primary" />
+                      <button onClick={() => doAdjust(u.id, 1)} disabled={busy} className="px-3 py-2 text-[11px] uppercase tracking-[0.2em] border border-border hover:border-primary disabled:opacity-50">+ Add</button>
+                      <button onClick={() => doAdjust(u.id, -1)} disabled={busy} className="px-3 py-2 text-[11px] uppercase tracking-[0.2em] border border-border hover:border-destructive disabled:opacity-50">− Deduct</button>
+                      {u.phone && <a href={`https://wa.me/91${u.phone}`} target="_blank" rel="noopener noreferrer" className="ml-auto text-[11px] uppercase tracking-[0.2em] text-primary">WhatsApp →</a>}
+                    </div>
+                  </div>
+                </div>
+              )}
+            </div>
+          );
+        })}
+      </div>
     </div>
   );
 }
@@ -367,7 +665,7 @@ function fileToDataUrl(file: File, maxDim = 1000, quality = 0.82): Promise<strin
   });
 }
 
-function Products({ token }: { token: string }) {
+function Products({ token, customProducts = [], reload }: { token: string; customProducts?: any[]; reload?: () => void }) {
   const [stockMap, setStockMap] = useState<Record<string, number>>({});
   const [overrides, setOverrides] = useState<Record<string, Override>>({});
   const [edits, setEdits] = useState<Record<string, string>>({});
@@ -378,6 +676,8 @@ function Products({ token }: { token: string }) {
   const [formErr, setFormErr] = useState("");
   const [busy, setBusy] = useState(false);
   const [uploading, setUploading] = useState(false);
+  const [adding, setAdding] = useState(false);
+  const [bulk, setBulk] = useState(false);
 
   const handleUpload = async (file?: File) => {
     if (!file) return;
@@ -458,13 +758,45 @@ function Products({ token }: { token: string }) {
     return !q || e.name.toLowerCase().includes(needle) || p.sku.toLowerCase().includes(needle);
   });
 
+  const lowStock = Object.entries(stockMap).filter(([, v]) => v <= LOW_STOCK);
+
   return (
     <div>
-      <div className="flex items-center justify-between mb-4 gap-4 flex-wrap">
-        <h3 className="font-display text-xl">Products & Inventory <span className="text-sm text-muted-foreground">({PRODUCTS.length})</span></h3>
-        <input value={q} onChange={(e) => setQ(e.target.value)} placeholder="Search name or SKU…" className="bg-card border border-border px-3 py-2 text-sm outline-none focus:border-primary w-56" />
+      <div className="flex items-center justify-between mb-4 gap-3 flex-wrap">
+        <h3 className="font-display text-xl">Products & Inventory <span className="text-sm text-muted-foreground">({PRODUCTS.length + customProducts.length})</span></h3>
+        <div className="flex items-center gap-2 flex-wrap">
+          <input value={q} onChange={(e) => setQ(e.target.value)} placeholder="Search name or SKU…" className="bg-card border border-border px-3 py-2 text-sm outline-none focus:border-primary w-44" />
+          <button onClick={() => setBulk(true)} className="inline-flex items-center gap-2 text-[11px] uppercase tracking-[0.22em] border border-border px-3 py-2 hover:border-primary"><Tag className="h-3.5 w-3.5" /> Bulk</button>
+          <button onClick={() => setAdding(true)} className="inline-flex items-center gap-2 text-[11px] uppercase tracking-[0.22em] bg-primary text-primary-foreground px-3 py-2 hover:opacity-90"><Plus className="h-3.5 w-3.5" /> Add product</button>
+        </div>
       </div>
       <p className="text-xs text-muted-foreground mb-4">Edit a product's name, price, or image with the pencil. Toggle the eye to show/hide it on the storefront. Set a stock number to enforce it at checkout (blank = unlimited).</p>
+
+      {lowStock.length > 0 && (
+        <div className="mb-4 flex items-center gap-2 text-xs border border-amber-500/30 text-amber-600 bg-amber-500/5 px-3 py-2">
+          <AlertTriangle className="h-3.5 w-3.5 shrink-0" /> {lowStock.length} product{lowStock.length > 1 ? "s" : ""} low on stock (≤ {LOW_STOCK} units).
+        </div>
+      )}
+
+      {customProducts.length > 0 && (
+        <div className="mb-6">
+          <p className="text-[11px] uppercase tracking-[0.2em] text-muted-foreground mb-2">Added products</p>
+          <div className="border border-border divide-y divide-border bg-card">
+            {customProducts.map((c) => (
+              <div key={c.id} className={`p-3 flex items-center gap-4 ${!c.active ? "opacity-55" : ""}`}>
+                <div className="w-10 h-10 bg-secondary overflow-hidden shrink-0">{c.image ? <img src={c.image} alt="" className="h-full w-full object-cover" /> : null}</div>
+                <div className="flex-1 min-w-0">
+                  <p className="text-sm font-medium truncate flex items-center gap-2">{c.name}<span className="text-[9px] uppercase tracking-[0.16em] text-primary border border-primary/30 px-1.5 py-0.5">Custom</span></p>
+                  <p className="text-[11px] text-muted-foreground">{c.sku} · {formatPrice(c.price)} · {c.category}</p>
+                </div>
+                <button onClick={async () => { await adminUpdateProductFn({ data: { token, id: c.id, patch: { active: !c.active } } }); reload?.(); }} className="p-1.5 text-muted-foreground hover:text-foreground hover:bg-secondary" title={c.active ? "Hide" : "Show"}>{c.active ? <Eye className="h-4 w-4" /> : <EyeOff className="h-4 w-4" />}</button>
+                <button onClick={async () => { if (confirm(`Delete "${c.name}"?`)) { await adminDeleteProductFn({ data: { token, id: c.id } }); reload?.(); } }} className="p-1.5 text-muted-foreground hover:text-destructive hover:bg-secondary" title="Delete"><Trash2 className="h-4 w-4" /></button>
+              </div>
+            ))}
+          </div>
+        </div>
+      )}
+
       <div className="border border-border divide-y divide-border bg-card max-h-[70vh] overflow-y-auto no-scrollbar">
         {list.map((p) => {
           const e = eff(p);
@@ -499,6 +831,7 @@ function Products({ token }: { token: string }) {
                   <button onClick={() => saveStock(p.id)} className="p-1.5 text-primary hover:bg-secondary transition-colors" aria-label="Save stock">
                     <Check className={`h-4 w-4 ${saved === p.id ? "" : "opacity-40"}`} />
                   </button>
+                  {tracked && stockMap[p.id] <= LOW_STOCK && <AlertTriangle className={`h-3.5 w-3.5 ${stockMap[p.id] === 0 ? "text-destructive" : "text-amber-500"}`} aria-label="Low stock" />}
                 </div>
               </div>
 
@@ -546,7 +879,110 @@ function Products({ token }: { token: string }) {
           );
         })}
       </div>
+      {adding && <AddProductModal token={token} onClose={() => setAdding(false)} onDone={() => { setAdding(false); reload?.(); }} />}
+      {bulk && <BulkModal token={token} stockMap={stockMap} overrides={overrides} onClose={() => setBulk(false)} onDone={() => { setBulk(false); reload?.(); }} />}
     </div>
+  );
+}
+
+function AddProductModal({ token, onClose, onDone }: { token: string; onClose: () => void; onDone: () => void }) {
+  const [f, setF] = useState({ name: "", category: "rings", collection: "", price: "", description: "", image: "" });
+  const [busy, setBusy] = useState(false);
+  const [err, setErr] = useState("");
+  const [uploading, setUploading] = useState(false);
+  const set = (k: string, v: string) => setF((s) => ({ ...s, [k]: v }));
+
+  const upload = async (file?: File) => {
+    if (!file) return;
+    setUploading(true); setErr("");
+    try { set("image", await fileToDataUrl(file)); } catch { setErr("Could not process image"); } finally { setUploading(false); }
+  };
+  const submit = async () => {
+    if (!f.name.trim()) { setErr("Name is required"); return; }
+    setBusy(true); setErr("");
+    const res = (await adminCreateProductFn({ data: { token, name: f.name.trim(), category: f.category, collection: f.collection.trim(), price: parseInt(f.price) || 0, image: f.image, description: f.description.trim() } })) as any;
+    setBusy(false);
+    if (res.ok) onDone(); else setErr(res.error ?? "Could not create product");
+  };
+
+  return (
+    <Modal onClose={onClose}>
+      <div className="flex items-center justify-between p-5 border-b border-border">
+        <h3 className="font-display text-xl">Add product</h3>
+        <button onClick={onClose} aria-label="Close"><X className="h-5 w-5 text-muted-foreground hover:text-foreground" /></button>
+      </div>
+      <div className="p-6 space-y-4">
+        <input value={f.name} onChange={(e) => set("name", e.target.value)} placeholder="Product name" className="w-full bg-background border border-border px-3 py-2.5 text-sm outline-none focus:border-primary" />
+        <div className="grid grid-cols-2 gap-3">
+          <select value={f.category} onChange={(e) => set("category", e.target.value)} className="bg-background border border-border px-3 py-2.5 text-sm outline-none focus:border-primary">
+            {(Object.keys(CATEGORY_LABEL) as Category[]).map((c) => <option key={c} value={c}>{CATEGORY_LABEL[c]}</option>)}
+          </select>
+          <input value={f.price} onChange={(e) => set("price", e.target.value.replace(/\D/g, ""))} placeholder="Price (₹)" className="bg-background border border-border px-3 py-2.5 text-sm outline-none focus:border-primary tabular-nums" />
+        </div>
+        <input value={f.collection} onChange={(e) => set("collection", e.target.value)} placeholder="Collection (optional)" className="w-full bg-background border border-border px-3 py-2.5 text-sm outline-none focus:border-primary" />
+        <textarea value={f.description} onChange={(e) => set("description", e.target.value)} rows={2} placeholder="Description (optional)" className="w-full bg-background border border-border px-3 py-2.5 text-sm outline-none focus:border-primary resize-none" />
+        <div className="flex items-center gap-2">
+          <label className="inline-flex items-center gap-2 cursor-pointer bg-background border border-border px-3 py-2 text-[11px] uppercase tracking-[0.2em] hover:border-primary shrink-0">
+            <Upload className="h-3.5 w-3.5" /> {uploading ? "Processing…" : "Upload image"}
+            <input type="file" accept="image/*" className="hidden" disabled={uploading} onChange={(e) => { upload(e.target.files?.[0]); e.target.value = ""; }} />
+          </label>
+          {f.image.startsWith("data:") ? <span className="text-xs text-primary inline-flex items-center gap-1"><Check className="h-3.5 w-3.5" /> Image added</span>
+            : <input value={f.image} onChange={(e) => set("image", e.target.value)} placeholder="…or image URL" className="flex-1 min-w-0 bg-background border border-border px-3 py-2 text-sm outline-none focus:border-primary" />}
+        </div>
+        {err && <p className="text-xs text-destructive">{err}</p>}
+        <button onClick={submit} disabled={busy} className="w-full bg-primary text-primary-foreground py-3 text-[11px] uppercase tracking-[0.24em] hover:opacity-90 disabled:opacity-50">{busy ? "Creating…" : "Create product"}</button>
+      </div>
+    </Modal>
+  );
+}
+
+function BulkModal({ token, stockMap, overrides, onClose, onDone }: { token: string; stockMap: Record<string, number>; overrides: Record<string, Override>; onClose: () => void; onDone: () => void }) {
+  const [pct, setPct] = useState("");
+  const [stock, setStock] = useState("");
+  const [busy, setBusy] = useState(false);
+  const [msg, setMsg] = useState("");
+
+  const applyPrice = async () => {
+    const p = parseFloat(pct);
+    if (isNaN(p) || p === 0) return;
+    setBusy(true); setMsg("");
+    const items = PRODUCTS.map((pr) => ({ productId: pr.id, basePrice: overrides[pr.id]?.price ?? pr.price }));
+    await adminBulkPriceFn({ data: { token, items, percent: p } });
+    setBusy(false); setMsg(`Prices adjusted by ${p > 0 ? "+" : ""}${p}%.`); onDone();
+  };
+  const applyStock = async () => {
+    const s = parseInt(stock);
+    if (isNaN(s)) return;
+    setBusy(true); setMsg("");
+    await adminBulkStockFn({ data: { token, productIds: PRODUCTS.map((p) => p.id), stock: s } });
+    setBusy(false); setMsg(`Stock set to ${s} for all products.`); onDone();
+  };
+
+  return (
+    <Modal onClose={onClose}>
+      <div className="flex items-center justify-between p-5 border-b border-border">
+        <h3 className="font-display text-xl">Bulk actions</h3>
+        <button onClick={onClose} aria-label="Close"><X className="h-5 w-5 text-muted-foreground hover:text-foreground" /></button>
+      </div>
+      <div className="p-6 space-y-6">
+        <div>
+          <p className="text-[11px] uppercase tracking-[0.2em] text-muted-foreground mb-2">Reprice all products</p>
+          <p className="text-xs text-muted-foreground mb-3">Raise or lower every product's price by a percentage — handy when the gold rate moves. Use a negative number to reduce.</p>
+          <div className="flex gap-2">
+            <input value={pct} onChange={(e) => setPct(e.target.value.replace(/[^-0-9.]/g, ""))} placeholder="e.g. 5 or -3" className="flex-1 bg-background border border-border px-3 py-2 text-sm outline-none focus:border-primary" />
+            <button onClick={applyPrice} disabled={busy} className="bg-primary text-primary-foreground px-5 py-2 text-[11px] uppercase tracking-[0.22em] hover:opacity-90 disabled:opacity-50">Apply %</button>
+          </div>
+        </div>
+        <div className="border-t border-border pt-5">
+          <p className="text-[11px] uppercase tracking-[0.2em] text-muted-foreground mb-2">Set stock for all products</p>
+          <div className="flex gap-2">
+            <input value={stock} onChange={(e) => setStock(e.target.value.replace(/\D/g, ""))} placeholder="Stock count" className="flex-1 bg-background border border-border px-3 py-2 text-sm outline-none focus:border-primary" />
+            <button onClick={applyStock} disabled={busy} className="border border-border px-5 py-2 text-[11px] uppercase tracking-[0.22em] hover:border-primary disabled:opacity-50">Set stock</button>
+          </div>
+        </div>
+        {msg && <p className="text-sm text-primary inline-flex items-center gap-2"><Check className="h-4 w-4" /> {msg}</p>}
+      </div>
+    </Modal>
   );
 }
 
@@ -619,6 +1055,265 @@ function Coupons({ token }: { token: string }) {
   );
 }
 
+// ── Analytics ───────────────────────────────────────────────────────────────────
+function Analytics({ data }: { data: AdminData }) {
+  const paid = data.orders.filter((o) => o.payment?.status === "paid");
+  const now = new Date();
+  const months = Array.from({ length: 6 }, (_, i) => {
+    const d = new Date(now.getFullYear(), now.getMonth() - (5 - i), 1);
+    return { key: `${d.getFullYear()}-${d.getMonth()}`, label: d.toLocaleString("en-IN", { month: "short" }), revenue: 0, orders: 0 };
+  });
+  const mk = (s: string) => { const d = new Date(s); return `${d.getFullYear()}-${d.getMonth()}`; };
+  paid.forEach((o) => { const m = months.find((x) => x.key === mk(o.createdAt)); if (m) { m.revenue += o.total; m.orders += 1; } });
+
+  const aov = paid.length ? Math.round(paid.reduce((s, o) => s + o.total, 0) / paid.length) : 0;
+  const prodMap: Record<string, { name: string; qty: number; revenue: number }> = {};
+  paid.forEach((o) => o.items.forEach((it: any) => { const p = (prodMap[it.productId] ??= { name: it.name, qty: 0, revenue: 0 }); p.qty += it.qty; p.revenue += it.price * it.qty; }));
+  const topProducts = Object.values(prodMap).sort((a, b) => b.revenue - a.revenue).slice(0, 6);
+
+  const byUser: Record<string, number> = {};
+  paid.forEach((o) => { if (o.userId) byUser[o.userId] = (byUser[o.userId] ?? 0) + 1; });
+  const buyers = Object.keys(byUser).length;
+  const repeatRate = buyers ? Math.round((Object.values(byUser).filter((n) => n > 1).length / buyers) * 100) : 0;
+
+  const catMap: Record<string, number> = {};
+  paid.forEach((o) => o.items.forEach((it: any) => { const p = PRODUCTS.find((x) => x.id === it.productId); const c = p?.category ?? "other"; catMap[c] = (catMap[c] ?? 0) + it.price * it.qty; }));
+  const catData = Object.entries(catMap).map(([k, v]) => ({ name: CATEGORY_LABEL[k as Category] ?? k, value: v })).sort((a, b) => b.value - a.value).slice(0, 8);
+  const GOLD = "#B8960C";
+
+  if (paid.length === 0) return <Empty text="No paid orders yet — analytics will appear once sales come in." />;
+
+  return (
+    <div className="space-y-8">
+      <div className="grid sm:grid-cols-2 lg:grid-cols-4 gap-5">
+        <Stat icon={IndianRupee} label="Avg order value" value={inr(aov)} />
+        <Stat icon={Package} label="Paid orders" value={String(paid.length)} />
+        <Stat icon={Users} label="Repeat-buyer rate" value={`${repeatRate}%`} />
+        <Stat icon={TrendingUp} label="Items sold" value={String(paid.reduce((s, o) => s + o.items.reduce((q: number, i: any) => q + i.qty, 0), 0))} />
+      </div>
+
+      <div className="grid lg:grid-cols-2 gap-6">
+        <div className="border border-border bg-card p-5">
+          <h3 className="font-display text-lg mb-4">Revenue (last 6 months)</h3>
+          <ResponsiveContainer width="100%" height={220}>
+            <LineChart data={months}>
+              <XAxis dataKey="label" tick={{ fontSize: 11 }} stroke="currentColor" className="text-muted-foreground" />
+              <YAxis tick={{ fontSize: 11 }} stroke="currentColor" className="text-muted-foreground" width={48} tickFormatter={(v) => v >= 1000 ? `${Math.round(v / 1000)}k` : String(v)} />
+              <Tooltip formatter={(v: any) => inr(Number(v))} />
+              <Line type="monotone" dataKey="revenue" stroke={GOLD} strokeWidth={2} dot={{ r: 3 }} />
+            </LineChart>
+          </ResponsiveContainer>
+        </div>
+        <div className="border border-border bg-card p-5">
+          <h3 className="font-display text-lg mb-4">Orders per month</h3>
+          <ResponsiveContainer width="100%" height={220}>
+            <BarChart data={months}>
+              <XAxis dataKey="label" tick={{ fontSize: 11 }} stroke="currentColor" className="text-muted-foreground" />
+              <YAxis tick={{ fontSize: 11 }} stroke="currentColor" className="text-muted-foreground" width={32} allowDecimals={false} />
+              <Tooltip />
+              <Bar dataKey="orders" fill={GOLD} radius={[3, 3, 0, 0]} />
+            </BarChart>
+          </ResponsiveContainer>
+        </div>
+      </div>
+
+      <div className="grid lg:grid-cols-2 gap-6">
+        <div className="border border-border bg-card p-5">
+          <h3 className="font-display text-lg mb-4">Top products</h3>
+          {topProducts.length === 0 ? <p className="text-sm text-muted-foreground">No data.</p> : (
+            <div className="space-y-3">
+              {topProducts.map((p, i) => {
+                const max = topProducts[0].revenue || 1;
+                return (
+                  <div key={i}>
+                    <div className="flex justify-between text-sm mb-1"><span className="truncate pr-2">{p.name}</span><span className="tabular-nums text-muted-foreground shrink-0">{inr(p.revenue)} · {p.qty}×</span></div>
+                    <div className="h-1.5 bg-secondary"><div className="h-full bg-primary" style={{ width: `${(p.revenue / max) * 100}%` }} /></div>
+                  </div>
+                );
+              })}
+            </div>
+          )}
+        </div>
+        <div className="border border-border bg-card p-5">
+          <h3 className="font-display text-lg mb-4">Revenue by category</h3>
+          {catData.length === 0 ? <p className="text-sm text-muted-foreground">No data.</p> : (
+            <ResponsiveContainer width="100%" height={Math.max(160, catData.length * 34)}>
+              <BarChart data={catData} layout="vertical" margin={{ left: 20 }}>
+                <XAxis type="number" hide />
+                <YAxis type="category" dataKey="name" tick={{ fontSize: 11 }} width={90} stroke="currentColor" className="text-muted-foreground" />
+                <Tooltip formatter={(v: any) => inr(Number(v))} />
+                <Bar dataKey="value" radius={[0, 3, 3, 0]}>{catData.map((_, i) => <Cell key={i} fill={GOLD} />)}</Bar>
+              </BarChart>
+            </ResponsiveContainer>
+          )}
+        </div>
+      </div>
+    </div>
+  );
+}
+
+// ── Reviews moderation ──────────────────────────────────────────────────────────
+function ReviewsTab({ reviews, token, reload }: { reviews: any[]; token: string; reload: () => void }) {
+  const [filter, setFilter] = useState<"all" | "visible" | "hidden">("all");
+  const productName = (id: string) => PRODUCTS.find((p) => p.id === id)?.name ?? id;
+  const list = reviews.filter((r) => filter === "all" || (filter === "hidden" ? r.hidden : !r.hidden));
+
+  const toggle = async (r: any) => { await adminSetReviewHiddenFn({ data: { token, id: r.id, hidden: !r.hidden } }); reload(); };
+  const remove = async (r: any) => { if (!confirm("Delete this review permanently?")) return; await adminDeleteReviewFn({ data: { token, id: r.id } }); reload(); };
+
+  if (reviews.length === 0) return <Empty text="No reviews yet." />;
+  return (
+    <div>
+      <div className="flex items-center gap-3 mb-4">
+        <h3 className="font-display text-xl mr-auto">Reviews <span className="text-sm text-muted-foreground">({reviews.length})</span></h3>
+        <select value={filter} onChange={(e) => setFilter(e.target.value as any)} className="text-xs bg-card border border-border px-2 py-2 outline-none focus:border-primary">
+          <option value="all">All</option><option value="visible">Visible</option><option value="hidden">Hidden</option>
+        </select>
+      </div>
+      <div className="border border-border divide-y divide-border bg-card">
+        {list.map((r) => (
+          <div key={r.id} className={`p-4 flex items-start gap-4 ${r.hidden ? "opacity-55" : ""}`}>
+            <div className="min-w-0 flex-1">
+              <div className="flex items-center gap-2 flex-wrap">
+                <span className="text-sm font-medium">{r.name}</span>
+                <span className="text-primary text-xs">{"★".repeat(r.rating)}<span className="text-muted-foreground">{"★".repeat(5 - r.rating)}</span></span>
+                <span className="text-[10px] text-muted-foreground">on {productName(r.productId)}</span>
+                {r.hidden && <span className="text-[9px] uppercase tracking-[0.16em] text-destructive border border-destructive/40 px-1.5 py-0.5">Hidden</span>}
+              </div>
+              <p className="text-sm text-muted-foreground mt-1">{r.text}</p>
+            </div>
+            <div className="flex items-center gap-1 shrink-0">
+              <button onClick={() => toggle(r)} className="p-1.5 text-muted-foreground hover:text-foreground hover:bg-secondary" title={r.hidden ? "Show" : "Hide"}>{r.hidden ? <EyeOff className="h-4 w-4" /> : <Eye className="h-4 w-4" />}</button>
+              <button onClick={() => remove(r)} className="p-1.5 text-muted-foreground hover:text-destructive hover:bg-secondary" title="Delete"><Trash2 className="h-4 w-4" /></button>
+            </div>
+          </div>
+        ))}
+      </div>
+    </div>
+  );
+}
+
+// ── Gift cards ──────────────────────────────────────────────────────────────────
+function GiftCardsTab({ giftCards, token, reload }: { giftCards: any[]; token: string; reload: () => void }) {
+  const [amount, setAmount] = useState("5000");
+  const [to, setTo] = useState("");
+  const [busy, setBusy] = useState(false);
+  const [issued, setIssued] = useState("");
+
+  const issue = async () => {
+    const a = parseInt(amount); if (isNaN(a) || a < 50) return;
+    setBusy(true);
+    const res = (await issueGiftCardFn({ data: { amount: a, to: to.trim() } })) as any;
+    setBusy(false);
+    if (res.ok) { setIssued(res.code); setTo(""); reload(); }
+  };
+  const toggle = async (c: any) => { await adminSetGiftCardActiveFn({ data: { token, code: c.code, active: c.active === false } }); reload(); };
+
+  return (
+    <div className="space-y-6">
+      <div className="border border-border bg-card p-5">
+        <h3 className="font-display text-lg mb-4">Issue a gift card</h3>
+        <div className="flex flex-wrap gap-2 items-center">
+          <span className="text-sm text-muted-foreground">₹</span>
+          <input value={amount} onChange={(e) => setAmount(e.target.value.replace(/\D/g, ""))} className="w-28 bg-background border border-border px-3 py-2 text-sm outline-none focus:border-primary tabular-nums" />
+          <input value={to} onChange={(e) => setTo(e.target.value)} placeholder="Recipient (optional)" className="flex-1 min-w-[160px] bg-background border border-border px-3 py-2 text-sm outline-none focus:border-primary" />
+          <button onClick={issue} disabled={busy} className="bg-primary text-primary-foreground px-5 py-2 text-[11px] uppercase tracking-[0.22em] hover:opacity-90 disabled:opacity-50">{busy ? "Issuing…" : "Issue"}</button>
+        </div>
+        {issued && <p className="mt-3 text-sm text-primary inline-flex items-center gap-2"><Check className="h-4 w-4" /> Issued <span className="font-mono">{issued}</span></p>}
+      </div>
+
+      <div>
+        <h3 className="font-display text-xl mb-4">Gift cards <span className="text-sm text-muted-foreground">({giftCards.length})</span></h3>
+        {giftCards.length === 0 ? <Empty text="No gift cards issued yet." /> : (
+          <div className="border border-border divide-y divide-border bg-card">
+            {giftCards.map((c) => (
+              <div key={c.code} className={`p-4 flex items-center gap-4 ${c.active === false ? "opacity-55" : ""}`}>
+                <CreditCard className="h-4 w-4 text-primary shrink-0" />
+                <div className="min-w-0 flex-1">
+                  <p className="text-sm font-mono">{c.code}</p>
+                  <p className="text-[11px] text-muted-foreground">{c.to ? `${c.to} · ` : ""}{fmtDate(c.createdAt)}</p>
+                </div>
+                <div className="text-right shrink-0">
+                  <p className="text-sm tabular-nums">{inr(c.balance)} <span className="text-muted-foreground">/ {inr(c.amount)}</span></p>
+                  {c.active === false && <span className="text-[9px] uppercase tracking-[0.16em] text-destructive">Deactivated</span>}
+                </div>
+                <button onClick={() => toggle(c)} className="p-1.5 text-muted-foreground hover:text-foreground hover:bg-secondary" title={c.active === false ? "Reactivate" : "Deactivate"}>{c.active === false ? <Eye className="h-4 w-4" /> : <EyeOff className="h-4 w-4" />}</button>
+              </div>
+            ))}
+          </div>
+        )}
+      </div>
+    </div>
+  );
+}
+
+// ── Settings ────────────────────────────────────────────────────────────────────
+function Settings({ settings, token, reload }: { settings: Record<string, string>; token: string; reload: () => void }) {
+  const [form, setForm] = useState({
+    gst_rate: settings.gst_rate ?? "3",
+    gold_rate_override: settings.gold_rate_override ?? "",
+    store_hours: settings.store_hours ?? "",
+    store_address: settings.store_address ?? "",
+    store_phone: settings.store_phone ?? "",
+    admin_pin: "",
+  });
+  const [busy, setBusy] = useState(false);
+  const [msg, setMsg] = useState("");
+  const [err, setErr] = useState("");
+  const set = (k: string, v: string) => setForm((f) => ({ ...f, [k]: v }));
+
+  const save = async () => {
+    setBusy(true); setMsg(""); setErr("");
+    const values: Record<string, string> = {
+      gst_rate: form.gst_rate, gold_rate_override: form.gold_rate_override,
+      store_hours: form.store_hours, store_address: form.store_address, store_phone: form.store_phone,
+    };
+    if (form.admin_pin.trim()) values.admin_pin = form.admin_pin.trim();
+    const res = (await adminSetSettingsFn({ data: { token, values } })) as any;
+    setBusy(false);
+    if (res.ok) { setMsg("Settings saved."); setForm((f) => ({ ...f, admin_pin: "" })); reload(); }
+    else setErr(res.error ?? "Could not save");
+  };
+
+  const Field = ({ k, label, placeholder, hint }: { k: keyof typeof form; label: string; placeholder?: string; hint?: string }) => (
+    <div>
+      <label className="block text-[11px] uppercase tracking-[0.2em] text-muted-foreground mb-1.5">{label}</label>
+      <input value={form[k]} onChange={(e) => set(k, e.target.value)} placeholder={placeholder} className="w-full bg-background border border-border px-3 py-2.5 text-sm outline-none focus:border-primary" />
+      {hint && <p className="mt-1 text-[11px] text-muted-foreground">{hint}</p>}
+    </div>
+  );
+
+  return (
+    <div className="max-w-2xl space-y-8">
+      <div className="border border-border bg-card p-6 space-y-5">
+        <h3 className="font-display text-xl">Pricing & tax</h3>
+        <Field k="gst_rate" label="GST rate (%)" placeholder="3" hint="Applied to every order at checkout." />
+        <Field k="gold_rate_override" label="Gold rate override (₹/gram, 24k)" placeholder="Leave blank for live rate" hint="Forces the gold-rate ticker & calculators to this 22k/18k are derived automatically." />
+      </div>
+
+      <div className="border border-border bg-card p-6 space-y-5">
+        <h3 className="font-display text-xl">Store information</h3>
+        <Field k="store_phone" label="Phone" placeholder="+91 …" />
+        <Field k="store_hours" label="Opening hours" placeholder="Mon–Sat, 11am–8pm" />
+        <Field k="store_address" label="Address" placeholder="Bandra West, Mumbai" />
+      </div>
+
+      <div className="border border-border bg-card p-6 space-y-5">
+        <h3 className="font-display text-xl">Security</h3>
+        <Field k="admin_pin" label="Change admin PIN" placeholder="Leave blank to keep current" hint="Minimum 4 characters. You'll use this new PIN next time you log in." />
+      </div>
+
+      {msg && <p className="text-sm text-primary inline-flex items-center gap-2"><Check className="h-4 w-4" /> {msg}</p>}
+      {err && <p className="text-sm text-destructive">{err}</p>}
+      <button onClick={save} disabled={busy} className="bg-primary text-primary-foreground px-8 py-3 text-[11px] uppercase tracking-[0.24em] hover:opacity-90 disabled:opacity-50">{busy ? "Saving…" : "Save settings"}</button>
+    </div>
+  );
+}
+
 function Empty({ text }: { text: string }) {
   return <div className="border border-border p-12 text-center text-muted-foreground text-sm bg-card">{text}</div>;
+}
+
+function Row({ label, value }: { label: string; value: string }) {
+  return <div className="flex justify-between"><span className="text-muted-foreground">{label}</span><span className="tabular-nums">{value}</span></div>;
 }

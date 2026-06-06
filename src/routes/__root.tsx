@@ -17,16 +17,22 @@ import { PwaRegister } from "@/components/site/PwaRegister";
 import { Header } from "@/components/site/Header";
 import { Footer } from "@/components/site/Footer";
 import { PRODUCTS, formatPrice } from "@/data/products";
-import { applyProductOverrides } from "@/data/overrides";
-import { productOverridesFn } from "@/rpc";
+import { applyProductOverrides, addCustomProducts } from "@/data/overrides";
+import { productOverridesFn, customProductsFn } from "@/rpc";
 import { useEffect } from "react";
 
-/** Fetch admin product overrides once and apply them to the in-memory catalog. */
+/** Fetch admin product overrides + custom products once and apply them. */
 function ProductOverridesLoader() {
   useEffect(() => {
-    productOverridesFn()
-      .then((rows) => applyProductOverrides(rows as any[]))
-      .catch(() => {});
+    // Custom (admin-created) products first so overrides can also target them.
+    customProductsFn()
+      .then((rows) => addCustomProducts(rows as any[]))
+      .catch(() => {})
+      .finally(() => {
+        productOverridesFn()
+          .then((rows) => applyProductOverrides(rows as any[]))
+          .catch(() => {});
+      });
   }, []);
   return null;
 }

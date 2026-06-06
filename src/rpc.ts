@@ -146,3 +146,61 @@ export const submitReviewFn = createServerFn({ method: "POST" })
 export const listReviewsFn = createServerFn({ method: "POST" })
   .inputValidator((d: { productId: string }) => d)
   .handler(async ({ data }) => (await import("@/server/commerce")).listReviews(data.productId));
+
+// ── Custom products (public feed) ──────────────────────────────────────────────
+export const customProductsFn = createServerFn({ method: "GET" })
+  .handler(async () => (await import("@/server/commerce")).getCustomProducts());
+
+// ── Admin: order fulfilment ─────────────────────────────────────────────────────
+export const adminSetTrackingFn = createServerFn({ method: "POST" })
+  .inputValidator((d: { token?: string; orderId: string; number: string; carrier?: string }) => d)
+  .handler(async ({ data }) => (await import("@/server/commerce")).adminSetTracking(data.token, data.orderId, data.number, data.carrier));
+
+export const adminCreateOrderFn = createServerFn({ method: "POST" })
+  .inputValidator((d: { token?: string; items: any[]; address: Record<string, string>; paymentMethod: string; markPaid?: boolean }) => d)
+  .handler(async ({ data }) => (await import("@/server/commerce")).adminCreateOrder(data.token, { items: data.items, address: data.address, paymentMethod: data.paymentMethod, markPaid: data.markPaid }));
+
+// ── Admin: review moderation ─────────────────────────────────────────────────────
+export const adminSetReviewHiddenFn = createServerFn({ method: "POST" })
+  .inputValidator((d: { token?: string; id: string; hidden: boolean }) => d)
+  .handler(async ({ data }) => (await import("@/server/commerce")).adminSetReviewHidden(data.token, data.id, data.hidden));
+
+export const adminDeleteReviewFn = createServerFn({ method: "POST" })
+  .inputValidator((d: { token?: string; id: string }) => d)
+  .handler(async ({ data }) => (await import("@/server/commerce")).adminDeleteReview(data.token, data.id));
+
+// ── Admin: gift cards ────────────────────────────────────────────────────────────
+export const adminSetGiftCardActiveFn = createServerFn({ method: "POST" })
+  .inputValidator((d: { token?: string; code: string; active: boolean }) => d)
+  .handler(async ({ data }) => (await import("@/server/commerce")).adminSetGiftCardActive(data.token, data.code, data.active));
+
+// ── Admin: loyalty points ────────────────────────────────────────────────────────
+export const adminAdjustPointsFn = createServerFn({ method: "POST" })
+  .inputValidator((d: { token?: string; userId: string; delta: number }) => d)
+  .handler(async ({ data }) => (await import("@/server/commerce")).adminAdjustPoints(data.token, data.userId, data.delta));
+
+// ── Admin: custom products + bulk ─────────────────────────────────────────────────
+export const adminCreateProductFn = createServerFn({ method: "POST" })
+  .inputValidator((d: { token?: string; name: string; category: string; collection?: string; price: number; image?: string; description?: string }) => d)
+  .handler(async ({ data }) => (await import("@/server/commerce")).adminCreateProduct(data.token, data));
+
+export const adminUpdateProductFn = createServerFn({ method: "POST" })
+  .inputValidator((d: { token?: string; id: string; patch: any }) => d)
+  .handler(async ({ data }) => (await import("@/server/commerce")).adminUpdateProduct(data.token, data.id, data.patch));
+
+export const adminDeleteProductFn = createServerFn({ method: "POST" })
+  .inputValidator((d: { token?: string; id: string }) => d)
+  .handler(async ({ data }) => (await import("@/server/commerce")).adminDeleteProduct(data.token, data.id));
+
+export const adminBulkPriceFn = createServerFn({ method: "POST" })
+  .inputValidator((d: { token?: string; items: { productId: string; basePrice: number }[]; percent: number }) => d)
+  .handler(async ({ data }) => (await import("@/server/commerce")).adminBulkPrice(data.token, data.items, data.percent));
+
+export const adminBulkStockFn = createServerFn({ method: "POST" })
+  .inputValidator((d: { token?: string; productIds: string[]; stock: number }) => d)
+  .handler(async ({ data }) => (await import("@/server/commerce")).adminBulkStock(data.token, data.productIds, data.stock));
+
+// ── Admin: settings ──────────────────────────────────────────────────────────────
+export const adminSetSettingsFn = createServerFn({ method: "POST" })
+  .inputValidator((d: { token?: string; values: Record<string, string> }) => d)
+  .handler(async ({ data }) => (await import("@/server/commerce")).adminSetSettings(data.token, data.values));

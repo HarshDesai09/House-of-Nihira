@@ -20,6 +20,7 @@ export interface GiftCard {
   balance: number;  // remaining value
   to?: string;
   message?: string;
+  active?: boolean;  // false = deactivated by admin (can't be redeemed)
   createdAt: string;
 }
 
@@ -41,7 +42,28 @@ export interface Review {
   name: string;
   rating: number;
   text: string;
+  hidden?: boolean;
   createdAt: string;
+}
+
+/** An admin-created product that lives only in the database (not in products.ts). */
+export interface CustomProduct {
+  id: string;
+  sku: string;
+  name: string;
+  category: string;
+  collection: string;
+  price: number;
+  image: string;
+  description: string;
+  active: boolean;
+  createdAt: string;
+}
+
+/** A single store-settings value, addressed by key (GST %, gold override, etc.). */
+export interface Setting {
+  key: string;
+  value: string;
 }
 
 export interface OtpRecord {
@@ -73,6 +95,7 @@ export interface Order {
   status: "pending" | "confirmed" | "crafting" | "shipped" | "delivered" | "cancelled";
   payment: { method: string; reference?: string; status: "created" | "paid" | "failed"; pointsUsed?: number; giftUsed?: number; giftCode?: string };
   address: Record<string, string>;
+  tracking?: { number: string; carrier?: string; updatedAt: string };
   createdAt: string;
 }
 
@@ -199,4 +222,24 @@ export interface Store {
   // Reviews
   createReview(r: Omit<Review, "id" | "createdAt">): Promise<Review>;
   listReviews(productId: string): Promise<Review[]>;
+  listAllReviews(): Promise<Review[]>;
+  setReviewHidden(id: string, hidden: boolean): Promise<void>;
+  deleteReview(id: string): Promise<void>;
+
+  // Order fulfilment
+  setOrderTracking(id: string, tracking: Order["tracking"]): Promise<Order | null>;
+
+  // Gift card management
+  listGiftCards(): Promise<GiftCard[]>;
+  setGiftCardActive(code: string, active: boolean): Promise<void>;
+
+  // Custom (admin-created) products
+  listCustomProducts(): Promise<CustomProduct[]>;
+  createCustomProduct(p: Omit<CustomProduct, "createdAt">): Promise<CustomProduct>;
+  updateCustomProduct(id: string, patch: Partial<Omit<CustomProduct, "id" | "createdAt">>): Promise<CustomProduct | null>;
+  deleteCustomProduct(id: string): Promise<void>;
+
+  // Settings (key/value)
+  listSettings(): Promise<Setting[]>;
+  setSetting(key: string, value: string): Promise<void>;
 }

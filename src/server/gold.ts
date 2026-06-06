@@ -50,7 +50,29 @@ function simulate(): GoldRatesData {
   };
 }
 
+/** Build a full rate set from a single admin-set 24k rate (per gram). */
+function fromOverride(k24: number): GoldRatesData {
+  return {
+    k24,
+    k22: Math.round(k24 * 0.9167),
+    k18: Math.round(k24 * 0.75),
+    silver: BASE_RATES.silver,
+    updatedAt: nowTime(),
+    trend: "up",
+    changePct: 0,
+    source: "live",
+  };
+}
+
 export async function getGoldRates(): Promise<GoldRatesData> {
+  // An admin-set override (Settings → gold rate) always wins.
+  try {
+    const { getStore } = await import("./db");
+    const ov = (await getStore().listSettings()).find((s) => s.key === "gold_rate_override")?.value;
+    const n = ov ? Number(ov) : NaN;
+    if (Number.isFinite(n) && n > 0) return fromOverride(Math.round(n));
+  } catch { /* store unavailable → fall through to live/simulated */ }
+
   // Serve from cache if fresh
   if (cache && Date.now() - cache.at < CACHE_TTL_MS) return cache.data;
 
