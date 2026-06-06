@@ -29,7 +29,7 @@ import { Footer } from "@/components/site/Footer";
 import { RecentlyViewed } from "@/components/site/RecentlyViewed";
 import { EmiCalculator } from "@/components/site/EmiCalculator";
 import { JsonLd, productSchema } from "@/components/site/JsonLd";
-import { submitReviewFn, listReviewsFn } from "@/rpc";
+import { submitReviewFn, listReviewsFn, submitStockAlertFn, submitQuestionFn, listQuestionsFn } from "@/rpc";
 import { useProductOverrides } from "@/data/overrides";
 import { useCart, useWishlist, useCartDrawer, trackRecentlyViewed } from "@/store/cart";
 import { useCurrency } from "@/store/ui";
@@ -364,15 +364,73 @@ function ReviewsSection({ productId }: { productId: string }) {
   );
 }
 
+// ── Product Q&A ───────────────────────────────────────────────────────────────
+function QASection({ productId }: { productId: string }) {
+  const [questions, setQuestions] = useState<{ id: string; name: string; question: string; answer?: string }[]>([]);
+  const [showForm, setShowForm] = useState(false);
+  const [name, setName] = useState("");
+  const [text, setText] = useState("");
+  const [sent, setSent] = useState(false);
+
+  const load = () => { listQuestionsFn({ data: { productId } }).then((r) => setQuestions(r as any[])).catch(() => {}); };
+  useEffect(() => { load(); }, [productId]);
+
+  const submit = async (e: React.FormEvent) => {
+    e.preventDefault();
+    if (!name.trim() || !text.trim()) return;
+    await submitQuestionFn({ data: { productId, name: name.trim(), question: text.trim() } });
+    setSent(true); setShowForm(false); setName(""); setText("");
+  };
+
+  return (
+    <section className="py-16 lg:py-20 border-t border-border">
+      <div className="mx-auto max-w-7xl px-6 lg:px-10">
+        <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-6 mb-10">
+          <div>
+            <p className="eyebrow">Questions & Answers</p>
+            <h2 className="mt-4 font-display text-3xl lg:text-4xl">{questions.length > 0 ? `${questions.length} answered` : "Ask us anything"}</h2>
+          </div>
+          <button onClick={() => setShowForm(!showForm)} className="shrink-0 border border-border px-7 py-3.5 text-[11px] uppercase tracking-[0.28em] hover:border-foreground transition-colors">Ask a question</button>
+        </div>
+
+        {sent && <div className="mb-8 bg-primary/10 border border-primary/20 px-6 py-4 text-sm text-primary">Thank you — we'll answer your question shortly.</div>}
+
+        {showForm && (
+          <form onSubmit={submit} className="mb-10 bg-secondary/40 p-8 space-y-4 max-w-2xl">
+            <input required value={name} onChange={(e) => setName(e.target.value)} placeholder="Your name" className="w-full bg-background border border-border px-4 py-3 text-sm outline-none focus:border-foreground" />
+            <textarea required rows={3} value={text} onChange={(e) => setText(e.target.value)} placeholder="What would you like to know?" className="w-full bg-background border border-border px-4 py-3 text-sm outline-none focus:border-foreground resize-none" />
+            <button type="submit" className="bg-foreground text-background px-7 py-3 text-[11px] uppercase tracking-[0.28em] hover:bg-primary transition-colors">Submit question</button>
+          </form>
+        )}
+
+        {questions.length > 0 ? (
+          <div className="space-y-6 max-w-3xl">
+            {questions.map((q) => (
+              <div key={q.id} className="border-b border-border pb-6">
+                <p className="text-sm font-medium">Q. {q.question}</p>
+                <p className="text-[11px] text-muted-foreground mt-1">— {q.name}</p>
+                {q.answer && <p className="mt-3 text-sm text-muted-foreground leading-relaxed pl-4 border-l-2 border-primary/30"><span className="text-primary font-medium">A.</span> {q.answer}</p>}
+              </div>
+            ))}
+          </div>
+        ) : (
+          <p className="text-muted-foreground text-sm">No questions yet — be the first to ask.</p>
+        )}
+      </div>
+    </section>
+  );
+}
+
 // ── Notify Me ────────────────────────────────────────────────────────────────
 function NotifyMe({ productId }: { productId: string }) {
   const [open, setOpen] = useState(false);
   const [email, setEmail] = useState("");
   const [done, setDone] = useState(false);
 
-  const handleSubmit = (e: React.FormEvent) => {
+  const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
-    saveNotify(productId, email.trim());
+    saveNotify(productId, email.trim());        // keep a local record
+    try { await submitStockAlertFn({ data: { productId, email: email.trim() } }); } catch { /* non-blocking */ }
     setDone(true);
   };
 
@@ -946,6 +1004,8 @@ function ProductPage() {
         <div className="mt-24 lg:mt-32">
           <ReviewsSection productId={product.id} />
         </div>
+
+        <QASection productId={product.id} />
 
         {/* Related */}
         <section className="py-20 lg:py-28 border-t border-border">

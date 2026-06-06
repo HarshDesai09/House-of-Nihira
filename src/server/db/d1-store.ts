@@ -6,6 +6,7 @@
 import type {
   Store, User, OtpRecord, Order, Lead, RepairRequest, ContactMessage, Coupon, StockRecord,
   GiftCard, ReturnRequest, Review, ProductOverride, CustomProduct, Setting,
+  Appointment, StockAlert, Question,
 } from "./types";
 import { DEFAULT_COUPONS } from "./coupons";
 
@@ -29,8 +30,8 @@ export class D1Store implements Store {
   async createUser(u: Omit<User, "id" | "createdAt" | "points"> & { points?: number }): Promise<User> {
     const user: User = { ...u, points: u.points ?? 0, id: uid(), createdAt: now() };
     await this.db
-      .prepare("INSERT INTO users (id, name, phone, email, points, created_at) VALUES (?, ?, ?, ?, ?, ?)")
-      .bind(user.id, user.name, user.phone, user.email ?? null, user.points, user.createdAt)
+      .prepare("INSERT INTO users (id, name, phone, email, points, referral_code, referred_by, created_at) VALUES (?, ?, ?, ?, ?, ?, ?, ?)")
+      .bind(user.id, user.name, user.phone, user.email ?? null, user.points, user.referralCode ?? null, user.referredBy ?? null, user.createdAt)
       .run();
     return user;
   }
@@ -42,13 +43,18 @@ export class D1Store implements Store {
     const row = await this.db.prepare("SELECT * FROM users WHERE id = ?").bind(id).first<any>();
     return row ? mapUser(row) : null;
   }
-  async updateUser(id: string, patch: Partial<Pick<User, "name" | "email">>): Promise<User | null> {
+  async getUserByReferralCode(code: string): Promise<User | null> {
+    const row = await this.db.prepare("SELECT * FROM users WHERE referral_code = ?").bind(code).first<any>();
+    return row ? mapUser(row) : null;
+  }
+  async updateUser(id: string, patch: Partial<Pick<User, "name" | "email" | "referralCode">>): Promise<User | null> {
     const existing = await this.getUserById(id);
     if (!existing) return null;
     const name = patch.name ?? existing.name;
     const email = patch.email ?? existing.email ?? null;
-    await this.db.prepare("UPDATE users SET name = ?, email = ? WHERE id = ?").bind(name, email, id).run();
-    return { ...existing, name, email: email ?? undefined };
+    const referralCode = patch.referralCode ?? existing.referralCode ?? null;
+    await this.db.prepare("UPDATE users SET name = ?, email = ?, referral_code = ? WHERE id = ?").bind(name, email, referralCode, id).run();
+    return { ...existing, name, email: email ?? undefined, referralCode: referralCode ?? undefined };
   }
 
   async setOtp(rec: OtpRecord): Promise<void> {
@@ -296,6 +302,63 @@ export class D1Store implements Store {
   async setSetting(key: string, value: string): Promise<void> {
     await this.db.prepare("INSERT OR REPLACE INTO settings (key, value) VALUES (?, ?)").bind(key, value).run();
   }
+
+  async createAppointment(a: Omit<Appointment, "id" | "createdAt" | "status">): Promise<Appointment> {
+    const appt: Appointment = { ...a, id: uid(), status: "requested", createdAt: now() };
+    await this.db.prepare("INSERT INTO appointments (id, name, phone, email, type, preferred_date, message, status, created_at) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)")
+      .bind(appt.id, appt.name, appt.phone, appt.email ?? null, appt.type, appt.preferredDate, appt.message ?? null, appt.status, appt.createdAt).run();
+    return appt;
+  }
+  async listAppointments(): Promise<Appointment[]> {
+    const { results } = await this.db.prepare("SELECT * FROM appointments ORDER BY created_at DESC").all<any>();
+    return results.map(mapAppointment);
+  }
+  async updateAppointment(id: string, status: Appointment["status"]): Promise<Appointment | null> {
+    await this.db.prepare("UPDATE appointments SET status = ? WHERE id = ?").bind(status, id).run();
+    const r = await this.db.prepare("SELECT * FROM appointments WHERE id = ?").bind(id).first<any>();
+    return r ? mapAppointment(r) : null;
+  }
+
+  async createStockAlert(a: Omit<StockAlert, "id" | "createdAt" | "notified">): Promise<StockAlert> {
+    const al: StockAlert = { ...a, id: uid(), createdAt: now() };
+    await this.db.prepare("INSERT INTO stock_alerts (id, product_id, email, notified, created_at) VALUES (?, ?, ?, 0, ?)")
+      .bind(al.id, al.productId, al.email, al.createdAt).run();
+    return al;
+  }
+  async listStockAlerts(): Promise<StockAlert[]> {
+    const { results } = await this.db.prepare("SELECT * FROM stock_alerts ORDER BY created_at DESC").all<any>();
+    return results.map((r: any) => ({ id: r.id, productId: r.product_id, email: r.email, notified: !!r.notified, createdAt: r.created_at }));
+  }
+
+  async createQuestion(q: Omit<Question, "id" | "createdAt" | "answer">): Promise<Question> {
+    const qq: Question = { ...q, id: uid(), createdAt: now() };
+    await this.db.prepare("INSERT INTO questions (id, product_id, name, question, answer, created_at) VALUES (?, ?, ?, ?, NULL, ?)")
+      .bind(qq.id, qq.productId, qq.name, qq.question, qq.createdAt).run();
+    return qq;
+  }
+  async listQuestions(productId: string): Promise<Question[]> {
+    const { results } = await this.db.prepare("SELECT * FROM questions WHERE product_id = ? ORDER BY created_at DESC").bind(productId).all<any>();
+    return results.map(mapQuestion);
+  }
+  async listAllQuestions(): Promise<Question[]> {
+    const { results } = await this.db.prepare("SELECT * FROM questions ORDER BY created_at DESC").all<any>();
+    return results.map(mapQuestion);
+  }
+  async answerQuestion(id: string, answer: string): Promise<Question | null> {
+    await this.db.prepare("UPDATE questions SET answer = ? WHERE id = ?").bind(answer, id).run();
+    const r = await this.db.prepare("SELECT * FROM questions WHERE id = ?").bind(id).first<any>();
+    return r ? mapQuestion(r) : null;
+  }
+  async deleteQuestion(id: string): Promise<void> {
+    await this.db.prepare("DELETE FROM questions WHERE id = ?").bind(id).run();
+  }
+}
+
+function mapAppointment(r: any): Appointment {
+  return { id: r.id, name: r.name, phone: r.phone, email: r.email ?? undefined, type: r.type, preferredDate: r.preferred_date, message: r.message ?? undefined, status: r.status, createdAt: r.created_at };
+}
+function mapQuestion(r: any): Question {
+  return { id: r.id, productId: r.product_id, name: r.name, question: r.question, answer: r.answer ?? undefined, createdAt: r.created_at };
 }
 
 function mapGiftCard(r: any): GiftCard {
@@ -330,7 +393,7 @@ function mapRepair(r: any): RepairRequest {
 }
 
 function mapUser(row: any): User {
-  return { id: row.id, name: row.name, phone: row.phone, email: row.email ?? undefined, points: row.points ?? 0, createdAt: row.created_at };
+  return { id: row.id, name: row.name, phone: row.phone, email: row.email ?? undefined, points: row.points ?? 0, referralCode: row.referral_code ?? undefined, referredBy: row.referred_by ?? undefined, createdAt: row.created_at };
 }
 function mapOrder(row: any): Order {
   return {

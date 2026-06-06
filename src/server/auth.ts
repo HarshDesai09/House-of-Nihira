@@ -24,10 +24,17 @@ export async function requestOtp(phone: string): Promise<{ ok: boolean; devOtp?:
   return { ok: true, ...(exposeOtpInResponse ? { devOtp: code } : {}) };
 }
 
+const REFERRAL_REWARD = 500; // Maison Points to referrer + new customer
+
+function genReferralCode(): string {
+  return "NIHIRA-" + Math.random().toString(36).slice(2, 7).toUpperCase();
+}
+
 export async function verifyOtp(
   phone: string,
   code: string,
   name?: string,
+  refCode?: string,
 ): Promise<{ ok: boolean; token?: string; user?: { id: string; name: string; phone: string }; error?: string }> {
   const store = getStore();
   const rec = await store.getOtp(phone);
@@ -49,7 +56,23 @@ export async function verifyOtp(
   await store.deleteOtp(phone);
   let user = await store.getUserByPhone(phone);
   if (!user) {
-    user = await store.createUser({ name: name?.trim() || "Valued Client", phone });
+    // Resolve a referrer (if a valid code was supplied and isn't the new user's own)
+    let referredBy: string | undefined;
+    if (refCode) {
+      const referrer = await store.getUserByReferralCode(refCode.trim().toUpperCase());
+      if (referrer) referredBy = referrer.id;
+    }
+    user = await store.createUser({
+      name: name?.trim() || "Valued Client",
+      phone,
+      referralCode: genReferralCode(),
+      referredBy,
+    });
+    // Reward both sides once the referred customer joins
+    if (referredBy) {
+      await store.addPoints(referredBy, REFERRAL_REWARD);
+      await store.addPoints(user.id, REFERRAL_REWARD);
+    }
   } else if (name && name.trim() && user.name === "Valued Client") {
     user = (await store.updateUser(user.id, { name: name.trim() })) ?? user;
   }
@@ -65,4 +88,19 @@ export async function getSession(token: string | undefined) {
   if (!payload) return null;
   const user = await getStore().getUserById(payload.sub);
   return user ? { id: user.id, name: user.name, phone: user.phone, email: user.email } : null;
+}
+
+/** The signed-in customer's referral code (created on demand) + how many joined. */
+export async function getMyReferral(token: string | undefined) {
+  if (!token) return { ok: false as const, error: "Not signed in" };
+  const payload = await verifyToken(token);
+  if (!payload) return { ok: false as const, error: "Not signed in" };
+  const store = getStore();
+  let user = await store.getUserById(payload.sub);
+  if (!user) return { ok: false as const, error: "Not signed in" };
+  if (!user.referralCode) {
+    user = (await store.updateUser(user.id, { referralCode: genReferralCode() })) ?? user;
+  }
+  const referred = (await store.listUsers()).filter((u) => u.referredBy === user!.id).length;
+  return { ok: true as const, code: user.referralCode!, referred, reward: REFERRAL_REWARD };
 }

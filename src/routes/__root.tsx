@@ -18,12 +18,37 @@ import { Header } from "@/components/site/Header";
 import { Footer } from "@/components/site/Footer";
 import { PRODUCTS, formatPrice } from "@/data/products";
 import { applyProductOverrides, addCustomProducts } from "@/data/overrides";
-import { productOverridesFn, customProductsFn } from "@/rpc";
+import { productOverridesFn, customProductsFn, publicSettingsFn } from "@/rpc";
 import { useEffect } from "react";
 
-/** Fetch admin product overrides + custom products once and apply them. */
+/** Inject GA4 / Meta Pixel tags when the store has configured them in Settings. */
+function injectAnalytics(s: { ga4_id?: string; meta_pixel_id?: string }) {
+  if (typeof document === "undefined") return;
+  if (s.ga4_id && !document.getElementById("ga4-src")) {
+    const g = document.createElement("script");
+    g.id = "ga4-src"; g.async = true; g.src = `https://www.googletagmanager.com/gtag/js?id=${s.ga4_id}`;
+    document.head.appendChild(g);
+    const i = document.createElement("script");
+    i.textContent = `window.dataLayer=window.dataLayer||[];function gtag(){dataLayer.push(arguments);}gtag('js',new Date());gtag('config','${s.ga4_id}');`;
+    document.head.appendChild(i);
+  }
+  if (s.meta_pixel_id && !document.getElementById("meta-pixel")) {
+    const m = document.createElement("script");
+    m.id = "meta-pixel";
+    m.textContent = `!function(f,b,e,v,n,t,s){if(f.fbq)return;n=f.fbq=function(){n.callMethod?n.callMethod.apply(n,arguments):n.queue.push(arguments)};if(!f._fbq)f._fbq=n;n.push=n;n.loaded=!0;n.version='2.0';n.queue=[];t=b.createElement(e);t.async=!0;t.src=v;s=b.getElementsByTagName(e)[0];s.parentNode.insertBefore(t,s)}(window,document,'script','https://connect.facebook.net/en_US/fbevents.js');fbq('init','${s.meta_pixel_id}');fbq('track','PageView');`;
+    document.head.appendChild(m);
+  }
+}
+
+/** App-start side effects: catalog overrides, referral capture, analytics. */
 function ProductOverridesLoader() {
   useEffect(() => {
+    // Capture a ?ref= referral code so it's applied on the next sign-up
+    try {
+      const ref = new URLSearchParams(window.location.search).get("ref");
+      if (ref) localStorage.setItem("hon_ref", ref.trim().toUpperCase());
+    } catch { /* ignore */ }
+
     // Custom (admin-created) products first so overrides can also target them.
     customProductsFn()
       .then((rows) => addCustomProducts(rows as any[]))
@@ -33,6 +58,9 @@ function ProductOverridesLoader() {
           .then((rows) => applyProductOverrides(rows as any[]))
           .catch(() => {});
       });
+
+    // Analytics pixels (only if configured in admin Settings)
+    publicSettingsFn().then((s: any) => injectAnalytics(s)).catch(() => {});
   }, []);
   return null;
 }

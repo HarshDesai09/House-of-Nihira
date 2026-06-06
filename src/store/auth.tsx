@@ -56,9 +56,13 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
 
   const verify = useCallback(async (phone: string, code: string, name?: string) => {
     try {
-      const res = await verifyOtpFn({ data: { phone, code, name } });
+      // A referral code captured from a ?ref= link rewards both sides on first sign-up
+      let refCode: string | undefined;
+      try { refCode = localStorage.getItem("hon_ref") || undefined; } catch { /* ignore */ }
+      const res = await verifyOtpFn({ data: { phone, code, name, refCode } });
       if (res.ok && res.token && res.user) {
         persist({ user: res.user, token: res.token });
+        try { localStorage.removeItem("hon_ref"); } catch { /* ignore */ }
         return { ok: true };
       }
       return { ok: false, error: res.error ?? "Verification failed" };

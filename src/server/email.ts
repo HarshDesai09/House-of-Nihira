@@ -50,6 +50,21 @@ export async function sendOrderConfirmation(order: Order): Promise<void> {
   await send(to, `Order Confirmed — ${order.id} · House of Nihira`, html);
 }
 
+/** Tell the customer their order has shipped, with the tracking number. */
+export async function sendShippingNotification(order: Order): Promise<void> {
+  const to = order.address.email;
+  if (!to || !order.tracking?.number) return;
+  const html = `
+    <div style="font-family:Inter,Arial,sans-serif;max-width:560px;margin:auto;color:#1a1a1a">
+      <h1 style="font-family:Georgia,serif;color:#1B4332">Your order is on its way</h1>
+      <p>Good news — your House of Nihira order <strong>${order.id}</strong> has shipped.</p>
+      <p style="font-size:15px"><strong>Tracking:</strong> ${order.tracking.number}${order.tracking.carrier ? ` · ${order.tracking.carrier}` : ""}</p>
+      <p>Track it any time at our <a href="https://house-of-nihira.harshds689.workers.dev/track" style="color:#B8960C">Track Order</a> page.</p>
+      <p style="color:#6b6358;font-size:13px">Free insured delivery · Lifetime warranty · ${STORE_EMAIL}</p>
+    </div>`;
+  await send(to, `Shipped — ${order.id} · House of Nihira`, html);
+}
+
 /** Alert the store team to a new lead or repair request. */
 export async function notifyStore(subject: string, lines: Record<string, string>): Promise<void> {
   const body = Object.entries(lines)

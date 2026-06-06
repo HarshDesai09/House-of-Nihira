@@ -20,8 +20,12 @@ export const sendOtpFn = createServerFn({ method: "POST" })
   .handler(async ({ data }) => (await import("@/server/auth")).requestOtp(data.phone));
 
 export const verifyOtpFn = createServerFn({ method: "POST" })
-  .inputValidator((d: { phone: string; code: string; name?: string }) => d)
-  .handler(async ({ data }) => (await import("@/server/auth")).verifyOtp(data.phone, data.code, data.name));
+  .inputValidator((d: { phone: string; code: string; name?: string; refCode?: string }) => d)
+  .handler(async ({ data }) => (await import("@/server/auth")).verifyOtp(data.phone, data.code, data.name, data.refCode));
+
+export const myReferralFn = createServerFn({ method: "POST" })
+  .inputValidator((d: { token?: string }) => d)
+  .handler(async ({ data }) => (await import("@/server/auth")).getMyReferral(data.token));
 
 export const sessionFn = createServerFn({ method: "POST" })
   .inputValidator((d: { token?: string }) => d)
@@ -204,3 +208,38 @@ export const adminBulkStockFn = createServerFn({ method: "POST" })
 export const adminSetSettingsFn = createServerFn({ method: "POST" })
   .inputValidator((d: { token?: string; values: Record<string, string> }) => d)
   .handler(async ({ data }) => (await import("@/server/commerce")).adminSetSettings(data.token, data.values));
+
+// ── Public settings (analytics + store info) ──────────────────────────────────────
+export const publicSettingsFn = createServerFn({ method: "GET" })
+  .handler(async () => (await import("@/server/commerce")).getPublicSettings());
+
+// ── Appointments ──────────────────────────────────────────────────────────────────
+export const submitAppointmentFn = createServerFn({ method: "POST" })
+  .inputValidator((d: { name: string; phone: string; email?: string; type: "virtual" | "in-store"; preferredDate: string; message?: string }) => d)
+  .handler(async ({ data }) => (await import("@/server/commerce")).submitAppointment(data));
+
+export const adminSetAppointmentStatusFn = createServerFn({ method: "POST" })
+  .inputValidator((d: { token?: string; id: string; status: string }) => d)
+  .handler(async ({ data }) => (await import("@/server/commerce")).adminSetAppointmentStatus(data.token, data.id, data.status as any));
+
+// ── Back-in-stock alerts ────────────────────────────────────────────────────────────
+export const submitStockAlertFn = createServerFn({ method: "POST" })
+  .inputValidator((d: { productId: string; email: string }) => d)
+  .handler(async ({ data }) => (await import("@/server/commerce")).submitStockAlert(data));
+
+// ── Product Q&A ──────────────────────────────────────────────────────────────────────
+export const submitQuestionFn = createServerFn({ method: "POST" })
+  .inputValidator((d: { productId: string; name: string; question: string }) => d)
+  .handler(async ({ data }) => (await import("@/server/commerce")).submitQuestion(data));
+
+export const listQuestionsFn = createServerFn({ method: "POST" })
+  .inputValidator((d: { productId: string }) => d)
+  .handler(async ({ data }) => (await import("@/server/commerce")).listQuestions(data.productId));
+
+export const adminAnswerQuestionFn = createServerFn({ method: "POST" })
+  .inputValidator((d: { token?: string; id: string; answer: string }) => d)
+  .handler(async ({ data }) => (await import("@/server/commerce")).adminAnswerQuestion(data.token, data.id, data.answer));
+
+export const adminDeleteQuestionFn = createServerFn({ method: "POST" })
+  .inputValidator((d: { token?: string; id: string }) => d)
+  .handler(async ({ data }) => (await import("@/server/commerce")).adminDeleteQuestion(data.token, data.id));

@@ -8,6 +8,7 @@ import path from "node:path";
 import type {
   Store, User, OtpRecord, Order, Lead, RepairRequest, ContactMessage, Coupon, StockRecord,
   GiftCard, ReturnRequest, Review, ProductOverride, CustomProduct, Setting,
+  Appointment, StockAlert, Question,
 } from "./types";
 import { DEFAULT_COUPONS } from "./coupons";
 
@@ -26,12 +27,15 @@ interface DB {
   reviews: Review[];
   customProducts: CustomProduct[];
   settings: Setting[];
+  appointments: Appointment[];
+  stockAlerts: StockAlert[];
+  questions: Question[];
 }
 
 const DATA_DIR = path.resolve(process.cwd(), ".data");
 const DB_PATH = path.join(DATA_DIR, "db.json");
 
-const empty: DB = { users: [], otps: [], orders: [], leads: [], repairs: [], contacts: [], coupons: [], stock: [], productOverrides: [], giftCards: [], returns: [], reviews: [], customProducts: [], settings: [] };
+const empty: DB = { users: [], otps: [], orders: [], leads: [], repairs: [], contacts: [], coupons: [], stock: [], productOverrides: [], giftCards: [], returns: [], reviews: [], customProducts: [], settings: [], appointments: [], stockAlerts: [], questions: [] };
 
 async function read(): Promise<DB> {
   try {
@@ -66,7 +70,11 @@ export class FileStore implements Store {
     const db = await read();
     return db.users.find((u) => u.id === id) ?? null;
   }
-  async updateUser(id: string, patch: Partial<Pick<User, "name" | "email">>): Promise<User | null> {
+  async getUserByReferralCode(code: string): Promise<User | null> {
+    const db = await read();
+    return db.users.find((u) => u.referralCode === code) ?? null;
+  }
+  async updateUser(id: string, patch: Partial<Pick<User, "name" | "email" | "referralCode">>): Promise<User | null> {
     const db = await read();
     const u = db.users.find((x) => x.id === id);
     if (!u) return null;
@@ -344,6 +352,67 @@ export class FileStore implements Store {
     const s = db.settings.find((x) => x.key === key);
     if (s) s.value = value;
     else db.settings.push({ key, value });
+    await write(db);
+  }
+
+  async createAppointment(a: Omit<Appointment, "id" | "createdAt" | "status">): Promise<Appointment> {
+    const db = await read();
+    const appt: Appointment = { ...a, id: uid(), status: "requested", createdAt: now() };
+    db.appointments.push(appt);
+    await write(db);
+    return appt;
+  }
+  async listAppointments(): Promise<Appointment[]> {
+    const db = await read();
+    return [...db.appointments].reverse();
+  }
+  async updateAppointment(id: string, status: Appointment["status"]): Promise<Appointment | null> {
+    const db = await read();
+    const a = db.appointments.find((x) => x.id === id);
+    if (!a) return null;
+    a.status = status;
+    await write(db);
+    return a;
+  }
+
+  async createStockAlert(a: Omit<StockAlert, "id" | "createdAt" | "notified">): Promise<StockAlert> {
+    const db = await read();
+    const al: StockAlert = { ...a, id: uid(), createdAt: now() };
+    db.stockAlerts.push(al);
+    await write(db);
+    return al;
+  }
+  async listStockAlerts(): Promise<StockAlert[]> {
+    const db = await read();
+    return [...db.stockAlerts].reverse();
+  }
+
+  async createQuestion(q: Omit<Question, "id" | "createdAt" | "answer">): Promise<Question> {
+    const db = await read();
+    const qq: Question = { ...q, id: uid(), createdAt: now() };
+    db.questions.push(qq);
+    await write(db);
+    return qq;
+  }
+  async listQuestions(productId: string): Promise<Question[]> {
+    const db = await read();
+    return db.questions.filter((x) => x.productId === productId).reverse();
+  }
+  async listAllQuestions(): Promise<Question[]> {
+    const db = await read();
+    return [...db.questions].reverse();
+  }
+  async answerQuestion(id: string, answer: string): Promise<Question | null> {
+    const db = await read();
+    const q = db.questions.find((x) => x.id === id);
+    if (!q) return null;
+    q.answer = answer;
+    await write(db);
+    return q;
+  }
+  async deleteQuestion(id: string): Promise<void> {
+    const db = await read();
+    db.questions = db.questions.filter((x) => x.id !== id);
     await write(db);
   }
 }

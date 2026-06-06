@@ -3,7 +3,7 @@
  */
 import { getStore, type Order, type OrderItem } from "./db";
 import { getSession } from "./auth";
-import { sendOrderConfirmation, notifyStore } from "./email";
+import { sendOrderConfirmation, sendShippingNotification, notifyStore } from "./email";
 
 // ── Coupons (store-backed, editable from admin) ──────────────────────────────
 export async function validateCoupon(code: string, subtotal: number): Promise<{ ok: boolean; discount: number; label?: string; error?: string }> {
@@ -285,9 +285,10 @@ async function requireAdmin(token?: string): Promise<boolean> {
 export async function adminData(token?: string) {
   if (!(await requireAdmin(token))) return { ok: false as const, error: "Unauthorized" };
   const store = getStore();
-  const [orders, users, leads, repairs, returns, reviews, giftCards, customProducts, settingsList] = await Promise.all([
+  const [orders, users, leads, repairs, returns, reviews, giftCards, customProducts, settingsList, appointments, stockAlerts, questions] = await Promise.all([
     store.listAllOrders(), store.listUsers(), store.listLeads(), store.listRepairs(), store.listReturns(),
     store.listAllReviews(), store.listGiftCards(), store.listCustomProducts(), store.listSettings(),
+    store.listAppointments(), store.listStockAlerts(), store.listAllQuestions(),
   ]);
   const revenue = orders.filter((o) => o.payment.status === "paid").reduce((s, o) => s + o.total, 0);
   const settings: Record<string, string> = {};
@@ -303,8 +304,11 @@ export async function adminData(token?: string) {
     pendingReturns: returns.filter((r) => r.status === "requested").length,
     reviews: reviews.length,
     giftCards: giftCards.length,
+    appointments: appointments.filter((a) => a.status === "requested").length,
+    questions: questions.filter((q) => !q.answer).length,
+    stockAlerts: stockAlerts.length,
   };
-  return { ok: true as const, stats, orders, users, leads, repairs, returns, reviews, giftCards, customProducts, settings };
+  return { ok: true as const, stats, orders, users, leads, repairs, returns, reviews, giftCards, customProducts, settings, appointments, stockAlerts, questions };
 }
 
 export async function adminSetReturnStatus(token: string | undefined, returnId: string, status: "requested" | "approved" | "received" | "refunded" | "rejected") {
@@ -413,6 +417,70 @@ export async function getCustomProducts() {
   return all.filter((p) => p.active);
 }
 
+/** Public: settings safe to expose to the browser (analytics + store info). */
+export async function getPublicSettings() {
+  const s = await settingsMap();
+  return {
+    ga4_id: s.ga4_id ?? "",
+    meta_pixel_id: s.meta_pixel_id ?? "",
+    gstin: s.gstin ?? "",
+    store_hours: s.store_hours ?? "",
+    store_address: s.store_address ?? "",
+    store_phone: s.store_phone ?? "",
+  };
+}
+
+// ── Appointments ─────────────────────────────────────────────────────────────
+export async function submitAppointment(input: { name: string; phone: string; email?: string; type: "virtual" | "in-store"; preferredDate: string; message?: string }) {
+  if (!input.name?.trim() || !input.phone?.trim() || !input.preferredDate?.trim()) {
+    return { ok: false as const, error: "Please fill in your name, phone and a preferred date" };
+  }
+  const appt = await getStore().createAppointment({
+    name: input.name.trim(), phone: input.phone.trim(), email: input.email?.trim() || undefined,
+    type: input.type === "in-store" ? "in-store" : "virtual",
+    preferredDate: input.preferredDate.trim(), message: input.message?.trim() || undefined,
+  });
+  notifyStore(`New ${appt.type} appointment · ${appt.preferredDate}`, { Name: appt.name, Phone: appt.phone, When: appt.preferredDate, Type: appt.type }).catch(() => {});
+  return { ok: true as const, id: appt.id };
+}
+export async function adminSetAppointmentStatus(token: string | undefined, id: string, status: "requested" | "confirmed" | "completed" | "cancelled") {
+  if (!(await requireAdmin(token))) return { ok: false as const, error: "Unauthorized" };
+  const appt = await getStore().updateAppointment(id, status);
+  return { ok: true as const, appt };
+}
+
+// ── Back-in-stock alerts ─────────────────────────────────────────────────────
+export async function submitStockAlert(input: { productId: string; email: string }) {
+  const email = input.email?.trim();
+  if (!input.productId || !email || !email.includes("@")) return { ok: false as const, error: "Please enter a valid email" };
+  await getStore().createStockAlert({ productId: input.productId, email });
+  return { ok: true as const };
+}
+
+// ── Product Q&A ──────────────────────────────────────────────────────────────
+export async function submitQuestion(input: { productId: string; name: string; question: string }) {
+  if (!input.productId || !input.name?.trim() || !input.question?.trim()) return { ok: false as const, error: "Please complete your question" };
+  const q = await getStore().createQuestion({ productId: input.productId, name: input.name.trim(), question: input.question.trim() });
+  notifyStore(`New product question`, { Product: input.productId, From: input.name, Question: input.question }).catch(() => {});
+  return { ok: true as const, question: q };
+}
+/** Public: answered questions for a product. */
+export async function listQuestions(productId: string) {
+  const all = await getStore().listQuestions(productId);
+  return all.filter((q) => q.answer);
+}
+export async function adminAnswerQuestion(token: string | undefined, id: string, answer: string) {
+  if (!(await requireAdmin(token))) return { ok: false as const, error: "Unauthorized" };
+  if (!answer?.trim()) return { ok: false as const, error: "Answer cannot be empty" };
+  await getStore().answerQuestion(id, answer.trim());
+  return { ok: true as const, questions: await getStore().listAllQuestions() };
+}
+export async function adminDeleteQuestion(token: string | undefined, id: string) {
+  if (!(await requireAdmin(token))) return { ok: false as const, error: "Unauthorized" };
+  await getStore().deleteQuestion(id);
+  return { ok: true as const, questions: await getStore().listAllQuestions() };
+}
+
 // ── Order fulfilment ──────────────────────────────────────────────────────────
 
 export async function adminSetTracking(token: string | undefined, orderId: string, number: string, carrier?: string) {
@@ -420,6 +488,8 @@ export async function adminSetTracking(token: string | undefined, orderId: strin
   const trimmed = number.trim();
   const tracking = trimmed ? { number: trimmed, carrier: carrier?.trim() || undefined, updatedAt: new Date().toISOString() } : undefined;
   const order = await getStore().setOrderTracking(orderId, tracking);
+  // Notify the customer their order has shipped (fire-and-forget)
+  if (order && tracking) sendShippingNotification(order).catch(() => {});
   return { ok: true as const, order };
 }
 
@@ -541,7 +611,7 @@ export async function adminBulkStock(token: string | undefined, productIds: stri
 
 // ── Store settings ──────────────────────────────────────────────────────────────
 
-const SETTING_KEYS = ["gst_rate", "free_ship_threshold", "gold_rate_override", "store_hours", "store_address", "store_phone", "admin_pin"] as const;
+const SETTING_KEYS = ["gst_rate", "free_ship_threshold", "gold_rate_override", "store_hours", "store_address", "store_phone", "admin_pin", "ga4_id", "meta_pixel_id", "gstin"] as const;
 
 export async function adminSetSettings(token: string | undefined, values: Record<string, string>) {
   if (!(await requireAdmin(token))) return { ok: false as const, error: "Unauthorized" };

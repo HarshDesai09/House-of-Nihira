@@ -4,7 +4,7 @@ import {
   Lock, LayoutDashboard, Package, Users, Sparkles, Wrench,
   TrendingUp, LogOut, RefreshCw, IndianRupee, Mail, Tag, Boxes, Plus, Trash2, Check, RotateCcw,
   Pencil, X, Eye, EyeOff, Upload, BarChart3, Star, CreditCard, Settings as SettingsIcon,
-  Truck, Printer, Download, FileText, AlertTriangle,
+  Truck, Printer, Download, FileText, AlertTriangle, CalendarHeart, MessageCircleQuestion, Bell,
 } from "lucide-react";
 import {
   LineChart, Line, BarChart, Bar, XAxis, YAxis, Tooltip, ResponsiveContainer, Cell,
@@ -16,6 +16,7 @@ import {
   adminSetTrackingFn, adminCreateOrderFn, adminSetReviewHiddenFn, adminDeleteReviewFn,
   adminSetGiftCardActiveFn, adminAdjustPointsFn, adminCreateProductFn, adminUpdateProductFn, adminDeleteProductFn,
   adminBulkPriceFn, adminBulkStockFn, adminSetSettingsFn, issueGiftCardFn,
+  adminSetAppointmentStatusFn, adminAnswerQuestionFn, adminDeleteQuestionFn,
 } from "@/rpc";
 import { PRODUCTS, formatPrice, CATEGORY_LABEL, type Category } from "@/data/products";
 
@@ -33,16 +34,18 @@ const TOKEN_KEY = "hon_admin_token_v1";
 const inr = (n: number) => "₹" + n.toLocaleString("en-IN");
 const fmtDate = (s: string) => new Date(s).toLocaleString("en-IN", { day: "numeric", month: "short", hour: "2-digit", minute: "2-digit" });
 
-type Tab = "overview" | "analytics" | "orders" | "products" | "coupons" | "customers" | "leads" | "repairs" | "returns" | "reviews" | "giftcards" | "settings";
+type Tab = "overview" | "analytics" | "orders" | "products" | "coupons" | "customers" | "leads" | "repairs" | "returns" | "reviews" | "giftcards" | "appointments" | "questions" | "settings";
 const ORDER_STATUSES = ["pending", "confirmed", "crafting", "shipped", "delivered", "cancelled"];
 const REPAIR_STATUSES = ["received", "quoted", "in-progress", "completed"];
 const RETURN_STATUSES = ["requested", "approved", "received", "refunded", "rejected"];
+const APPT_STATUSES = ["requested", "confirmed", "completed", "cancelled"];
 const LOW_STOCK = 3;
 
 interface AdminData {
-  stats: { orders: number; revenue: number; customers: number; leads: number; repairs: number; pendingRepairs: number; returns: number; pendingReturns: number; reviews: number; giftCards: number };
+  stats: { orders: number; revenue: number; customers: number; leads: number; repairs: number; pendingRepairs: number; returns: number; pendingReturns: number; reviews: number; giftCards: number; appointments: number; questions: number; stockAlerts: number };
   orders: any[]; users: any[]; leads: any[]; repairs: any[]; returns: any[];
   reviews: any[]; giftCards: any[]; customProducts: any[]; settings: Record<string, string>;
+  appointments: any[]; stockAlerts: any[]; questions: any[];
 }
 
 // Minimal CSV export helper
@@ -143,7 +146,9 @@ function AdminPage() {
     { id: "coupons", label: "Coupons", icon: Tag },
     { id: "customers", label: "Customers", icon: Users, badge: data?.users.length },
     { id: "reviews", label: "Reviews", icon: Star, badge: data?.stats.reviews },
+    { id: "questions", label: "Q&A", icon: MessageCircleQuestion, badge: data?.stats.questions },
     { id: "giftcards", label: "Gift Cards", icon: CreditCard, badge: data?.stats.giftCards },
+    { id: "appointments", label: "Appointments", icon: CalendarHeart, badge: data?.stats.appointments },
     { id: "leads", label: "Leads", icon: Sparkles, badge: data?.leads.length },
     { id: "repairs", label: "Repairs", icon: Wrench, badge: data?.stats.pendingRepairs },
     { id: "returns", label: "Returns", icon: RotateCcw, badge: data?.stats.pendingReturns },
@@ -201,8 +206,12 @@ function AdminPage() {
             <Customers users={data.users} orders={data.orders} token={token} reload={reload} />
           ) : tab === "reviews" ? (
             <ReviewsTab reviews={data.reviews} token={token} reload={reload} />
+          ) : tab === "questions" ? (
+            <QuestionsTab questions={data.questions} token={token} reload={reload} />
           ) : tab === "giftcards" ? (
             <GiftCardsTab giftCards={data.giftCards} token={token} reload={reload} />
+          ) : tab === "appointments" ? (
+            <AppointmentsTab appointments={data.appointments} token={token} reload={reload} />
           ) : tab === "leads" ? (
             <Leads leads={data.leads} />
           ) : tab === "repairs" ? (
@@ -241,8 +250,18 @@ function Overview({ data, onJump }: { data: AdminData; onJump: (t: Tab) => void 
         <Stat icon={RotateCcw} label="Pending Returns" value={String(stats.pendingReturns)} />
       </div>
 
-      {(stats.pendingRepairs > 0 || stats.pendingReturns > 0) && (
+      {(stats.pendingRepairs > 0 || stats.pendingReturns > 0 || stats.appointments > 0 || stats.questions > 0) && (
         <div className="flex flex-wrap gap-3">
+          {stats.appointments > 0 && (
+            <button onClick={() => onJump("appointments")} className="inline-flex items-center gap-2 text-xs border border-primary/30 text-primary px-3 py-2 hover:bg-primary/5 transition-colors">
+              <CalendarHeart className="h-3.5 w-3.5" /> {stats.appointments} appointment{stats.appointments > 1 ? "s" : ""} to confirm
+            </button>
+          )}
+          {stats.questions > 0 && (
+            <button onClick={() => onJump("questions")} className="inline-flex items-center gap-2 text-xs border border-primary/30 text-primary px-3 py-2 hover:bg-primary/5 transition-colors">
+              <MessageCircleQuestion className="h-3.5 w-3.5" /> {stats.questions} question{stats.questions > 1 ? "s" : ""} to answer
+            </button>
+          )}
           {stats.pendingReturns > 0 && (
             <button onClick={() => onJump("returns")} className="inline-flex items-center gap-2 text-xs border border-primary/30 text-primary px-3 py-2 hover:bg-primary/5 transition-colors">
               <AlertTriangle className="h-3.5 w-3.5" /> {stats.pendingReturns} return{stats.pendingReturns > 1 ? "s" : ""} awaiting action
@@ -1252,9 +1271,12 @@ function Settings({ settings, token, reload }: { settings: Record<string, string
   const [form, setForm] = useState({
     gst_rate: settings.gst_rate ?? "3",
     gold_rate_override: settings.gold_rate_override ?? "",
+    gstin: settings.gstin ?? "",
     store_hours: settings.store_hours ?? "",
     store_address: settings.store_address ?? "",
     store_phone: settings.store_phone ?? "",
+    ga4_id: settings.ga4_id ?? "",
+    meta_pixel_id: settings.meta_pixel_id ?? "",
     admin_pin: "",
   });
   const [busy, setBusy] = useState(false);
@@ -1265,8 +1287,9 @@ function Settings({ settings, token, reload }: { settings: Record<string, string
   const save = async () => {
     setBusy(true); setMsg(""); setErr("");
     const values: Record<string, string> = {
-      gst_rate: form.gst_rate, gold_rate_override: form.gold_rate_override,
+      gst_rate: form.gst_rate, gold_rate_override: form.gold_rate_override, gstin: form.gstin,
       store_hours: form.store_hours, store_address: form.store_address, store_phone: form.store_phone,
+      ga4_id: form.ga4_id, meta_pixel_id: form.meta_pixel_id,
     };
     if (form.admin_pin.trim()) values.admin_pin = form.admin_pin.trim();
     const res = (await adminSetSettingsFn({ data: { token, values } })) as any;
@@ -1288,7 +1311,8 @@ function Settings({ settings, token, reload }: { settings: Record<string, string
       <div className="border border-border bg-card p-6 space-y-5">
         <h3 className="font-display text-xl">Pricing & tax</h3>
         <Field k="gst_rate" label="GST rate (%)" placeholder="3" hint="Applied to every order at checkout." />
-        <Field k="gold_rate_override" label="Gold rate override (₹/gram, 24k)" placeholder="Leave blank for live rate" hint="Forces the gold-rate ticker & calculators to this 22k/18k are derived automatically." />
+        <Field k="gold_rate_override" label="Gold rate override (₹/gram, 24k)" placeholder="Leave blank for live rate" hint="Forces the gold-rate ticker & calculators to this; 22k/18k are derived automatically." />
+        <Field k="gstin" label="GSTIN" placeholder="22AAAAA0000A1Z5" hint="Shown on invoices." />
       </div>
 
       <div className="border border-border bg-card p-6 space-y-5">
@@ -1299,6 +1323,12 @@ function Settings({ settings, token, reload }: { settings: Record<string, string
       </div>
 
       <div className="border border-border bg-card p-6 space-y-5">
+        <h3 className="font-display text-xl">Analytics</h3>
+        <Field k="ga4_id" label="Google Analytics 4 ID" placeholder="G-XXXXXXX" hint="Loads GA4 on the storefront when set." />
+        <Field k="meta_pixel_id" label="Meta (Facebook) Pixel ID" placeholder="123456789012345" hint="Loads the Meta Pixel for ad tracking." />
+      </div>
+
+      <div className="border border-border bg-card p-6 space-y-5">
         <h3 className="font-display text-xl">Security</h3>
         <Field k="admin_pin" label="Change admin PIN" placeholder="Leave blank to keep current" hint="Minimum 4 characters. You'll use this new PIN next time you log in." />
       </div>
@@ -1306,6 +1336,73 @@ function Settings({ settings, token, reload }: { settings: Record<string, string
       {msg && <p className="text-sm text-primary inline-flex items-center gap-2"><Check className="h-4 w-4" /> {msg}</p>}
       {err && <p className="text-sm text-destructive">{err}</p>}
       <button onClick={save} disabled={busy} className="bg-primary text-primary-foreground px-8 py-3 text-[11px] uppercase tracking-[0.24em] hover:opacity-90 disabled:opacity-50">{busy ? "Saving…" : "Save settings"}</button>
+    </div>
+  );
+}
+
+// ── Appointments ────────────────────────────────────────────────────────────────
+function AppointmentsTab({ appointments, token, reload }: { appointments: any[]; token: string; reload: () => void }) {
+  if (appointments.length === 0) return <Empty text="No appointment requests yet." />;
+  const setStatus = async (id: string, status: string) => { await adminSetAppointmentStatusFn({ data: { token, id, status } }); reload(); };
+  return (
+    <div>
+      <h3 className="font-display text-xl mb-4">Appointments <span className="text-sm text-muted-foreground">({appointments.length})</span></h3>
+      <div className="border border-border divide-y divide-border bg-card">
+        {appointments.map((a) => (
+          <div key={a.id} className="p-4 flex flex-wrap items-center gap-4">
+            <div className="min-w-0 flex-1">
+              <div className="flex items-center gap-2 flex-wrap">
+                <span className="text-sm font-medium">{a.name}</span>
+                <StatusPill s={a.status} />
+                <span className="text-[10px] uppercase tracking-[0.18em] text-primary">{a.type}</span>
+              </div>
+              <p className="text-xs text-muted-foreground mt-1">{a.preferredDate} · +91 {a.phone}{a.email ? ` · ${a.email}` : ""}{a.message ? ` · "${a.message}"` : ""}</p>
+            </div>
+            <a href={`https://wa.me/91${a.phone}`} target="_blank" rel="noopener noreferrer" className="text-[11px] uppercase tracking-[0.2em] text-primary shrink-0">WhatsApp →</a>
+            <select value={a.status} onChange={(e) => setStatus(a.id, e.target.value)} className="text-xs bg-background border border-border px-2 py-1.5 outline-none focus:border-primary capitalize">
+              {APPT_STATUSES.map((s) => <option key={s} value={s}>{s}</option>)}
+            </select>
+          </div>
+        ))}
+      </div>
+    </div>
+  );
+}
+
+// ── Product Q&A ─────────────────────────────────────────────────────────────────
+function QuestionsTab({ questions, token, reload }: { questions: any[]; token: string; reload: () => void }) {
+  const [answers, setAnswers] = useState<Record<string, string>>({});
+  const productName = (id: string) => PRODUCTS.find((p) => p.id === id)?.name ?? id;
+  if (questions.length === 0) return <Empty text="No customer questions yet." />;
+  const answer = async (id: string) => { const a = answers[id]?.trim(); if (!a) return; await adminAnswerQuestionFn({ data: { token, id, answer: a } }); reload(); };
+  const remove = async (id: string) => { if (!confirm("Delete this question?")) return; await adminDeleteQuestionFn({ data: { token, id } }); reload(); };
+  const unanswered = questions.filter((q) => !q.answer);
+
+  return (
+    <div>
+      <h3 className="font-display text-xl mb-1">Questions & Answers <span className="text-sm text-muted-foreground">({questions.length})</span></h3>
+      <p className="text-xs text-muted-foreground mb-4">{unanswered.length} awaiting an answer. Answered questions appear publicly on the product page.</p>
+      <div className="border border-border divide-y divide-border bg-card">
+        {questions.map((q) => (
+          <div key={q.id} className="p-4">
+            <div className="flex items-start justify-between gap-3">
+              <div className="min-w-0">
+                <p className="text-sm font-medium">{q.question}</p>
+                <p className="text-[11px] text-muted-foreground mt-0.5">{q.name} · on {productName(q.productId)}</p>
+              </div>
+              <button onClick={() => remove(q.id)} className="p-1.5 text-muted-foreground hover:text-destructive shrink-0"><Trash2 className="h-4 w-4" /></button>
+            </div>
+            {q.answer ? (
+              <p className="mt-2 text-sm text-muted-foreground pl-3 border-l-2 border-primary/30"><span className="text-primary">A:</span> {q.answer}</p>
+            ) : (
+              <div className="mt-3 flex gap-2">
+                <input value={answers[q.id] ?? ""} onChange={(e) => setAnswers((s) => ({ ...s, [q.id]: e.target.value }))} placeholder="Type your answer…" className="flex-1 bg-background border border-border px-3 py-2 text-sm outline-none focus:border-primary" />
+                <button onClick={() => answer(q.id)} className="bg-primary text-primary-foreground px-4 py-2 text-[11px] uppercase tracking-[0.2em] hover:opacity-90">Answer</button>
+              </div>
+            )}
+          </div>
+        ))}
+      </div>
     </div>
   );
 }

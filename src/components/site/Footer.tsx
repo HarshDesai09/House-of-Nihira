@@ -69,6 +69,8 @@ export function Footer() {
             <ul className="space-y-2.5">
               {[
                 { label: "Our Story", to: "/about" },
+                { label: "Book Appointment", to: "/appointment" },
+                { label: "Refer a Friend", to: "/refer" },
                 { label: "Find Your Style", to: "/stylist" },
                 { label: "Virtual Try-On", to: "/try-on" },
                 { label: "Birthstone Finder", to: "/birthstone" },

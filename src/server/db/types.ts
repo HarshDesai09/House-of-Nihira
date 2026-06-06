@@ -11,6 +11,40 @@ export interface User {
   phone: string;
   email?: string;
   points: number;
+  referralCode?: string;
+  referredBy?: string;
+  createdAt: string;
+}
+
+/** A booked consultation (virtual or in-store). */
+export interface Appointment {
+  id: string;
+  name: string;
+  phone: string;
+  email?: string;
+  type: "virtual" | "in-store";
+  preferredDate: string;
+  message?: string;
+  status: "requested" | "confirmed" | "completed" | "cancelled";
+  createdAt: string;
+}
+
+/** A back-in-stock waitlist entry for an out-of-stock product. */
+export interface StockAlert {
+  id: string;
+  productId: string;
+  email: string;
+  notified?: boolean;
+  createdAt: string;
+}
+
+/** A customer question on a product (admin answers it). */
+export interface Question {
+  id: string;
+  productId: string;
+  name: string;
+  question: string;
+  answer?: string;
   createdAt: string;
 }
 
@@ -163,7 +197,8 @@ export interface Store {
   createUser(u: Omit<User, "id" | "createdAt" | "points"> & { points?: number }): Promise<User>;
   getUserByPhone(phone: string): Promise<User | null>;
   getUserById(id: string): Promise<User | null>;
-  updateUser(id: string, patch: Partial<Pick<User, "name" | "email">>): Promise<User | null>;
+  getUserByReferralCode(code: string): Promise<User | null>;
+  updateUser(id: string, patch: Partial<Pick<User, "name" | "email" | "referralCode">>): Promise<User | null>;
 
   // OTP
   setOtp(rec: OtpRecord): Promise<void>;
@@ -242,4 +277,20 @@ export interface Store {
   // Settings (key/value)
   listSettings(): Promise<Setting[]>;
   setSetting(key: string, value: string): Promise<void>;
+
+  // Appointments
+  createAppointment(a: Omit<Appointment, "id" | "createdAt" | "status">): Promise<Appointment>;
+  listAppointments(): Promise<Appointment[]>;
+  updateAppointment(id: string, status: Appointment["status"]): Promise<Appointment | null>;
+
+  // Back-in-stock alerts
+  createStockAlert(a: Omit<StockAlert, "id" | "createdAt" | "notified">): Promise<StockAlert>;
+  listStockAlerts(): Promise<StockAlert[]>;
+
+  // Product questions
+  createQuestion(q: Omit<Question, "id" | "createdAt" | "answer">): Promise<Question>;
+  listQuestions(productId: string): Promise<Question[]>;
+  listAllQuestions(): Promise<Question[]>;
+  answerQuestion(id: string, answer: string): Promise<Question | null>;
+  deleteQuestion(id: string): Promise<void>;
 }

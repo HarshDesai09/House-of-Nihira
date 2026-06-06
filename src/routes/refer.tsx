@@ -3,67 +3,40 @@ import { createFileRoute, Link } from "@tanstack/react-router";
 import { Copy, Check, Users, Gift, Star } from "lucide-react";
 import { Header } from "@/components/site/Header";
 import { Footer } from "@/components/site/Footer";
+import { useAuth } from "@/store/auth";
+import { myReferralFn } from "@/rpc";
 
 export const Route = createFileRoute("/refer")({
   component: ReferPage,
   head: () => ({
     meta: [
-      { title: "Refer a Friend — Time Machine Kiosk" },
-      { name: "description", content: "Refer a friend to Time Machine Kiosk and earn rewards." },
+      { title: "Refer a Friend — House of Nihira" },
+      { name: "description", content: "Refer a friend to House of Nihira — you both earn Maison Points." },
     ],
   }),
 });
 
-const REFER_KEY = "tmk_referral_v1";
-
-function generateReferralCode(name: string) {
-  const clean = name.trim().toUpperCase().replace(/[^A-Z]/g, "").slice(0, 4).padEnd(4, "X");
-  return clean + Math.floor(1000 + Math.random() * 9000);
-}
-
 function ReferPage() {
-  const [name, setName] = useState("");
-  const [code, setCode] = useState<string | null>(null);
-  const [copied, setCopied] = useState(false);
-  const [email, setEmail] = useState("");
-  const [sent, setSent] = useState(false);
+  const { token, isLoggedIn } = useAuth();
+  const [data, setData] = useState<{ code: string; referred: number; reward: number } | null>(null);
+  const [copied, setCopied] = useState<"code" | "link" | null>(null);
 
   useEffect(() => {
-    const saved = localStorage.getItem(REFER_KEY);
-    if (saved) setCode(saved);
-  }, []);
+    if (!token) return;
+    myReferralFn({ data: { token } }).then((r: any) => { if (r.ok) setData({ code: r.code, referred: r.referred, reward: r.reward }); }).catch(() => {});
+  }, [token]);
 
-  const handleGenerate = (e: React.FormEvent) => {
-    e.preventDefault();
-    const newCode = generateReferralCode(name);
-    localStorage.setItem(REFER_KEY, newCode);
-    setCode(newCode);
-  };
-
-  const copyCode = async () => {
-    if (!code) return;
-    await navigator.clipboard.writeText(code);
-    setCopied(true);
-    setTimeout(() => setCopied(false), 2000);
-  };
-
-  const copyLink = async () => {
-    if (!code) return;
-    await navigator.clipboard.writeText(`${window.location.origin}/?ref=${code}`);
-    setCopied(true);
-    setTimeout(() => setCopied(false), 2000);
-  };
-
-  const handleInvite = (e: React.FormEvent) => {
-    e.preventDefault();
-    setSent(true);
-    setEmail("");
+  const reward = data?.reward ?? 500;
+  const link = data ? `${typeof window !== "undefined" ? window.location.origin : ""}/?ref=${data.code}` : "";
+  const copy = async (what: "code" | "link") => {
+    await navigator.clipboard.writeText(what === "code" ? data!.code : link);
+    setCopied(what); setTimeout(() => setCopied(null), 2000);
   };
 
   const REWARDS = [
-    { icon: Gift, title: "You get $100 off", body: "When your friend makes their first purchase, you receive a $100 credit on your next order." },
-    { icon: Star, title: "Your friend gets 10% off", body: "Their first purchase is automatically discounted 10% when they use your referral code." },
-    { icon: Users, title: "No limit", body: "Refer as many friends as you like. Credits stack and never expire." },
+    { icon: Gift, title: `You earn ${reward.toLocaleString("en-IN")} points`, body: `When your friend signs up with your link, ${reward.toLocaleString("en-IN")} Maison Points (₹${reward.toLocaleString("en-IN")}) land in your account.` },
+    { icon: Star, title: `They earn ${reward.toLocaleString("en-IN")} points too`, body: "Your friend is welcomed with the same reward — points they can redeem at checkout straight away." },
+    { icon: Users, title: "No limit", body: "Refer as many friends as you like. Points stack and apply directly to your next piece." },
   ];
 
   return (
@@ -72,17 +45,14 @@ function ReferPage() {
 
       <section className="pt-36 lg:pt-44 pb-14 border-b border-border">
         <div className="mx-auto max-w-3xl px-6 lg:px-10">
-          <p className="eyebrow">Referrals</p>
-          <h1 className="mt-5 font-display text-5xl sm:text-6xl lg:text-7xl text-balance">
-            Refer a friend.
-          </h1>
+          <p className="eyebrow">Maison Rewards</p>
+          <h1 className="mt-5 font-display text-5xl sm:text-6xl lg:text-7xl text-balance">Refer a friend.</h1>
           <p className="mt-7 text-base text-muted-foreground leading-relaxed max-w-lg">
-            Share the pieces you love. Earn $100 for every friend who shops with us for the first time.
+            Share the pieces you love. You and your friend each earn {reward.toLocaleString("en-IN")} Maison Points when they join House of Nihira.
           </p>
         </div>
       </section>
 
-      {/* How it works */}
       <section className="py-16 lg:py-24 border-b border-border">
         <div className="mx-auto max-w-5xl px-6 lg:px-10">
           <p className="eyebrow mb-12">How it works</p>
@@ -98,79 +68,42 @@ function ReferPage() {
         </div>
       </section>
 
-      {/* Get / show code */}
       <section className="py-16 lg:py-24">
         <div className="mx-auto max-w-3xl px-6 lg:px-10">
-          {!code ? (
-            <div>
-              <h2 className="font-display text-3xl mb-8">Get your referral code</h2>
-              <form onSubmit={handleGenerate} className="flex gap-3">
-                <input
-                  required
-                  value={name}
-                  onChange={(e) => setName(e.target.value)}
-                  placeholder="Your first name"
-                  className="flex-1 bg-background border border-border px-5 py-4 text-sm outline-none focus:border-foreground"
-                />
-                <button
-                  type="submit"
-                  className="bg-foreground text-background px-8 py-4 text-[11px] uppercase tracking-[0.28em] hover:bg-primary transition-colors duration-500 whitespace-nowrap"
-                >
-                  Generate
-                </button>
-              </form>
+          {!isLoggedIn ? (
+            <div className="text-center border border-border bg-card p-10">
+              <h2 className="font-display text-3xl">Sign in to get your link</h2>
+              <p className="mt-3 text-sm text-muted-foreground">Your referral link is tied to your Maison account so we can credit your points.</p>
+              <Link to="/account" className="mt-6 inline-block bg-foreground text-background px-8 py-4 text-[11px] uppercase tracking-[0.28em] hover:bg-primary transition-colors">Sign in</Link>
             </div>
+          ) : !data ? (
+            <p className="text-center text-sm text-muted-foreground">Loading your referral link…</p>
           ) : (
             <div>
               <h2 className="font-display text-3xl mb-8">Your referral code</h2>
               <div className="bg-secondary/40 p-8 lg:p-10">
                 <p className="eyebrow mb-3">Share this code</p>
                 <div className="flex items-center gap-5 flex-wrap">
-                  <code className="font-display text-4xl lg:text-5xl tracking-[0.15em] text-primary">{code}</code>
-                  <button onClick={copyCode} className="flex items-center gap-2 text-[11px] uppercase tracking-[0.22em] hover:text-primary transition-colors">
-                    {copied ? <Check className="h-4 w-4 text-primary" /> : <Copy className="h-4 w-4" />}
-                    {copied ? "Copied" : "Copy code"}
+                  <code className="font-display text-3xl lg:text-4xl tracking-[0.12em] text-primary">{data.code}</code>
+                  <button onClick={() => copy("code")} className="flex items-center gap-2 text-[11px] uppercase tracking-[0.22em] hover:text-primary transition-colors">
+                    {copied === "code" ? <Check className="h-4 w-4 text-primary" /> : <Copy className="h-4 w-4" />}
+                    {copied === "code" ? "Copied" : "Copy code"}
                   </button>
                 </div>
-                <button onClick={copyLink} className="mt-4 flex items-center gap-2 text-[11px] uppercase tracking-[0.22em] text-muted-foreground hover:text-foreground transition-colors">
-                  <Copy className="h-3.5 w-3.5" /> Copy referral link
-                </button>
-              </div>
-
-              {/* Invite by email */}
-              <div className="mt-10">
-                <h3 className="font-display text-2xl mb-5">Invite by email</h3>
-                {sent ? (
-                  <div className="flex items-center gap-2 text-sm text-primary">
-                    <Check className="h-4 w-4" /> Invitation sent — we'll let them know.
-                  </div>
-                ) : (
-                  <form onSubmit={handleInvite} className="flex gap-3">
-                    <input
-                      required
-                      type="email"
-                      value={email}
-                      onChange={(e) => setEmail(e.target.value)}
-                      placeholder="Friend's email address"
-                      className="flex-1 bg-background border border-border px-5 py-4 text-sm outline-none focus:border-foreground"
-                    />
-                    <button
-                      type="submit"
-                      className="bg-foreground text-background px-8 py-4 text-[11px] uppercase tracking-[0.28em] hover:bg-primary transition-colors duration-500 whitespace-nowrap"
-                    >
-                      Send Invite
+                <div className="mt-6">
+                  <p className="eyebrow mb-2">Or share your link</p>
+                  <div className="flex items-center gap-2">
+                    <input readOnly value={link} className="flex-1 bg-background border border-border px-4 py-3 text-sm outline-none truncate" />
+                    <button onClick={() => copy("link")} className="inline-flex items-center gap-2 bg-foreground text-background px-5 py-3 text-[11px] uppercase tracking-[0.22em] hover:bg-primary transition-colors shrink-0">
+                      {copied === "link" ? <><Check className="h-3.5 w-3.5" /> Copied</> : <><Copy className="h-3.5 w-3.5" /> Copy</>}
                     </button>
-                  </form>
-                )}
+                  </div>
+                </div>
               </div>
 
-              <div className="mt-10 pt-8 border-t border-border flex flex-wrap gap-4">
-                <Link to="/shop" className="bg-foreground text-background px-7 py-3.5 text-[11px] uppercase tracking-[0.28em] hover:bg-primary transition-colors">
-                  Shop the Collection
-                </Link>
-                <button onClick={() => { localStorage.removeItem(REFER_KEY); setCode(null); }} className="border border-border px-7 py-3.5 text-[11px] uppercase tracking-[0.28em] hover:border-foreground transition-colors text-muted-foreground">
-                  Reset Code
-                </button>
+              <div className="mt-8 flex items-center justify-between flex-wrap gap-4">
+                <p className="inline-flex items-center gap-2 text-sm text-primary"><Users className="h-4 w-4" /> {data.referred} friend{data.referred !== 1 ? "s" : ""} joined through you</p>
+                <Link to="/shop" className="bg-foreground text-background px-7 py-3.5 text-[11px] uppercase tracking-[0.28em] hover:bg-primary transition-colors">Shop the Collection</Link>
               </div>
             </div>
           )}
