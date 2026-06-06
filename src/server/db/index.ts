@@ -1,12 +1,14 @@
 /**
  * Store resolver — picks the right backend at runtime.
  *
- *   Production (Cloudflare Workers): a D1 binding is provided → D1Store.
- *   Development (vite dev / Node):   no D1 binding → FileStore (.data/db.json).
+ *   Production (Cloudflare Workers): the D1 binding is read from the
+ *     `cloudflare:workers` env module → D1Store.
+ *   Development (vite dev / Node):   that module doesn't exist → FileStore
+ *     (.data/db.json).
  *
- * On Cloudflare, wire the binding in the server entry, e.g.:
- *   import { setD1 } from "@/server/db";
- *   setD1(env.DB);
+ * The binding is resolved once at module load. On Workers the dynamic import
+ * resolves before the first request is handled; in Node it throws and we fall
+ * back to the file store. `setD1` remains available for a custom server entry.
  */
 import type { Store } from "./types";
 import { FileStore } from "./file-store";
@@ -15,11 +17,27 @@ import { D1Store, type D1Database } from "./d1-store";
 let d1: D1Database | null = null;
 let cached: Store | null = null;
 
-/** Called from the Cloudflare server entry with the env.DB binding. */
+/** Manually wire the D1 binding (e.g. from a custom Cloudflare server entry). */
 export function setD1(db: D1Database) {
   d1 = db;
   cached = null;
 }
+
+// On Cloudflare Workers, grab the D1 binding from the runtime env. The module
+// specifier is held in a variable so the bundler can't statically resolve it —
+// it stays a runtime import that workerd satisfies, and that simply throws in
+// the Node dev build (where we fall back to FileStore).
+const CF_ENV = "cloudflare:workers";
+const bindingReady = (async () => {
+  try {
+    const mod: any = await import(/* @vite-ignore */ CF_ENV);
+    const db = mod?.env?.DB;
+    if (db) { d1 = db; cached = null; }
+  } catch {
+    /* Not on Workers (Node dev) — FileStore is used. */
+  }
+})();
+void bindingReady; // resolved before first request; errors handled above
 
 export function getStore(): Store {
   if (cached) return cached;

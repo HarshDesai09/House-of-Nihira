@@ -6,4 +6,8 @@
 // You can pass additional config via defineConfig({ vite: { ... } }) if needed.
 import { defineConfig } from "@lovable.dev/vite-tanstack-config";
 
-export default defineConfig();
+// `nitro: true` force-enables the Nitro deploy plugin (cloudflare-module preset)
+// outside the Lovable cloud, so `vite build` emits a deployable Cloudflare
+// Worker bundle + generated deploy config. Without it the build is SSR-only and
+// `wrangler deploy` has nothing to ship.
+export default defineConfig({ nitro: true });
