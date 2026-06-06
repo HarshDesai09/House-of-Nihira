@@ -1,6 +1,6 @@
 {
   "$schema": "node_modules/wrangler/config-schema.json",
-  "name": "tanstack-start-app",
+  "name": "house-of-nihira",
   "compatibility_date": "2025-09-24",
   "compatibility_flags": ["nodejs_compat"],
   "main": "@tanstack/react-start/server-entry",
@@ -15,7 +15,7 @@
     {
       "binding": "DB",
       "database_name": "nihira-db",
-      "database_id": "REPLACE_WITH_YOUR_D1_DATABASE_ID",
+      "database_id": "0f69be6e-cebe-474e-a350-5298af7b8c9e",
       "migrations_dir": "migrations"
     }
   ],
