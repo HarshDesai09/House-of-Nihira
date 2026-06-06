@@ -21,21 +21,29 @@ import { applyProductOverrides, addCustomProducts } from "@/data/overrides";
 import { productOverridesFn, customProductsFn, publicSettingsFn } from "@/rpc";
 import { useEffect } from "react";
 
+// Analytics IDs are admin-set but still injected into inline scripts, so strip
+// anything that isn't a valid id character to remove any code-injection surface.
+const sanitizeAnalyticsId = (v?: string) => (v ?? "").replace(/[^A-Za-z0-9_-]/g, "").slice(0, 40);
+
 /** Inject GA4 / Meta Pixel tags when the store has configured them in Settings. */
-function injectAnalytics(s: { ga4_id?: string; meta_pixel_id?: string }) {
+function injectAnalytics(raw: { ga4_id?: string; meta_pixel_id?: string }) {
   if (typeof document === "undefined") return;
-  if (s.ga4_id && !document.getElementById("ga4-src")) {
+  const ga4 = sanitizeAnalyticsId(raw.ga4_id);
+  const pixel = sanitizeAnalyticsId(raw.meta_pixel_id);
+  if (ga4 && !document.getElementById("ga4-src")) {
     const g = document.createElement("script");
-    g.id = "ga4-src"; g.async = true; g.src = `https://www.googletagmanager.com/gtag/js?id=${s.ga4_id}`;
+    g.id = "ga4-src";
+    g.async = true;
+    g.src = `https://www.googletagmanager.com/gtag/js?id=${ga4}`;
     document.head.appendChild(g);
     const i = document.createElement("script");
-    i.textContent = `window.dataLayer=window.dataLayer||[];function gtag(){dataLayer.push(arguments);}gtag('js',new Date());gtag('config','${s.ga4_id}');`;
+    i.textContent = `window.dataLayer=window.dataLayer||[];function gtag(){dataLayer.push(arguments);}gtag('js',new Date());gtag('config','${ga4}');`;
     document.head.appendChild(i);
   }
-  if (s.meta_pixel_id && !document.getElementById("meta-pixel")) {
+  if (pixel && !document.getElementById("meta-pixel")) {
     const m = document.createElement("script");
     m.id = "meta-pixel";
-    m.textContent = `!function(f,b,e,v,n,t,s){if(f.fbq)return;n=f.fbq=function(){n.callMethod?n.callMethod.apply(n,arguments):n.queue.push(arguments)};if(!f._fbq)f._fbq=n;n.push=n;n.loaded=!0;n.version='2.0';n.queue=[];t=b.createElement(e);t.async=!0;t.src=v;s=b.getElementsByTagName(e)[0];s.parentNode.insertBefore(t,s)}(window,document,'script','https://connect.facebook.net/en_US/fbevents.js');fbq('init','${s.meta_pixel_id}');fbq('track','PageView');`;
+    m.textContent = `!function(f,b,e,v,n,t,s){if(f.fbq)return;n=f.fbq=function(){n.callMethod?n.callMethod.apply(n,arguments):n.queue.push(arguments)};if(!f._fbq)f._fbq=n;n.push=n;n.loaded=!0;n.version='2.0';n.queue=[];t=b.createElement(e);t.async=!0;t.src=v;s=b.getElementsByTagName(e)[0];s.parentNode.insertBefore(t,s)}(window,document,'script','https://connect.facebook.net/en_US/fbevents.js');fbq('init','${pixel}');fbq('track','PageView');`;
     document.head.appendChild(m);
   }
 }
@@ -47,7 +55,9 @@ function ProductOverridesLoader() {
     try {
       const ref = new URLSearchParams(window.location.search).get("ref");
       if (ref) localStorage.setItem("hon_ref", ref.trim().toUpperCase());
-    } catch { /* ignore */ }
+    } catch {
+      /* ignore */
+    }
 
     // Custom (admin-created) products first so overrides can also target them.
     customProductsFn()
@@ -60,7 +70,9 @@ function ProductOverridesLoader() {
       });
 
     // Analytics pixels (only if configured in admin Settings)
-    publicSettingsFn().then((s: any) => injectAnalytics(s)).catch(() => {});
+    publicSettingsFn()
+      .then((s: any) => injectAnalytics(s))
+      .catch(() => {});
   }, []);
   return null;
 }
@@ -79,8 +91,18 @@ function NotFoundComponent() {
               This page has moved or no longer exists. Here are some pieces you may love instead.
             </p>
             <div className="mt-8 flex flex-wrap justify-center gap-4">
-              <Link to="/" className="bg-foreground text-background px-7 py-3.5 text-[11px] uppercase tracking-[0.28em] hover:bg-primary transition-colors">Return Home</Link>
-              <Link to="/shop" className="border border-border px-7 py-3.5 text-[11px] uppercase tracking-[0.28em] hover:border-foreground transition-colors">Browse Collection</Link>
+              <Link
+                to="/"
+                className="bg-foreground text-background px-7 py-3.5 text-[11px] uppercase tracking-[0.28em] hover:bg-primary transition-colors"
+              >
+                Return Home
+              </Link>
+              <Link
+                to="/shop"
+                className="border border-border px-7 py-3.5 text-[11px] uppercase tracking-[0.28em] hover:border-foreground transition-colors"
+              >
+                Browse Collection
+              </Link>
             </div>
           </div>
           {featured.length > 0 && (
@@ -88,13 +110,24 @@ function NotFoundComponent() {
               <p className="eyebrow mb-8 text-center">You May Love</p>
               <div className="grid grid-cols-2 sm:grid-cols-4 gap-6">
                 {featured.map((p) => (
-                  <Link key={p.id} to="/shop/$productId" params={{ productId: p.id }} className="group block">
+                  <Link
+                    key={p.id}
+                    to="/shop/$productId"
+                    params={{ productId: p.id }}
+                    className="group block"
+                  >
                     <div className="relative overflow-hidden bg-secondary/40 aspect-[4/5]">
-                      <img src={p.gallery[0]} alt={p.name} className="absolute inset-0 h-full w-full object-cover transition-transform duration-[1200ms] group-hover:scale-105" />
+                      <img
+                        src={p.gallery[0]}
+                        alt={p.name}
+                        className="absolute inset-0 h-full w-full object-cover transition-transform duration-[1200ms] group-hover:scale-105"
+                      />
                     </div>
                     <div className="mt-4">
                       <h3 className="font-display text-lg leading-tight">{p.name}</h3>
-                      <p className="mt-1 text-sm text-muted-foreground tabular-nums">{formatPrice(p.price)}</p>
+                      <p className="mt-1 text-sm text-muted-foreground tabular-nums">
+                        {formatPrice(p.price)}
+                      </p>
                     </div>
                   </Link>
                 ))}
@@ -114,10 +147,18 @@ export const Route = createRootRoute({
       { charSet: "utf-8" },
       { name: "viewport", content: "width=device-width, initial-scale=1" },
       { title: "House of Nihira — Timeless Elegance. Crafted for Generations." },
-      { name: "description", content: "House of Nihira — handcrafted diamond, gold & bridal jewellery. BIS Hallmarked, IGI & GIA certified. Mumbai. Rings, necklaces, mangalsutra, bangles & more." },
+      {
+        name: "description",
+        content:
+          "House of Nihira — handcrafted diamond, gold & bridal jewellery. BIS Hallmarked, IGI & GIA certified. Mumbai. Rings, necklaces, mangalsutra, bangles & more.",
+      },
       { name: "author", content: "House of Nihira" },
       { property: "og:title", content: "House of Nihira — Luxury Indian Jewellery" },
-      { property: "og:description", content: "Timeless Elegance. Crafted for Generations. Fine Indian jewellery — diamonds, gold, bridal sets, mangalsutra & more." },
+      {
+        property: "og:description",
+        content:
+          "Timeless Elegance. Crafted for Generations. Fine Indian jewellery — diamonds, gold, bridal sets, mangalsutra & more.",
+      },
       { property: "og:type", content: "website" },
       { property: "og:site_name", content: "House of Nihira" },
       { property: "og:image", content: "https://houseofnihira.com/og-image.jpg" },
@@ -145,8 +186,13 @@ export const Route = createRootRoute({
 function RootShell({ children }: { children: React.ReactNode }) {
   return (
     <html lang="en">
-      <head><HeadContent /></head>
-      <body>{children}<Scripts /></body>
+      <head>
+        <HeadContent />
+      </head>
+      <body>
+        {children}
+        <Scripts />
+      </body>
     </html>
   );
 }
@@ -170,7 +216,10 @@ function RootComponent() {
               <SpinToWin />
               <PwaRegister />
               <CookieConsent />
-              <Toaster position="bottom-left" toastOptions={{ classNames: { toast: "font-sans text-sm", title: "font-medium" } }} />
+              <Toaster
+                position="bottom-left"
+                toastOptions={{ classNames: { toast: "font-sans text-sm", title: "font-medium" } }}
+              />
             </CompareProvider>
           </StoreProvider>
         </AuthProvider>

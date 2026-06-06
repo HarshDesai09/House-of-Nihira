@@ -25,13 +25,38 @@ interface OrderStep {
 }
 
 const STEPS: OrderStep[] = [
-  { id: "processing", label: "Order Confirmed", icon: CheckCircle, description: "Your order has been received and payment confirmed." },
-  { id: "crafting", label: "In the Atelier", icon: Package, description: "Our jeweler is preparing and inspecting your piece." },
-  { id: "shipped", label: "Shipped", icon: Truck, description: "Your piece is on its way — fully insured and tracked." },
-  { id: "delivered", label: "Delivered", icon: MapPin, description: "Your order has been delivered. Enjoy your piece." },
+  {
+    id: "processing",
+    label: "Order Confirmed",
+    icon: CheckCircle,
+    description: "Your order has been received and payment confirmed.",
+  },
+  {
+    id: "crafting",
+    label: "In the Atelier",
+    icon: Package,
+    description: "Our jeweler is preparing and inspecting your piece.",
+  },
+  {
+    id: "shipped",
+    label: "Shipped",
+    icon: Truck,
+    description: "Your piece is on its way — fully insured and tracked.",
+  },
+  {
+    id: "delivered",
+    label: "Delivered",
+    icon: MapPin,
+    description: "Your order has been delivered. Enjoy your piece.",
+  },
 ];
 
-interface TrackResult { status: OrderStatus; eta: string; carrier: string; tracking: string }
+interface TrackResult {
+  status: OrderStatus;
+  eta: string;
+  carrier: string;
+  tracking: string;
+}
 
 // Map a real backend order status to the timeline status.
 function mapStatus(s: string): OrderStatus {
@@ -73,7 +98,9 @@ function TrackPage() {
           status: st,
           eta: st === "delivered" ? "Delivered" : "Est. 3–5 business days",
           // Prefer the real tracking number/carrier set by the store team
-          carrier: order.tracking?.carrier || (order.payment?.method === "cod" ? "Cash on Delivery" : "FedEx Priority · Insured"),
+          carrier:
+            order.tracking?.carrier ||
+            (order.payment?.method === "cod" ? "Cash on Delivery" : "FedEx Priority · Insured"),
           tracking: order.tracking?.number || order.payment?.reference || order.id,
         });
         return;
@@ -127,7 +154,10 @@ function TrackPage() {
                 <p className="font-display text-2xl">Order not found</p>
                 <p className="mt-3 text-muted-foreground text-sm">
                   Double-check your order number or contact us at{" "}
-                  <a href="tel:+13142435265" className="underline underline-offset-4">+1 314-243-5265</a>.
+                  <a href="tel:+13142435265" className="underline underline-offset-4">
+                    +1 314-243-5265
+                  </a>
+                  .
                 </p>
               </div>
             ) : (
@@ -138,9 +168,13 @@ function TrackPage() {
                     <h2 className="mt-2 font-display text-3xl">
                       {result.status === "delivered" ? "Delivered" : "On its way"}
                     </h2>
-                    <p className="mt-1 text-muted-foreground text-sm">{result.eta} · {result.carrier}</p>
+                    <p className="mt-1 text-muted-foreground text-sm">
+                      {result.eta} · {result.carrier}
+                    </p>
                   </div>
-                  <div className={`px-4 py-2 text-[10px] uppercase tracking-[0.24em] ${result.status === "delivered" ? "bg-primary text-primary-foreground" : "bg-secondary text-foreground"}`}>
+                  <div
+                    className={`px-4 py-2 text-[10px] uppercase tracking-[0.24em] ${result.status === "delivered" ? "bg-primary text-primary-foreground" : "bg-secondary text-foreground"}`}
+                  >
                     {STEPS.find((s) => s.id === result.status)?.label}
                   </div>
                 </div>
@@ -154,15 +188,21 @@ function TrackPage() {
                       const active = i === currentIndex;
                       return (
                         <div key={step.id} className="flex gap-6 items-start">
-                          <div className={`relative z-10 flex h-10 w-10 items-center justify-center rounded-full border-2 transition-colors ${done ? "bg-primary border-primary text-primary-foreground" : "bg-background border-border text-muted-foreground"}`}>
+                          <div
+                            className={`relative z-10 flex h-10 w-10 items-center justify-center rounded-full border-2 transition-colors ${done ? "bg-primary border-primary text-primary-foreground" : "bg-background border-border text-muted-foreground"}`}
+                          >
                             <step.icon className="h-4 w-4" />
                           </div>
                           <div className="pt-2">
-                            <p className={`text-sm font-medium ${active ? "text-primary" : done ? "text-foreground" : "text-muted-foreground"}`}>
+                            <p
+                              className={`text-sm font-medium ${active ? "text-primary" : done ? "text-foreground" : "text-muted-foreground"}`}
+                            >
                               {step.label}
                             </p>
                             {done && (
-                              <p className="mt-1 text-xs text-muted-foreground">{step.description}</p>
+                              <p className="mt-1 text-xs text-muted-foreground">
+                                {step.description}
+                              </p>
                             )}
                           </div>
                         </div>
@@ -173,8 +213,12 @@ function TrackPage() {
 
                 {result.status === "shipped" && (
                   <div className="mt-8 bg-secondary/40 p-5">
-                    <p className="text-[11px] uppercase tracking-[0.22em] text-muted-foreground mb-1">Carrier Tracking</p>
-                    <p className="font-display text-xl">{result.carrier} · {result.tracking}</p>
+                    <p className="text-[11px] uppercase tracking-[0.22em] text-muted-foreground mb-1">
+                      Carrier Tracking
+                    </p>
+                    <p className="font-display text-xl">
+                      {result.carrier} · {result.tracking}
+                    </p>
                   </div>
                 )}
               </div>
@@ -190,7 +234,10 @@ function TrackPage() {
             <p className="text-muted-foreground text-sm leading-relaxed">
               Orders ship within 1–2 business days. Custom pieces take 4–6 weeks. All shipments are
               fully insured and require a signature on delivery. Call us at{" "}
-              <a href="tel:+13142435265" className="underline underline-offset-4 hover:text-foreground transition-colors">
+              <a
+                href="tel:+13142435265"
+                className="underline underline-offset-4 hover:text-foreground transition-colors"
+              >
                 +1 314-243-5265
               </a>{" "}
               with any questions.

@@ -47,7 +47,10 @@ export function WhyNihira() {
 
         <div className="grid sm:grid-cols-2 lg:grid-cols-3 gap-8 lg:gap-10">
           {PILLARS.map((p) => (
-            <div key={p.title} className="group border border-border hover:border-gold/40 p-8 transition-colors duration-500">
+            <div
+              key={p.title}
+              className="group border border-border hover:border-gold/40 p-8 transition-colors duration-500"
+            >
               <div className="flex items-center gap-4 mb-5">
                 <div className="h-12 w-12 border border-gold/30 flex items-center justify-center group-hover:border-gold/60 transition-colors">
                   <p.icon className="h-5 w-5 text-gold" />

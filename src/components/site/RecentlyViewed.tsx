@@ -11,7 +11,9 @@ export function RecentlyViewed({ excludeId }: { excludeId?: string }) {
     setIds(recent.slice(0, 4));
   }, [excludeId]);
 
-  const products = ids.map((id) => PRODUCTS.find((p) => p.id === id)).filter(Boolean) as typeof PRODUCTS;
+  const products = ids
+    .map((id) => PRODUCTS.find((p) => p.id === id))
+    .filter(Boolean) as typeof PRODUCTS;
 
   if (products.length === 0) return null;
 
@@ -21,7 +23,12 @@ export function RecentlyViewed({ excludeId }: { excludeId?: string }) {
         <p className="eyebrow mb-8">Recently Viewed</p>
         <div className="grid grid-cols-2 sm:grid-cols-4 gap-5 lg:gap-8">
           {products.map((p) => (
-            <Link key={p.id} to="/shop/$productId" params={{ productId: p.id }} className="group block">
+            <Link
+              key={p.id}
+              to="/shop/$productId"
+              params={{ productId: p.id }}
+              className="group block"
+            >
               <div className="relative overflow-hidden bg-secondary/40 aspect-square">
                 <img
                   src={p.gallery[0]}
@@ -31,7 +38,9 @@ export function RecentlyViewed({ excludeId }: { excludeId?: string }) {
               </div>
               <div className="mt-3">
                 <h4 className="font-display text-base leading-tight">{p.name}</h4>
-                <p className="mt-1 text-xs text-muted-foreground tabular-nums">{formatPrice(p.price)}</p>
+                <p className="mt-1 text-xs text-muted-foreground tabular-nums">
+                  {formatPrice(p.price)}
+                </p>
               </div>
             </Link>
           ))}

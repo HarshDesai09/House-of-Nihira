@@ -29,7 +29,13 @@ import { Footer } from "@/components/site/Footer";
 import { RecentlyViewed } from "@/components/site/RecentlyViewed";
 import { EmiCalculator } from "@/components/site/EmiCalculator";
 import { JsonLd, productSchema } from "@/components/site/JsonLd";
-import { submitReviewFn, listReviewsFn, submitStockAlertFn, submitQuestionFn, listQuestionsFn } from "@/rpc";
+import {
+  submitReviewFn,
+  listReviewsFn,
+  submitStockAlertFn,
+  submitQuestionFn,
+  listQuestionsFn,
+} from "@/rpc";
 import { useProductOverrides } from "@/data/overrides";
 import { useCart, useWishlist, useCartDrawer, trackRecentlyViewed } from "@/store/cart";
 import { useCurrency } from "@/store/ui";
@@ -87,7 +93,11 @@ function mapReview(r: any): Review {
     name: r.name,
     rating: r.rating,
     text: r.text,
-    date: new Date(r.createdAt).toLocaleDateString("en-US", { year: "numeric", month: "long", day: "numeric" }),
+    date: new Date(r.createdAt).toLocaleDateString("en-US", {
+      year: "numeric",
+      month: "long",
+      day: "numeric",
+    }),
   };
 }
 
@@ -127,7 +137,9 @@ function SizeGuideModal({ onClose }: { onClose: () => void }) {
   const overlayRef = useRef<HTMLDivElement>(null);
 
   useEffect(() => {
-    const onKey = (e: KeyboardEvent) => { if (e.key === "Escape") onClose(); };
+    const onKey = (e: KeyboardEvent) => {
+      if (e.key === "Escape") onClose();
+    };
     window.addEventListener("keydown", onKey);
     return () => window.removeEventListener("keydown", onKey);
   }, [onClose]);
@@ -136,7 +148,9 @@ function SizeGuideModal({ onClose }: { onClose: () => void }) {
     <div
       ref={overlayRef}
       className="fixed inset-0 z-[70] flex items-center justify-center p-4 bg-foreground/50 backdrop-blur-sm"
-      onClick={(e) => { if (e.target === overlayRef.current) onClose(); }}
+      onClick={(e) => {
+        if (e.target === overlayRef.current) onClose();
+      }}
     >
       <div className="bg-background w-full max-w-lg max-h-[90vh] overflow-y-auto shadow-luxe">
         <div className="flex items-center justify-between p-6 border-b border-border">
@@ -159,9 +173,15 @@ function SizeGuideModal({ onClose }: { onClose: () => void }) {
             <table className="w-full text-sm">
               <thead>
                 <tr className="bg-secondary/40">
-                  <th className="py-3 px-4 text-left text-[10px] uppercase tracking-[0.22em] font-medium">US Size</th>
-                  <th className="py-3 px-4 text-left text-[10px] uppercase tracking-[0.22em] font-medium">Diameter (mm)</th>
-                  <th className="py-3 px-4 text-left text-[10px] uppercase tracking-[0.22em] font-medium">Circumference (mm)</th>
+                  <th className="py-3 px-4 text-left text-[10px] uppercase tracking-[0.22em] font-medium">
+                    US Size
+                  </th>
+                  <th className="py-3 px-4 text-left text-[10px] uppercase tracking-[0.22em] font-medium">
+                    Diameter (mm)
+                  </th>
+                  <th className="py-3 px-4 text-left text-[10px] uppercase tracking-[0.22em] font-medium">
+                    Circumference (mm)
+                  </th>
                 </tr>
               </thead>
               <tbody className="divide-y divide-border">
@@ -254,7 +274,9 @@ function ReviewsSection({ productId }: { productId: string }) {
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
-    const res = await submitReviewFn({ data: { productId, name: name.trim(), rating, text: text.trim() } });
+    const res = await submitReviewFn({
+      data: { productId, name: name.trim(), rating, text: text.trim() },
+    });
     if ((res as any)?.review) {
       setReviews((prev) => [mapReview((res as any).review), ...prev]);
     } else {
@@ -347,7 +369,9 @@ function ReviewsSection({ productId }: { productId: string }) {
                   "{r.text}"
                 </blockquote>
                 <figcaption className="mt-5 flex items-center justify-between">
-                  <span className="text-[11px] uppercase tracking-[0.22em] text-muted-foreground">{r.name}</span>
+                  <span className="text-[11px] uppercase tracking-[0.22em] text-muted-foreground">
+                    {r.name}
+                  </span>
                   <span className="text-[10px] text-muted-foreground">{r.date}</span>
                 </figcaption>
               </figure>
@@ -366,20 +390,31 @@ function ReviewsSection({ productId }: { productId: string }) {
 
 // ── Product Q&A ───────────────────────────────────────────────────────────────
 function QASection({ productId }: { productId: string }) {
-  const [questions, setQuestions] = useState<{ id: string; name: string; question: string; answer?: string }[]>([]);
+  const [questions, setQuestions] = useState<
+    { id: string; name: string; question: string; answer?: string }[]
+  >([]);
   const [showForm, setShowForm] = useState(false);
   const [name, setName] = useState("");
   const [text, setText] = useState("");
   const [sent, setSent] = useState(false);
 
-  const load = () => { listQuestionsFn({ data: { productId } }).then((r) => setQuestions(r as any[])).catch(() => {}); };
-  useEffect(() => { load(); }, [productId]);
+  const load = () => {
+    listQuestionsFn({ data: { productId } })
+      .then((r) => setQuestions(r as any[]))
+      .catch(() => {});
+  };
+  useEffect(() => {
+    load();
+  }, [productId]);
 
   const submit = async (e: React.FormEvent) => {
     e.preventDefault();
     if (!name.trim() || !text.trim()) return;
     await submitQuestionFn({ data: { productId, name: name.trim(), question: text.trim() } });
-    setSent(true); setShowForm(false); setName(""); setText("");
+    setSent(true);
+    setShowForm(false);
+    setName("");
+    setText("");
   };
 
   return (
@@ -388,18 +423,47 @@ function QASection({ productId }: { productId: string }) {
         <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-6 mb-10">
           <div>
             <p className="eyebrow">Questions & Answers</p>
-            <h2 className="mt-4 font-display text-3xl lg:text-4xl">{questions.length > 0 ? `${questions.length} answered` : "Ask us anything"}</h2>
+            <h2 className="mt-4 font-display text-3xl lg:text-4xl">
+              {questions.length > 0 ? `${questions.length} answered` : "Ask us anything"}
+            </h2>
           </div>
-          <button onClick={() => setShowForm(!showForm)} className="shrink-0 border border-border px-7 py-3.5 text-[11px] uppercase tracking-[0.28em] hover:border-foreground transition-colors">Ask a question</button>
+          <button
+            onClick={() => setShowForm(!showForm)}
+            className="shrink-0 border border-border px-7 py-3.5 text-[11px] uppercase tracking-[0.28em] hover:border-foreground transition-colors"
+          >
+            Ask a question
+          </button>
         </div>
 
-        {sent && <div className="mb-8 bg-primary/10 border border-primary/20 px-6 py-4 text-sm text-primary">Thank you — we'll answer your question shortly.</div>}
+        {sent && (
+          <div className="mb-8 bg-primary/10 border border-primary/20 px-6 py-4 text-sm text-primary">
+            Thank you — we'll answer your question shortly.
+          </div>
+        )}
 
         {showForm && (
           <form onSubmit={submit} className="mb-10 bg-secondary/40 p-8 space-y-4 max-w-2xl">
-            <input required value={name} onChange={(e) => setName(e.target.value)} placeholder="Your name" className="w-full bg-background border border-border px-4 py-3 text-sm outline-none focus:border-foreground" />
-            <textarea required rows={3} value={text} onChange={(e) => setText(e.target.value)} placeholder="What would you like to know?" className="w-full bg-background border border-border px-4 py-3 text-sm outline-none focus:border-foreground resize-none" />
-            <button type="submit" className="bg-foreground text-background px-7 py-3 text-[11px] uppercase tracking-[0.28em] hover:bg-primary transition-colors">Submit question</button>
+            <input
+              required
+              value={name}
+              onChange={(e) => setName(e.target.value)}
+              placeholder="Your name"
+              className="w-full bg-background border border-border px-4 py-3 text-sm outline-none focus:border-foreground"
+            />
+            <textarea
+              required
+              rows={3}
+              value={text}
+              onChange={(e) => setText(e.target.value)}
+              placeholder="What would you like to know?"
+              className="w-full bg-background border border-border px-4 py-3 text-sm outline-none focus:border-foreground resize-none"
+            />
+            <button
+              type="submit"
+              className="bg-foreground text-background px-7 py-3 text-[11px] uppercase tracking-[0.28em] hover:bg-primary transition-colors"
+            >
+              Submit question
+            </button>
           </form>
         )}
 
@@ -409,7 +473,11 @@ function QASection({ productId }: { productId: string }) {
               <div key={q.id} className="border-b border-border pb-6">
                 <p className="text-sm font-medium">Q. {q.question}</p>
                 <p className="text-[11px] text-muted-foreground mt-1">— {q.name}</p>
-                {q.answer && <p className="mt-3 text-sm text-muted-foreground leading-relaxed pl-4 border-l-2 border-primary/30"><span className="text-primary font-medium">A.</span> {q.answer}</p>}
+                {q.answer && (
+                  <p className="mt-3 text-sm text-muted-foreground leading-relaxed pl-4 border-l-2 border-primary/30">
+                    <span className="text-primary font-medium">A.</span> {q.answer}
+                  </p>
+                )}
               </div>
             ))}
           </div>
@@ -429,8 +497,12 @@ function NotifyMe({ productId }: { productId: string }) {
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
-    saveNotify(productId, email.trim());        // keep a local record
-    try { await submitStockAlertFn({ data: { productId, email: email.trim() } }); } catch { /* non-blocking */ }
+    saveNotify(productId, email.trim()); // keep a local record
+    try {
+      await submitStockAlertFn({ data: { productId, email: email.trim() } });
+    } catch {
+      /* non-blocking */
+    }
     setDone(true);
   };
 
@@ -476,7 +548,15 @@ function NotifyMe({ productId }: { productId: string }) {
 }
 
 // ── Image Lightbox ────────────────────────────────────────────────────────────
-function Lightbox({ images, startIndex, onClose }: { images: string[]; startIndex: number; onClose: () => void }) {
+function Lightbox({
+  images,
+  startIndex,
+  onClose,
+}: {
+  images: string[];
+  startIndex: number;
+  onClose: () => void;
+}) {
   const [idx, setIdx] = useState(startIndex);
   const prev = () => setIdx((i) => (i - 1 + images.length) % images.length);
   const next = () => setIdx((i) => (i + 1) % images.length);
@@ -489,17 +569,58 @@ function Lightbox({ images, startIndex, onClose }: { images: string[]; startInde
     };
     window.addEventListener("keydown", onKey);
     document.body.style.overflow = "hidden";
-    return () => { window.removeEventListener("keydown", onKey); document.body.style.overflow = ""; };
+    return () => {
+      window.removeEventListener("keydown", onKey);
+      document.body.style.overflow = "";
+    };
   }, [onClose]);
 
   return (
-    <div className="fixed inset-0 z-[90] bg-black/95 flex items-center justify-center" onClick={onClose}>
-      <button onClick={onClose} className="absolute top-5 right-5 p-2 text-white/70 hover:text-white transition-colors"><X className="h-6 w-6" /></button>
-      <button onClick={(e) => { e.stopPropagation(); prev(); }} className="absolute left-4 p-3 text-white/70 hover:text-white transition-colors"><ChevronLeft className="h-7 w-7" /></button>
-      <img src={images[idx]} alt="" className="max-h-[90vh] max-w-[90vw] object-contain" onClick={(e) => e.stopPropagation()} />
-      <button onClick={(e) => { e.stopPropagation(); next(); }} className="absolute right-4 p-3 text-white/70 hover:text-white transition-colors"><ChevronRight className="h-7 w-7" /></button>
+    <div
+      className="fixed inset-0 z-[90] bg-black/95 flex items-center justify-center"
+      onClick={onClose}
+    >
+      <button
+        onClick={onClose}
+        className="absolute top-5 right-5 p-2 text-white/70 hover:text-white transition-colors"
+      >
+        <X className="h-6 w-6" />
+      </button>
+      <button
+        onClick={(e) => {
+          e.stopPropagation();
+          prev();
+        }}
+        className="absolute left-4 p-3 text-white/70 hover:text-white transition-colors"
+      >
+        <ChevronLeft className="h-7 w-7" />
+      </button>
+      <img
+        src={images[idx]}
+        alt=""
+        className="max-h-[90vh] max-w-[90vw] object-contain"
+        onClick={(e) => e.stopPropagation()}
+      />
+      <button
+        onClick={(e) => {
+          e.stopPropagation();
+          next();
+        }}
+        className="absolute right-4 p-3 text-white/70 hover:text-white transition-colors"
+      >
+        <ChevronRight className="h-7 w-7" />
+      </button>
       <div className="absolute bottom-5 flex gap-2">
-        {images.map((_, i) => <button key={i} onClick={(e) => { e.stopPropagation(); setIdx(i); }} className={`h-1.5 w-6 transition-colors ${i === idx ? "bg-white" : "bg-white/30"}`} />)}
+        {images.map((_, i) => (
+          <button
+            key={i}
+            onClick={(e) => {
+              e.stopPropagation();
+              setIdx(i);
+            }}
+            className={`h-1.5 w-6 transition-colors ${i === idx ? "bg-white" : "bg-white/30"}`}
+          />
+        ))}
       </div>
     </div>
   );
@@ -520,7 +641,10 @@ function BundleSection({ product }: { product: Product }) {
       <p className="text-[11px] uppercase tracking-[0.24em] mb-5">Complete the Set</p>
       <div className="space-y-3">
         {bundleProducts.map((p) => (
-          <div key={p.id} className="flex items-center gap-4 p-4 border border-border hover:border-muted-foreground transition-colors">
+          <div
+            key={p.id}
+            className="flex items-center gap-4 p-4 border border-border hover:border-muted-foreground transition-colors"
+          >
             <div className="w-14 h-14 bg-secondary/40 overflow-hidden shrink-0">
               <img src={p.gallery[0]} alt={p.name} className="h-full w-full object-cover" />
             </div>
@@ -560,10 +684,9 @@ function StickyBuyBar({
   const [visible, setVisible] = useState(false);
 
   useEffect(() => {
-    const observer = new IntersectionObserver(
-      ([entry]) => setVisible(!entry.isIntersecting),
-      { threshold: 0 },
-    );
+    const observer = new IntersectionObserver(([entry]) => setVisible(!entry.isIntersecting), {
+      threshold: 0,
+    });
     if (triggerRef.current) observer.observe(triggerRef.current);
     return () => observer.disconnect();
   }, [triggerRef]);
@@ -575,12 +698,17 @@ function StickyBuyBar({
       <div className="mx-auto max-w-7xl px-6 lg:px-10 py-4 flex items-center justify-between gap-6">
         <div className="flex items-center gap-4 min-w-0">
           <div className="w-12 h-12 bg-secondary/40 overflow-hidden shrink-0">
-            <img src={product.gallery[0]} alt={product.name} className="h-full w-full object-cover" />
+            <img
+              src={product.gallery[0]}
+              alt={product.name}
+              className="h-full w-full object-cover"
+            />
           </div>
           <div className="min-w-0">
             <p className="font-display text-lg truncate">{product.name}</p>
             <p className="text-sm text-muted-foreground tabular-nums">
-              {convert(product.price * qty)}{size ? ` · Size ${size}` : ""}
+              {convert(product.price * qty)}
+              {size ? ` · Size ${size}` : ""}
             </p>
           </div>
         </div>
@@ -646,7 +774,9 @@ function EngravingOption({
           <span className="text-sm font-medium">Add engraving</span>
           <span className="text-xs text-muted-foreground">+$45</span>
         </div>
-        <ChevronDown className={`h-4 w-4 text-muted-foreground transition-transform ${open ? "rotate-180" : ""}`} />
+        <ChevronDown
+          className={`h-4 w-4 text-muted-foreground transition-transform ${open ? "rotate-180" : ""}`}
+        />
       </button>
       {open && (
         <div className="mt-4">
@@ -658,7 +788,9 @@ function EngravingOption({
           />
           <div className="mt-1.5 flex justify-between text-[10px] text-muted-foreground">
             <span>Personalised inside the band</span>
-            <span>{value.length}/{MAX}</span>
+            <span>
+              {value.length}/{MAX}
+            </span>
           </div>
         </div>
       )}
@@ -717,16 +849,33 @@ function ProductPage() {
     <main className="min-h-screen bg-background text-foreground">
       <JsonLd data={productSchema(product)} />
       <Header />
-      <StickyBuyBar product={product} qty={qty} size={size} onAdd={handleAdd} triggerRef={buyBtnRef} convert={convert} />
+      <StickyBuyBar
+        product={product}
+        qty={qty}
+        size={size}
+        onAdd={handleAdd}
+        triggerRef={buyBtnRef}
+        convert={convert}
+      />
 
       {sizeGuideOpen && <SizeGuideModal onClose={() => setSizeGuideOpen(false)} />}
-      {lightboxOpen && <Lightbox images={product.gallery} startIndex={active} onClose={() => setLightboxOpen(false)} />}
+      {lightboxOpen && (
+        <Lightbox
+          images={product.gallery}
+          startIndex={active}
+          onClose={() => setLightboxOpen(false)}
+        />
+      )}
 
       <div className="pt-28 lg:pt-32">
         {unavailable && (
           <div className="mx-auto max-w-7xl px-6 lg:px-10 mb-6">
             <div className="border border-border bg-secondary/50 px-5 py-4 text-sm text-muted-foreground">
-              This piece is currently unavailable. Explore the rest of <Link to="/shop" className="text-primary link-underline">the collection</Link>.
+              This piece is currently unavailable. Explore the rest of{" "}
+              <Link to="/shop" className="text-primary link-underline">
+                the collection
+              </Link>
+              .
             </div>
           </div>
         )}
@@ -768,7 +917,9 @@ function ProductPage() {
                 fetchPriority="high"
               />
               {product.badge && (
-                <span className={`absolute top-4 left-4 px-3 py-1.5 text-[10px] uppercase tracking-[0.22em] ${product.badge === "new" ? "bg-primary text-primary-foreground" : "bg-foreground text-background"}`}>
+                <span
+                  className={`absolute top-4 left-4 px-3 py-1.5 text-[10px] uppercase tracking-[0.22em] ${product.badge === "new" ? "bg-primary text-primary-foreground" : "bg-foreground text-background"}`}
+                >
                   {product.badge === "new" ? "New Arrival" : "Best Seller"}
                 </span>
               )}
@@ -807,7 +958,9 @@ function ProductPage() {
             <div className="mt-5 flex items-center gap-4">
               <p className="text-2xl tabular-nums">{convert(product.price)}</p>
               {product.stock !== undefined && product.stock <= 3 && (
-                <span className={`px-2.5 py-1 text-[9px] uppercase tracking-[0.22em] ${product.stock === 1 ? "bg-destructive/10 text-destructive" : "bg-amber-50 text-amber-700"}`}>
+                <span
+                  className={`px-2.5 py-1 text-[9px] uppercase tracking-[0.22em] ${product.stock === 1 ? "bg-destructive/10 text-destructive" : "bg-amber-50 text-amber-700"}`}
+                >
                   {product.stock === 1 ? "Last one" : `Only ${product.stock} left`}
                 </span>
               )}
@@ -875,7 +1028,11 @@ function ProductPage() {
             </div>
 
             {/* Engraving */}
-            <EngravingOption eligible={engravingEligible} value={engraving} onChange={setEngraving} />
+            <EngravingOption
+              eligible={engravingEligible}
+              value={engraving}
+              onChange={setEngraving}
+            />
 
             {/* Actions */}
             <div ref={buyBtnRef} className="mt-8 flex flex-col gap-3">
@@ -896,13 +1053,17 @@ function ProductPage() {
                   onClick={() => toggle(product.id)}
                   className="inline-flex items-center justify-center gap-2 border border-border px-4 py-4 text-[11px] uppercase tracking-[0.2em] hover:border-foreground transition-colors"
                 >
-                  <Heart className={`h-4 w-4 ${has(product.id) ? "fill-primary text-primary" : ""}`} />
+                  <Heart
+                    className={`h-4 w-4 ${has(product.id) ? "fill-primary text-primary" : ""}`}
+                  />
                   {has(product.id) ? "Saved" : "Wishlist"}
                 </button>
                 <button
                   onClick={() => toggleCompare(product.id, product.name)}
                   className={`inline-flex items-center justify-center gap-2 border px-4 py-4 text-[11px] uppercase tracking-[0.2em] transition-colors ${
-                    inCompare(product.id) ? "border-primary text-primary" : "border-border hover:border-foreground"
+                    inCompare(product.id)
+                      ? "border-primary text-primary"
+                      : "border-border hover:border-foreground"
                   }`}
                 >
                   <GitCompare className="h-4 w-4" />
@@ -923,7 +1084,10 @@ function ProductPage() {
               rel="noopener noreferrer"
               className="mt-4 flex items-center justify-center gap-2.5 w-full border border-[#25D366]/50 text-[#25D366] py-3.5 text-[11px] uppercase tracking-[0.26em] hover:bg-[#25D366] hover:text-black transition-all duration-500"
             >
-              <svg className="h-4 w-4 fill-current" viewBox="0 0 24 24"><path d="M17.472 14.382c-.297-.149-1.758-.867-2.03-.967-.273-.099-.471-.148-.67.15-.197.297-.767.966-.94 1.164-.173.199-.347.223-.644.075-.297-.15-1.255-.463-2.39-1.475-.883-.788-1.48-1.761-1.653-2.059-.173-.297-.018-.458.13-.606.134-.133.298-.347.446-.52.149-.174.198-.298.298-.497.099-.198.05-.371-.025-.52-.075-.149-.669-1.612-.916-2.207-.242-.579-.487-.5-.669-.51-.173-.008-.371-.01-.57-.01-.198 0-.52.074-.792.372-.272.297-1.04 1.016-1.04 2.479 0 1.462 1.065 2.875 1.213 3.074.149.198 2.096 3.2 5.077 4.487.709.306 1.262.489 1.694.625.712.227 1.36.195 1.871.118.571-.085 1.758-.719 2.006-1.413.248-.694.248-1.289.173-1.413-.074-.124-.272-.198-.57-.347z"/><path d="M12 0C5.373 0 0 5.373 0 12c0 2.136.562 4.14 1.543 5.875L0 24l6.293-1.52A11.947 11.947 0 0012 24c6.627 0 12-5.373 12-12S18.627 0 12 0zm0 21.818a9.818 9.818 0 01-5.017-1.372l-.36-.214-3.733.902.938-3.636-.235-.374A9.818 9.818 0 012.182 12C2.182 6.577 6.577 2.182 12 2.182S21.818 6.577 21.818 12 17.423 21.818 12 21.818z"/></svg>
+              <svg className="h-4 w-4 fill-current" viewBox="0 0 24 24">
+                <path d="M17.472 14.382c-.297-.149-1.758-.867-2.03-.967-.273-.099-.471-.148-.67.15-.197.297-.767.966-.94 1.164-.173.199-.347.223-.644.075-.297-.15-1.255-.463-2.39-1.475-.883-.788-1.48-1.761-1.653-2.059-.173-.297-.018-.458.13-.606.134-.133.298-.347.446-.52.149-.174.198-.298.298-.497.099-.198.05-.371-.025-.52-.075-.149-.669-1.612-.916-2.207-.242-.579-.487-.5-.669-.51-.173-.008-.371-.01-.57-.01-.198 0-.52.074-.792.372-.272.297-1.04 1.016-1.04 2.479 0 1.462 1.065 2.875 1.213 3.074.149.198 2.096 3.2 5.077 4.487.709.306 1.262.489 1.694.625.712.227 1.36.195 1.871.118.571-.085 1.758-.719 2.006-1.413.248-.694.248-1.289.173-1.413-.074-.124-.272-.198-.57-.347z" />
+                <path d="M12 0C5.373 0 0 5.373 0 12c0 2.136.562 4.14 1.543 5.875L0 24l6.293-1.52A11.947 11.947 0 0012 24c6.627 0 12-5.373 12-12S18.627 0 12 0zm0 21.818a9.818 9.818 0 01-5.017-1.372l-.36-.214-3.733.902.938-3.636-.235-.374A9.818 9.818 0 012.182 12C2.182 6.577 6.577 2.182 12 2.182S21.818 6.577 21.818 12 17.423 21.818 12 21.818z" />
+              </svg>
               Enquire on WhatsApp
             </a>
 
@@ -993,7 +1157,10 @@ function ProductPage() {
             {/* Care guide link */}
             <p className="mt-6 text-[11px] text-muted-foreground">
               Not sure how to care for this piece?{" "}
-              <Link to="/care" className="underline underline-offset-4 hover:text-foreground transition-colors">
+              <Link
+                to="/care"
+                className="underline underline-offset-4 hover:text-foreground transition-colors"
+              >
                 Read our care guide →
               </Link>
             </p>

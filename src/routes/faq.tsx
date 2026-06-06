@@ -11,7 +11,8 @@ export const Route = createFileRoute("/faq")({
       { title: "FAQ — Time Machine Kiosk" },
       {
         name: "description",
-        content: "Frequently asked questions about shipping, returns, ring sizing, custom orders, and more.",
+        content:
+          "Frequently asked questions about shipping, returns, ring sizing, custom orders, and more.",
       },
     ],
   }),
@@ -115,11 +116,17 @@ function FaqPage() {
           </h1>
           <p className="mt-7 text-base text-muted-foreground leading-relaxed">
             Can't find your answer? Call us at{" "}
-            <a href="tel:+13142435265" className="underline underline-offset-4 hover:text-foreground transition-colors">
+            <a
+              href="tel:+13142435265"
+              className="underline underline-offset-4 hover:text-foreground transition-colors"
+            >
               +1 314-243-5265
             </a>{" "}
             or{" "}
-            <a href="mailto:timemachinekioskfc@gmail.com" className="underline underline-offset-4 hover:text-foreground transition-colors">
+            <a
+              href="mailto:timemachinekioskfc@gmail.com"
+              className="underline underline-offset-4 hover:text-foreground transition-colors"
+            >
               email us
             </a>
             .
@@ -145,8 +152,12 @@ function FaqPage() {
       <section className="py-16 bg-secondary/40">
         <div className="mx-auto max-w-3xl px-6 lg:px-10 text-center">
           <p className="eyebrow">Still need help?</p>
-          <h2 className="mt-5 font-display text-3xl lg:text-4xl">We're in the store, not a call centre.</h2>
-          <p className="mt-5 text-muted-foreground">Mon–Sat: 10am–7pm · Sun: 12pm–6pm · Arundel Mills, Hanover, MD</p>
+          <h2 className="mt-5 font-display text-3xl lg:text-4xl">
+            We're in the store, not a call centre.
+          </h2>
+          <p className="mt-5 text-muted-foreground">
+            Mon–Sat: 10am–7pm · Sun: 12pm–6pm · Arundel Mills, Hanover, MD
+          </p>
           <Link
             to="/visit"
             className="mt-8 inline-block bg-foreground text-background px-8 py-4 text-[11px] uppercase tracking-[0.28em] hover:bg-primary transition-colors duration-500"

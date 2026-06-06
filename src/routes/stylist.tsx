@@ -10,14 +10,27 @@ export const Route = createFileRoute("/stylist")({
   component: StylistPage,
   head: () => ({
     meta: [
-      { title: "Find Your Style — House of Nihira", },
-      { name: "description", content: "Take our 60-second jewellery style quiz and discover pieces curated just for you." },
+      { title: "Find Your Style — House of Nihira" },
+      {
+        name: "description",
+        content:
+          "Take our 60-second jewellery style quiz and discover pieces curated just for you.",
+      },
     ],
   }),
 });
 
-interface QOption { label: string; value: string; categories?: Category[] }
-interface Question { id: string; title: string; subtitle: string; options: QOption[] }
+interface QOption {
+  label: string;
+  value: string;
+  categories?: Category[];
+}
+interface Question {
+  id: string;
+  title: string;
+  subtitle: string;
+  options: QOption[];
+}
 
 const QUESTIONS: Question[] = [
   {
@@ -36,9 +49,21 @@ const QUESTIONS: Question[] = [
     title: "What's the occasion?",
     subtitle: "Every moment deserves the right jewel",
     options: [
-      { label: "Wedding / Engagement", value: "wedding", categories: ["bridal", "rings", "mangalsutra"] },
-      { label: "Festival / Celebration", value: "festival", categories: ["chains", "bangles", "necklaces"] },
-      { label: "Everyday Elegance", value: "everyday", categories: ["pendants", "earrings", "chains"] },
+      {
+        label: "Wedding / Engagement",
+        value: "wedding",
+        categories: ["bridal", "rings", "mangalsutra"],
+      },
+      {
+        label: "Festival / Celebration",
+        value: "festival",
+        categories: ["chains", "bangles", "necklaces"],
+      },
+      {
+        label: "Everyday Elegance",
+        value: "everyday",
+        categories: ["pendants", "earrings", "chains"],
+      },
       { label: "A Special Gift", value: "gift", categories: ["pendants", "earrings", "bracelets"] },
     ],
   },
@@ -47,10 +72,26 @@ const QUESTIONS: Question[] = [
     title: "Which style speaks to you?",
     subtitle: "Your aesthetic guides our picks",
     options: [
-      { label: "Timeless & Classic", value: "classic", categories: ["rings", "pendants", "earrings"] },
-      { label: "Traditional & Heritage", value: "heritage", categories: ["bangles", "necklaces", "brooches"] },
-      { label: "Modern & Minimal", value: "modern", categories: ["chains", "pendants", "bracelets"] },
-      { label: "Bold & Statement", value: "bold", categories: ["necklaces", "brooches", "bangles"] },
+      {
+        label: "Timeless & Classic",
+        value: "classic",
+        categories: ["rings", "pendants", "earrings"],
+      },
+      {
+        label: "Traditional & Heritage",
+        value: "heritage",
+        categories: ["bangles", "necklaces", "brooches"],
+      },
+      {
+        label: "Modern & Minimal",
+        value: "modern",
+        categories: ["chains", "pendants", "bracelets"],
+      },
+      {
+        label: "Bold & Statement",
+        value: "bold",
+        categories: ["necklaces", "brooches", "bangles"],
+      },
     ],
   },
   {
@@ -93,7 +134,11 @@ function StylistPage() {
   const results = computeResults(answers);
   const progress = ((step + (done ? 1 : 0)) / QUESTIONS.length) * 100;
 
-  const reset = () => { setStep(0); setAnswers({}); setDone(false); };
+  const reset = () => {
+    setStep(0);
+    setAnswers({});
+    setDone(false);
+  };
 
   return (
     <main className="min-h-screen bg-background text-foreground">
@@ -112,13 +157,18 @@ function StylistPage() {
                   </p>
                 </div>
                 <div className="h-px bg-border relative">
-                  <div className="absolute inset-y-0 left-0 bg-primary transition-all duration-500" style={{ width: `${progress}%` }} />
+                  <div
+                    className="absolute inset-y-0 left-0 bg-primary transition-all duration-500"
+                    style={{ width: `${progress}%` }}
+                  />
                 </div>
               </div>
 
               <div className="text-center mb-12">
                 <Sparkles className="h-8 w-8 mx-auto text-primary mb-6" />
-                <h1 className="font-display text-4xl lg:text-5xl text-balance">{QUESTIONS[step].title}</h1>
+                <h1 className="font-display text-4xl lg:text-5xl text-balance">
+                  {QUESTIONS[step].title}
+                </h1>
                 {QUESTIONS[step].subtitle && (
                   <p className="mt-4 text-muted-foreground">{QUESTIONS[step].subtitle}</p>
                 )}
@@ -138,7 +188,10 @@ function StylistPage() {
               </div>
 
               {step > 0 && (
-                <button onClick={() => setStep(step - 1)} className="mt-8 text-[11px] uppercase tracking-[0.24em] text-muted-foreground hover:text-foreground transition-colors">
+                <button
+                  onClick={() => setStep(step - 1)}
+                  className="mt-8 text-[11px] uppercase tracking-[0.24em] text-muted-foreground hover:text-foreground transition-colors"
+                >
                   ← Back
                 </button>
               )}
@@ -148,7 +201,9 @@ function StylistPage() {
               <div className="text-center mb-12">
                 <Sparkles className="h-9 w-9 mx-auto text-primary mb-5" />
                 <p className="eyebrow-gold">Your Curated Edit</p>
-                <h1 className="mt-4 font-display text-4xl lg:text-5xl text-balance">Styled just for you</h1>
+                <h1 className="mt-4 font-display text-4xl lg:text-5xl text-balance">
+                  Styled just for you
+                </h1>
                 <p className="mt-4 text-muted-foreground max-w-md mx-auto">
                   Based on your answers, here are the pieces we think you'll love.
                 </p>
@@ -158,11 +213,24 @@ function StylistPage() {
                 {results.map((p) => (
                   <div key={p.id} className="group">
                     <div className="relative overflow-hidden bg-secondary aspect-[3/4]">
-                      <Link to="/shop/$productId" params={{ productId: p.id }} className="block absolute inset-0">
-                        <img src={p.gallery[0]} alt={p.name} className="h-full w-full object-cover group-hover:scale-105 transition-transform duration-700" />
+                      <Link
+                        to="/shop/$productId"
+                        params={{ productId: p.id }}
+                        className="block absolute inset-0"
+                      >
+                        <img
+                          src={p.gallery[0]}
+                          alt={p.name}
+                          className="h-full w-full object-cover group-hover:scale-105 transition-transform duration-700"
+                        />
                       </Link>
-                      <button onClick={() => toggle(p.id)} className="absolute top-3 right-3 p-2 bg-black/50 backdrop-blur-sm hover:bg-black/70 transition-colors">
-                        <Heart className={`h-3.5 w-3.5 ${has(p.id) ? "fill-primary text-primary" : "text-white"}`} />
+                      <button
+                        onClick={() => toggle(p.id)}
+                        className="absolute top-3 right-3 p-2 bg-black/50 backdrop-blur-sm hover:bg-black/70 transition-colors"
+                      >
+                        <Heart
+                          className={`h-3.5 w-3.5 ${has(p.id) ? "fill-primary text-primary" : "text-white"}`}
+                        />
                       </button>
                     </div>
                     <Link to="/shop/$productId" params={{ productId: p.id }} className="block mt-3">
@@ -174,10 +242,16 @@ function StylistPage() {
               </div>
 
               <div className="mt-12 flex flex-wrap justify-center gap-4">
-                <Link to="/shop" className="bg-primary text-primary-foreground px-8 py-4 text-[11px] uppercase tracking-[0.28em] hover:opacity-90 transition-opacity">
+                <Link
+                  to="/shop"
+                  className="bg-primary text-primary-foreground px-8 py-4 text-[11px] uppercase tracking-[0.28em] hover:opacity-90 transition-opacity"
+                >
                   Explore Full Collection
                 </Link>
-                <button onClick={reset} className="flex items-center gap-2 border border-border px-8 py-4 text-[11px] uppercase tracking-[0.28em] hover:border-foreground transition-colors">
+                <button
+                  onClick={reset}
+                  className="flex items-center gap-2 border border-border px-8 py-4 text-[11px] uppercase tracking-[0.28em] hover:border-foreground transition-colors"
+                >
                   <RotateCcw className="h-3.5 w-3.5" /> Retake Quiz
                 </button>
               </div>
@@ -201,10 +275,12 @@ function computeResults(answers: Record<string, string>) {
   }
 
   // Budget filter
-  let min = 0, max = Infinity;
+  let min = 0,
+    max = Infinity;
   if (answers.budget) {
     const [lo, hi] = answers.budget.split("-").map(Number);
-    min = lo; max = hi;
+    min = lo;
+    max = hi;
   }
 
   let pool = PRODUCTS.filter((p) => p.price >= min && p.price <= max);
@@ -214,6 +290,8 @@ function computeResults(answers: Record<string, string>) {
   }
 
   // Prefer bestsellers, then fill
-  const sorted = [...pool].sort((a, b) => (b.badge === "bestseller" ? 1 : 0) - (a.badge === "bestseller" ? 1 : 0));
+  const sorted = [...pool].sort(
+    (a, b) => (b.badge === "bestseller" ? 1 : 0) - (a.badge === "bestseller" ? 1 : 0),
+  );
   return sorted.slice(0, 3).length >= 3 ? sorted.slice(0, 3) : PRODUCTS.slice(0, 3);
 }

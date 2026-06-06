@@ -9,7 +9,11 @@ export const Route = createFileRoute("/savings")({
   head: () => ({
     meta: [
       { title: "Gold Savings Plan — House of Nihira" },
-      { name: "description", content: "Save monthly, redeem in gold jewellery. The House of Nihira Golden Future savings plan with bonus instalment." },
+      {
+        name: "description",
+        content:
+          "Save monthly, redeem in gold jewellery. The House of Nihira Golden Future savings plan with bonus instalment.",
+      },
     ],
   }),
 });
@@ -51,14 +55,18 @@ function SavingsPage() {
             <div className="grid lg:grid-cols-2 gap-10 lg:gap-16 items-start">
               <div>
                 <h2 className="font-display text-3xl mb-2">Choose your monthly amount</h2>
-                <p className="text-sm text-muted-foreground mb-8">Pay 11 instalments, we gift the 12th.</p>
+                <p className="text-sm text-muted-foreground mb-8">
+                  Pay 11 instalments, we gift the 12th.
+                </p>
                 <div className="grid grid-cols-2 gap-3">
                   {MONTHLY_OPTIONS.map((m) => (
                     <button
                       key={m}
                       onClick={() => setMonthly(m)}
                       className={`py-4 text-lg font-display border transition-colors ${
-                        monthly === m ? "bg-primary text-primary-foreground border-primary" : "border-border hover:border-foreground"
+                        monthly === m
+                          ? "bg-primary text-primary-foreground border-primary"
+                          : "border-border hover:border-foreground"
                       }`}
                     >
                       ₹{m.toLocaleString("en-IN")}
@@ -98,8 +106,12 @@ function SavingsPage() {
                   </div>
                 </dl>
                 <div className="mt-6 pt-6 border-t border-border">
-                  <p className="text-[11px] uppercase tracking-[0.22em] text-muted-foreground">Redemption Value</p>
-                  <p className="mt-1 font-display text-4xl text-primary tabular-nums">₹{redeemValue.toLocaleString("en-IN")}</p>
+                  <p className="text-[11px] uppercase tracking-[0.22em] text-muted-foreground">
+                    Redemption Value
+                  </p>
+                  <p className="mt-1 font-display text-4xl text-primary tabular-nums">
+                    ₹{redeemValue.toLocaleString("en-IN")}
+                  </p>
                 </div>
                 <button
                   onClick={() => setEnrolled(true)}
@@ -107,7 +119,9 @@ function SavingsPage() {
                 >
                   Enrol Now
                 </button>
-                <p className="mt-3 text-[10px] text-muted-foreground text-center">No hidden charges · Cancel anytime</p>
+                <p className="mt-3 text-[10px] text-muted-foreground text-center">
+                  No hidden charges · Cancel anytime
+                </p>
               </div>
             </div>
           ) : (
@@ -122,10 +136,16 @@ function SavingsPage() {
                 within 24 hours to complete your enrolment and set up auto-pay.
               </p>
               <div className="mt-8 flex flex-wrap justify-center gap-4">
-                <Link to="/account" className="bg-primary text-primary-foreground px-7 py-3.5 text-[11px] uppercase tracking-[0.28em] hover:opacity-90 transition-opacity">
+                <Link
+                  to="/account"
+                  className="bg-primary text-primary-foreground px-7 py-3.5 text-[11px] uppercase tracking-[0.28em] hover:opacity-90 transition-opacity"
+                >
                   View in My Account
                 </Link>
-                <button onClick={() => setEnrolled(false)} className="border border-border px-7 py-3.5 text-[11px] uppercase tracking-[0.28em] hover:border-foreground transition-colors">
+                <button
+                  onClick={() => setEnrolled(false)}
+                  className="border border-border px-7 py-3.5 text-[11px] uppercase tracking-[0.28em] hover:border-foreground transition-colors"
+                >
                   Change Plan
                 </button>
               </div>
@@ -140,10 +160,26 @@ function SavingsPage() {
           <p className="eyebrow-gold text-center mb-12">Why Save With Us</p>
           <div className="grid md:grid-cols-2 gap-8">
             {[
-              { icon: Gift, title: "12th Month Free", body: "Pay 11 instalments and we add the final month entirely on us — instant value." },
-              { icon: TrendingUp, title: "Beat Gold Inflation", body: "Lock today's value and redeem later. Your savings grow with the gold rate." },
-              { icon: Calendar, title: "Flexible & Automatic", body: "Set up auto-pay and forget it. Pause or modify your plan anytime, no penalty." },
-              { icon: ShieldCheck, title: "100% Secure", body: "Your deposits are fully protected. Redeem against any piece, or take a full refund." },
+              {
+                icon: Gift,
+                title: "12th Month Free",
+                body: "Pay 11 instalments and we add the final month entirely on us — instant value.",
+              },
+              {
+                icon: TrendingUp,
+                title: "Beat Gold Inflation",
+                body: "Lock today's value and redeem later. Your savings grow with the gold rate.",
+              },
+              {
+                icon: Calendar,
+                title: "Flexible & Automatic",
+                body: "Set up auto-pay and forget it. Pause or modify your plan anytime, no penalty.",
+              },
+              {
+                icon: ShieldCheck,
+                title: "100% Secure",
+                body: "Your deposits are fully protected. Redeem against any piece, or take a full refund.",
+              },
             ].map((b) => (
               <div key={b.title} className="flex gap-4">
                 <div className="h-11 w-11 border border-primary/30 flex items-center justify-center shrink-0">

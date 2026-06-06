@@ -2,7 +2,8 @@ export const BRAND = {
   name: "House of Nihira",
   shortName: "HON",
   tagline: "Timeless Elegance. Crafted for Generations.",
-  description: "Handcrafted jewelry that celebrates love, heritage, beauty, and life's most precious moments.",
+  description:
+    "Handcrafted jewelry that celebrates love, heritage, beauty, and life's most precious moments.",
 };
 
 export const STORE = {

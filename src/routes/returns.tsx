@@ -10,7 +10,10 @@ export const Route = createFileRoute("/returns")({
   head: () => ({
     meta: [
       { title: "Returns & Exchanges — Time Machine Kiosk" },
-      { name: "description", content: "Start a return or exchange for your Time Machine Kiosk order." },
+      {
+        name: "description",
+        content: "Start a return or exchange for your Time Machine Kiosk order.",
+      },
     ],
   }),
 });
@@ -43,7 +46,10 @@ function ReturnsPage() {
           notes: notes.trim() || undefined,
         },
       });
-      if (!res.ok) { setErr(res.error ?? "We couldn't find that order. Please check your order number."); return; }
+      if (!res.ok) {
+        setErr(res.error ?? "We couldn't find that order. Please check your order number.");
+        return;
+      }
       setSubmitted(true);
     } catch {
       setErr("Something went wrong. Please try again.");
@@ -52,7 +58,14 @@ function ReturnsPage() {
     }
   };
 
-  const REASONS = ["Changed my mind", "Wrong size", "Doesn't match description", "Received wrong item", "Quality issue", "Other"];
+  const REASONS = [
+    "Changed my mind",
+    "Wrong size",
+    "Doesn't match description",
+    "Received wrong item",
+    "Quality issue",
+    "Other",
+  ];
 
   return (
     <main className="min-h-screen bg-background text-foreground">
@@ -61,10 +74,12 @@ function ReturnsPage() {
       <section className="pt-36 lg:pt-44 pb-14 border-b border-border">
         <div className="mx-auto max-w-3xl px-6 lg:px-10">
           <p className="eyebrow">After-Sale Service</p>
-          <h1 className="mt-5 font-display text-5xl sm:text-6xl lg:text-7xl text-balance">Returns & Exchanges.</h1>
+          <h1 className="mt-5 font-display text-5xl sm:text-6xl lg:text-7xl text-balance">
+            Returns & Exchanges.
+          </h1>
           <p className="mt-7 text-base text-muted-foreground leading-relaxed max-w-lg">
-            We accept returns within 14 days of delivery for unworn, unaltered pieces in original packaging.
-            Custom-designed and engraved pieces are final sale.
+            We accept returns within 14 days of delivery for unworn, unaltered pieces in original
+            packaging. Custom-designed and engraved pieces are final sale.
           </p>
         </div>
       </section>
@@ -76,11 +91,26 @@ function ReturnsPage() {
             <p className="eyebrow mb-8">Our Policy</p>
             <div className="space-y-6">
               {[
-                { title: "14-day return window", body: "Pieces must be returned within 14 days of the delivery date, unworn and in original packaging." },
-                { title: "Free return shipping", body: "We provide a prepaid, insured FedEx return label for all eligible returns." },
-                { title: "One free size exchange", body: "Rings may be exchanged for a different size within 30 days, once, at no charge." },
-                { title: "Custom pieces: final sale", body: "Engraved, resized, or bespoke-designed pieces cannot be returned. Contact us to discuss options." },
-                { title: "Refund timeline", body: "Refunds are processed within 5–7 business days of receiving the return at our atelier." },
+                {
+                  title: "14-day return window",
+                  body: "Pieces must be returned within 14 days of the delivery date, unworn and in original packaging.",
+                },
+                {
+                  title: "Free return shipping",
+                  body: "We provide a prepaid, insured FedEx return label for all eligible returns.",
+                },
+                {
+                  title: "One free size exchange",
+                  body: "Rings may be exchanged for a different size within 30 days, once, at no charge.",
+                },
+                {
+                  title: "Custom pieces: final sale",
+                  body: "Engraved, resized, or bespoke-designed pieces cannot be returned. Contact us to discuss options.",
+                },
+                {
+                  title: "Refund timeline",
+                  body: "Refunds are processed within 5–7 business days of receiving the return at our atelier.",
+                },
               ].map((p) => (
                 <div key={p.title} className="border-t border-border pt-5">
                   <h3 className="font-display text-xl">{p.title}</h3>
@@ -102,8 +132,15 @@ function ReturnsPage() {
                 Check your inbox for a confirmation. Your prepaid return label will be attached.
               </p>
               <div className="flex gap-4 mt-4">
-                <button onClick={() => setSubmitted(false)} className="link-underline text-[11px] uppercase tracking-[0.24em] text-muted-foreground">Start another</button>
-                <Link to="/shop" className="text-[11px] uppercase tracking-[0.24em] link-underline">Browse Collection</Link>
+                <button
+                  onClick={() => setSubmitted(false)}
+                  className="link-underline text-[11px] uppercase tracking-[0.24em] text-muted-foreground"
+                >
+                  Start another
+                </button>
+                <Link to="/shop" className="text-[11px] uppercase tracking-[0.24em] link-underline">
+                  Browse Collection
+                </Link>
               </div>
             </div>
           ) : (
@@ -119,20 +156,54 @@ function ReturnsPage() {
                     onClick={() => setType(t)}
                     className={`flex-1 py-3 text-[11px] uppercase tracking-[0.24em] border-2 transition-colors ${type === t ? "bg-foreground text-background border-foreground" : "border-border hover:border-muted-foreground"}`}
                   >
-                    {t === "return" ? <><RotateCcw className="inline h-3.5 w-3.5 mr-1.5" />Return</> : "Exchange"}
+                    {t === "return" ? (
+                      <>
+                        <RotateCcw className="inline h-3.5 w-3.5 mr-1.5" />
+                        Return
+                      </>
+                    ) : (
+                      "Exchange"
+                    )}
                   </button>
                 ))}
               </div>
 
-              <input required value={orderId} onChange={(e) => setOrderId(e.target.value)} placeholder="Order number (e.g. HON-AB1234)" className="w-full bg-background border border-border px-4 py-3 text-sm outline-none focus:border-foreground" />
+              <input
+                required
+                value={orderId}
+                onChange={(e) => setOrderId(e.target.value)}
+                placeholder="Order number (e.g. HON-AB1234)"
+                className="w-full bg-background border border-border px-4 py-3 text-sm outline-none focus:border-foreground"
+              />
               <div className="grid grid-cols-2 gap-3">
-                <input required value={first} onChange={(e) => setFirst(e.target.value)} placeholder="First name" className="bg-background border border-border px-4 py-3 text-sm outline-none focus:border-foreground" />
-                <input required value={last} onChange={(e) => setLast(e.target.value)} placeholder="Last name" className="bg-background border border-border px-4 py-3 text-sm outline-none focus:border-foreground" />
+                <input
+                  required
+                  value={first}
+                  onChange={(e) => setFirst(e.target.value)}
+                  placeholder="First name"
+                  className="bg-background border border-border px-4 py-3 text-sm outline-none focus:border-foreground"
+                />
+                <input
+                  required
+                  value={last}
+                  onChange={(e) => setLast(e.target.value)}
+                  placeholder="Last name"
+                  className="bg-background border border-border px-4 py-3 text-sm outline-none focus:border-foreground"
+                />
               </div>
-              <input required type="email" value={email} onChange={(e) => setEmail(e.target.value)} placeholder="Email address" className="w-full bg-background border border-border px-4 py-3 text-sm outline-none focus:border-foreground" />
+              <input
+                required
+                type="email"
+                value={email}
+                onChange={(e) => setEmail(e.target.value)}
+                placeholder="Email address"
+                className="w-full bg-background border border-border px-4 py-3 text-sm outline-none focus:border-foreground"
+              />
 
               <div>
-                <label className="block text-[11px] uppercase tracking-[0.22em] text-muted-foreground mb-2">Reason</label>
+                <label className="block text-[11px] uppercase tracking-[0.22em] text-muted-foreground mb-2">
+                  Reason
+                </label>
                 <select
                   required
                   value={reason}
@@ -140,20 +211,37 @@ function ReturnsPage() {
                   className="w-full bg-background border border-border px-4 py-3 text-sm outline-none focus:border-foreground"
                 >
                   <option value="">Select a reason</option>
-                  {REASONS.map((r) => <option key={r}>{r}</option>)}
+                  {REASONS.map((r) => (
+                    <option key={r}>{r}</option>
+                  ))}
                 </select>
               </div>
 
               {type === "exchange" && (
-                <input placeholder="Preferred size or exchange details" className="w-full bg-background border border-border px-4 py-3 text-sm outline-none focus:border-foreground" />
+                <input
+                  placeholder="Preferred size or exchange details"
+                  className="w-full bg-background border border-border px-4 py-3 text-sm outline-none focus:border-foreground"
+                />
               )}
 
-              <textarea rows={3} value={notes} onChange={(e) => setNotes(e.target.value)} placeholder="Additional notes (optional)…" className="w-full bg-background border border-border px-4 py-3 text-sm outline-none focus:border-foreground resize-none" />
+              <textarea
+                rows={3}
+                value={notes}
+                onChange={(e) => setNotes(e.target.value)}
+                placeholder="Additional notes (optional)…"
+                className="w-full bg-background border border-border px-4 py-3 text-sm outline-none focus:border-foreground resize-none"
+              />
 
               {err && <p className="text-sm text-destructive">{err}</p>}
 
-              <button type="submit" disabled={sending} className="w-full bg-foreground text-background py-4 text-[11px] uppercase tracking-[0.28em] hover:bg-primary transition-colors duration-500 disabled:opacity-40 disabled:cursor-not-allowed">
-                {sending ? "Submitting…" : `Submit ${type === "return" ? "Return" : "Exchange"} Request`}
+              <button
+                type="submit"
+                disabled={sending}
+                className="w-full bg-foreground text-background py-4 text-[11px] uppercase tracking-[0.28em] hover:bg-primary transition-colors duration-500 disabled:opacity-40 disabled:cursor-not-allowed"
+              >
+                {sending
+                  ? "Submitting…"
+                  : `Submit ${type === "return" ? "Return" : "Exchange"} Request`}
               </button>
             </form>
           )}

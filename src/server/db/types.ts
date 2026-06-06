@@ -50,11 +50,11 @@ export interface Question {
 
 export interface GiftCard {
   code: string;
-  amount: number;   // original value
-  balance: number;  // remaining value
+  amount: number; // original value
+  balance: number; // remaining value
   to?: string;
   message?: string;
-  active?: boolean;  // false = deactivated by admin (can't be redeemed)
+  active?: boolean; // false = deactivated by admin (can't be redeemed)
   createdAt: string;
 }
 
@@ -127,7 +127,14 @@ export interface Order {
   total: number;
   couponCode?: string;
   status: "pending" | "confirmed" | "crafting" | "shipped" | "delivered" | "cancelled";
-  payment: { method: string; reference?: string; status: "created" | "paid" | "failed"; pointsUsed?: number; giftUsed?: number; giftCode?: string };
+  payment: {
+    method: string;
+    reference?: string;
+    status: "created" | "paid" | "failed";
+    pointsUsed?: number;
+    giftUsed?: number;
+    giftCode?: string;
+  };
   address: Record<string, string>;
   tracking?: { number: string; carrier?: string; updatedAt: string };
   createdAt: string;
@@ -198,7 +205,10 @@ export interface Store {
   getUserByPhone(phone: string): Promise<User | null>;
   getUserById(id: string): Promise<User | null>;
   getUserByReferralCode(code: string): Promise<User | null>;
-  updateUser(id: string, patch: Partial<Pick<User, "name" | "email" | "referralCode">>): Promise<User | null>;
+  updateUser(
+    id: string,
+    patch: Partial<Pick<User, "name" | "email" | "referralCode">>,
+  ): Promise<User | null>;
 
   // OTP
   setOtp(rec: OtpRecord): Promise<void>;
@@ -239,7 +249,10 @@ export interface Store {
 
   // Product overrides (admin-edited name/price/image/active)
   listProductOverrides(): Promise<ProductOverride[]>;
-  setProductOverride(productId: string, patch: Partial<Omit<ProductOverride, "productId" | "updatedAt">>): Promise<ProductOverride>;
+  setProductOverride(
+    productId: string,
+    patch: Partial<Omit<ProductOverride, "productId" | "updatedAt">>,
+  ): Promise<ProductOverride>;
 
   // Loyalty points
   addPoints(userId: string, delta: number): Promise<number>;
@@ -271,7 +284,10 @@ export interface Store {
   // Custom (admin-created) products
   listCustomProducts(): Promise<CustomProduct[]>;
   createCustomProduct(p: Omit<CustomProduct, "createdAt">): Promise<CustomProduct>;
-  updateCustomProduct(id: string, patch: Partial<Omit<CustomProduct, "id" | "createdAt">>): Promise<CustomProduct | null>;
+  updateCustomProduct(
+    id: string,
+    patch: Partial<Omit<CustomProduct, "id" | "createdAt">>,
+  ): Promise<CustomProduct | null>;
   deleteCustomProduct(id: string): Promise<void>;
 
   // Settings (key/value)

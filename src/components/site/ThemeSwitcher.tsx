@@ -32,25 +32,40 @@ export function ThemeSwitcher() {
         {/* live swatch preview */}
         <span className="hidden sm:flex items-center gap-0.5">
           {active.swatch.map((c) => (
-            <span key={c} className="h-2.5 w-2.5 rounded-full border border-white/20" style={{ background: c }} />
+            <span
+              key={c}
+              className="h-2.5 w-2.5 rounded-full border border-white/20"
+              style={{ background: c }}
+            />
           ))}
         </span>
-        <span className="text-[9px] uppercase tracking-[0.2em] hidden md:inline">{active.label}</span>
+        <span className="text-[9px] uppercase tracking-[0.2em] hidden md:inline">
+          {active.label}
+        </span>
         <ChevronDown className={`h-3 w-3 transition-transform ${open ? "rotate-180" : ""}`} />
       </button>
 
       {open && (
         <div className="absolute left-0 top-full mt-2 w-60 bg-card text-card-foreground border border-border shadow-luxe z-[80] py-2">
-          <p className="px-4 py-2 text-[9px] uppercase tracking-[0.28em] text-muted-foreground">Choose a theme</p>
+          <p className="px-4 py-2 text-[9px] uppercase tracking-[0.28em] text-muted-foreground">
+            Choose a theme
+          </p>
           {themes.map((t) => (
             <button
               key={t.id}
-              onClick={() => { setTheme(t.id); setOpen(false); }}
+              onClick={() => {
+                setTheme(t.id);
+                setOpen(false);
+              }}
               className={`flex w-full items-center gap-3 px-4 py-2.5 text-left hover:bg-secondary transition-colors ${theme === t.id ? "bg-secondary/60" : ""}`}
             >
               <span className="flex items-center gap-1 shrink-0">
                 {t.swatch.map((c) => (
-                  <span key={c} className="h-4 w-4 rounded-full border border-border" style={{ background: c }} />
+                  <span
+                    key={c}
+                    className="h-4 w-4 rounded-full border border-border"
+                    style={{ background: c }}
+                  />
                 ))}
               </span>
               <span className="flex-1 text-sm">{t.label}</span>

@@ -6,9 +6,24 @@
 import { promises as fs } from "node:fs";
 import path from "node:path";
 import type {
-  Store, User, OtpRecord, Order, Lead, RepairRequest, ContactMessage, Coupon, StockRecord,
-  GiftCard, ReturnRequest, Review, ProductOverride, CustomProduct, Setting,
-  Appointment, StockAlert, Question,
+  Store,
+  User,
+  OtpRecord,
+  Order,
+  Lead,
+  RepairRequest,
+  ContactMessage,
+  Coupon,
+  StockRecord,
+  GiftCard,
+  ReturnRequest,
+  Review,
+  ProductOverride,
+  CustomProduct,
+  Setting,
+  Appointment,
+  StockAlert,
+  Question,
 } from "./types";
 import { DEFAULT_COUPONS } from "./coupons";
 
@@ -35,7 +50,25 @@ interface DB {
 const DATA_DIR = path.resolve(process.cwd(), ".data");
 const DB_PATH = path.join(DATA_DIR, "db.json");
 
-const empty: DB = { users: [], otps: [], orders: [], leads: [], repairs: [], contacts: [], coupons: [], stock: [], productOverrides: [], giftCards: [], returns: [], reviews: [], customProducts: [], settings: [], appointments: [], stockAlerts: [], questions: [] };
+const empty: DB = {
+  users: [],
+  otps: [],
+  orders: [],
+  leads: [],
+  repairs: [],
+  contacts: [],
+  coupons: [],
+  stock: [],
+  productOverrides: [],
+  giftCards: [],
+  returns: [],
+  reviews: [],
+  customProducts: [],
+  settings: [],
+  appointments: [],
+  stockAlerts: [],
+  questions: [],
+};
 
 async function read(): Promise<DB> {
   try {
@@ -74,7 +107,10 @@ export class FileStore implements Store {
     const db = await read();
     return db.users.find((u) => u.referralCode === code) ?? null;
   }
-  async updateUser(id: string, patch: Partial<Pick<User, "name" | "email" | "referralCode">>): Promise<User | null> {
+  async updateUser(
+    id: string,
+    patch: Partial<Pick<User, "name" | "email" | "referralCode">>,
+  ): Promise<User | null> {
     const db = await read();
     const u = db.users.find((x) => x.id === id);
     if (!u) return null;
@@ -101,7 +137,11 @@ export class FileStore implements Store {
 
   async createOrder(o: Omit<Order, "id" | "createdAt">): Promise<Order> {
     const db = await read();
-    const order: Order = { ...o, id: "HON-" + Date.now().toString(36).toUpperCase(), createdAt: now() };
+    const order: Order = {
+      ...o,
+      id: "HON-" + Date.now().toString(36).toUpperCase(),
+      createdAt: now(),
+    };
     db.orders.push(order);
     await write(db);
     return order;
@@ -114,7 +154,10 @@ export class FileStore implements Store {
     const db = await read();
     return db.orders.filter((o) => o.userId === userId).reverse();
   }
-  async updateOrder(id: string, patch: Partial<Pick<Order, "status" | "payment">>): Promise<Order | null> {
+  async updateOrder(
+    id: string,
+    patch: Partial<Pick<Order, "status" | "payment">>,
+  ): Promise<Order | null> {
     const db = await read();
     const o = db.orders.find((x) => x.id === id);
     if (!o) return null;
@@ -132,7 +175,9 @@ export class FileStore implements Store {
     return lead;
   }
 
-  async createRepair(r: Omit<RepairRequest, "id" | "createdAt" | "status">): Promise<RepairRequest> {
+  async createRepair(
+    r: Omit<RepairRequest, "id" | "createdAt" | "status">,
+  ): Promise<RepairRequest> {
     const db = await read();
     const rep: RepairRequest = { ...r, id: uid(), status: "received", createdAt: now() };
     db.repairs.push(rep);
@@ -215,7 +260,10 @@ export class FileStore implements Store {
     const db = await read();
     return db.productOverrides;
   }
-  async setProductOverride(productId: string, patch: Partial<Omit<ProductOverride, "productId" | "updatedAt">>): Promise<ProductOverride> {
+  async setProductOverride(
+    productId: string,
+    patch: Partial<Omit<ProductOverride, "productId" | "updatedAt">>,
+  ): Promise<ProductOverride> {
     const db = await read();
     let rec = db.productOverrides.find((o) => o.productId === productId);
     if (!rec) {
@@ -250,10 +298,15 @@ export class FileStore implements Store {
   async setGiftCardBalance(code: string, balance: number): Promise<void> {
     const db = await read();
     const c = db.giftCards.find((x) => x.code === code);
-    if (c) { c.balance = Math.max(0, balance); await write(db); }
+    if (c) {
+      c.balance = Math.max(0, balance);
+      await write(db);
+    }
   }
 
-  async createReturn(r: Omit<ReturnRequest, "id" | "createdAt" | "status">): Promise<ReturnRequest> {
+  async createReturn(
+    r: Omit<ReturnRequest, "id" | "createdAt" | "status">,
+  ): Promise<ReturnRequest> {
     const db = await read();
     const ret: ReturnRequest = { ...r, id: uid(), status: "requested", createdAt: now() };
     db.returns.push(ret);
@@ -291,7 +344,10 @@ export class FileStore implements Store {
   async setReviewHidden(id: string, hidden: boolean): Promise<void> {
     const db = await read();
     const r = db.reviews.find((x) => x.id === id);
-    if (r) { r.hidden = hidden; await write(db); }
+    if (r) {
+      r.hidden = hidden;
+      await write(db);
+    }
   }
   async deleteReview(id: string): Promise<void> {
     const db = await read();
@@ -315,7 +371,10 @@ export class FileStore implements Store {
   async setGiftCardActive(code: string, active: boolean): Promise<void> {
     const db = await read();
     const c = db.giftCards.find((x) => x.code === code);
-    if (c) { c.active = active; await write(db); }
+    if (c) {
+      c.active = active;
+      await write(db);
+    }
   }
 
   async listCustomProducts(): Promise<CustomProduct[]> {
@@ -329,7 +388,10 @@ export class FileStore implements Store {
     await write(db);
     return cp;
   }
-  async updateCustomProduct(id: string, patch: Partial<Omit<CustomProduct, "id" | "createdAt">>): Promise<CustomProduct | null> {
+  async updateCustomProduct(
+    id: string,
+    patch: Partial<Omit<CustomProduct, "id" | "createdAt">>,
+  ): Promise<CustomProduct | null> {
     const db = await read();
     const cp = db.customProducts.find((x) => x.id === id);
     if (!cp) return null;
@@ -355,7 +417,9 @@ export class FileStore implements Store {
     await write(db);
   }
 
-  async createAppointment(a: Omit<Appointment, "id" | "createdAt" | "status">): Promise<Appointment> {
+  async createAppointment(
+    a: Omit<Appointment, "id" | "createdAt" | "status">,
+  ): Promise<Appointment> {
     const db = await read();
     const appt: Appointment = { ...a, id: uid(), status: "requested", createdAt: now() };
     db.appointments.push(appt);
@@ -375,7 +439,9 @@ export class FileStore implements Store {
     return a;
   }
 
-  async createStockAlert(a: Omit<StockAlert, "id" | "createdAt" | "notified">): Promise<StockAlert> {
+  async createStockAlert(
+    a: Omit<StockAlert, "id" | "createdAt" | "notified">,
+  ): Promise<StockAlert> {
     const db = await read();
     const al: StockAlert = { ...a, id: uid(), createdAt: now() };
     db.stockAlerts.push(al);

@@ -11,7 +11,8 @@ export const Route = createFileRoute("/loyalty")({
       { title: "Maison Members — Time Machine Kiosk" },
       {
         name: "description",
-        content: "Join the Maison Members loyalty programme — earn points, unlock exclusive benefits.",
+        content:
+          "Join the Maison Members loyalty programme — earn points, unlock exclusive benefits.",
       },
     ],
   }),
@@ -87,7 +88,11 @@ function LoyaltyPage() {
 
       {/* Hero */}
       <section className="relative h-[65vh] min-h-[500px] overflow-hidden text-ivory">
-        <img src={feature} alt="Fine jewelry" className="absolute inset-0 h-full w-full object-cover" />
+        <img
+          src={feature}
+          alt="Fine jewelry"
+          className="absolute inset-0 h-full w-full object-cover"
+        />
         <div className="absolute inset-0 bg-gradient-to-b from-black/50 via-black/30 to-black/80" />
         <div className="relative z-10 mx-auto max-w-7xl px-6 lg:px-10 h-full flex flex-col justify-end pb-16 lg:pb-24">
           <p className="eyebrow text-ivory/80 animate-fade-up delay-100">Maison Members</p>
@@ -133,7 +138,9 @@ function LoyaltyPage() {
         <div className="mx-auto max-w-7xl px-6 lg:px-10">
           <div className="text-center mb-16">
             <p className="eyebrow">Membership Tiers</p>
-            <h2 className="mt-5 font-display text-4xl lg:text-5xl">Three tiers. Unlimited rewards.</h2>
+            <h2 className="mt-5 font-display text-4xl lg:text-5xl">
+              Three tiers. Unlimited rewards.
+            </h2>
           </div>
           <div className="grid md:grid-cols-3 gap-8">
             {TIERS.map((tier) => (
@@ -146,7 +153,9 @@ function LoyaltyPage() {
                 <ul className="mt-8 space-y-3">
                   {tier.benefits.map((b) => (
                     <li key={b} className="flex items-start gap-3 text-sm text-muted-foreground">
-                      <span className={`mt-1.5 h-1.5 w-1.5 rounded-full shrink-0 bg-current ${tier.labelColor}`} />
+                      <span
+                        className={`mt-1.5 h-1.5 w-1.5 rounded-full shrink-0 bg-current ${tier.labelColor}`}
+                      />
                       {b}
                     </li>
                   ))}
@@ -187,9 +196,7 @@ function LoyaltyPage() {
               Notify Me
             </button>
           </form>
-          <p className="mt-4 text-xs text-muted-foreground">
-            No spam, ever. Unsubscribe any time.
-          </p>
+          <p className="mt-4 text-xs text-muted-foreground">No spam, ever. Unsubscribe any time.</p>
         </div>
       </section>
 
@@ -198,7 +205,9 @@ function LoyaltyPage() {
         <div className="mx-auto max-w-7xl px-6 lg:px-10 flex flex-col sm:flex-row items-center justify-between gap-8">
           <div>
             <h3 className="font-display text-2xl">Start earning today.</h3>
-            <p className="mt-2 text-muted-foreground text-sm">Every purchase counts toward your Maison tier.</p>
+            <p className="mt-2 text-muted-foreground text-sm">
+              Every purchase counts toward your Maison tier.
+            </p>
           </div>
           <Link
             to="/shop"

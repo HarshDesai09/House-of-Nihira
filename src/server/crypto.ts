@@ -4,13 +4,14 @@
  * Format:  base64url(payloadJson) + "." + base64url(hmac)
  */
 
-const SECRET = (globalThis as any).process?.env?.SESSION_SECRET || "hon-dev-secret-change-in-production";
+const SECRET =
+  (globalThis as any).process?.env?.SESSION_SECRET || "hon-dev-secret-change-in-production";
 const TOKEN_TTL_MS = 1000 * 60 * 60 * 24 * 30; // 30 days
 
 export interface TokenPayload {
-  sub: string;   // user id
+  sub: string; // user id
   phone: string;
-  exp: number;   // epoch ms
+  exp: number; // epoch ms
 }
 
 function b64urlEncode(bytes: Uint8Array): string {

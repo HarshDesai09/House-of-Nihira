@@ -10,7 +10,11 @@ export const Route = createFileRoute("/bridal-planner")({
   head: () => ({
     meta: [
       { title: "Bridal Jewellery Planner — House of Nihira" },
-      { name: "description", content: "Plan your complete bridal jewellery — interactive checklist and wedding budget planner." },
+      {
+        name: "description",
+        content:
+          "Plan your complete bridal jewellery — interactive checklist and wedding budget planner.",
+      },
     ],
   }),
 });
@@ -26,16 +30,76 @@ interface ChecklistItem {
 }
 
 const CHECKLIST: ChecklistItem[] = [
-  { id: "mangalsutra", label: "Mangalsutra", desc: "The sacred symbol of marriage", category: "mangalsutra", essential: true },
-  { id: "necklace", label: "Bridal Necklace / Haar", desc: "Statement neckpiece for the ceremony", category: "necklaces", essential: true },
-  { id: "earrings", label: "Jhumka / Chandbali Earrings", desc: "Traditional bridal earrings", category: "earrings", essential: true },
-  { id: "bangles", label: "Bangles / Kada Set", desc: "Stacked bangles or a statement kada", category: "bangles", essential: true },
-  { id: "ring", label: "Engagement / Wedding Ring", desc: "The ring that says forever", category: "rings", essential: true },
-  { id: "bridal-set", label: "Complete Bridal Set", desc: "Matched necklace, earrings & tikka", category: "bridal", essential: false },
-  { id: "bracelet", label: "Bracelet", desc: "An elegant finishing touch", category: "bracelets", essential: false },
-  { id: "pendant", label: "Pendant & Chain", desc: "For the reception or sangeet", category: "pendants", essential: false },
-  { id: "brooch", label: "Saree Brooch", desc: "To drape the bridal saree", category: "brooches", essential: false },
-  { id: "chain", label: "Gold Chain", desc: "A timeless heirloom piece", category: "chains", essential: false },
+  {
+    id: "mangalsutra",
+    label: "Mangalsutra",
+    desc: "The sacred symbol of marriage",
+    category: "mangalsutra",
+    essential: true,
+  },
+  {
+    id: "necklace",
+    label: "Bridal Necklace / Haar",
+    desc: "Statement neckpiece for the ceremony",
+    category: "necklaces",
+    essential: true,
+  },
+  {
+    id: "earrings",
+    label: "Jhumka / Chandbali Earrings",
+    desc: "Traditional bridal earrings",
+    category: "earrings",
+    essential: true,
+  },
+  {
+    id: "bangles",
+    label: "Bangles / Kada Set",
+    desc: "Stacked bangles or a statement kada",
+    category: "bangles",
+    essential: true,
+  },
+  {
+    id: "ring",
+    label: "Engagement / Wedding Ring",
+    desc: "The ring that says forever",
+    category: "rings",
+    essential: true,
+  },
+  {
+    id: "bridal-set",
+    label: "Complete Bridal Set",
+    desc: "Matched necklace, earrings & tikka",
+    category: "bridal",
+    essential: false,
+  },
+  {
+    id: "bracelet",
+    label: "Bracelet",
+    desc: "An elegant finishing touch",
+    category: "bracelets",
+    essential: false,
+  },
+  {
+    id: "pendant",
+    label: "Pendant & Chain",
+    desc: "For the reception or sangeet",
+    category: "pendants",
+    essential: false,
+  },
+  {
+    id: "brooch",
+    label: "Saree Brooch",
+    desc: "To drape the bridal saree",
+    category: "brooches",
+    essential: false,
+  },
+  {
+    id: "chain",
+    label: "Gold Chain",
+    desc: "A timeless heirloom piece",
+    category: "chains",
+    essential: false,
+  },
 ];
 
 const BUDGETS = [200000, 500000, 1000000, 2500000];
@@ -65,9 +129,9 @@ function BridalPlannerPage() {
   const perCategory = budget / essentialCount;
   const suggestions = CHECKLIST.filter((c) => c.essential).map((item) => {
     const inCategory = PRODUCTS.filter((p) => p.category === item.category);
-    const best = inCategory
-      .filter((p) => p.price <= perCategory * 1.5)
-      .sort((a, b) => b.price - a.price)[0] || inCategory.sort((a, b) => a.price - b.price)[0];
+    const best =
+      inCategory.filter((p) => p.price <= perCategory * 1.5).sort((a, b) => b.price - a.price)[0] ||
+      inCategory.sort((a, b) => a.price - b.price)[0];
     return { item, product: best };
   });
   const totalSuggested = suggestions.reduce((s, x) => s + (x.product?.price ?? 0), 0);
@@ -85,8 +149,8 @@ function BridalPlannerPage() {
             Bridal Jewellery <em className="text-gradient-gold not-italic">Planner</em>
           </h1>
           <p className="mt-7 text-base text-muted-foreground leading-relaxed">
-            Plan every piece for your big day. Tick off your checklist and let us build a budget that
-            covers it all — beautifully.
+            Plan every piece for your big day. Tick off your checklist and let us build a budget
+            that covers it all — beautifully.
           </p>
         </div>
       </section>
@@ -100,14 +164,21 @@ function BridalPlannerPage() {
               <h2 className="mt-2 font-display text-3xl">What you'll need</h2>
             </div>
             <div className="text-right">
-              <p className="text-sm text-muted-foreground">{completedCount} of {CHECKLIST.length} selected</p>
-              <p className="text-xs text-primary mt-0.5">{essentialDone}/{essentialCount} essentials done</p>
+              <p className="text-sm text-muted-foreground">
+                {completedCount} of {CHECKLIST.length} selected
+              </p>
+              <p className="text-xs text-primary mt-0.5">
+                {essentialDone}/{essentialCount} essentials done
+              </p>
             </div>
           </div>
 
           {/* Progress bar */}
           <div className="h-1.5 bg-border mb-8 relative overflow-hidden">
-            <div className="absolute inset-y-0 left-0 bg-primary transition-all duration-500" style={{ width: `${(completedCount / CHECKLIST.length) * 100}%` }} />
+            <div
+              className="absolute inset-y-0 left-0 bg-primary transition-all duration-500"
+              style={{ width: `${(completedCount / CHECKLIST.length) * 100}%` }}
+            />
           </div>
 
           <div className="grid sm:grid-cols-2 gap-3">
@@ -116,18 +187,26 @@ function BridalPlannerPage() {
                 key={item.id}
                 onClick={() => toggle(item.id)}
                 className={`flex items-start gap-4 p-5 border text-left transition-colors ${
-                  checked[item.id] ? "border-primary bg-secondary/40" : "border-border hover:border-muted-foreground"
+                  checked[item.id]
+                    ? "border-primary bg-secondary/40"
+                    : "border-border hover:border-muted-foreground"
                 }`}
               >
-                <div className={`mt-0.5 h-5 w-5 border flex items-center justify-center shrink-0 transition-colors ${
-                  checked[item.id] ? "bg-primary border-primary" : "border-muted-foreground"
-                }`}>
+                <div
+                  className={`mt-0.5 h-5 w-5 border flex items-center justify-center shrink-0 transition-colors ${
+                    checked[item.id] ? "bg-primary border-primary" : "border-muted-foreground"
+                  }`}
+                >
                   {checked[item.id] && <Check className="h-3.5 w-3.5 text-primary-foreground" />}
                 </div>
                 <div>
                   <div className="flex items-center gap-2">
                     <p className="font-medium text-sm">{item.label}</p>
-                    {item.essential && <span className="text-[8px] uppercase tracking-[0.2em] bg-primary/10 text-primary px-1.5 py-0.5">Essential</span>}
+                    {item.essential && (
+                      <span className="text-[8px] uppercase tracking-[0.2em] bg-primary/10 text-primary px-1.5 py-0.5">
+                        Essential
+                      </span>
+                    )}
                   </div>
                   <p className="text-xs text-muted-foreground mt-1">{item.desc}</p>
                 </div>
@@ -144,7 +223,9 @@ function BridalPlannerPage() {
             <Wallet className="h-8 w-8 mx-auto text-primary mb-4" />
             <p className="eyebrow-gold">Budget Planner</p>
             <h2 className="mt-3 font-display text-4xl">Plan your spend</h2>
-            <p className="mt-3 text-muted-foreground">Set a total budget — we'll suggest pieces that fit beautifully.</p>
+            <p className="mt-3 text-muted-foreground">
+              Set a total budget — we'll suggest pieces that fit beautifully.
+            </p>
           </div>
 
           <div className="flex flex-wrap justify-center gap-3 mb-10">
@@ -162,32 +243,63 @@ function BridalPlannerPage() {
           <div className="bg-background border border-border">
             <div className="p-6 border-b border-border flex items-center justify-between">
               <p className="font-display text-xl">Suggested Bridal Edit</p>
-              <p className="text-sm text-muted-foreground">Total <span className="text-primary font-medium tabular-nums">{formatPrice(totalSuggested)}</span></p>
+              <p className="text-sm text-muted-foreground">
+                Total{" "}
+                <span className="text-primary font-medium tabular-nums">
+                  {formatPrice(totalSuggested)}
+                </span>
+              </p>
             </div>
             <ul className="divide-y divide-border">
-              {suggestions.map(({ item, product }) => (
-                product && (
-                  <li key={item.id} className="p-4 flex items-center gap-4">
-                    <Link to="/shop/$productId" params={{ productId: product.id }} className="w-14 h-14 bg-secondary overflow-hidden shrink-0">
-                      <img src={product.gallery[0]} alt="" className="h-full w-full object-cover" />
-                    </Link>
-                    <div className="flex-1 min-w-0">
-                      <p className="text-[10px] uppercase tracking-[0.2em] text-muted-foreground">{item.label}</p>
-                      <Link to="/shop/$productId" params={{ productId: product.id }} className="text-sm font-medium hover:text-primary transition-colors truncate block">{product.name}</Link>
-                    </div>
-                    <span className="text-sm tabular-nums shrink-0">{formatPrice(product.price)}</span>
-                  </li>
-                )
-              ))}
+              {suggestions.map(
+                ({ item, product }) =>
+                  product && (
+                    <li key={item.id} className="p-4 flex items-center gap-4">
+                      <Link
+                        to="/shop/$productId"
+                        params={{ productId: product.id }}
+                        className="w-14 h-14 bg-secondary overflow-hidden shrink-0"
+                      >
+                        <img
+                          src={product.gallery[0]}
+                          alt=""
+                          className="h-full w-full object-cover"
+                        />
+                      </Link>
+                      <div className="flex-1 min-w-0">
+                        <p className="text-[10px] uppercase tracking-[0.2em] text-muted-foreground">
+                          {item.label}
+                        </p>
+                        <Link
+                          to="/shop/$productId"
+                          params={{ productId: product.id }}
+                          className="text-sm font-medium hover:text-primary transition-colors truncate block"
+                        >
+                          {product.name}
+                        </Link>
+                      </div>
+                      <span className="text-sm tabular-nums shrink-0">
+                        {formatPrice(product.price)}
+                      </span>
+                    </li>
+                  ),
+              )}
             </ul>
             <div className="p-6 flex items-center justify-between border-t border-border">
               <div>
                 <p className="text-xs text-muted-foreground">Budget remaining</p>
-                <p className={`font-display text-2xl tabular-nums ${budget - totalSuggested >= 0 ? "text-primary" : "text-destructive"}`}>
-                  {formatPrice(Math.abs(budget - totalSuggested))} {budget - totalSuggested < 0 ? "over" : "left"}
+                <p
+                  className={`font-display text-2xl tabular-nums ${budget - totalSuggested >= 0 ? "text-primary" : "text-destructive"}`}
+                >
+                  {formatPrice(Math.abs(budget - totalSuggested))}{" "}
+                  {budget - totalSuggested < 0 ? "over" : "left"}
                 </p>
               </div>
-              <Link to="/shop" search={{ c: "bridal" }} className="bg-primary text-primary-foreground px-7 py-3.5 text-[11px] uppercase tracking-[0.28em] hover:opacity-90 transition-opacity">
+              <Link
+                to="/shop"
+                search={{ c: "bridal" }}
+                className="bg-primary text-primary-foreground px-7 py-3.5 text-[11px] uppercase tracking-[0.28em] hover:opacity-90 transition-opacity"
+              >
                 Shop Bridal
               </Link>
             </div>
@@ -199,7 +311,10 @@ function BridalPlannerPage() {
               Want help planning in person? Book a free bridal consultation — we'll curate your
               entire trousseau within budget.
             </p>
-            <Link to="/consultation" className="mt-4 inline-block link-underline text-[11px] uppercase tracking-[0.28em] text-primary">
+            <Link
+              to="/consultation"
+              className="mt-4 inline-block link-underline text-[11px] uppercase tracking-[0.28em] text-primary"
+            >
               Book Bridal Consultation →
             </Link>
           </div>

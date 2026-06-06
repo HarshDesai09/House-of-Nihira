@@ -17,7 +17,7 @@ export function SpinToWin() {
   const [open, setOpen] = useState(false);
   const [phase, setPhase] = useState<"intro" | "spinning" | "won">("intro");
   const [rotation, setRotation] = useState(0);
-  const [won, setWon] = useState<typeof SEGMENTS[number] | null>(null);
+  const [won, setWon] = useState<(typeof SEGMENTS)[number] | null>(null);
   const [email, setEmail] = useState("");
   const [copied, setCopied] = useState(false);
 
@@ -49,7 +49,9 @@ export function SpinToWin() {
       setPhase("won");
       localStorage.setItem(SPIN_KEY, "1");
       // Persist the lead + reward to the backend (fire and forget)
-      captureLeadFn({ data: { email: email.trim(), source: "spin", rewardCode: prize.code } }).catch(() => {});
+      captureLeadFn({
+        data: { email: email.trim(), source: "spin", rewardCode: prize.code },
+      }).catch(() => {});
     }, 4200);
   };
 
@@ -63,9 +65,19 @@ export function SpinToWin() {
   if (!open) return null;
 
   return (
-    <div className="fixed inset-0 z-[85] flex items-center justify-center p-4 bg-black/70 backdrop-blur-sm" onClick={dismiss}>
-      <div className="relative bg-background border border-gold/30 max-w-md w-full p-8 lg:p-10 text-center" onClick={(e) => e.stopPropagation()}>
-        <button onClick={dismiss} aria-label="Close" className="absolute top-4 right-4 text-muted-foreground hover:text-foreground transition-colors">
+    <div
+      className="fixed inset-0 z-[85] flex items-center justify-center p-4 bg-black/70 backdrop-blur-sm"
+      onClick={dismiss}
+    >
+      <div
+        className="relative bg-background border border-gold/30 max-w-md w-full p-8 lg:p-10 text-center"
+        onClick={(e) => e.stopPropagation()}
+      >
+        <button
+          onClick={dismiss}
+          aria-label="Close"
+          className="absolute top-4 right-4 text-muted-foreground hover:text-foreground transition-colors"
+        >
           <X className="h-5 w-5" />
         </button>
 
@@ -89,9 +101,13 @@ export function SpinToWin() {
                 }}
               >
                 {SEGMENTS.map((s, i) => {
-                  const angle = (i / SEGMENTS.length) * 360 + (360 / SEGMENTS.length) / 2;
+                  const angle = (i / SEGMENTS.length) * 360 + 360 / SEGMENTS.length / 2;
                   return (
-                    <div key={s.code} className="absolute left-1/2 top-1/2 origin-left" style={{ transform: `rotate(${angle}deg)` }}>
+                    <div
+                      key={s.code}
+                      className="absolute left-1/2 top-1/2 origin-left"
+                      style={{ transform: `rotate(${angle}deg)` }}
+                    >
                       <span className="absolute left-8 -translate-y-1/2 text-[9px] font-medium uppercase tracking-wide text-white whitespace-nowrap">
                         {s.label}
                       </span>
@@ -114,10 +130,17 @@ export function SpinToWin() {
                   placeholder="Enter your email to spin"
                   className="w-full bg-card border border-border px-4 py-3 text-sm outline-none focus:border-primary text-center"
                 />
-                <button type="submit" className="w-full bg-primary text-primary-foreground py-3.5 text-[11px] uppercase tracking-[0.28em] hover:opacity-90 transition-opacity">
+                <button
+                  type="submit"
+                  className="w-full bg-primary text-primary-foreground py-3.5 text-[11px] uppercase tracking-[0.28em] hover:opacity-90 transition-opacity"
+                >
                   Spin the Wheel
                 </button>
-                <button type="button" onClick={dismiss} className="text-[11px] text-muted-foreground hover:text-foreground transition-colors">
+                <button
+                  type="button"
+                  onClick={dismiss}
+                  className="text-[11px] text-muted-foreground hover:text-foreground transition-colors"
+                >
                   No thanks
                 </button>
               </form>
@@ -132,14 +155,25 @@ export function SpinToWin() {
             </div>
             <p className="eyebrow-gold">Congratulations!</p>
             <h2 className="mt-3 font-display text-3xl">You won {won?.label}</h2>
-            <p className="mt-3 text-sm text-muted-foreground">Use this code at checkout on your first order.</p>
+            <p className="mt-3 text-sm text-muted-foreground">
+              Use this code at checkout on your first order.
+            </p>
             <div className="mt-6 bg-secondary p-5 flex items-center justify-center gap-4">
-              <code className="font-display text-2xl tracking-[0.1em] text-primary">{won?.code}</code>
-              <button onClick={copyCode} className="text-muted-foreground hover:text-primary transition-colors" aria-label="Copy code">
+              <code className="font-display text-2xl tracking-[0.1em] text-primary">
+                {won?.code}
+              </code>
+              <button
+                onClick={copyCode}
+                className="text-muted-foreground hover:text-primary transition-colors"
+                aria-label="Copy code"
+              >
                 {copied ? <Check className="h-5 w-5 text-primary" /> : <Copy className="h-5 w-5" />}
               </button>
             </div>
-            <button onClick={dismiss} className="mt-6 w-full bg-primary text-primary-foreground py-3.5 text-[11px] uppercase tracking-[0.28em] hover:opacity-90 transition-opacity">
+            <button
+              onClick={dismiss}
+              className="mt-6 w-full bg-primary text-primary-foreground py-3.5 text-[11px] uppercase tracking-[0.28em] hover:opacity-90 transition-opacity"
+            >
               Start Shopping
             </button>
           </>

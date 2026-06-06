@@ -115,12 +115,16 @@ export function UIProvider({ children }: { children: React.ReactNode }) {
     localStorage.setItem(CURRENCY_KEY, c);
   }, []);
 
-  const convert = useCallback((inr: number): string => {
-    if (inr <= 0) return "Price on request";
-    const amount = inr * RATES[currency];
-    if (currency === "INR") return "₹" + amount.toLocaleString("en-IN", { maximumFractionDigits: 0 });
-    return SYMBOLS[currency] + amount.toLocaleString("en-US", { maximumFractionDigits: 0 });
-  }, [currency]);
+  const convert = useCallback(
+    (inr: number): string => {
+      if (inr <= 0) return "Price on request";
+      const amount = inr * RATES[currency];
+      if (currency === "INR")
+        return "₹" + amount.toLocaleString("en-IN", { maximumFractionDigits: 0 });
+      return SYMBOLS[currency] + amount.toLocaleString("en-US", { maximumFractionDigits: 0 });
+    },
+    [currency],
+  );
 
   const toggle = useCallback(() => {
     setDark((d) => {
@@ -142,9 +146,7 @@ export function UIProvider({ children }: { children: React.ReactNode }) {
     <CurrencyContext.Provider value={{ currency, setCurrency, convert }}>
       <DarkContext.Provider value={{ dark, toggle }}>
         <ThemeContext.Provider value={{ theme, setTheme, themes: THEMES }}>
-          <GoldContext.Provider value={{ rates }}>
-            {children}
-          </GoldContext.Provider>
+          <GoldContext.Provider value={{ rates }}>{children}</GoldContext.Provider>
         </ThemeContext.Provider>
       </DarkContext.Provider>
     </CurrencyContext.Provider>

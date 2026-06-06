@@ -2,7 +2,9 @@ import { MessageCircle } from "lucide-react";
 import { STORE } from "@/data/brand";
 
 const WA_NUMBER = STORE.whatsapp;
-const WA_MESSAGE = encodeURIComponent("Hello House of Nihira! I am interested in your jewellery collection and would love to know more.");
+const WA_MESSAGE = encodeURIComponent(
+  "Hello House of Nihira! I am interested in your jewellery collection and would love to know more.",
+);
 
 export function WhatsAppButton() {
   return (

@@ -71,7 +71,6 @@ const bridalDetails = [
 ];
 
 export const PRODUCTS: Product[] = [
-
   // ── RINGS (10) ────────────────────────────────────────────────────────────
   {
     id: "hon-eternal-diamond-solitaire",
@@ -84,7 +83,8 @@ export const PRODUCTS: Product[] = [
     badge: "bestseller",
     stock: 3,
     gallery: [heroRing, productRing, emeraldRing],
-    description: "A timeless solitaire ring crafted for life's most meaningful moments. Featuring a brilliant-cut natural diamond, hand-set in 18K white gold by our master karigars.",
+    description:
+      "A timeless solitaire ring crafted for life's most meaningful moments. Featuring a brilliant-cut natural diamond, hand-set in 18K white gold by our master karigars.",
     details: baseDetails,
     certification: "IGI Certified",
     weightGrams: 4.2,
@@ -110,7 +110,8 @@ export const PRODUCTS: Product[] = [
     badge: "new",
     stock: 1,
     gallery: [emeraldRing, productRing, heroRing],
-    description: "An exquisite Colombian emerald encircled by a halo of brilliant diamonds, inspired by the grandeur of Mughal jewellery traditions.",
+    description:
+      "An exquisite Colombian emerald encircled by a halo of brilliant diamonds, inspired by the grandeur of Mughal jewellery traditions.",
     details: baseDetails,
     certification: "GIA Certified",
     weightGrams: 6.8,
@@ -132,7 +133,8 @@ export const PRODUCTS: Product[] = [
     meta: "22K Gold · Nine Sacred Stones",
     price: 78500,
     gallery: [sapphireRing, emeraldRing, productRing],
-    description: "The auspicious Navratna ring featuring nine sacred gemstones — diamond, ruby, emerald, yellow sapphire, blue sapphire, cat's eye, coral, pearl, and hessonite.",
+    description:
+      "The auspicious Navratna ring featuring nine sacred gemstones — diamond, ruby, emerald, yellow sapphire, blue sapphire, cat's eye, coral, pearl, and hessonite.",
     details: baseDetails,
     certification: "BIS Hallmarked",
     weightGrams: 8.1,
@@ -154,7 +156,8 @@ export const PRODUCTS: Product[] = [
     price: 112000,
     badge: "bestseller",
     gallery: [productRing, heroRing, sapphireRing],
-    description: "Inspired by the sacred lotus, this cluster ring features 18 brilliant-cut diamonds arranged in a blooming floral motif in 18K rose gold.",
+    description:
+      "Inspired by the sacred lotus, this cluster ring features 18 brilliant-cut diamonds arranged in a blooming floral motif in 18K rose gold.",
     details: baseDetails,
     certification: "IGI Certified",
     weightGrams: 5.3,
@@ -176,7 +179,8 @@ export const PRODUCTS: Product[] = [
     price: 195000,
     stock: 1,
     gallery: [emeraldRing, sapphireRing, heroRing],
-    description: "A prized Burmese pigeon blood ruby of exceptional colour, set in a classic 22K gold mount with diamond accents — a collector's piece.",
+    description:
+      "A prized Burmese pigeon blood ruby of exceptional colour, set in a classic 22K gold mount with diamond accents — a collector's piece.",
     details: baseDetails,
     certification: "GRS Certified",
     weightGrams: 7.4,
@@ -197,7 +201,8 @@ export const PRODUCTS: Product[] = [
     meta: "18K White Gold · Full Pavé",
     price: 67500,
     gallery: [productRing, heroRing, emeraldRing],
-    description: "A continuous band of hand-pavé set diamonds that catches light from every angle — perfect as a wedding band or anniversary gift.",
+    description:
+      "A continuous band of hand-pavé set diamonds that catches light from every angle — perfect as a wedding band or anniversary gift.",
     details: baseDetails,
     certification: "IGI Certified",
     weightGrams: 3.8,
@@ -219,7 +224,8 @@ export const PRODUCTS: Product[] = [
     price: 34999,
     badge: "new",
     gallery: [sapphireRing, productRing, emeraldRing],
-    description: "An exquisite hand-painted Meenakari enamel ring from our Jaipur Artisan collection — a celebration of India's finest craftsmanship tradition.",
+    description:
+      "An exquisite hand-painted Meenakari enamel ring from our Jaipur Artisan collection — a celebration of India's finest craftsmanship tradition.",
     details: baseDetails,
     certification: "BIS Hallmarked",
     weightGrams: 5.6,
@@ -240,7 +246,8 @@ export const PRODUCTS: Product[] = [
     meta: "18K Gold · South Sea Pearl",
     price: 58000,
     gallery: [heroRing, pearlEarrings, productRing],
-    description: "A lustrous 12mm South Sea pearl set in an ornate 18K gold mount with diamond accents — a statement piece of timeless elegance.",
+    description:
+      "A lustrous 12mm South Sea pearl set in an ornate 18K gold mount with diamond accents — a statement piece of timeless elegance.",
     details: baseDetails,
     certification: "BIS Hallmarked",
     weightGrams: 6.2,
@@ -261,7 +268,8 @@ export const PRODUCTS: Product[] = [
     meta: "22K Antique Gold · Temple Work",
     price: 42000,
     gallery: [emeraldRing, productRing, sapphireRing],
-    description: "Inspired by the sacred temple jewellery of South India, this ring features intricate hand-engraved temple motifs in rich 22K antique gold.",
+    description:
+      "Inspired by the sacred temple jewellery of South India, this ring features intricate hand-engraved temple motifs in rich 22K antique gold.",
     details: baseDetails,
     certification: "BIS Hallmarked",
     weightGrams: 7.8,
@@ -283,7 +291,8 @@ export const PRODUCTS: Product[] = [
     price: 185000,
     stock: 2,
     gallery: [heroRing, emeraldRing, sapphireRing],
-    description: "Uncut polki diamonds set in a kundan style mount — the Mughal tradition of jewellery making at its finest, crafted by our hereditary karigars.",
+    description:
+      "Uncut polki diamonds set in a kundan style mount — the Mughal tradition of jewellery making at its finest, crafted by our hereditary karigars.",
     details: baseDetails,
     certification: "BIS Hallmarked",
     weightGrams: 9.4,
@@ -307,7 +316,8 @@ export const PRODUCTS: Product[] = [
     price: 125000,
     badge: "bestseller",
     gallery: [earrings, productEarrings, pearlEarrings],
-    description: "The quintessential jhumka reimagined in 22K gold with brilliant-cut diamond accents — a perfect fusion of Indian heritage and modern luxury.",
+    description:
+      "The quintessential jhumka reimagined in 22K gold with brilliant-cut diamond accents — a perfect fusion of Indian heritage and modern luxury.",
     details: baseDetails,
     certification: "IGI Certified",
     weightGrams: 12.4,
@@ -329,7 +339,8 @@ export const PRODUCTS: Product[] = [
     price: 98000,
     badge: "new",
     gallery: [pearlEarrings, earrings, productEarrings],
-    description: "The crescent-shaped chandbali adorned with vivid emeralds and diamond pavé — an heirloom piece that celebrates the grandeur of Hyderabadi jewellery.",
+    description:
+      "The crescent-shaped chandbali adorned with vivid emeralds and diamond pavé — an heirloom piece that celebrates the grandeur of Hyderabadi jewellery.",
     details: baseDetails,
     certification: "GIA Certified",
     weightGrams: 14.6,
@@ -350,7 +361,8 @@ export const PRODUCTS: Product[] = [
     meta: "18K Gold · South Sea Pearls",
     price: 85000,
     gallery: [productEarrings, pearlEarrings, earrings],
-    description: "Perfectly matched 11mm South Sea pearls suspended from 18K gold caps with diamond accents — understated luxury for every occasion.",
+    description:
+      "Perfectly matched 11mm South Sea pearls suspended from 18K gold caps with diamond accents — understated luxury for every occasion.",
     details: baseDetails,
     certification: "BIS Hallmarked",
     weightGrams: 10.2,
@@ -371,7 +383,8 @@ export const PRODUCTS: Product[] = [
     price: 145000,
     badge: "bestseller",
     gallery: [earrings, pearlEarrings, productEarrings],
-    description: "A matched pair of brilliant-cut diamonds in classic four-prong platinum settings — the earring every woman deserves.",
+    description:
+      "A matched pair of brilliant-cut diamonds in classic four-prong platinum settings — the earring every woman deserves.",
     details: baseDetails,
     certification: "IGI Certified",
     weightGrams: 4.8,
@@ -394,7 +407,8 @@ export const PRODUCTS: Product[] = [
     price: 165000,
     stock: 2,
     gallery: [pearlEarrings, earrings, productEarrings],
-    description: "Opulent kundan jhumkas featuring uncut polki diamonds and coloured gemstones — bridal masterpieces crafted in the Rajasthani tradition.",
+    description:
+      "Opulent kundan jhumkas featuring uncut polki diamonds and coloured gemstones — bridal masterpieces crafted in the Rajasthani tradition.",
     details: bridalDetails,
     certification: "BIS Hallmarked",
     weightGrams: 24.8,
@@ -413,7 +427,8 @@ export const PRODUCTS: Product[] = [
     meta: "18K Gold · Ruby & Diamond",
     price: 78000,
     gallery: [productEarrings, earrings, pearlEarrings],
-    description: "Vivid Burmese rubies flanked by brilliant-cut diamonds — a striking combination that adds passion and fire to any look.",
+    description:
+      "Vivid Burmese rubies flanked by brilliant-cut diamonds — a striking combination that adds passion and fire to any look.",
     details: baseDetails,
     certification: "GRS Certified",
     weightGrams: 6.4,
@@ -434,7 +449,8 @@ export const PRODUCTS: Product[] = [
     price: 45000,
     badge: "new",
     gallery: [earrings, productEarrings, pearlEarrings],
-    description: "Hand-painted Meenakari enamel jhumkas from our Jaipur Artisan collection — each pair a unique work of art with vibrant floral motifs.",
+    description:
+      "Hand-painted Meenakari enamel jhumkas from our Jaipur Artisan collection — each pair a unique work of art with vibrant floral motifs.",
     details: baseDetails,
     certification: "BIS Hallmarked",
     weightGrams: 18.6,
@@ -453,7 +469,8 @@ export const PRODUCTS: Product[] = [
     meta: "22K Antique Gold · Temple Work",
     price: 38500,
     gallery: [pearlEarrings, productEarrings, earrings],
-    description: "South Indian temple jewellery with intricate deity motifs, crafted in 22K antique gold — a tribute to centuries of sacred craftsmanship.",
+    description:
+      "South Indian temple jewellery with intricate deity motifs, crafted in 22K antique gold — a tribute to centuries of sacred craftsmanship.",
     details: baseDetails,
     certification: "BIS Hallmarked",
     weightGrams: 15.2,
@@ -472,7 +489,8 @@ export const PRODUCTS: Product[] = [
     meta: "18K White Gold · Ceylon Sapphire",
     price: 118000,
     gallery: [earrings, productEarrings, pearlEarrings],
-    description: "Vivid cornflower blue Ceylon sapphires in diamond-accented drop settings — regal, striking, and utterly unforgettable.",
+    description:
+      "Vivid cornflower blue Ceylon sapphires in diamond-accented drop settings — regal, striking, and utterly unforgettable.",
     details: baseDetails,
     certification: "GIA Certified",
     weightGrams: 7.6,
@@ -493,7 +511,8 @@ export const PRODUCTS: Product[] = [
     meta: "18K Rose Gold · Pavé Hoops",
     price: 95000,
     gallery: [productEarrings, earrings, pearlEarrings],
-    description: "Contemporary pavé diamond hoops in 18K rose gold — the perfect balance of modern design and timeless luxury.",
+    description:
+      "Contemporary pavé diamond hoops in 18K rose gold — the perfect balance of modern design and timeless luxury.",
     details: baseDetails,
     certification: "IGI Certified",
     weightGrams: 8.4,
@@ -516,7 +535,8 @@ export const PRODUCTS: Product[] = [
     price: 485000,
     badge: "bestseller",
     gallery: [necklace, productNecklace, featureCollection],
-    description: "A graduated rivière of 42 hand-matched brilliant-cut diamonds — the definitive statement necklace for the woman who wears luxury with ease.",
+    description:
+      "A graduated rivière of 42 hand-matched brilliant-cut diamonds — the definitive statement necklace for the woman who wears luxury with ease.",
     details: baseDetails,
     certification: "IGI Certified",
     weightGrams: 18.4,
@@ -539,7 +559,8 @@ export const PRODUCTS: Product[] = [
     price: 285000,
     badge: "new",
     gallery: [productNecklace, necklace, featureCollection],
-    description: "A magnificent South Indian temple haar in 22K gold with ruby and emerald accents — bridal grandeur at its most regal.",
+    description:
+      "A magnificent South Indian temple haar in 22K gold with ruby and emerald accents — bridal grandeur at its most regal.",
     details: bridalDetails,
     certification: "BIS Hallmarked",
     weightGrams: 85.6,
@@ -561,7 +582,8 @@ export const PRODUCTS: Product[] = [
     price: 395000,
     stock: 1,
     gallery: [featureCollection, productNecklace, necklace],
-    description: "An opulent Kundan choker with uncut polki diamonds and emerald drops — the quintessential bridal necklace from the royal Rajput tradition.",
+    description:
+      "An opulent Kundan choker with uncut polki diamonds and emerald drops — the quintessential bridal necklace from the royal Rajput tradition.",
     details: bridalDetails,
     certification: "BIS Hallmarked",
     weightGrams: 94.2,
@@ -581,7 +603,8 @@ export const PRODUCTS: Product[] = [
     meta: "22K Antique Gold · Layered",
     price: 175000,
     gallery: [necklace, featureCollection, productNecklace],
-    description: "A stunning three-layer antique gold necklace with traditional coin and floral motifs — a heirloom piece to be passed through generations.",
+    description:
+      "A stunning three-layer antique gold necklace with traditional coin and floral motifs — a heirloom piece to be passed through generations.",
     details: baseDetails,
     certification: "BIS Hallmarked",
     weightGrams: 62.4,
@@ -601,7 +624,8 @@ export const PRODUCTS: Product[] = [
     meta: "22K Gold · Jaipur Meenakari",
     price: 145000,
     gallery: [productNecklace, necklace, featureCollection],
-    description: "Vibrant hand-painted Meenakari enamel flowers set in 22K gold — a masterpiece from our Jaipur artisan collaboration.",
+    description:
+      "Vibrant hand-painted Meenakari enamel flowers set in 22K gold — a masterpiece from our Jaipur artisan collaboration.",
     details: baseDetails,
     certification: "BIS Hallmarked",
     weightGrams: 48.8,
@@ -621,7 +645,8 @@ export const PRODUCTS: Product[] = [
     meta: "18K Gold · South Sea Pearls",
     price: 225000,
     gallery: [featureCollection, necklace, productNecklace],
-    description: "South Sea pearls alternating with brilliant-cut diamonds in an 18K gold setting — a choker of extraordinary refinement.",
+    description:
+      "South Sea pearls alternating with brilliant-cut diamonds in an 18K gold setting — a choker of extraordinary refinement.",
     details: baseDetails,
     certification: "BIS Hallmarked",
     weightGrams: 42.6,
@@ -642,7 +667,8 @@ export const PRODUCTS: Product[] = [
     meta: "18K White Gold · Blue Sapphires",
     price: 312000,
     gallery: [necklace, productNecklace, featureCollection],
-    description: "A continuous line of vivid cornflower blue Ceylon sapphires alternating with diamonds — a royal necklace of commanding presence.",
+    description:
+      "A continuous line of vivid cornflower blue Ceylon sapphires alternating with diamonds — a royal necklace of commanding presence.",
     details: baseDetails,
     certification: "GIA Certified",
     weightGrams: 22.4,
@@ -663,7 +689,8 @@ export const PRODUCTS: Product[] = [
     meta: "22K Gold · Lakshmi Coins",
     price: 185000,
     gallery: [productNecklace, featureCollection, necklace],
-    description: "Gold Lakshmi coins strung on a handcrafted 22K gold chain — a deeply auspicious piece for weddings and festivals.",
+    description:
+      "Gold Lakshmi coins strung on a handcrafted 22K gold chain — a deeply auspicious piece for weddings and festivals.",
     details: baseDetails,
     certification: "BIS Hallmarked",
     weightGrams: 68.2,
@@ -683,7 +710,8 @@ export const PRODUCTS: Product[] = [
     meta: "18K White Gold · 1 ct Solitaire",
     price: 178000,
     gallery: [necklace, featureCollection, productNecklace],
-    description: "A single brilliant-cut diamond of 1.00 ct, suspended from a fine 18K white gold chain — the necklace that speaks in whispers.",
+    description:
+      "A single brilliant-cut diamond of 1.00 ct, suspended from a fine 18K white gold chain — the necklace that speaks in whispers.",
     details: baseDetails,
     certification: "IGI Certified",
     weightGrams: 6.4,
@@ -707,7 +735,8 @@ export const PRODUCTS: Product[] = [
     price: 425000,
     stock: 1,
     gallery: [featureCollection, productNecklace, necklace],
-    description: "A dramatic collar necklace set with Burmese rubies and brilliant-cut diamonds in 22K gold — a museum-worthy piece of the highest order.",
+    description:
+      "A dramatic collar necklace set with Burmese rubies and brilliant-cut diamonds in 22K gold — a museum-worthy piece of the highest order.",
     details: baseDetails,
     certification: "GRS Certified",
     weightGrams: 78.6,
@@ -731,7 +760,8 @@ export const PRODUCTS: Product[] = [
     price: 195000,
     badge: "bestseller",
     gallery: [bracelet, productBracelet, featureCollection],
-    description: "A sleek 18K white gold bangle set with a continuous line of brilliant-cut diamonds — modern luxury for the discerning woman.",
+    description:
+      "A sleek 18K white gold bangle set with a continuous line of brilliant-cut diamonds — modern luxury for the discerning woman.",
     details: baseDetails,
     certification: "IGI Certified",
     weightGrams: 22.4,
@@ -753,7 +783,8 @@ export const PRODUCTS: Product[] = [
     price: 145000,
     badge: "new",
     gallery: [productBracelet, bracelet, featureCollection],
-    description: "A substantial 22K gold kadha bangle with intricate hand-engraved floral motifs — an heirloom piece that only gets better with time.",
+    description:
+      "A substantial 22K gold kadha bangle with intricate hand-engraved floral motifs — an heirloom piece that only gets better with time.",
     details: baseDetails,
     certification: "BIS Hallmarked",
     weightGrams: 48.6,
@@ -774,7 +805,8 @@ export const PRODUCTS: Product[] = [
     meta: "22K Gold · Meenakari Set",
     price: 165000,
     gallery: [bracelet, featureCollection, productBracelet],
-    description: "A set of four hand-painted Meenakari enamel bangles in 22K gold — stack them for a vibrant statement or wear them as a complete set.",
+    description:
+      "A set of four hand-painted Meenakari enamel bangles in 22K gold — stack them for a vibrant statement or wear them as a complete set.",
     details: baseDetails,
     certification: "BIS Hallmarked",
     weightGrams: 60.8,
@@ -796,7 +828,8 @@ export const PRODUCTS: Product[] = [
     price: 385000,
     stock: 1,
     gallery: [featureCollection, bracelet, productBracelet],
-    description: "Bridal bangles of the highest order — kundan-set polki diamonds in a rich 22K gold base with emerald and ruby accents.",
+    description:
+      "Bridal bangles of the highest order — kundan-set polki diamonds in a rich 22K gold base with emerald and ruby accents.",
     details: bridalDetails,
     certification: "BIS Hallmarked",
     weightGrams: 124.6,
@@ -817,7 +850,8 @@ export const PRODUCTS: Product[] = [
     meta: "22K Gold · Ruby Accents",
     price: 112000,
     gallery: [productBracelet, bracelet, featureCollection],
-    description: "Intricate openwork goldsmithing set with vivid rubies — a bangle that commands attention from across the room.",
+    description:
+      "Intricate openwork goldsmithing set with vivid rubies — a bangle that commands attention from across the room.",
     details: baseDetails,
     certification: "BIS Hallmarked",
     weightGrams: 34.8,
@@ -838,7 +872,8 @@ export const PRODUCTS: Product[] = [
     meta: "22K Gold · Plain Polish",
     price: 85000,
     gallery: [bracelet, productBracelet, featureCollection],
-    description: "The simplest things are often the most beautiful. A flawlessly polished 22K gold bangle — a wardrobe essential that pairs with everything.",
+    description:
+      "The simplest things are often the most beautiful. A flawlessly polished 22K gold bangle — a wardrobe essential that pairs with everything.",
     details: baseDetails,
     certification: "BIS Hallmarked",
     weightGrams: 32.4,
@@ -859,7 +894,8 @@ export const PRODUCTS: Product[] = [
     meta: "22K Antique Gold · Temple Motifs",
     price: 98000,
     gallery: [featureCollection, productBracelet, bracelet],
-    description: "South Indian temple jewellery tradition rendered in a statement bangle — intricately carved deity and floral motifs in 22K antique gold.",
+    description:
+      "South Indian temple jewellery tradition rendered in a statement bangle — intricately carved deity and floral motifs in 22K antique gold.",
     details: baseDetails,
     certification: "BIS Hallmarked",
     weightGrams: 44.2,
@@ -880,7 +916,8 @@ export const PRODUCTS: Product[] = [
     price: 145000,
     badge: "new",
     gallery: [bracelet, featureCollection, productBracelet],
-    description: "A contemporary rose gold bangle with hand-pavé set diamonds on the upper surface — where modernity meets tradition.",
+    description:
+      "A contemporary rose gold bangle with hand-pavé set diamonds on the upper surface — where modernity meets tradition.",
     details: baseDetails,
     certification: "IGI Certified",
     weightGrams: 18.6,
@@ -901,7 +938,8 @@ export const PRODUCTS: Product[] = [
     meta: "18K Gold · Emerald & Diamond",
     price: 225000,
     gallery: [productBracelet, featureCollection, bracelet],
-    description: "Colombian emeralds alternating with brilliant-cut diamonds, pavé set in 18K yellow gold — a bangle of exceptional rarity and beauty.",
+    description:
+      "Colombian emeralds alternating with brilliant-cut diamonds, pavé set in 18K yellow gold — a bangle of exceptional rarity and beauty.",
     details: baseDetails,
     certification: "GIA Certified",
     weightGrams: 26.4,
@@ -923,7 +961,8 @@ export const PRODUCTS: Product[] = [
     meta: "22K Gold · Pearl Accents",
     price: 75000,
     gallery: [bracelet, productBracelet, featureCollection],
-    description: "Delicate gold filigree work set with baroque freshwater pearls — an ethereal bangle of romantic beauty.",
+    description:
+      "Delicate gold filigree work set with baroque freshwater pearls — an ethereal bangle of romantic beauty.",
     details: baseDetails,
     certification: "BIS Hallmarked",
     weightGrams: 24.8,
@@ -947,7 +986,8 @@ export const PRODUCTS: Product[] = [
     price: 68500,
     badge: "bestseller",
     gallery: [productNecklace, necklace, featureCollection],
-    description: "A single brilliant-cut diamond of exceptional quality, bezel-set in 18K white gold — the everyday pendant that never leaves.",
+    description:
+      "A single brilliant-cut diamond of exceptional quality, bezel-set in 18K white gold — the everyday pendant that never leaves.",
     details: baseDetails,
     certification: "IGI Certified",
     weightGrams: 3.2,
@@ -971,7 +1011,8 @@ export const PRODUCTS: Product[] = [
     price: 45000,
     badge: "new",
     gallery: [necklace, productNecklace, featureCollection],
-    description: "The sacred Om symbol crafted in 18K gold and outlined with brilliant-cut diamonds — a pendant of profound spiritual significance and elegance.",
+    description:
+      "The sacred Om symbol crafted in 18K gold and outlined with brilliant-cut diamonds — a pendant of profound spiritual significance and elegance.",
     details: baseDetails,
     certification: "BIS Hallmarked",
     weightGrams: 4.8,
@@ -992,7 +1033,8 @@ export const PRODUCTS: Product[] = [
     meta: "22K Gold · Ganesha Motif",
     price: 38500,
     gallery: [featureCollection, productNecklace, necklace],
-    description: "Lord Ganesha, the remover of obstacles, lovingly rendered in 22K gold with ruby and emerald accents — an auspicious pendant for new beginnings.",
+    description:
+      "Lord Ganesha, the remover of obstacles, lovingly rendered in 22K gold with ruby and emerald accents — an auspicious pendant for new beginnings.",
     details: baseDetails,
     certification: "BIS Hallmarked",
     weightGrams: 6.4,
@@ -1013,7 +1055,8 @@ export const PRODUCTS: Product[] = [
     meta: "18K Gold · Colombian Emerald",
     price: 125000,
     gallery: [productNecklace, featureCollection, necklace],
-    description: "A drop-shaped Colombian emerald of vivid green, suspended in a diamond-set gold mount — for those who wear their story around their neck.",
+    description:
+      "A drop-shaped Colombian emerald of vivid green, suspended in a diamond-set gold mount — for those who wear their story around their neck.",
     details: baseDetails,
     certification: "GIA Certified",
     weightGrams: 5.6,
@@ -1035,7 +1078,8 @@ export const PRODUCTS: Product[] = [
     meta: "18K Rose Gold · South Sea Pearl",
     price: 48500,
     gallery: [necklace, productNecklace, featureCollection],
-    description: "A luminous 13mm South Sea pearl in a diamond-pavé 18K rose gold mount — softly radiant, endlessly beautiful.",
+    description:
+      "A luminous 13mm South Sea pearl in a diamond-pavé 18K rose gold mount — softly radiant, endlessly beautiful.",
     details: baseDetails,
     certification: "BIS Hallmarked",
     weightGrams: 4.2,
@@ -1057,7 +1101,8 @@ export const PRODUCTS: Product[] = [
     price: 95000,
     badge: "bestseller",
     gallery: [featureCollection, necklace, productNecklace],
-    description: "A heart-shaped brilliant-cut diamond of 1.00 ct — a timeless expression of love, elegantly suspended from a fine white gold chain.",
+    description:
+      "A heart-shaped brilliant-cut diamond of 1.00 ct — a timeless expression of love, elegantly suspended from a fine white gold chain.",
     details: baseDetails,
     certification: "IGI Certified",
     weightGrams: 3.8,
@@ -1079,7 +1124,8 @@ export const PRODUCTS: Product[] = [
     meta: "22K Gold · Lakshmi Motif",
     price: 32500,
     gallery: [productNecklace, featureCollection, necklace],
-    description: "Goddess Lakshmi in 22K gold with traditional temple jewellery detailing — auspicious beauty that blesses the wearer.",
+    description:
+      "Goddess Lakshmi in 22K gold with traditional temple jewellery detailing — auspicious beauty that blesses the wearer.",
     details: baseDetails,
     certification: "BIS Hallmarked",
     weightGrams: 8.2,
@@ -1100,7 +1146,8 @@ export const PRODUCTS: Product[] = [
     meta: "18K Gold · Burmese Ruby",
     price: 145000,
     gallery: [necklace, featureCollection, productNecklace],
-    description: "A 3-carat Burmese pigeon blood ruby, the most prized of gemstones, set in a diamond-flanked 18K gold mount of singular beauty.",
+    description:
+      "A 3-carat Burmese pigeon blood ruby, the most prized of gemstones, set in a diamond-flanked 18K gold mount of singular beauty.",
     details: baseDetails,
     certification: "GRS Certified",
     weightGrams: 6.8,
@@ -1122,7 +1169,8 @@ export const PRODUCTS: Product[] = [
     meta: "18K Rose Gold · Oval Diamond",
     price: 78000,
     gallery: [productNecklace, necklace, featureCollection],
-    description: "An oval brilliant-cut diamond in a sleek 18K rose gold bezel — contemporary minimalism with maximal impact.",
+    description:
+      "An oval brilliant-cut diamond in a sleek 18K rose gold bezel — contemporary minimalism with maximal impact.",
     details: baseDetails,
     certification: "IGI Certified",
     weightGrams: 3.6,
@@ -1144,7 +1192,8 @@ export const PRODUCTS: Product[] = [
     meta: "18K White Gold · Ceylon Sapphire",
     price: 88000,
     gallery: [featureCollection, productNecklace, necklace],
-    description: "A magnificent oval Ceylon sapphire of deep royal blue, diamond-set in 18K white gold — inspired by the jewels of Maharajas.",
+    description:
+      "A magnificent oval Ceylon sapphire of deep royal blue, diamond-set in 18K white gold — inspired by the jewels of Maharajas.",
     details: baseDetails,
     certification: "GIA Certified",
     weightGrams: 4.8,
@@ -1169,7 +1218,8 @@ export const PRODUCTS: Product[] = [
     price: 325000,
     badge: "bestseller",
     gallery: [bracelet, productBracelet, featureCollection],
-    description: "Fifty graduated brilliant-cut diamonds in flexible platinum links — the tennis bracelet perfected for the Indian luxury connoisseur.",
+    description:
+      "Fifty graduated brilliant-cut diamonds in flexible platinum links — the tennis bracelet perfected for the Indian luxury connoisseur.",
     details: baseDetails,
     certification: "IGI Certified",
     weightGrams: 14.8,
@@ -1191,7 +1241,8 @@ export const PRODUCTS: Product[] = [
     price: 125000,
     badge: "new",
     gallery: [productBracelet, bracelet, featureCollection],
-    description: "A solid 22K antique gold kara with traditional hand-engraved peacock motifs — the quintessential Indian statement bracelet.",
+    description:
+      "A solid 22K antique gold kara with traditional hand-engraved peacock motifs — the quintessential Indian statement bracelet.",
     details: baseDetails,
     certification: "BIS Hallmarked",
     weightGrams: 42.6,
@@ -1211,7 +1262,8 @@ export const PRODUCTS: Product[] = [
     meta: "18K Gold · Emerald & Diamond",
     price: 285000,
     gallery: [featureCollection, productBracelet, bracelet],
-    description: "A breathtaking alternating pattern of Colombian emeralds and brilliant diamonds in an 18K gold link bracelet — green fire on the wrist.",
+    description:
+      "A breathtaking alternating pattern of Colombian emeralds and brilliant diamonds in an 18K gold link bracelet — green fire on the wrist.",
     details: baseDetails,
     certification: "GIA Certified",
     weightGrams: 18.4,
@@ -1233,7 +1285,8 @@ export const PRODUCTS: Product[] = [
     price: 245000,
     stock: 2,
     gallery: [bracelet, featureCollection, productBracelet],
-    description: "A Kundan bracelet of uncut polki diamonds with ruby and emerald accents — the bridal bracelet of dreams from the Rajput tradition.",
+    description:
+      "A Kundan bracelet of uncut polki diamonds with ruby and emerald accents — the bridal bracelet of dreams from the Rajput tradition.",
     details: bridalDetails,
     certification: "BIS Hallmarked",
     weightGrams: 36.8,
@@ -1252,7 +1305,8 @@ export const PRODUCTS: Product[] = [
     meta: "22K Gold · Ruby Accents",
     price: 95000,
     gallery: [productBracelet, bracelet, featureCollection],
-    description: "A handcrafted 22K gold chain bracelet punctuated with vivid Burmese rubies — passion and opulence on the wrist.",
+    description:
+      "A handcrafted 22K gold chain bracelet punctuated with vivid Burmese rubies — passion and opulence on the wrist.",
     details: baseDetails,
     certification: "BIS Hallmarked",
     weightGrams: 22.4,
@@ -1271,7 +1325,8 @@ export const PRODUCTS: Product[] = [
     meta: "22K Gold · Jaipur Meenakari",
     price: 68500,
     gallery: [bracelet, productBracelet, featureCollection],
-    description: "A vibrant Meenakari bracelet with hand-painted enamel flowers in 22K gold — colour, craft, and culture on a single wrist.",
+    description:
+      "A vibrant Meenakari bracelet with hand-painted enamel flowers in 22K gold — colour, craft, and culture on a single wrist.",
     details: baseDetails,
     certification: "BIS Hallmarked",
     weightGrams: 18.6,
@@ -1290,7 +1345,8 @@ export const PRODUCTS: Product[] = [
     meta: "18K Gold · South Sea Pearls",
     price: 145000,
     gallery: [featureCollection, bracelet, productBracelet],
-    description: "A continuous line of perfectly matched 9mm South Sea pearls set in 18K gold links — understated opulence.",
+    description:
+      "A continuous line of perfectly matched 9mm South Sea pearls set in 18K gold links — understated opulence.",
     details: baseDetails,
     certification: "BIS Hallmarked",
     weightGrams: 26.4,
@@ -1311,7 +1367,8 @@ export const PRODUCTS: Product[] = [
     price: 55000,
     badge: "new",
     gallery: [productBracelet, featureCollection, bracelet],
-    description: "A delicate 18K gold chain bracelet with five auspicious charms — elephant, lotus, horseshoe, star, and heart — each set with tiny diamonds.",
+    description:
+      "A delicate 18K gold chain bracelet with five auspicious charms — elephant, lotus, horseshoe, star, and heart — each set with tiny diamonds.",
     details: baseDetails,
     certification: "BIS Hallmarked",
     weightGrams: 8.4,
@@ -1331,7 +1388,8 @@ export const PRODUCTS: Product[] = [
     meta: "18K White Gold · Ceylon Sapphires",
     price: 195000,
     gallery: [bracelet, featureCollection, productBracelet],
-    description: "Vivid Ceylon sapphires and brilliant diamonds woven into an 18K white gold bracelet — a piece of commanding authority.",
+    description:
+      "Vivid Ceylon sapphires and brilliant diamonds woven into an 18K white gold bracelet — a piece of commanding authority.",
     details: baseDetails,
     certification: "GIA Certified",
     weightGrams: 16.8,
@@ -1352,7 +1410,8 @@ export const PRODUCTS: Product[] = [
     meta: "18K Rose Gold · Diamond Cuff",
     price: 168000,
     gallery: [productBracelet, bracelet, featureCollection],
-    description: "An architectural 18K rose gold cuff with a continuous pavé diamond row — bold, modern, utterly luxurious.",
+    description:
+      "An architectural 18K rose gold cuff with a continuous pavé diamond row — bold, modern, utterly luxurious.",
     details: baseDetails,
     certification: "IGI Certified",
     weightGrams: 24.6,
@@ -1376,7 +1435,8 @@ export const PRODUCTS: Product[] = [
     price: 185000,
     badge: "bestseller",
     gallery: [necklace, productNecklace, featureCollection],
-    description: "A magnificent 22K gold rope chain of substantial weight — the signature gold chain for the Indian luxury jewellery wardrobe.",
+    description:
+      "A magnificent 22K gold rope chain of substantial weight — the signature gold chain for the Indian luxury jewellery wardrobe.",
     details: baseDetails,
     certification: "BIS Hallmarked",
     weightGrams: 62.4,
@@ -1399,7 +1459,8 @@ export const PRODUCTS: Product[] = [
     price: 65000,
     badge: "new",
     gallery: [productNecklace, necklace, featureCollection],
-    description: "A precision-crafted Venetian box chain in 18K gold — the minimalist chain that works with every pendant.",
+    description:
+      "A precision-crafted Venetian box chain in 18K gold — the minimalist chain that works with every pendant.",
     details: baseDetails,
     certification: "BIS Hallmarked",
     weightGrams: 22.4,
@@ -1420,7 +1481,8 @@ export const PRODUCTS: Product[] = [
     meta: "22K Gold · Figaro Chain",
     price: 142000,
     gallery: [featureCollection, productNecklace, necklace],
-    description: "The classic Figaro link pattern in solid 22K gold — fluid as silk, substantial as heritage.",
+    description:
+      "The classic Figaro link pattern in solid 22K gold — fluid as silk, substantial as heritage.",
     details: baseDetails,
     certification: "BIS Hallmarked",
     weightGrams: 48.6,
@@ -1441,7 +1503,8 @@ export const PRODUCTS: Product[] = [
     meta: "18K Gold · Singapore Chain",
     price: 38500,
     gallery: [necklace, featureCollection, productNecklace],
-    description: "A fine Singapore twist chain in 18K gold — the essential delicate chain for daily pendant wear.",
+    description:
+      "A fine Singapore twist chain in 18K gold — the essential delicate chain for daily pendant wear.",
     details: baseDetails,
     certification: "BIS Hallmarked",
     weightGrams: 12.4,
@@ -1462,7 +1525,8 @@ export const PRODUCTS: Product[] = [
     meta: "22K Gold · Byzantine Weave",
     price: 225000,
     gallery: [productNecklace, necklace, featureCollection],
-    description: "The intricate Byzantine weave in solid 22K gold — each link interlocking in a pattern unchanged for millennia. A collector's chain.",
+    description:
+      "The intricate Byzantine weave in solid 22K gold — each link interlocking in a pattern unchanged for millennia. A collector's chain.",
     details: baseDetails,
     certification: "BIS Hallmarked",
     weightGrams: 76.8,
@@ -1483,7 +1547,8 @@ export const PRODUCTS: Product[] = [
     meta: "22K Gold · Curb Chain",
     price: 195000,
     gallery: [necklace, productNecklace, featureCollection],
-    description: "A substantial curb chain in 22K gold — bold, masculine, and unmistakably luxurious. The anchor of any jewellery wardrobe.",
+    description:
+      "A substantial curb chain in 22K gold — bold, masculine, and unmistakably luxurious. The anchor of any jewellery wardrobe.",
     details: baseDetails,
     certification: "BIS Hallmarked",
     weightGrams: 68.4,
@@ -1506,7 +1571,8 @@ export const PRODUCTS: Product[] = [
     price: 52000,
     badge: "new",
     gallery: [featureCollection, necklace, productNecklace],
-    description: "A sleek snake chain in 18K gold — fluid, feminine, perfect worn alone or with a pendant.",
+    description:
+      "A sleek snake chain in 18K gold — fluid, feminine, perfect worn alone or with a pendant.",
     details: baseDetails,
     certification: "BIS Hallmarked",
     weightGrams: 18.6,
@@ -1528,7 +1594,8 @@ export const PRODUCTS: Product[] = [
     meta: "22K Gold · Wheat Chain",
     price: 148000,
     gallery: [productNecklace, featureCollection, necklace],
-    description: "The wheat link chain — one of gold jewellery's most enduring classics — crafted in substantial 22K gold.",
+    description:
+      "The wheat link chain — one of gold jewellery's most enduring classics — crafted in substantial 22K gold.",
     details: baseDetails,
     certification: "BIS Hallmarked",
     weightGrams: 52.4,
@@ -1549,7 +1616,8 @@ export const PRODUCTS: Product[] = [
     meta: "18K Gold · Herringbone",
     price: 78000,
     gallery: [necklace, productNecklace, featureCollection],
-    description: "A flat herringbone chain in 18K gold — dramatic surface area, weightless feel, maximum glamour.",
+    description:
+      "A flat herringbone chain in 18K gold — dramatic surface area, weightless feel, maximum glamour.",
     details: baseDetails,
     certification: "BIS Hallmarked",
     weightGrams: 28.6,
@@ -1571,7 +1639,8 @@ export const PRODUCTS: Product[] = [
     meta: "22K Gold · Anchor Link",
     price: 165000,
     gallery: [featureCollection, productNecklace, necklace],
-    description: "The anchor link chain in 22K gold — nautical heritage meets Indian luxury. Substantial and enduring.",
+    description:
+      "The anchor link chain in 22K gold — nautical heritage meets Indian luxury. Substantial and enduring.",
     details: baseDetails,
     certification: "BIS Hallmarked",
     weightGrams: 56.8,
@@ -1595,7 +1664,8 @@ export const PRODUCTS: Product[] = [
     price: 185000,
     badge: "bestseller",
     gallery: [featureCollection, hands, workshop],
-    description: "India's national bird rendered in breathtaking detail — brilliant-cut diamonds for the plumage, sapphires for the feathers, emeralds for the body.",
+    description:
+      "India's national bird rendered in breathtaking detail — brilliant-cut diamonds for the plumage, sapphires for the feathers, emeralds for the body.",
     details: baseDetails,
     certification: "IGI Certified",
     weightGrams: 18.4,
@@ -1617,7 +1687,8 @@ export const PRODUCTS: Product[] = [
     price: 125000,
     badge: "new",
     gallery: [hands, featureCollection, workshop],
-    description: "The sacred lotus in full bloom, crafted from brilliant-cut diamonds in 18K white gold — a piece of pure Indian poetry in jewellery form.",
+    description:
+      "The sacred lotus in full bloom, crafted from brilliant-cut diamonds in 18K white gold — a piece of pure Indian poetry in jewellery form.",
     details: baseDetails,
     certification: "IGI Certified",
     weightGrams: 14.8,
@@ -1638,7 +1709,8 @@ export const PRODUCTS: Product[] = [
     meta: "22K Gold · Emerald Rose Brooch",
     price: 95000,
     gallery: [workshop, hands, featureCollection],
-    description: "A hand-crafted floral rose brooch with Colombian emerald petals and diamond centres — a wearable garden.",
+    description:
+      "A hand-crafted floral rose brooch with Colombian emerald petals and diamond centres — a wearable garden.",
     details: baseDetails,
     certification: "BIS Hallmarked",
     weightGrams: 12.4,
@@ -1658,7 +1730,8 @@ export const PRODUCTS: Product[] = [
     meta: "18K Gold · Ruby & Diamond Butterfly",
     price: 145000,
     gallery: [featureCollection, workshop, hands],
-    description: "A magnificent butterfly brooch with Burmese ruby wings highlighted by brilliant-cut diamond details — nature's beauty, elevated.",
+    description:
+      "A magnificent butterfly brooch with Burmese ruby wings highlighted by brilliant-cut diamond details — nature's beauty, elevated.",
     details: baseDetails,
     certification: "GRS Certified",
     weightGrams: 16.2,
@@ -1679,7 +1752,8 @@ export const PRODUCTS: Product[] = [
     meta: "18K Gold · Pearl & Diamond Moon",
     price: 68500,
     gallery: [hands, featureCollection, workshop],
-    description: "A crescent moon brooch with South Sea pearl drops and brilliant-cut diamond outlines — celestial luxury for the lapel.",
+    description:
+      "A crescent moon brooch with South Sea pearl drops and brilliant-cut diamond outlines — celestial luxury for the lapel.",
     details: baseDetails,
     certification: "BIS Hallmarked",
     weightGrams: 10.8,
@@ -1699,7 +1773,8 @@ export const PRODUCTS: Product[] = [
     meta: "18K White Gold · Full Diamond Spray",
     price: 225000,
     gallery: [workshop, hands, featureCollection],
-    description: "A dramatic en tremblant spray brooch entirely set with brilliant-cut diamonds — movement, light, and luxury in one spectacular piece.",
+    description:
+      "A dramatic en tremblant spray brooch entirely set with brilliant-cut diamonds — movement, light, and luxury in one spectacular piece.",
     details: baseDetails,
     certification: "IGI Certified",
     weightGrams: 22.4,
@@ -1720,7 +1795,8 @@ export const PRODUCTS: Product[] = [
     meta: "18K White Gold · Star Sapphire",
     price: 165000,
     gallery: [featureCollection, hands, workshop],
-    description: "A rare asteriated star sapphire displaying its signature six-ray star, set in a diamond-bordered 18K white gold brooch.",
+    description:
+      "A rare asteriated star sapphire displaying its signature six-ray star, set in a diamond-bordered 18K white gold brooch.",
     details: baseDetails,
     certification: "GIA Certified",
     weightGrams: 14.6,
@@ -1742,7 +1818,8 @@ export const PRODUCTS: Product[] = [
     price: 112000,
     badge: "new",
     gallery: [hands, workshop, featureCollection],
-    description: "A colourful bird of paradise brooch with sapphire, ruby, emerald, and diamond details in 18K gold — joy and luxury in equal measure.",
+    description:
+      "A colourful bird of paradise brooch with sapphire, ruby, emerald, and diamond details in 18K gold — joy and luxury in equal measure.",
     details: baseDetails,
     certification: "BIS Hallmarked",
     weightGrams: 16.8,
@@ -1762,7 +1839,8 @@ export const PRODUCTS: Product[] = [
     meta: "Platinum · Art Deco Diamonds",
     price: 285000,
     gallery: [workshop, featureCollection, hands],
-    description: "A geometric Art Deco brooch set entirely with baguette and brilliant-cut diamonds in platinum — a piece of jewellery history.",
+    description:
+      "A geometric Art Deco brooch set entirely with baguette and brilliant-cut diamonds in platinum — a piece of jewellery history.",
     details: baseDetails,
     certification: "IGI Certified",
     weightGrams: 18.4,
@@ -1783,7 +1861,8 @@ export const PRODUCTS: Product[] = [
     meta: "22K Gold · Elephant Motif",
     price: 45000,
     gallery: [featureCollection, hands, workshop],
-    description: "The auspicious elephant, symbol of wisdom and good fortune, crafted in 22K gold with ruby eye and emerald saddle detail.",
+    description:
+      "The auspicious elephant, symbol of wisdom and good fortune, crafted in 22K gold with ruby eye and emerald saddle detail.",
     details: baseDetails,
     certification: "BIS Hallmarked",
     weightGrams: 8.4,
@@ -1807,7 +1886,8 @@ export const PRODUCTS: Product[] = [
     badge: "bestseller",
     stock: 1,
     gallery: [featureCollection, workshop, hands],
-    description: "The complete Maharani bridal set — necklace, earrings, maang tikka, nath, and bangles — in 22K gold with polki diamonds, rubies, and emeralds. The wedding of a lifetime deserves jewellery of this magnitude.",
+    description:
+      "The complete Maharani bridal set — necklace, earrings, maang tikka, nath, and bangles — in 22K gold with polki diamonds, rubies, and emeralds. The wedding of a lifetime deserves jewellery of this magnitude.",
     details: bridalDetails,
     certification: "BIS Hallmarked",
     weightGrams: 284.6,
@@ -1830,7 +1910,8 @@ export const PRODUCTS: Product[] = [
     badge: "new",
     stock: 2,
     gallery: [hands, featureCollection, workshop],
-    description: "A contemporary diamond bridal set for the modern bride — diamond choker, chandelier earrings, and a diamond maang tikka in 18K white gold.",
+    description:
+      "A contemporary diamond bridal set for the modern bride — diamond choker, chandelier earrings, and a diamond maang tikka in 18K white gold.",
     details: bridalDetails,
     certification: "IGI Certified",
     weightGrams: 68.4,
@@ -1852,7 +1933,8 @@ export const PRODUCTS: Product[] = [
     price: 745000,
     stock: 1,
     gallery: [workshop, hands, featureCollection],
-    description: "A regal Kundan bridal set from the Rajput royal tradition — layered necklace, large jhumka earrings, maang tikka, and haath phool hand ornament.",
+    description:
+      "A regal Kundan bridal set from the Rajput royal tradition — layered necklace, large jhumka earrings, maang tikka, and haath phool hand ornament.",
     details: bridalDetails,
     certification: "BIS Hallmarked",
     weightGrams: 196.8,
@@ -1872,7 +1954,8 @@ export const PRODUCTS: Product[] = [
     meta: "22K Gold · South Indian Bridal",
     price: 685000,
     gallery: [featureCollection, workshop, hands],
-    description: "A magnificent South Indian bridal set with temple haar, jimikki earrings, vaddanam waistband, and bangles in 22K antique gold.",
+    description:
+      "A magnificent South Indian bridal set with temple haar, jimikki earrings, vaddanam waistband, and bangles in 22K antique gold.",
     details: bridalDetails,
     certification: "BIS Hallmarked",
     weightGrams: 248.4,
@@ -1892,7 +1975,8 @@ export const PRODUCTS: Product[] = [
     meta: "22K Gold · Meenakari Bridal",
     price: 485000,
     gallery: [hands, workshop, featureCollection],
-    description: "Vibrant hand-painted Meenakari bridal jewellery in 22K gold — a kaleidoscope of colour for the bride who celebrates tradition beautifully.",
+    description:
+      "Vibrant hand-painted Meenakari bridal jewellery in 22K gold — a kaleidoscope of colour for the bride who celebrates tradition beautifully.",
     details: bridalDetails,
     certification: "BIS Hallmarked",
     weightGrams: 168.6,
@@ -1912,7 +1996,8 @@ export const PRODUCTS: Product[] = [
     meta: "18K Gold · Diamond Maang Tikka",
     price: 185000,
     gallery: [featureCollection, hands, workshop],
-    description: "A stunning maang tikka centred with a pear-cut diamond, surrounded by a halo of brilliant-cut diamonds — the crown of the bride.",
+    description:
+      "A stunning maang tikka centred with a pear-cut diamond, surrounded by a halo of brilliant-cut diamonds — the crown of the bride.",
     details: bridalDetails,
     certification: "IGI Certified",
     weightGrams: 12.4,
@@ -1934,7 +2019,8 @@ export const PRODUCTS: Product[] = [
     price: 125000,
     badge: "new",
     gallery: [workshop, featureCollection, hands],
-    description: "A traditional bridal nath set with brilliant diamonds and a South Sea pearl drop — the quintessential bridal nose ornament.",
+    description:
+      "A traditional bridal nath set with brilliant diamonds and a South Sea pearl drop — the quintessential bridal nose ornament.",
     details: bridalDetails,
     certification: "BIS Hallmarked",
     weightGrams: 8.6,
@@ -1954,7 +2040,8 @@ export const PRODUCTS: Product[] = [
     meta: "22K Gold · Diamond Anklets",
     price: 245000,
     gallery: [hands, workshop, featureCollection],
-    description: "Pavé diamond anklets in 22K gold with a traditional ghungroo drop — pure bridal magnificence from the feet up.",
+    description:
+      "Pavé diamond anklets in 22K gold with a traditional ghungroo drop — pure bridal magnificence from the feet up.",
     details: bridalDetails,
     certification: "BIS Hallmarked",
     weightGrams: 42.6,
@@ -1974,7 +2061,8 @@ export const PRODUCTS: Product[] = [
     meta: "18K Gold · Diamond Hand Jewellery",
     price: 165000,
     gallery: [featureCollection, workshop, hands],
-    description: "An intricate diamond haath phool — the flower hand ornament — connecting a ring to a bracelet through delicate diamond chains.",
+    description:
+      "An intricate diamond haath phool — the flower hand ornament — connecting a ring to a bracelet through delicate diamond chains.",
     details: bridalDetails,
     certification: "IGI Certified",
     weightGrams: 24.8,
@@ -1995,7 +2083,8 @@ export const PRODUCTS: Product[] = [
     price: 485000,
     stock: 1,
     gallery: [hands, workshop, featureCollection],
-    description: "The grandest of South Indian bridal ornaments — a 22K antique gold vaddanam waistband with temple motifs, rubies, and diamonds.",
+    description:
+      "The grandest of South Indian bridal ornaments — a 22K antique gold vaddanam waistband with temple motifs, rubies, and diamonds.",
     details: bridalDetails,
     certification: "BIS Hallmarked",
     weightGrams: 156.8,
@@ -2018,7 +2107,8 @@ export const PRODUCTS: Product[] = [
     price: 125000,
     badge: "bestseller",
     gallery: [necklace, productNecklace, featureCollection],
-    description: "The sacred mangalsutra reimagined in 18K gold with a brilliant-cut diamond solitaire pendant — a symbol of eternal love and commitment.",
+    description:
+      "The sacred mangalsutra reimagined in 18K gold with a brilliant-cut diamond solitaire pendant — a symbol of eternal love and commitment.",
     details: baseDetails,
     certification: "IGI Certified",
     weightGrams: 8.4,
@@ -2041,7 +2131,8 @@ export const PRODUCTS: Product[] = [
     price: 85000,
     badge: "new",
     gallery: [productNecklace, necklace, featureCollection],
-    description: "A traditional 22K gold mangalsutra with the classic double disc pendant and black bead chain — sacred, timeless, and beautifully made.",
+    description:
+      "A traditional 22K gold mangalsutra with the classic double disc pendant and black bead chain — sacred, timeless, and beautifully made.",
     details: baseDetails,
     certification: "BIS Hallmarked",
     weightGrams: 12.6,
@@ -2063,7 +2154,8 @@ export const PRODUCTS: Product[] = [
     meta: "18K White Gold · Modern Design",
     price: 68500,
     gallery: [featureCollection, necklace, productNecklace],
-    description: "A sleek, modern mangalsutra for the contemporary bride — 18K white gold chain with a geometric diamond pendant that transitions beautifully from wedding to workday.",
+    description:
+      "A sleek, modern mangalsutra for the contemporary bride — 18K white gold chain with a geometric diamond pendant that transitions beautifully from wedding to workday.",
     details: baseDetails,
     certification: "IGI Certified",
     weightGrams: 6.2,
@@ -2085,7 +2177,8 @@ export const PRODUCTS: Product[] = [
     meta: "22K Gold · Maharashtrian Vati",
     price: 145000,
     gallery: [necklace, featureCollection, productNecklace],
-    description: "The classic Maharashtrian mangalsutra with the traditional vati (bowl-shaped) pendant in 22K gold — deeply rooted, beautifully made.",
+    description:
+      "The classic Maharashtrian mangalsutra with the traditional vati (bowl-shaped) pendant in 22K gold — deeply rooted, beautifully made.",
     details: baseDetails,
     certification: "BIS Hallmarked",
     weightGrams: 18.6,
@@ -2106,7 +2199,8 @@ export const PRODUCTS: Product[] = [
     meta: "22K Gold · Tamil Thali",
     price: 165000,
     gallery: [productNecklace, featureCollection, necklace],
-    description: "The sacred Tamil thali — an intricate gold pendant of deeply auspicious significance, strung on a turmeric-dyed cord in the traditional manner.",
+    description:
+      "The sacred Tamil thali — an intricate gold pendant of deeply auspicious significance, strung on a turmeric-dyed cord in the traditional manner.",
     details: baseDetails,
     certification: "BIS Hallmarked",
     weightGrams: 22.4,
@@ -2126,7 +2220,8 @@ export const PRODUCTS: Product[] = [
     meta: "22K Gold · Ruby & Diamond",
     price: 245000,
     gallery: [featureCollection, productNecklace, necklace],
-    description: "A luxurious mangalsutra with a ruby and diamond cluster pendant — the marriage jewel that doubles as the finest piece in any collection.",
+    description:
+      "A luxurious mangalsutra with a ruby and diamond cluster pendant — the marriage jewel that doubles as the finest piece in any collection.",
     details: baseDetails,
     certification: "GRS Certified",
     weightGrams: 14.8,
@@ -2149,7 +2244,8 @@ export const PRODUCTS: Product[] = [
     price: 95000,
     badge: "new",
     gallery: [necklace, featureCollection, productNecklace],
-    description: "A heart-shaped diamond pendant on an 18K rose gold chain — the mangalsutra for the romantic modern bride.",
+    description:
+      "A heart-shaped diamond pendant on an 18K rose gold chain — the mangalsutra for the romantic modern bride.",
     details: baseDetails,
     certification: "IGI Certified",
     weightGrams: 8.6,
@@ -2171,7 +2267,8 @@ export const PRODUCTS: Product[] = [
     meta: "18K Gold · Emerald Drop",
     price: 158000,
     gallery: [productNecklace, necklace, featureCollection],
-    description: "A Colombian emerald pendant flanked by diamonds on a delicate 18K gold chain — an aristocratic mangalsutra for a queen.",
+    description:
+      "A Colombian emerald pendant flanked by diamonds on a delicate 18K gold chain — an aristocratic mangalsutra for a queen.",
     details: baseDetails,
     certification: "GIA Certified",
     weightGrams: 10.4,
@@ -2194,7 +2291,8 @@ export const PRODUCTS: Product[] = [
     price: 285000,
     stock: 2,
     gallery: [featureCollection, necklace, productNecklace],
-    description: "Uncut polki diamonds set in Kundan in a traditional double-disc pendant — a mangalsutra of heirloom significance.",
+    description:
+      "Uncut polki diamonds set in Kundan in a traditional double-disc pendant — a mangalsutra of heirloom significance.",
     details: bridalDetails,
     certification: "BIS Hallmarked",
     weightGrams: 16.8,
@@ -2215,7 +2313,8 @@ export const PRODUCTS: Product[] = [
     meta: "18K Gold · Long Chain, Diamond",
     price: 175000,
     gallery: [necklace, productNecklace, featureCollection],
-    description: "A diamond solitaire pendant on a long 24-inch 18K gold chain — for the bride who prefers her mangalsutra to make a quiet, confident statement.",
+    description:
+      "A diamond solitaire pendant on a long 24-inch 18K gold chain — for the bride who prefers her mangalsutra to make a quiet, confident statement.",
     details: baseDetails,
     certification: "IGI Certified",
     weightGrams: 12.4,

@@ -9,7 +9,11 @@ export const Route = createFileRoute("/stores")({
   head: () => ({
     meta: [
       { title: "Our Stores — House of Nihira" },
-      { name: "description", content: "Visit a House of Nihira boutique in Mumbai, Delhi, Bangalore or Hyderabad. Find your nearest store." },
+      {
+        name: "description",
+        content:
+          "Visit a House of Nihira boutique in Mumbai, Delhi, Bangalore or Hyderabad. Find your nearest store.",
+      },
     ],
   }),
 });
@@ -79,8 +83,8 @@ function StoresPage() {
           <p className="eyebrow-gold">Four Cities, One House</p>
           <h1 className="mt-5 font-display text-5xl sm:text-6xl text-balance">Visit a Boutique</h1>
           <p className="mt-6 text-base text-muted-foreground max-w-lg mx-auto leading-relaxed">
-            Experience House of Nihira in person. Our consultants are ready to welcome you in Mumbai,
-            Delhi, Bangalore, and Hyderabad.
+            Experience House of Nihira in person. Our consultants are ready to welcome you in
+            Mumbai, Delhi, Bangalore, and Hyderabad.
           </p>
         </div>
       </section>
@@ -93,7 +97,9 @@ function StoresPage() {
               key={s.city}
               onClick={() => setActive(i)}
               className={`px-6 py-4 text-[11px] uppercase tracking-[0.22em] whitespace-nowrap border-b-2 transition-colors ${
-                active === i ? "border-primary text-primary" : "border-transparent text-muted-foreground hover:text-foreground"
+                active === i
+                  ? "border-primary text-primary"
+                  : "border-transparent text-muted-foreground hover:text-foreground"
               }`}
             >
               {s.city}
@@ -125,7 +131,12 @@ function StoresPage() {
               </li>
               <li className="flex items-start gap-4">
                 <Phone className="h-5 w-5 text-primary mt-0.5 shrink-0" />
-                <a href={store.phoneHref} className="text-sm text-muted-foreground hover:text-primary transition-colors">{store.phone}</a>
+                <a
+                  href={store.phoneHref}
+                  className="text-sm text-muted-foreground hover:text-primary transition-colors"
+                >
+                  {store.phone}
+                </a>
               </li>
             </ul>
 
@@ -138,7 +149,10 @@ function StoresPage() {
               >
                 <Navigation className="h-3.5 w-3.5" /> Get Directions
               </a>
-              <a href={store.phoneHref} className="inline-flex items-center gap-2 border border-border px-7 py-3.5 text-[11px] uppercase tracking-[0.26em] hover:border-foreground transition-colors">
+              <a
+                href={store.phoneHref}
+                className="inline-flex items-center gap-2 border border-border px-7 py-3.5 text-[11px] uppercase tracking-[0.26em] hover:border-foreground transition-colors"
+              >
                 <Phone className="h-3.5 w-3.5" /> Call Store
               </a>
             </div>
@@ -166,7 +180,10 @@ function StoresPage() {
             {STORES.map((s, i) => (
               <button
                 key={s.city}
-                onClick={() => { setActive(i); window.scrollTo({ top: 300, behavior: "smooth" }); }}
+                onClick={() => {
+                  setActive(i);
+                  window.scrollTo({ top: 300, behavior: "smooth" });
+                }}
                 className={`text-left border p-5 transition-colors ${active === i ? "border-primary bg-background" : "border-border hover:border-primary/50 bg-background"}`}
               >
                 <p className="font-display text-xl">{s.city}</p>

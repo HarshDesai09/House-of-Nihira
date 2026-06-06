@@ -32,7 +32,10 @@ const bindingReady = (async () => {
   try {
     const mod: any = await import(/* @vite-ignore */ CF_ENV);
     const db = mod?.env?.DB;
-    if (db) { d1 = db; cached = null; }
+    if (db) {
+      d1 = db;
+      cached = null;
+    }
   } catch {
     /* Not on Workers (Node dev) — FileStore is used. */
   }

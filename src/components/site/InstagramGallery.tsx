@@ -10,7 +10,17 @@ import feature from "@/assets/collection-feature.jpg";
 import { Instagram } from "lucide-react";
 import { STORE } from "@/data/brand";
 
-const PHOTOS = [heroRing, emeraldRing, necklace, sapphireRing, earrings, bracelet, pearlEarrings, hands, feature];
+const PHOTOS = [
+  heroRing,
+  emeraldRing,
+  necklace,
+  sapphireRing,
+  earrings,
+  bracelet,
+  pearlEarrings,
+  hands,
+  feature,
+];
 
 export function InstagramGallery() {
   return (

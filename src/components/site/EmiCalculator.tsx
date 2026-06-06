@@ -35,10 +35,14 @@ export function EmiCalculator({ price }: { price: number }) {
             <p className="text-sm font-medium">
               EMI from ₹{computeEmi(price, 24, INTEREST_RATE).toLocaleString("en-IN")}/month
             </p>
-            <p className="text-[11px] text-muted-foreground mt-0.5">No-cost EMI available · Tap to calculate</p>
+            <p className="text-[11px] text-muted-foreground mt-0.5">
+              No-cost EMI available · Tap to calculate
+            </p>
           </div>
         </div>
-        <ChevronDown className={`h-4 w-4 text-muted-foreground transition-transform ${open ? "rotate-180" : ""}`} />
+        <ChevronDown
+          className={`h-4 w-4 text-muted-foreground transition-transform ${open ? "rotate-180" : ""}`}
+        />
       </button>
 
       {open && (
@@ -64,20 +68,26 @@ export function EmiCalculator({ price }: { price: number }) {
 
           <div className="mt-5 bg-secondary/50 p-4 flex items-end justify-between">
             <div>
-              <p className="text-[10px] uppercase tracking-[0.22em] text-muted-foreground">Monthly EMI</p>
+              <p className="text-[10px] uppercase tracking-[0.22em] text-muted-foreground">
+                Monthly EMI
+              </p>
               <p className="mt-1 font-display text-3xl text-primary tabular-nums">
                 ₹{emi.toLocaleString("en-IN")}
               </p>
             </div>
             <div className="text-right">
-              <p className="text-[10px] uppercase tracking-[0.22em] text-muted-foreground">{tenure} months</p>
-              <p className="mt-1 text-sm tabular-nums">Total ₹{(emi * tenure).toLocaleString("en-IN")}</p>
+              <p className="text-[10px] uppercase tracking-[0.22em] text-muted-foreground">
+                {tenure} months
+              </p>
+              <p className="mt-1 text-sm tabular-nums">
+                Total ₹{(emi * tenure).toLocaleString("en-IN")}
+              </p>
             </div>
           </div>
 
           <p className="mt-3 text-[10px] text-muted-foreground leading-relaxed">
-            0% interest no-cost EMI on HDFC, ICICI, Axis & SBI credit cards. Final EMI options
-            shown at checkout. Subject to bank approval.
+            0% interest no-cost EMI on HDFC, ICICI, Axis & SBI credit cards. Final EMI options shown
+            at checkout. Subject to bank approval.
           </p>
         </div>
       )}

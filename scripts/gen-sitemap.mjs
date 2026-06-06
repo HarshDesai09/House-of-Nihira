@@ -22,7 +22,18 @@ try {
   journalSlugs = [...journal.matchAll(/slug:\s*"([a-z0-9-]+)"/g)].map((m) => m[1]);
 } catch {}
 
-const categories = ["rings", "earrings", "necklaces", "bangles", "pendants", "bracelets", "chains", "brooches", "bridal", "mangalsutra"];
+const categories = [
+  "rings",
+  "earrings",
+  "necklaces",
+  "bangles",
+  "pendants",
+  "bracelets",
+  "chains",
+  "brooches",
+  "bridal",
+  "mangalsutra",
+];
 const collections = ["maison-signature", "heritage", "celestial", "noir-royale", "eternity"];
 
 const staticPages = [
@@ -65,4 +76,6 @@ ${urls.join("\n")}
 </urlset>\n`;
 
 writeFileSync(resolve(root, "public/sitemap.xml"), xml);
-console.log(`sitemap.xml written: ${urls.length} URLs (${productIds.length} products, ${journalSlugs.length} articles)`);
+console.log(
+  `sitemap.xml written: ${urls.length} URLs (${productIds.length} products, ${journalSlugs.length} articles)`,
+);

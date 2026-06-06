@@ -6,7 +6,12 @@ export interface LegalSection {
   body: string[];
 }
 
-export function LegalLayout({ title, updated, intro, sections }: {
+export function LegalLayout({
+  title,
+  updated,
+  intro,
+  sections,
+}: {
   title: string;
   updated: string;
   intro: string;
@@ -30,14 +35,21 @@ export function LegalLayout({ title, updated, intro, sections }: {
               <div key={i}>
                 <h2 className="font-display text-2xl">{s.heading}</h2>
                 {s.body.map((p, j) => (
-                  <p key={j} className="mt-3 text-sm text-muted-foreground leading-relaxed">{p}</p>
+                  <p key={j} className="mt-3 text-sm text-muted-foreground leading-relaxed">
+                    {p}
+                  </p>
                 ))}
               </div>
             ))}
           </div>
           <p className="mt-14 pt-8 border-t border-border text-sm text-muted-foreground">
             Questions? Email{" "}
-            <a href="mailto:hello@houseofnihira.com" className="text-primary underline underline-offset-4">hello@houseofnihira.com</a>{" "}
+            <a
+              href="mailto:hello@houseofnihira.com"
+              className="text-primary underline underline-offset-4"
+            >
+              hello@houseofnihira.com
+            </a>{" "}
             or call +91 98765 43210.
           </p>
         </div>

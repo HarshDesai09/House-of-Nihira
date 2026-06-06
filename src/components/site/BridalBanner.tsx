@@ -11,7 +11,13 @@ export function BridalBanner() {
         loading="lazy"
       />
       {/* Emerald-tinted dark overlay */}
-      <div className="absolute inset-0" style={{ background: "linear-gradient(to right, rgba(10,18,13,0.92) 0%, rgba(10,18,13,0.65) 55%, rgba(10,18,13,0.15) 100%)" }} />
+      <div
+        className="absolute inset-0"
+        style={{
+          background:
+            "linear-gradient(to right, rgba(10,18,13,0.92) 0%, rgba(10,18,13,0.65) 55%, rgba(10,18,13,0.15) 100%)",
+        }}
+      />
 
       <div className="relative z-10 mx-auto max-w-7xl h-full px-6 lg:px-10 flex flex-col justify-center">
         <div className="max-w-xl">
@@ -24,7 +30,8 @@ export function BridalBanner() {
             <em className="text-gradient-gold not-italic font-normal">Edit</em>
           </h2>
           <p className="mt-6 text-[#F0EDE8]/65 leading-relaxed max-w-sm animate-fade-up delay-300">
-            Jewellery designed for unforgettable wedding moments. From the sacred mangalsutra to the grandest kundan set — your most precious day deserves the finest pieces.
+            Jewellery designed for unforgettable wedding moments. From the sacred mangalsutra to the
+            grandest kundan set — your most precious day deserves the finest pieces.
           </p>
           <div className="mt-10 flex flex-wrap gap-4 animate-fade-up delay-400">
             <Link

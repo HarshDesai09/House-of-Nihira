@@ -24,7 +24,11 @@ export function AnnouncementBanner() {
       <div className="mx-auto max-w-7xl px-6 lg:px-10 py-2.5 flex items-center justify-center gap-6 relative">
         <p className="text-[11px] uppercase tracking-[0.26em] text-center">
           Free insured shipping on all orders &nbsp;·&nbsp;{" "}
-          <Link to="/visit" onClick={dismiss} className="underline underline-offset-4 hover:opacity-80 transition-opacity">
+          <Link
+            to="/visit"
+            onClick={dismiss}
+            className="underline underline-offset-4 hover:opacity-80 transition-opacity"
+          >
             Book a private viewing →
           </Link>
         </p>

@@ -4,9 +4,24 @@
  * server entry. Schema lives in migrations/0001_init.sql.
  */
 import type {
-  Store, User, OtpRecord, Order, Lead, RepairRequest, ContactMessage, Coupon, StockRecord,
-  GiftCard, ReturnRequest, Review, ProductOverride, CustomProduct, Setting,
-  Appointment, StockAlert, Question,
+  Store,
+  User,
+  OtpRecord,
+  Order,
+  Lead,
+  RepairRequest,
+  ContactMessage,
+  Coupon,
+  StockRecord,
+  GiftCard,
+  ReturnRequest,
+  Review,
+  ProductOverride,
+  CustomProduct,
+  Setting,
+  Appointment,
+  StockAlert,
+  Question,
 } from "./types";
 import { DEFAULT_COUPONS } from "./coupons";
 
@@ -27,16 +42,32 @@ const now = () => new Date().toISOString();
 export class D1Store implements Store {
   constructor(private db: D1Database) {}
 
-  async createUser(u: Omit<User, "id" | "createdAt" | "points"> & { points?: number }): Promise<User> {
+  async createUser(
+    u: Omit<User, "id" | "createdAt" | "points"> & { points?: number },
+  ): Promise<User> {
     const user: User = { ...u, points: u.points ?? 0, id: uid(), createdAt: now() };
     await this.db
-      .prepare("INSERT INTO users (id, name, phone, email, points, referral_code, referred_by, created_at) VALUES (?, ?, ?, ?, ?, ?, ?, ?)")
-      .bind(user.id, user.name, user.phone, user.email ?? null, user.points, user.referralCode ?? null, user.referredBy ?? null, user.createdAt)
+      .prepare(
+        "INSERT INTO users (id, name, phone, email, points, referral_code, referred_by, created_at) VALUES (?, ?, ?, ?, ?, ?, ?, ?)",
+      )
+      .bind(
+        user.id,
+        user.name,
+        user.phone,
+        user.email ?? null,
+        user.points,
+        user.referralCode ?? null,
+        user.referredBy ?? null,
+        user.createdAt,
+      )
       .run();
     return user;
   }
   async getUserByPhone(phone: string): Promise<User | null> {
-    const row = await this.db.prepare("SELECT * FROM users WHERE phone = ?").bind(phone).first<any>();
+    const row = await this.db
+      .prepare("SELECT * FROM users WHERE phone = ?")
+      .bind(phone)
+      .first<any>();
     return row ? mapUser(row) : null;
   }
   async getUserById(id: string): Promise<User | null> {
@@ -44,17 +75,31 @@ export class D1Store implements Store {
     return row ? mapUser(row) : null;
   }
   async getUserByReferralCode(code: string): Promise<User | null> {
-    const row = await this.db.prepare("SELECT * FROM users WHERE referral_code = ?").bind(code).first<any>();
+    const row = await this.db
+      .prepare("SELECT * FROM users WHERE referral_code = ?")
+      .bind(code)
+      .first<any>();
     return row ? mapUser(row) : null;
   }
-  async updateUser(id: string, patch: Partial<Pick<User, "name" | "email" | "referralCode">>): Promise<User | null> {
+  async updateUser(
+    id: string,
+    patch: Partial<Pick<User, "name" | "email" | "referralCode">>,
+  ): Promise<User | null> {
     const existing = await this.getUserById(id);
     if (!existing) return null;
     const name = patch.name ?? existing.name;
     const email = patch.email ?? existing.email ?? null;
     const referralCode = patch.referralCode ?? existing.referralCode ?? null;
-    await this.db.prepare("UPDATE users SET name = ?, email = ?, referral_code = ? WHERE id = ?").bind(name, email, referralCode, id).run();
-    return { ...existing, name, email: email ?? undefined, referralCode: referralCode ?? undefined };
+    await this.db
+      .prepare("UPDATE users SET name = ?, email = ?, referral_code = ? WHERE id = ?")
+      .bind(name, email, referralCode, id)
+      .run();
+    return {
+      ...existing,
+      name,
+      email: email ?? undefined,
+      referralCode: referralCode ?? undefined,
+    };
   }
 
   async setOtp(rec: OtpRecord): Promise<void> {
@@ -65,24 +110,43 @@ export class D1Store implements Store {
       .run();
   }
   async getOtp(phone: string): Promise<OtpRecord | null> {
-    const row = await this.db.prepare("SELECT * FROM otps WHERE phone = ?").bind(phone).first<any>();
-    return row ? { phone: row.phone, code: row.code, expiresAt: row.expires_at, attempts: row.attempts } : null;
+    const row = await this.db
+      .prepare("SELECT * FROM otps WHERE phone = ?")
+      .bind(phone)
+      .first<any>();
+    return row
+      ? { phone: row.phone, code: row.code, expiresAt: row.expires_at, attempts: row.attempts }
+      : null;
   }
   async deleteOtp(phone: string): Promise<void> {
     await this.db.prepare("DELETE FROM otps WHERE phone = ?").bind(phone).run();
   }
 
   async createOrder(o: Omit<Order, "id" | "createdAt">): Promise<Order> {
-    const order: Order = { ...o, id: "HON-" + Date.now().toString(36).toUpperCase(), createdAt: now() };
+    const order: Order = {
+      ...o,
+      id: "HON-" + Date.now().toString(36).toUpperCase(),
+      createdAt: now(),
+    };
     await this.db
       .prepare(
         `INSERT INTO orders (id, user_id, items, subtotal, discount, shipping, tax, total, coupon_code, status, payment, address, created_at)
          VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`,
       )
       .bind(
-        order.id, order.userId, JSON.stringify(order.items), order.subtotal, order.discount,
-        order.shipping, order.tax, order.total, order.couponCode ?? null, order.status,
-        JSON.stringify(order.payment), JSON.stringify(order.address), order.createdAt,
+        order.id,
+        order.userId,
+        JSON.stringify(order.items),
+        order.subtotal,
+        order.discount,
+        order.shipping,
+        order.tax,
+        order.total,
+        order.couponCode ?? null,
+        order.status,
+        JSON.stringify(order.payment),
+        JSON.stringify(order.address),
+        order.createdAt,
       )
       .run();
     return order;
@@ -92,29 +156,66 @@ export class D1Store implements Store {
     return row ? mapOrder(row) : null;
   }
   async listOrdersByUser(userId: string): Promise<Order[]> {
-    const { results } = await this.db.prepare("SELECT * FROM orders WHERE user_id = ? ORDER BY created_at DESC").bind(userId).all<any>();
+    const { results } = await this.db
+      .prepare("SELECT * FROM orders WHERE user_id = ? ORDER BY created_at DESC")
+      .bind(userId)
+      .all<any>();
     return results.map(mapOrder);
   }
-  async updateOrder(id: string, patch: Partial<Pick<Order, "status" | "payment">>): Promise<Order | null> {
-    if (patch.status) await this.db.prepare("UPDATE orders SET status = ? WHERE id = ?").bind(patch.status, id).run();
-    if (patch.payment) await this.db.prepare("UPDATE orders SET payment = ? WHERE id = ?").bind(JSON.stringify(patch.payment), id).run();
+  async updateOrder(
+    id: string,
+    patch: Partial<Pick<Order, "status" | "payment">>,
+  ): Promise<Order | null> {
+    if (patch.status)
+      await this.db
+        .prepare("UPDATE orders SET status = ? WHERE id = ?")
+        .bind(patch.status, id)
+        .run();
+    if (patch.payment)
+      await this.db
+        .prepare("UPDATE orders SET payment = ? WHERE id = ?")
+        .bind(JSON.stringify(patch.payment), id)
+        .run();
     return this.getOrder(id);
   }
 
   async createLead(l: Omit<Lead, "id" | "createdAt">): Promise<Lead> {
     const lead: Lead = { ...l, id: uid(), createdAt: now() };
     await this.db
-      .prepare("INSERT INTO leads (id, email, phone, source, reward_code, created_at) VALUES (?, ?, ?, ?, ?, ?)")
-      .bind(lead.id, lead.email, lead.phone ?? null, lead.source, lead.rewardCode ?? null, lead.createdAt)
+      .prepare(
+        "INSERT INTO leads (id, email, phone, source, reward_code, created_at) VALUES (?, ?, ?, ?, ?, ?)",
+      )
+      .bind(
+        lead.id,
+        lead.email,
+        lead.phone ?? null,
+        lead.source,
+        lead.rewardCode ?? null,
+        lead.createdAt,
+      )
       .run();
     return lead;
   }
 
-  async createRepair(r: Omit<RepairRequest, "id" | "createdAt" | "status">): Promise<RepairRequest> {
+  async createRepair(
+    r: Omit<RepairRequest, "id" | "createdAt" | "status">,
+  ): Promise<RepairRequest> {
     const rep: RepairRequest = { ...r, id: uid(), status: "received", createdAt: now() };
     await this.db
-      .prepare("INSERT INTO repairs (id, name, phone, email, service, description, photo_name, status, created_at) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)")
-      .bind(rep.id, rep.name, rep.phone, rep.email ?? null, rep.service, rep.description, rep.photoName ?? null, rep.status, rep.createdAt)
+      .prepare(
+        "INSERT INTO repairs (id, name, phone, email, service, description, photo_name, status, created_at) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)",
+      )
+      .bind(
+        rep.id,
+        rep.name,
+        rep.phone,
+        rep.email ?? null,
+        rep.service,
+        rep.description,
+        rep.photoName ?? null,
+        rep.status,
+        rep.createdAt,
+      )
       .run();
     return rep;
   }
@@ -128,26 +229,43 @@ export class D1Store implements Store {
   async createContact(c: Omit<ContactMessage, "id" | "createdAt">): Promise<ContactMessage> {
     const msg: ContactMessage = { ...c, id: uid(), createdAt: now() };
     await this.db
-      .prepare("INSERT INTO contacts (id, name, email, phone, message, created_at) VALUES (?, ?, ?, ?, ?, ?)")
+      .prepare(
+        "INSERT INTO contacts (id, name, email, phone, message, created_at) VALUES (?, ?, ?, ?, ?, ?)",
+      )
       .bind(msg.id, msg.name, msg.email, msg.phone ?? null, msg.message, msg.createdAt)
       .run();
     return msg;
   }
 
   async listAllOrders(): Promise<Order[]> {
-    const { results } = await this.db.prepare("SELECT * FROM orders ORDER BY created_at DESC").all<any>();
+    const { results } = await this.db
+      .prepare("SELECT * FROM orders ORDER BY created_at DESC")
+      .all<any>();
     return results.map(mapOrder);
   }
   async listUsers(): Promise<User[]> {
-    const { results } = await this.db.prepare("SELECT * FROM users ORDER BY created_at DESC").all<any>();
+    const { results } = await this.db
+      .prepare("SELECT * FROM users ORDER BY created_at DESC")
+      .all<any>();
     return results.map(mapUser);
   }
   async listLeads(): Promise<Lead[]> {
-    const { results } = await this.db.prepare("SELECT * FROM leads ORDER BY created_at DESC").all<any>();
-    return results.map((r: any) => ({ id: r.id, email: r.email, phone: r.phone ?? undefined, source: r.source, rewardCode: r.reward_code ?? undefined, createdAt: r.created_at }));
+    const { results } = await this.db
+      .prepare("SELECT * FROM leads ORDER BY created_at DESC")
+      .all<any>();
+    return results.map((r: any) => ({
+      id: r.id,
+      email: r.email,
+      phone: r.phone ?? undefined,
+      source: r.source,
+      rewardCode: r.reward_code ?? undefined,
+      createdAt: r.created_at,
+    }));
   }
   async listRepairs(): Promise<RepairRequest[]> {
-    const { results } = await this.db.prepare("SELECT * FROM repairs ORDER BY created_at DESC").all<any>();
+    const { results } = await this.db
+      .prepare("SELECT * FROM repairs ORDER BY created_at DESC")
+      .all<any>();
     return results.map(mapRepair);
   }
 
@@ -155,27 +273,48 @@ export class D1Store implements Store {
     const { results } = await this.db.prepare("SELECT * FROM coupons").all<any>();
     if (results.length === 0) {
       for (const c of DEFAULT_COUPONS) {
-        await this.db.prepare("INSERT OR IGNORE INTO coupons (code, type, value, min_order, label, active) VALUES (?, ?, ?, ?, ?, ?)")
-          .bind(c.code, c.type, c.value, c.minOrder ?? null, c.label, c.active ? 1 : 0).run();
+        await this.db
+          .prepare(
+            "INSERT OR IGNORE INTO coupons (code, type, value, min_order, label, active) VALUES (?, ?, ?, ?, ?, ?)",
+          )
+          .bind(c.code, c.type, c.value, c.minOrder ?? null, c.label, c.active ? 1 : 0)
+          .run();
       }
       return [...DEFAULT_COUPONS];
     }
-    return results.map((r: any) => ({ code: r.code, type: r.type, value: r.value, minOrder: r.min_order ?? undefined, label: r.label, active: !!r.active }));
+    return results.map((r: any) => ({
+      code: r.code,
+      type: r.type,
+      value: r.value,
+      minOrder: r.min_order ?? undefined,
+      label: r.label,
+      active: !!r.active,
+    }));
   }
   async upsertCoupon(c: Coupon): Promise<void> {
-    await this.db.prepare("INSERT OR REPLACE INTO coupons (code, type, value, min_order, label, active) VALUES (?, ?, ?, ?, ?, ?)")
-      .bind(c.code, c.type, c.value, c.minOrder ?? null, c.label, c.active ? 1 : 0).run();
+    await this.db
+      .prepare(
+        "INSERT OR REPLACE INTO coupons (code, type, value, min_order, label, active) VALUES (?, ?, ?, ?, ?, ?)",
+      )
+      .bind(c.code, c.type, c.value, c.minOrder ?? null, c.label, c.active ? 1 : 0)
+      .run();
   }
   async deleteCoupon(code: string): Promise<void> {
     await this.db.prepare("DELETE FROM coupons WHERE code = ?").bind(code).run();
   }
 
   async getStock(productId: string): Promise<number | null> {
-    const row = await this.db.prepare("SELECT stock FROM inventory WHERE product_id = ?").bind(productId).first<any>();
+    const row = await this.db
+      .prepare("SELECT stock FROM inventory WHERE product_id = ?")
+      .bind(productId)
+      .first<any>();
     return row ? row.stock : null;
   }
   async setStock(productId: string, stock: number): Promise<void> {
-    await this.db.prepare("INSERT OR REPLACE INTO inventory (product_id, stock) VALUES (?, ?)").bind(productId, stock).run();
+    await this.db
+      .prepare("INSERT OR REPLACE INTO inventory (product_id, stock) VALUES (?, ?)")
+      .bind(productId, stock)
+      .run();
   }
   async listStock(): Promise<StockRecord[]> {
     const { results } = await this.db.prepare("SELECT * FROM inventory").all<any>();
@@ -186,58 +325,118 @@ export class D1Store implements Store {
     const { results } = await this.db.prepare("SELECT * FROM product_overrides").all<any>();
     return results.map(mapOverride);
   }
-  async setProductOverride(productId: string, patch: Partial<Omit<ProductOverride, "productId" | "updatedAt">>): Promise<ProductOverride> {
-    const existing = await this.db.prepare("SELECT * FROM product_overrides WHERE product_id = ?").bind(productId).first<any>();
+  async setProductOverride(
+    productId: string,
+    patch: Partial<Omit<ProductOverride, "productId" | "updatedAt">>,
+  ): Promise<ProductOverride> {
+    const existing = await this.db
+      .prepare("SELECT * FROM product_overrides WHERE product_id = ?")
+      .bind(productId)
+      .first<any>();
     const cur = existing ? mapOverride(existing) : { productId, updatedAt: "" };
-    const merged: ProductOverride = { ...cur, ...patch, productId, updatedAt: new Date().toISOString() };
-    await this.db.prepare(
-      "INSERT OR REPLACE INTO product_overrides (product_id, name, price, image, active, updated_at) VALUES (?, ?, ?, ?, ?, ?)"
-    ).bind(
+    const merged: ProductOverride = {
+      ...cur,
+      ...patch,
       productId,
-      merged.name ?? null,
-      merged.price ?? null,
-      merged.image ?? null,
-      merged.active === undefined ? null : merged.active ? 1 : 0,
-      merged.updatedAt,
-    ).run();
+      updatedAt: new Date().toISOString(),
+    };
+    await this.db
+      .prepare(
+        "INSERT OR REPLACE INTO product_overrides (product_id, name, price, image, active, updated_at) VALUES (?, ?, ?, ?, ?, ?)",
+      )
+      .bind(
+        productId,
+        merged.name ?? null,
+        merged.price ?? null,
+        merged.image ?? null,
+        merged.active === undefined ? null : merged.active ? 1 : 0,
+        merged.updatedAt,
+      )
+      .run();
     return merged;
   }
 
   async addPoints(userId: string, delta: number): Promise<number> {
-    await this.db.prepare("UPDATE users SET points = MAX(0, points + ?) WHERE id = ?").bind(delta, userId).run();
-    const row = await this.db.prepare("SELECT points FROM users WHERE id = ?").bind(userId).first<any>();
+    await this.db
+      .prepare("UPDATE users SET points = MAX(0, points + ?) WHERE id = ?")
+      .bind(delta, userId)
+      .run();
+    const row = await this.db
+      .prepare("SELECT points FROM users WHERE id = ?")
+      .bind(userId)
+      .first<any>();
     return row ? row.points : 0;
   }
 
   async createGiftCard(g: Omit<GiftCard, "createdAt">): Promise<GiftCard> {
     const card: GiftCard = { ...g, createdAt: now() };
-    await this.db.prepare("INSERT INTO gift_cards (code, amount, balance, recipient, message, created_at) VALUES (?, ?, ?, ?, ?, ?)")
-      .bind(card.code, card.amount, card.balance, card.to ?? null, card.message ?? null, card.createdAt).run();
+    await this.db
+      .prepare(
+        "INSERT INTO gift_cards (code, amount, balance, recipient, message, created_at) VALUES (?, ?, ?, ?, ?, ?)",
+      )
+      .bind(
+        card.code,
+        card.amount,
+        card.balance,
+        card.to ?? null,
+        card.message ?? null,
+        card.createdAt,
+      )
+      .run();
     return card;
   }
   async getGiftCard(code: string): Promise<GiftCard | null> {
-    const r = await this.db.prepare("SELECT * FROM gift_cards WHERE code = ?").bind(code).first<any>();
+    const r = await this.db
+      .prepare("SELECT * FROM gift_cards WHERE code = ?")
+      .bind(code)
+      .first<any>();
     return r ? mapGiftCard(r) : null;
   }
   async setGiftCardBalance(code: string, balance: number): Promise<void> {
-    await this.db.prepare("UPDATE gift_cards SET balance = ? WHERE code = ?").bind(Math.max(0, balance), code).run();
+    await this.db
+      .prepare("UPDATE gift_cards SET balance = ? WHERE code = ?")
+      .bind(Math.max(0, balance), code)
+      .run();
   }
   async listGiftCards(): Promise<GiftCard[]> {
-    const { results } = await this.db.prepare("SELECT * FROM gift_cards ORDER BY created_at DESC").all<any>();
+    const { results } = await this.db
+      .prepare("SELECT * FROM gift_cards ORDER BY created_at DESC")
+      .all<any>();
     return results.map(mapGiftCard);
   }
   async setGiftCardActive(code: string, active: boolean): Promise<void> {
-    await this.db.prepare("UPDATE gift_cards SET active = ? WHERE code = ?").bind(active ? 1 : 0, code).run();
+    await this.db
+      .prepare("UPDATE gift_cards SET active = ? WHERE code = ?")
+      .bind(active ? 1 : 0, code)
+      .run();
   }
 
-  async createReturn(r: Omit<ReturnRequest, "id" | "createdAt" | "status">): Promise<ReturnRequest> {
+  async createReturn(
+    r: Omit<ReturnRequest, "id" | "createdAt" | "status">,
+  ): Promise<ReturnRequest> {
     const ret: ReturnRequest = { ...r, id: uid(), status: "requested", createdAt: now() };
-    await this.db.prepare("INSERT INTO returns (id, order_id, name, email, reason, type, notes, status, created_at) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)")
-      .bind(ret.id, ret.orderId, ret.name, ret.email ?? null, ret.reason, ret.type, ret.notes ?? null, ret.status, ret.createdAt).run();
+    await this.db
+      .prepare(
+        "INSERT INTO returns (id, order_id, name, email, reason, type, notes, status, created_at) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)",
+      )
+      .bind(
+        ret.id,
+        ret.orderId,
+        ret.name,
+        ret.email ?? null,
+        ret.reason,
+        ret.type,
+        ret.notes ?? null,
+        ret.status,
+        ret.createdAt,
+      )
+      .run();
     return ret;
   }
   async listReturns(): Promise<ReturnRequest[]> {
-    const { results } = await this.db.prepare("SELECT * FROM returns ORDER BY created_at DESC").all<any>();
+    const { results } = await this.db
+      .prepare("SELECT * FROM returns ORDER BY created_at DESC")
+      .all<any>();
     return results.map(mapReturn);
   }
   async updateReturn(id: string, status: ReturnRequest["status"]): Promise<ReturnRequest | null> {
@@ -248,47 +447,99 @@ export class D1Store implements Store {
 
   async createReview(r: Omit<Review, "id" | "createdAt">): Promise<Review> {
     const rev: Review = { ...r, id: uid(), createdAt: now() };
-    await this.db.prepare("INSERT INTO reviews (id, product_id, name, rating, text, created_at) VALUES (?, ?, ?, ?, ?, ?)")
-      .bind(rev.id, rev.productId, rev.name, rev.rating, rev.text, rev.createdAt).run();
+    await this.db
+      .prepare(
+        "INSERT INTO reviews (id, product_id, name, rating, text, created_at) VALUES (?, ?, ?, ?, ?, ?)",
+      )
+      .bind(rev.id, rev.productId, rev.name, rev.rating, rev.text, rev.createdAt)
+      .run();
     return rev;
   }
   async listReviews(productId: string): Promise<Review[]> {
-    const { results } = await this.db.prepare("SELECT * FROM reviews WHERE product_id = ? ORDER BY created_at DESC").bind(productId).all<any>();
+    const { results } = await this.db
+      .prepare("SELECT * FROM reviews WHERE product_id = ? ORDER BY created_at DESC")
+      .bind(productId)
+      .all<any>();
     return results.map(mapReview);
   }
   async listAllReviews(): Promise<Review[]> {
-    const { results } = await this.db.prepare("SELECT * FROM reviews ORDER BY created_at DESC").all<any>();
+    const { results } = await this.db
+      .prepare("SELECT * FROM reviews ORDER BY created_at DESC")
+      .all<any>();
     return results.map(mapReview);
   }
   async setReviewHidden(id: string, hidden: boolean): Promise<void> {
-    await this.db.prepare("UPDATE reviews SET hidden = ? WHERE id = ?").bind(hidden ? 1 : 0, id).run();
+    await this.db
+      .prepare("UPDATE reviews SET hidden = ? WHERE id = ?")
+      .bind(hidden ? 1 : 0, id)
+      .run();
   }
   async deleteReview(id: string): Promise<void> {
     await this.db.prepare("DELETE FROM reviews WHERE id = ?").bind(id).run();
   }
 
   async setOrderTracking(id: string, tracking: Order["tracking"]): Promise<Order | null> {
-    await this.db.prepare("UPDATE orders SET tracking = ? WHERE id = ?").bind(tracking ? JSON.stringify(tracking) : null, id).run();
+    await this.db
+      .prepare("UPDATE orders SET tracking = ? WHERE id = ?")
+      .bind(tracking ? JSON.stringify(tracking) : null, id)
+      .run();
     return this.getOrder(id);
   }
 
   async listCustomProducts(): Promise<CustomProduct[]> {
-    const { results } = await this.db.prepare("SELECT * FROM custom_products ORDER BY created_at DESC").all<any>();
+    const { results } = await this.db
+      .prepare("SELECT * FROM custom_products ORDER BY created_at DESC")
+      .all<any>();
     return results.map(mapCustomProduct);
   }
   async createCustomProduct(p: Omit<CustomProduct, "createdAt">): Promise<CustomProduct> {
     const cp: CustomProduct = { ...p, createdAt: now() };
-    await this.db.prepare("INSERT INTO custom_products (id, sku, name, category, collection, price, image, description, active, created_at) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?)")
-      .bind(cp.id, cp.sku, cp.name, cp.category, cp.collection, cp.price, cp.image, cp.description, cp.active ? 1 : 0, cp.createdAt).run();
+    await this.db
+      .prepare(
+        "INSERT INTO custom_products (id, sku, name, category, collection, price, image, description, active, created_at) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?)",
+      )
+      .bind(
+        cp.id,
+        cp.sku,
+        cp.name,
+        cp.category,
+        cp.collection,
+        cp.price,
+        cp.image,
+        cp.description,
+        cp.active ? 1 : 0,
+        cp.createdAt,
+      )
+      .run();
     return cp;
   }
-  async updateCustomProduct(id: string, patch: Partial<Omit<CustomProduct, "id" | "createdAt">>): Promise<CustomProduct | null> {
-    const existing = await this.db.prepare("SELECT * FROM custom_products WHERE id = ?").bind(id).first<any>();
+  async updateCustomProduct(
+    id: string,
+    patch: Partial<Omit<CustomProduct, "id" | "createdAt">>,
+  ): Promise<CustomProduct | null> {
+    const existing = await this.db
+      .prepare("SELECT * FROM custom_products WHERE id = ?")
+      .bind(id)
+      .first<any>();
     if (!existing) return null;
     const cur = mapCustomProduct(existing);
     const m = { ...cur, ...patch };
-    await this.db.prepare("UPDATE custom_products SET sku=?, name=?, category=?, collection=?, price=?, image=?, description=?, active=? WHERE id=?")
-      .bind(m.sku, m.name, m.category, m.collection, m.price, m.image, m.description, m.active ? 1 : 0, id).run();
+    await this.db
+      .prepare(
+        "UPDATE custom_products SET sku=?, name=?, category=?, collection=?, price=?, image=?, description=?, active=? WHERE id=?",
+      )
+      .bind(
+        m.sku,
+        m.name,
+        m.category,
+        m.collection,
+        m.price,
+        m.image,
+        m.description,
+        m.active ? 1 : 0,
+        id,
+      )
+      .run();
     return m;
   }
   async deleteCustomProduct(id: string): Promise<void> {
@@ -300,48 +551,95 @@ export class D1Store implements Store {
     return results.map((r: any) => ({ key: r.key, value: r.value }));
   }
   async setSetting(key: string, value: string): Promise<void> {
-    await this.db.prepare("INSERT OR REPLACE INTO settings (key, value) VALUES (?, ?)").bind(key, value).run();
+    await this.db
+      .prepare("INSERT OR REPLACE INTO settings (key, value) VALUES (?, ?)")
+      .bind(key, value)
+      .run();
   }
 
-  async createAppointment(a: Omit<Appointment, "id" | "createdAt" | "status">): Promise<Appointment> {
+  async createAppointment(
+    a: Omit<Appointment, "id" | "createdAt" | "status">,
+  ): Promise<Appointment> {
     const appt: Appointment = { ...a, id: uid(), status: "requested", createdAt: now() };
-    await this.db.prepare("INSERT INTO appointments (id, name, phone, email, type, preferred_date, message, status, created_at) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)")
-      .bind(appt.id, appt.name, appt.phone, appt.email ?? null, appt.type, appt.preferredDate, appt.message ?? null, appt.status, appt.createdAt).run();
+    await this.db
+      .prepare(
+        "INSERT INTO appointments (id, name, phone, email, type, preferred_date, message, status, created_at) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)",
+      )
+      .bind(
+        appt.id,
+        appt.name,
+        appt.phone,
+        appt.email ?? null,
+        appt.type,
+        appt.preferredDate,
+        appt.message ?? null,
+        appt.status,
+        appt.createdAt,
+      )
+      .run();
     return appt;
   }
   async listAppointments(): Promise<Appointment[]> {
-    const { results } = await this.db.prepare("SELECT * FROM appointments ORDER BY created_at DESC").all<any>();
+    const { results } = await this.db
+      .prepare("SELECT * FROM appointments ORDER BY created_at DESC")
+      .all<any>();
     return results.map(mapAppointment);
   }
   async updateAppointment(id: string, status: Appointment["status"]): Promise<Appointment | null> {
     await this.db.prepare("UPDATE appointments SET status = ? WHERE id = ?").bind(status, id).run();
-    const r = await this.db.prepare("SELECT * FROM appointments WHERE id = ?").bind(id).first<any>();
+    const r = await this.db
+      .prepare("SELECT * FROM appointments WHERE id = ?")
+      .bind(id)
+      .first<any>();
     return r ? mapAppointment(r) : null;
   }
 
-  async createStockAlert(a: Omit<StockAlert, "id" | "createdAt" | "notified">): Promise<StockAlert> {
+  async createStockAlert(
+    a: Omit<StockAlert, "id" | "createdAt" | "notified">,
+  ): Promise<StockAlert> {
     const al: StockAlert = { ...a, id: uid(), createdAt: now() };
-    await this.db.prepare("INSERT INTO stock_alerts (id, product_id, email, notified, created_at) VALUES (?, ?, ?, 0, ?)")
-      .bind(al.id, al.productId, al.email, al.createdAt).run();
+    await this.db
+      .prepare(
+        "INSERT INTO stock_alerts (id, product_id, email, notified, created_at) VALUES (?, ?, ?, 0, ?)",
+      )
+      .bind(al.id, al.productId, al.email, al.createdAt)
+      .run();
     return al;
   }
   async listStockAlerts(): Promise<StockAlert[]> {
-    const { results } = await this.db.prepare("SELECT * FROM stock_alerts ORDER BY created_at DESC").all<any>();
-    return results.map((r: any) => ({ id: r.id, productId: r.product_id, email: r.email, notified: !!r.notified, createdAt: r.created_at }));
+    const { results } = await this.db
+      .prepare("SELECT * FROM stock_alerts ORDER BY created_at DESC")
+      .all<any>();
+    return results.map((r: any) => ({
+      id: r.id,
+      productId: r.product_id,
+      email: r.email,
+      notified: !!r.notified,
+      createdAt: r.created_at,
+    }));
   }
 
   async createQuestion(q: Omit<Question, "id" | "createdAt" | "answer">): Promise<Question> {
     const qq: Question = { ...q, id: uid(), createdAt: now() };
-    await this.db.prepare("INSERT INTO questions (id, product_id, name, question, answer, created_at) VALUES (?, ?, ?, ?, NULL, ?)")
-      .bind(qq.id, qq.productId, qq.name, qq.question, qq.createdAt).run();
+    await this.db
+      .prepare(
+        "INSERT INTO questions (id, product_id, name, question, answer, created_at) VALUES (?, ?, ?, ?, NULL, ?)",
+      )
+      .bind(qq.id, qq.productId, qq.name, qq.question, qq.createdAt)
+      .run();
     return qq;
   }
   async listQuestions(productId: string): Promise<Question[]> {
-    const { results } = await this.db.prepare("SELECT * FROM questions WHERE product_id = ? ORDER BY created_at DESC").bind(productId).all<any>();
+    const { results } = await this.db
+      .prepare("SELECT * FROM questions WHERE product_id = ? ORDER BY created_at DESC")
+      .bind(productId)
+      .all<any>();
     return results.map(mapQuestion);
   }
   async listAllQuestions(): Promise<Question[]> {
-    const { results } = await this.db.prepare("SELECT * FROM questions ORDER BY created_at DESC").all<any>();
+    const { results } = await this.db
+      .prepare("SELECT * FROM questions ORDER BY created_at DESC")
+      .all<any>();
     return results.map(mapQuestion);
   }
   async answerQuestion(id: string, answer: string): Promise<Question | null> {
@@ -355,26 +653,80 @@ export class D1Store implements Store {
 }
 
 function mapAppointment(r: any): Appointment {
-  return { id: r.id, name: r.name, phone: r.phone, email: r.email ?? undefined, type: r.type, preferredDate: r.preferred_date, message: r.message ?? undefined, status: r.status, createdAt: r.created_at };
+  return {
+    id: r.id,
+    name: r.name,
+    phone: r.phone,
+    email: r.email ?? undefined,
+    type: r.type,
+    preferredDate: r.preferred_date,
+    message: r.message ?? undefined,
+    status: r.status,
+    createdAt: r.created_at,
+  };
 }
 function mapQuestion(r: any): Question {
-  return { id: r.id, productId: r.product_id, name: r.name, question: r.question, answer: r.answer ?? undefined, createdAt: r.created_at };
+  return {
+    id: r.id,
+    productId: r.product_id,
+    name: r.name,
+    question: r.question,
+    answer: r.answer ?? undefined,
+    createdAt: r.created_at,
+  };
 }
 
 function mapGiftCard(r: any): GiftCard {
-  return { code: r.code, amount: r.amount, balance: r.balance, to: r.recipient ?? undefined, message: r.message ?? undefined, active: r.active === null || r.active === undefined ? true : !!r.active, createdAt: r.created_at };
+  return {
+    code: r.code,
+    amount: r.amount,
+    balance: r.balance,
+    to: r.recipient ?? undefined,
+    message: r.message ?? undefined,
+    active: r.active === null || r.active === undefined ? true : !!r.active,
+    createdAt: r.created_at,
+  };
 }
 
 function mapReview(r: any): Review {
-  return { id: r.id, productId: r.product_id, name: r.name, rating: r.rating, text: r.text, hidden: !!r.hidden, createdAt: r.created_at };
+  return {
+    id: r.id,
+    productId: r.product_id,
+    name: r.name,
+    rating: r.rating,
+    text: r.text,
+    hidden: !!r.hidden,
+    createdAt: r.created_at,
+  };
 }
 
 function mapCustomProduct(r: any): CustomProduct {
-  return { id: r.id, sku: r.sku, name: r.name, category: r.category, collection: r.collection, price: r.price, image: r.image, description: r.description, active: !!r.active, createdAt: r.created_at };
+  return {
+    id: r.id,
+    sku: r.sku,
+    name: r.name,
+    category: r.category,
+    collection: r.collection,
+    price: r.price,
+    image: r.image,
+    description: r.description,
+    active: !!r.active,
+    createdAt: r.created_at,
+  };
 }
 
 function mapReturn(r: any): ReturnRequest {
-  return { id: r.id, orderId: r.order_id, name: r.name, email: r.email ?? undefined, reason: r.reason, type: r.type, notes: r.notes ?? undefined, status: r.status, createdAt: r.created_at };
+  return {
+    id: r.id,
+    orderId: r.order_id,
+    name: r.name,
+    email: r.email ?? undefined,
+    reason: r.reason,
+    type: r.type,
+    notes: r.notes ?? undefined,
+    status: r.status,
+    createdAt: r.created_at,
+  };
 }
 
 function mapOverride(r: any): ProductOverride {
@@ -389,18 +741,45 @@ function mapOverride(r: any): ProductOverride {
 }
 
 function mapRepair(r: any): RepairRequest {
-  return { id: r.id, name: r.name, phone: r.phone, email: r.email ?? undefined, service: r.service, description: r.description, photoName: r.photo_name ?? undefined, status: r.status, createdAt: r.created_at };
+  return {
+    id: r.id,
+    name: r.name,
+    phone: r.phone,
+    email: r.email ?? undefined,
+    service: r.service,
+    description: r.description,
+    photoName: r.photo_name ?? undefined,
+    status: r.status,
+    createdAt: r.created_at,
+  };
 }
 
 function mapUser(row: any): User {
-  return { id: row.id, name: row.name, phone: row.phone, email: row.email ?? undefined, points: row.points ?? 0, referralCode: row.referral_code ?? undefined, referredBy: row.referred_by ?? undefined, createdAt: row.created_at };
+  return {
+    id: row.id,
+    name: row.name,
+    phone: row.phone,
+    email: row.email ?? undefined,
+    points: row.points ?? 0,
+    referralCode: row.referral_code ?? undefined,
+    referredBy: row.referred_by ?? undefined,
+    createdAt: row.created_at,
+  };
 }
 function mapOrder(row: any): Order {
   return {
-    id: row.id, userId: row.user_id, items: JSON.parse(row.items),
-    subtotal: row.subtotal, discount: row.discount, shipping: row.shipping, tax: row.tax, total: row.total,
-    couponCode: row.coupon_code ?? undefined, status: row.status,
-    payment: JSON.parse(row.payment), address: JSON.parse(row.address),
+    id: row.id,
+    userId: row.user_id,
+    items: JSON.parse(row.items),
+    subtotal: row.subtotal,
+    discount: row.discount,
+    shipping: row.shipping,
+    tax: row.tax,
+    total: row.total,
+    couponCode: row.coupon_code ?? undefined,
+    status: row.status,
+    payment: JSON.parse(row.payment),
+    address: JSON.parse(row.address),
     tracking: row.tracking ? JSON.parse(row.tracking) : undefined,
     createdAt: row.created_at,
   };

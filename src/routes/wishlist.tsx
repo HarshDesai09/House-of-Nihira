@@ -46,7 +46,11 @@ function WishlistPage() {
                 onClick={shareWishlist}
                 className="flex items-center gap-2 px-6 py-3 border border-border hover:border-foreground transition-colors text-[11px] uppercase tracking-[0.24em]"
               >
-                {copied ? <Check className="h-3.5 w-3.5 text-primary" /> : <Share2 className="h-3.5 w-3.5" />}
+                {copied ? (
+                  <Check className="h-3.5 w-3.5 text-primary" />
+                ) : (
+                  <Share2 className="h-3.5 w-3.5" />
+                )}
                 {copied ? "Link copied!" : "Share wishlist"}
               </button>
             )}
@@ -82,20 +86,27 @@ function WishlistPage() {
                         className="absolute inset-0 h-full w-full object-cover transition-transform duration-[1400ms] ease-out group-hover:scale-105"
                       />
                       {p.stock !== undefined && p.stock <= 3 && (
-                        <span className={`absolute top-3 left-3 px-2.5 py-1 text-[9px] uppercase tracking-[0.2em] ${p.stock === 1 ? "bg-destructive text-destructive-foreground" : "bg-amber-100 text-amber-800"}`}>
+                        <span
+                          className={`absolute top-3 left-3 px-2.5 py-1 text-[9px] uppercase tracking-[0.2em] ${p.stock === 1 ? "bg-destructive text-destructive-foreground" : "bg-amber-100 text-amber-800"}`}
+                        >
                           {p.stock === 1 ? "Last one" : `Only ${p.stock} left`}
                         </span>
                       )}
                       <button
                         aria-label="Remove from wishlist"
-                        onClick={(e) => { e.preventDefault(); toggle(p.id); }}
+                        onClick={(e) => {
+                          e.preventDefault();
+                          toggle(p.id);
+                        }}
                         className="absolute top-3 right-3 p-2 bg-background/85 backdrop-blur-sm hover:bg-background transition-colors"
                       >
                         <X className="h-4 w-4" />
                       </button>
                     </Link>
                     <div className="mt-5">
-                      <p className="text-[10px] uppercase tracking-[0.24em] text-muted-foreground">{p.collection}</p>
+                      <p className="text-[10px] uppercase tracking-[0.24em] text-muted-foreground">
+                        {p.collection}
+                      </p>
                       <div className="mt-1 flex items-start justify-between gap-3">
                         <div>
                           <h3 className="font-display text-xl leading-tight">{p.name}</h3>
@@ -115,8 +126,13 @@ function WishlistPage() {
               </div>
 
               <div className="mt-12 pt-8 border-t border-border flex flex-wrap items-center gap-6">
-                <p className="text-sm text-muted-foreground">{items.length} {items.length === 1 ? "piece" : "pieces"} saved</p>
-                <Link to="/registry" className="link-underline text-[11px] uppercase tracking-[0.24em]">
+                <p className="text-sm text-muted-foreground">
+                  {items.length} {items.length === 1 ? "piece" : "pieces"} saved
+                </p>
+                <Link
+                  to="/registry"
+                  className="link-underline text-[11px] uppercase tracking-[0.24em]"
+                >
                   Turn into a registry →
                 </Link>
               </div>

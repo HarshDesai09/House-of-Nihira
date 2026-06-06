@@ -71,7 +71,9 @@ export async function getGoldRates(): Promise<GoldRatesData> {
     const ov = (await getStore().listSettings()).find((s) => s.key === "gold_rate_override")?.value;
     const n = ov ? Number(ov) : NaN;
     if (Number.isFinite(n) && n > 0) return fromOverride(Math.round(n));
-  } catch { /* store unavailable → fall through to live/simulated */ }
+  } catch {
+    /* store unavailable → fall through to live/simulated */
+  }
 
   // Serve from cache if fresh
   if (cache && Date.now() - cache.at < CACHE_TTL_MS) return cache.data;
@@ -86,8 +88,12 @@ export async function getGoldRates(): Promise<GoldRatesData> {
   try {
     const headers = { "x-access-token": key, "Content-Type": "application/json" };
     const [gold, silver] = await Promise.all([
-      fetch("https://www.goldapi.io/api/XAU/INR", { headers }).then((r) => r.json() as Promise<any>),
-      fetch("https://www.goldapi.io/api/XAG/INR", { headers }).then((r) => r.json() as Promise<any>),
+      fetch("https://www.goldapi.io/api/XAU/INR", { headers }).then(
+        (r) => r.json() as Promise<any>,
+      ),
+      fetch("https://www.goldapi.io/api/XAG/INR", { headers }).then(
+        (r) => r.json() as Promise<any>,
+      ),
     ]);
 
     if (!gold?.price_gram_24k) throw new Error("bad response");

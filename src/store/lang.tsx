@@ -14,8 +14,14 @@ const DICT: Record<string, { en: string; hi: string }> = {
   "nav.visit": { en: "Visit", hi: "स्टोर" },
   "nav.ringBuilder": { en: "Ring Builder", hi: "रिंग बिल्डर" },
 
-  "hero.eyebrow": { en: "Mumbai · Est. 2010 · BIS Hallmarked", hi: "मुंबई · स्थापित 2010 · BIS हॉलमार्क" },
-  "hero.tagline": { en: "Timeless Elegance. Crafted for Generations.", hi: "कालातीत सुंदरता। पीढ़ियों के लिए निर्मित।" },
+  "hero.eyebrow": {
+    en: "Mumbai · Est. 2010 · BIS Hallmarked",
+    hi: "मुंबई · स्थापित 2010 · BIS हॉलमार्क",
+  },
+  "hero.tagline": {
+    en: "Timeless Elegance. Crafted for Generations.",
+    hi: "कालातीत सुंदरता। पीढ़ियों के लिए निर्मित।",
+  },
   "hero.desc": {
     en: "Discover handcrafted jewellery that celebrates love, heritage, beauty, and life's most precious moments.",
     hi: "हस्तनिर्मित आभूषण खोजें जो प्रेम, विरासत, सौंदर्य और जीवन के सबसे अनमोल पलों का उत्सव मनाते हैं।",
@@ -58,17 +64,16 @@ export function LangProvider({ children }: { children: React.ReactNode }) {
     document.documentElement.lang = l;
   }, []);
 
-  const t = useCallback((key: string) => {
-    const entry = DICT[key];
-    if (!entry) return key;
-    return entry[lang];
-  }, [lang]);
-
-  return (
-    <LangContext.Provider value={{ lang, setLang, t }}>
-      {children}
-    </LangContext.Provider>
+  const t = useCallback(
+    (key: string) => {
+      const entry = DICT[key];
+      if (!entry) return key;
+      return entry[lang];
+    },
+    [lang],
   );
+
+  return <LangContext.Provider value={{ lang, setLang, t }}>{children}</LangContext.Provider>;
 }
 
 export const useLang = () => {

@@ -10,7 +10,11 @@ export const Route = createFileRoute("/verify")({
   head: () => ({
     meta: [
       { title: "Verify Certificate — House of Nihira" },
-      { name: "description", content: "Verify the authenticity of your House of Nihira jewellery certificate — IGI, GIA, BIS Hallmark." },
+      {
+        name: "description",
+        content:
+          "Verify the authenticity of your House of Nihira jewellery certificate — IGI, GIA, BIS Hallmark.",
+      },
     ],
   }),
 });
@@ -109,7 +113,9 @@ function VerifyPage() {
                   <BadgeCheck className="h-6 w-6 shrink-0" />
                   <div>
                     <p className="font-display text-xl">Certificate Verified</p>
-                    <p className="text-[11px] uppercase tracking-[0.2em] opacity-80 mt-0.5">Authentic House of Nihira Piece</p>
+                    <p className="text-[11px] uppercase tracking-[0.2em] opacity-80 mt-0.5">
+                      Authentic House of Nihira Piece
+                    </p>
                   </div>
                 </div>
                 <dl className="divide-y divide-border p-8">
@@ -118,7 +124,9 @@ function VerifyPage() {
                     { icon: Gem, label: "Product", value: result.name },
                     { icon: BadgeCheck, label: "Certification", value: result.certification },
                     { icon: ShieldCheck, label: "Metal & Purity", value: result.metal },
-                    ...(result.weight ? [{ icon: Gem, label: "Weight", value: `${result.weight} g` }] : []),
+                    ...(result.weight
+                      ? [{ icon: Gem, label: "Weight", value: `${result.weight} g` }]
+                      : []),
                     { icon: ShieldCheck, label: "Hallmark", value: result.hallmark },
                     { icon: FileText, label: "Issued By", value: result.issued },
                   ].map((row) => (
@@ -165,9 +173,21 @@ function VerifyPage() {
           <p className="eyebrow-gold text-center mb-12">What Our Certificates Cover</p>
           <div className="grid md:grid-cols-3 gap-8">
             {[
-              { icon: Gem, title: "Diamond Grading", body: "Every diamond above 0.30ct is graded by IGI or GIA — cut, colour, clarity, and carat, with a unique report number." },
-              { icon: BadgeCheck, title: "BIS Hallmark", body: "All gold carries the BIS Hallmark with a 6-digit HUID, certifying purity at 22K (916) or 18K (750)." },
-              { icon: ShieldCheck, title: "Lifetime Authenticity", body: "Your certificate is stored in our system permanently — verifiable any time, anywhere, for life." },
+              {
+                icon: Gem,
+                title: "Diamond Grading",
+                body: "Every diamond above 0.30ct is graded by IGI or GIA — cut, colour, clarity, and carat, with a unique report number.",
+              },
+              {
+                icon: BadgeCheck,
+                title: "BIS Hallmark",
+                body: "All gold carries the BIS Hallmark with a 6-digit HUID, certifying purity at 22K (916) or 18K (750).",
+              },
+              {
+                icon: ShieldCheck,
+                title: "Lifetime Authenticity",
+                body: "Your certificate is stored in our system permanently — verifiable any time, anywhere, for life.",
+              },
             ].map((c) => (
               <div key={c.title} className="text-center">
                 <c.icon className="h-7 w-7 mx-auto text-primary mb-4" />

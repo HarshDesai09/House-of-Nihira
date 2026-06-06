@@ -120,7 +120,8 @@ function CartPage() {
                         <span className="text-sm tabular-nums">{formatPrice(GIFT_WRAP_PRICE)}</span>
                       </div>
                       <p className="mt-1 text-[11px] text-muted-foreground leading-relaxed">
-                        Premium ivory box, satin ribbon, and a handwritten card on heavyweight paper.
+                        Premium ivory box, satin ribbon, and a handwritten card on heavyweight
+                        paper.
                       </p>
                       <label className="mt-4 flex items-center gap-3 cursor-pointer">
                         <div

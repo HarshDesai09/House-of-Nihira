@@ -24,11 +24,20 @@ export const Route = createFileRoute("/")({
       { title: "House of Nihira — Timeless Elegance. Crafted for Generations." },
       {
         name: "description",
-        content: "House of Nihira — handcrafted diamond rings, gold necklaces, bridal jewellery, mangalsutra and fine Indian jewellery. BIS Hallmarked. IGI Certified. Mumbai.",
+        content:
+          "House of Nihira — handcrafted diamond rings, gold necklaces, bridal jewellery, mangalsutra and fine Indian jewellery. BIS Hallmarked. IGI Certified. Mumbai.",
       },
       { property: "og:title", content: "House of Nihira — Luxury Indian Jewellery" },
-      { property: "og:description", content: "Timeless Elegance. Crafted for Generations. Shop fine Indian jewellery — diamonds, gold, bridal sets & more." },
-      { name: "keywords", content: "luxury jewellery India, diamond jewellery, bridal jewellery, gold rings, mangalsutra, bangles, House of Nihira" },
+      {
+        property: "og:description",
+        content:
+          "Timeless Elegance. Crafted for Generations. Shop fine Indian jewellery — diamonds, gold, bridal sets & more.",
+      },
+      {
+        name: "keywords",
+        content:
+          "luxury jewellery India, diamond jewellery, bridal jewellery, gold rings, mangalsutra, bangles, House of Nihira",
+      },
     ],
   }),
 });

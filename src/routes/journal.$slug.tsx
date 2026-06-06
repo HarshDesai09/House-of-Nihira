@@ -135,14 +135,18 @@ export const Route = createFileRoute("/journal/$slug")({
   notFoundComponent: () => (
     <div className="min-h-screen flex flex-col items-center justify-center bg-background text-foreground p-6 text-center">
       <h1 className="font-display text-4xl">Article not found</h1>
-      <Link to="/journal" className="mt-6 link-underline text-[11px] uppercase tracking-[0.28em]">Back to Journal</Link>
+      <Link to="/journal" className="mt-6 link-underline text-[11px] uppercase tracking-[0.28em]">
+        Back to Journal
+      </Link>
     </div>
   ),
   head: ({ loaderData }) => ({
-    meta: loaderData ? [
-      { title: `${loaderData.post.title} — Time Machine Kiosk Journal` },
-      { name: "description", content: loaderData.post.excerpt },
-    ] : [],
+    meta: loaderData
+      ? [
+          { title: `${loaderData.post.title} — Time Machine Kiosk Journal` },
+          { name: "description", content: loaderData.post.excerpt },
+        ]
+      : [],
   }),
   component: PostPage,
 });
@@ -152,13 +156,26 @@ function PostPage() {
   const content = CONTENT[post.slug] ?? post.excerpt;
   const others = POSTS.filter((p) => p.slug !== post.slug).slice(0, 3);
 
-  const paragraphs = content.trim().split("\n\n").map((p, i) => {
-    if (p.startsWith("**") && p.endsWith("**")) {
-      return <h3 key={i} className="font-display text-2xl mt-8 mb-3">{p.replace(/\*\*/g, "")}</h3>;
-    }
-    const formatted = p.replace(/\*\*(.+?)\*\*/g, "<strong>$1</strong>");
-    return <p key={i} className="text-base text-muted-foreground leading-relaxed" dangerouslySetInnerHTML={{ __html: formatted }} />;
-  });
+  const paragraphs = content
+    .trim()
+    .split("\n\n")
+    .map((p, i) => {
+      if (p.startsWith("**") && p.endsWith("**")) {
+        return (
+          <h3 key={i} className="font-display text-2xl mt-8 mb-3">
+            {p.replace(/\*\*/g, "")}
+          </h3>
+        );
+      }
+      const formatted = p.replace(/\*\*(.+?)\*\*/g, "<strong>$1</strong>");
+      return (
+        <p
+          key={i}
+          className="text-base text-muted-foreground leading-relaxed"
+          dangerouslySetInnerHTML={{ __html: formatted }}
+        />
+      );
+    });
 
   return (
     <main className="min-h-screen bg-background text-foreground">
@@ -166,13 +183,22 @@ function PostPage() {
 
       {/* Hero */}
       <section className="relative h-[55vh] min-h-[400px] overflow-hidden">
-        <img src={post.image} alt={post.title} className="absolute inset-0 h-full w-full object-cover" fetchPriority="high" />
+        <img
+          src={post.image}
+          alt={post.title}
+          className="absolute inset-0 h-full w-full object-cover"
+          fetchPriority="high"
+        />
         <div className="absolute inset-0 bg-gradient-to-t from-black/80 via-black/30 to-transparent" />
         <div className="relative z-10 mx-auto max-w-3xl px-6 lg:px-10 h-full flex flex-col justify-end pb-12 text-ivory">
           <p className="eyebrow text-ivory/80">{post.category}</p>
-          <h1 className="mt-4 font-display text-4xl sm:text-5xl lg:text-6xl text-balance leading-tight">{post.title}</h1>
+          <h1 className="mt-4 font-display text-4xl sm:text-5xl lg:text-6xl text-balance leading-tight">
+            {post.title}
+          </h1>
           <div className="mt-4 flex gap-4 text-[11px] uppercase tracking-[0.2em] text-ivory/70">
-            <span>{post.date}</span><span>·</span><span>{post.read}</span>
+            <span>{post.date}</span>
+            <span>·</span>
+            <span>{post.read}</span>
           </div>
         </div>
       </section>
@@ -180,7 +206,10 @@ function PostPage() {
       {/* Content */}
       <section className="py-14 lg:py-20">
         <div className="mx-auto max-w-3xl px-6 lg:px-10">
-          <Link to="/journal" className="inline-flex items-center gap-2 text-[11px] uppercase tracking-[0.28em] text-muted-foreground hover:text-foreground transition-colors mb-10">
+          <Link
+            to="/journal"
+            className="inline-flex items-center gap-2 text-[11px] uppercase tracking-[0.28em] text-muted-foreground hover:text-foreground transition-colors mb-10"
+          >
             <ArrowLeft className="h-3.5 w-3.5" /> Back to Journal
           </Link>
           <div className="prose-like space-y-5">{paragraphs}</div>
@@ -196,10 +225,16 @@ function PostPage() {
               {others.map((p) => (
                 <Link key={p.slug} to="/journal/$slug" params={{ slug: p.slug }} className="group">
                   <div className="relative overflow-hidden aspect-[4/3] bg-secondary/40 mb-4">
-                    <img src={p.image} alt={p.title} className="absolute inset-0 h-full w-full object-cover transition-transform duration-[1200ms] group-hover:scale-105" />
+                    <img
+                      src={p.image}
+                      alt={p.title}
+                      className="absolute inset-0 h-full w-full object-cover transition-transform duration-[1200ms] group-hover:scale-105"
+                    />
                   </div>
                   <p className="eyebrow">{p.category}</p>
-                  <h3 className="mt-2 font-display text-xl group-hover:text-primary transition-colors">{p.title}</h3>
+                  <h3 className="mt-2 font-display text-xl group-hover:text-primary transition-colors">
+                    {p.title}
+                  </h3>
                 </Link>
               ))}
             </div>

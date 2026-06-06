@@ -3,7 +3,10 @@ import { Link } from "@tanstack/react-router";
 
 export function Hero() {
   return (
-    <section className="relative min-h-[100svh] w-full overflow-hidden text-ivory" style={{ backgroundColor: "#0A120D" }}>
+    <section
+      className="relative min-h-[100svh] w-full overflow-hidden text-ivory"
+      style={{ backgroundColor: "#0A120D" }}
+    >
       {/* Background image */}
       <div className="absolute inset-0">
         <img
@@ -35,7 +38,8 @@ export function Hero() {
           </p>
 
           <p className="mt-6 max-w-lg text-[15px] leading-relaxed text-[#F0EDE8]/60 font-light animate-fade-up delay-400">
-            Discover handcrafted jewellery that celebrates love, heritage, beauty, and life's most precious moments.
+            Discover handcrafted jewellery that celebrates love, heritage, beauty, and life's most
+            precious moments.
           </p>
 
           <div className="mt-12 flex flex-col sm:flex-row sm:items-center gap-4 animate-fade-up delay-500">
@@ -56,12 +60,16 @@ export function Hero() {
 
           {/* Trust indicators */}
           <div className="mt-16 flex flex-wrap gap-8 animate-fade-up delay-600">
-            {["BIS Hallmarked", "IGI Certified", "Free Shipping in India", "Lifetime Support"].map((t) => (
-              <div key={t} className="flex items-center gap-2">
-                <span className="h-px w-5 bg-[#B8960C]/50" />
-                <span className="text-[10px] uppercase tracking-[0.28em] text-[#F0EDE8]/40">{t}</span>
-              </div>
-            ))}
+            {["BIS Hallmarked", "IGI Certified", "Free Shipping in India", "Lifetime Support"].map(
+              (t) => (
+                <div key={t} className="flex items-center gap-2">
+                  <span className="h-px w-5 bg-[#B8960C]/50" />
+                  <span className="text-[10px] uppercase tracking-[0.28em] text-[#F0EDE8]/40">
+                    {t}
+                  </span>
+                </div>
+              ),
+            )}
           </div>
         </div>
       </div>

@@ -10,14 +10,22 @@ export const Route = createFileRoute("/repair")({
   head: () => ({
     meta: [
       { title: "Repair & Restoration — House of Nihira" },
-      { name: "description", content: "Restore, repair, or redesign your treasured jewellery with House of Nihira's master craftsmen." },
+      {
+        name: "description",
+        content:
+          "Restore, repair, or redesign your treasured jewellery with House of Nihira's master craftsmen.",
+      },
     ],
   }),
 });
 
 const SERVICES = [
   { icon: Wrench, title: "Repair", desc: "Broken clasps, bent prongs, loose stones, re-soldering" },
-  { icon: Sparkles, title: "Polish & Clean", desc: "Professional cleaning, polishing & rhodium re-plating" },
+  {
+    icon: Sparkles,
+    title: "Polish & Clean",
+    desc: "Professional cleaning, polishing & rhodium re-plating",
+  },
   { icon: RefreshCw, title: "Resize", desc: "Ring resizing, chain shortening, bangle adjustment" },
   { icon: Gem, title: "Redesign", desc: "Transform old heirlooms into contemporary pieces" },
 ];
@@ -99,9 +107,16 @@ function RepairPage() {
               <h2 className="mt-4 font-display text-3xl">We'll send your quote soon</h2>
               <p className="mt-4 text-sm text-muted-foreground leading-relaxed max-w-sm mx-auto">
                 Our restoration team will review your request and respond within 24 hours with an
-                estimate and timeline. For heirlooms, we may invite you for a free in-person assessment.
+                estimate and timeline. For heirlooms, we may invite you for a free in-person
+                assessment.
               </p>
-              <button onClick={() => { setSubmitted(false); setFileName(""); }} className="mt-7 link-underline text-[11px] uppercase tracking-[0.24em] text-primary">
+              <button
+                onClick={() => {
+                  setSubmitted(false);
+                  setFileName("");
+                }}
+                className="mt-7 link-underline text-[11px] uppercase tracking-[0.24em] text-primary"
+              >
                 Submit another request
               </button>
             </div>
@@ -114,11 +129,17 @@ function RepairPage() {
               <form onSubmit={handleSubmit} className="space-y-5">
                 {/* Service type */}
                 <div>
-                  <label className="block text-[11px] uppercase tracking-[0.22em] text-muted-foreground mb-3">Service needed</label>
+                  <label className="block text-[11px] uppercase tracking-[0.22em] text-muted-foreground mb-3">
+                    Service needed
+                  </label>
                   <div className="grid grid-cols-2 sm:grid-cols-4 gap-2">
                     {SERVICES.map((s) => (
-                      <button key={s.title} type="button" onClick={() => setService(s.title)}
-                        className={`py-3 text-xs uppercase tracking-[0.18em] border transition-colors ${service === s.title ? "bg-primary text-primary-foreground border-primary" : "border-border hover:border-foreground bg-background"}`}>
+                      <button
+                        key={s.title}
+                        type="button"
+                        onClick={() => setService(s.title)}
+                        className={`py-3 text-xs uppercase tracking-[0.18em] border transition-colors ${service === s.title ? "bg-primary text-primary-foreground border-primary" : "border-border hover:border-foreground bg-background"}`}
+                      >
                         {s.title}
                       </button>
                     ))}
@@ -126,12 +147,34 @@ function RepairPage() {
                 </div>
 
                 <div className="grid sm:grid-cols-2 gap-4">
-                  <input required name="name" placeholder="Full name" className="bg-background border border-border px-4 py-3 text-sm outline-none focus:border-primary" />
-                  <input required name="phone" type="tel" placeholder="Phone / WhatsApp" className="bg-background border border-border px-4 py-3 text-sm outline-none focus:border-primary" />
+                  <input
+                    required
+                    name="name"
+                    placeholder="Full name"
+                    className="bg-background border border-border px-4 py-3 text-sm outline-none focus:border-primary"
+                  />
+                  <input
+                    required
+                    name="phone"
+                    type="tel"
+                    placeholder="Phone / WhatsApp"
+                    className="bg-background border border-border px-4 py-3 text-sm outline-none focus:border-primary"
+                  />
                 </div>
-                <input name="email" type="email" placeholder="Email (optional)" className="w-full bg-background border border-border px-4 py-3 text-sm outline-none focus:border-primary" />
+                <input
+                  name="email"
+                  type="email"
+                  placeholder="Email (optional)"
+                  className="w-full bg-background border border-border px-4 py-3 text-sm outline-none focus:border-primary"
+                />
 
-                <textarea required name="description" rows={4} placeholder="Describe your piece and what you'd like done (metal, stones, damage, etc.)" className="w-full bg-background border border-border px-4 py-3 text-sm outline-none focus:border-primary resize-none" />
+                <textarea
+                  required
+                  name="description"
+                  rows={4}
+                  placeholder="Describe your piece and what you'd like done (metal, stones, damage, etc.)"
+                  className="w-full bg-background border border-border px-4 py-3 text-sm outline-none focus:border-primary resize-none"
+                />
 
                 {/* Photo upload */}
                 <label className="flex items-center gap-3 border border-dashed border-border px-4 py-4 cursor-pointer hover:border-primary transition-colors bg-background">
@@ -139,11 +182,20 @@ function RepairPage() {
                   <span className="text-sm text-muted-foreground">
                     {fileName || "Upload a photo of your jewellery (recommended)"}
                   </span>
-                  <input type="file" accept="image/*" className="hidden" onChange={(e) => setFileName(e.target.files?.[0]?.name ?? "")} />
+                  <input
+                    type="file"
+                    accept="image/*"
+                    className="hidden"
+                    onChange={(e) => setFileName(e.target.files?.[0]?.name ?? "")}
+                  />
                 </label>
 
                 {error && <p className="text-xs text-destructive">{error}</p>}
-                <button type="submit" disabled={busy} className="w-full bg-primary text-primary-foreground py-4 text-[11px] uppercase tracking-[0.28em] hover:opacity-90 transition-opacity disabled:opacity-50">
+                <button
+                  type="submit"
+                  disabled={busy}
+                  className="w-full bg-primary text-primary-foreground py-4 text-[11px] uppercase tracking-[0.28em] hover:opacity-90 transition-opacity disabled:opacity-50"
+                >
                   {busy ? "Submitting…" : "Request Free Quote"}
                 </button>
                 <p className="text-[11px] text-muted-foreground text-center">

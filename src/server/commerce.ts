@@ -6,12 +6,19 @@ import { getSession } from "./auth";
 import { sendOrderConfirmation, sendShippingNotification, notifyStore } from "./email";
 
 // ── Coupons (store-backed, editable from admin) ──────────────────────────────
-export async function validateCoupon(code: string, subtotal: number): Promise<{ ok: boolean; discount: number; label?: string; error?: string }> {
+export async function validateCoupon(
+  code: string,
+  subtotal: number,
+): Promise<{ ok: boolean; discount: number; label?: string; error?: string }> {
   const coupons = await getStore().listCoupons();
   const c = coupons.find((x) => x.code === code.trim().toUpperCase());
   if (!c || !c.active) return { ok: false, discount: 0, error: "Invalid coupon code" };
   if (c.minOrder && subtotal < c.minOrder) {
-    return { ok: false, discount: 0, error: `Minimum order ₹${c.minOrder.toLocaleString("en-IN")} for this code` };
+    return {
+      ok: false,
+      discount: 0,
+      error: `Minimum order ₹${c.minOrder.toLocaleString("en-IN")} for this code`,
+    };
   }
   let discount = 0;
   if (c.type === "percent") discount = Math.round(subtotal * (c.value / 100));
@@ -40,7 +47,10 @@ async function settingsMap(): Promise<Record<string, string>> {
   return m;
 }
 
-export async function createOrder(input: CreateOrderInput, token?: string): Promise<{ ok: boolean; order?: Order; razorpay?: RazorpayOrder; error?: string }> {
+export async function createOrder(
+  input: CreateOrderInput,
+  token?: string,
+): Promise<{ ok: boolean; order?: Order; razorpay?: RazorpayOrder; error?: string }> {
   if (!input.items?.length) return { ok: false, error: "Cart is empty" };
 
   const store = getStore();
@@ -49,7 +59,10 @@ export async function createOrder(input: CreateOrderInput, token?: string): Prom
   for (const item of input.items) {
     const stock = await store.getStock(item.productId);
     if (stock !== null && stock < item.qty) {
-      return { ok: false, error: `Sorry, "${item.name}" is ${stock === 0 ? "out of stock" : `down to ${stock} left`}.` };
+      return {
+        ok: false,
+        error: `Sorry, "${item.name}" is ${stock === 0 ? "out of stock" : `down to ${stock} left`}.`,
+      };
     }
   }
 
@@ -73,7 +86,10 @@ export async function createOrder(input: CreateOrderInput, token?: string): Prom
     const user = await store.getUserById(session.id);
     const avail = user?.points ?? 0;
     pointsUsed = Math.min(Math.floor(input.redeemPoints), avail, payable);
-    if (pointsUsed > 0) { await store.addPoints(session.id, -pointsUsed); payable -= pointsUsed; }
+    if (pointsUsed > 0) {
+      await store.addPoints(session.id, -pointsUsed);
+      payable -= pointsUsed;
+    }
   }
 
   // Gift-card redemption, capped at remaining balance and what's still payable.
@@ -99,10 +115,21 @@ export async function createOrder(input: CreateOrderInput, token?: string): Prom
   const order = await store.createOrder({
     userId: session?.id ?? null,
     items: input.items,
-    subtotal, discount, shipping, tax, total,
+    subtotal,
+    discount,
+    shipping,
+    tax,
+    total,
     couponCode: input.couponCode,
     status: "pending",
-    payment: { method: input.paymentMethod, reference: razorpay?.id, status: "created", pointsUsed: pointsUsed || undefined, giftUsed: giftUsed || undefined, giftCode },
+    payment: {
+      method: input.paymentMethod,
+      reference: razorpay?.id,
+      status: "created",
+      pointsUsed: pointsUsed || undefined,
+      giftUsed: giftUsed || undefined,
+      giftCode,
+    },
     address: input.address,
   });
 
@@ -127,7 +154,10 @@ export async function createOrder(input: CreateOrderInput, token?: string): Prom
 
 const inrFmt = (n: number) => "₹" + n.toLocaleString("en-IN");
 
-export async function confirmPayment(orderId: string, reference: string): Promise<{ ok: boolean; order?: Order }> {
+export async function confirmPayment(
+  orderId: string,
+  reference: string,
+): Promise<{ ok: boolean; order?: Order }> {
   const store = getStore();
   const order = await store.getOrder(orderId);
   if (!order) return { ok: false };
@@ -164,7 +194,12 @@ export async function listMyOrders(token?: string) {
 }
 
 // ── Razorpay ─────────────────────────────────────────────────────────────
-export interface RazorpayOrder { id: string; amount: number; currency: string; keyId?: string }
+export interface RazorpayOrder {
+  id: string;
+  amount: number;
+  currency: string;
+  keyId?: string;
+}
 
 async function createRazorpayOrder(amountInr: number): Promise<RazorpayOrder> {
   const keyId = (globalThis as any).process?.env?.RAZORPAY_KEY_ID;
@@ -187,70 +222,131 @@ async function createRazorpayOrder(amountInr: number): Promise<RazorpayOrder> {
 }
 
 // ── Leads (spin-to-win / newsletter) ──────────────────────────────────────
-export async function captureLead(email: string, source: "spin" | "newsletter" | "waitlist", rewardCode?: string, phone?: string) {
+export async function captureLead(
+  email: string,
+  source: "spin" | "newsletter" | "waitlist",
+  rewardCode?: string,
+  phone?: string,
+) {
   if (!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(email)) return { ok: false, error: "Invalid email" };
   const lead = await getStore().createLead({ email, source, rewardCode, phone });
-  notifyStore(`New ${source} lead`, { Email: email, Source: source, Reward: rewardCode ?? "—" }).catch(() => {});
+  notifyStore(`New ${source} lead`, {
+    Email: email,
+    Source: source,
+    Reward: rewardCode ?? "—",
+  }).catch(() => {});
   return { ok: true, id: lead.id };
 }
 
 // ── Repair requests ────────────────────────────────────────────────────────
-export async function submitRepair(input: { name: string; phone: string; email?: string; service: string; description: string; photoName?: string }) {
+export async function submitRepair(input: {
+  name: string;
+  phone: string;
+  email?: string;
+  service: string;
+  description: string;
+  photoName?: string;
+}) {
   if (!input.name?.trim() || !input.phone?.trim() || !input.description?.trim()) {
     return { ok: false, error: "Please fill in the required fields" };
   }
   const rep = await getStore().createRepair(input);
   notifyStore(`New repair request · ${input.service}`, {
-    Name: input.name, Phone: input.phone, Service: input.service, Details: input.description,
+    Name: input.name,
+    Phone: input.phone,
+    Service: input.service,
+    Details: input.description,
   }).catch(() => {});
   return { ok: true, id: rep.id };
 }
 
 // ── Contact ────────────────────────────────────────────────────────────────
-export async function submitContact(input: { name: string; email: string; phone?: string; message: string }) {
+export async function submitContact(input: {
+  name: string;
+  email: string;
+  phone?: string;
+  message: string;
+}) {
   if (!input.name?.trim() || !input.email?.trim() || !input.message?.trim()) {
     return { ok: false, error: "Please fill in all required fields" };
   }
   const msg = await getStore().createContact(input);
-  notifyStore("New contact message", { Name: input.name, Email: input.email, Message: input.message }).catch(() => {});
+  notifyStore("New contact message", {
+    Name: input.name,
+    Email: input.email,
+    Message: input.message,
+  }).catch(() => {});
   return { ok: true, id: msg.id };
 }
 
 // ── Gift cards ───────────────────────────────────────────────────────────────
 function giftCode(): string {
-  const part = () => [...crypto.getRandomValues(new Uint8Array(2))].map((b) => "ABCDEFGHJKLMNPQRSTUVWXYZ23456789"[b % 31]).join("");
+  const part = () =>
+    [...crypto.getRandomValues(new Uint8Array(2))]
+      .map((b) => "ABCDEFGHJKLMNPQRSTUVWXYZ23456789"[b % 31])
+      .join("");
   return `HON-${part()}-${part()}`;
 }
 
 export async function issueGiftCard(amount: number, to?: string, message?: string) {
-  if (!amount || amount < 500) return { ok: false as const, error: "Minimum gift card value is ₹500" };
-  const card = await getStore().createGiftCard({ code: giftCode(), amount, balance: amount, to, message });
+  if (!amount || amount < 500)
+    return { ok: false as const, error: "Minimum gift card value is ₹500" };
+  const card = await getStore().createGiftCard({
+    code: giftCode(),
+    amount,
+    balance: amount,
+    to,
+    message,
+  });
   return { ok: true as const, code: card.code, amount: card.amount };
 }
 
 export async function checkGiftCard(code: string) {
   const card = await getStore().getGiftCard(code.trim().toUpperCase());
   if (!card) return { ok: false as const, error: "Invalid gift card code" };
-  if (card.active === false) return { ok: false as const, error: "This gift card has been deactivated" };
+  if (card.active === false)
+    return { ok: false as const, error: "This gift card has been deactivated" };
   if (card.balance <= 0) return { ok: false as const, error: "This gift card has no balance left" };
   return { ok: true as const, code: card.code, balance: card.balance, amount: card.amount };
 }
 
 // ── Returns ──────────────────────────────────────────────────────────────────
-export async function submitReturn(input: { orderId: string; name: string; email?: string; reason: string; type: "return" | "exchange"; notes?: string }) {
+export async function submitReturn(input: {
+  orderId: string;
+  name: string;
+  email?: string;
+  reason: string;
+  type: "return" | "exchange";
+  notes?: string;
+}) {
   if (!input.orderId?.trim() || !input.name?.trim() || !input.reason?.trim()) {
     return { ok: false as const, error: "Please fill in the required fields" };
   }
   const ret = await getStore().createReturn(input);
-  notifyStore(`New ${input.type} request · ${input.orderId}`, { Order: input.orderId, Name: input.name, Reason: input.reason }).catch(() => {});
+  notifyStore(`New ${input.type} request · ${input.orderId}`, {
+    Order: input.orderId,
+    Name: input.name,
+    Reason: input.reason,
+  }).catch(() => {});
   return { ok: true as const, id: ret.id };
 }
 
 // ── Reviews ──────────────────────────────────────────────────────────────────
-export async function submitReview(input: { productId: string; name: string; rating: number; text: string }) {
-  if (!input.productId || !input.name?.trim() || !input.text?.trim()) return { ok: false as const, error: "Please complete your review" };
+export async function submitReview(input: {
+  productId: string;
+  name: string;
+  rating: number;
+  text: string;
+}) {
+  if (!input.productId || !input.name?.trim() || !input.text?.trim())
+    return { ok: false as const, error: "Please complete your review" };
   const rating = Math.max(1, Math.min(5, Math.round(input.rating)));
-  const rev = await getStore().createReview({ productId: input.productId, name: input.name.trim(), rating, text: input.text.trim() });
+  const rev = await getStore().createReview({
+    productId: input.productId,
+    name: input.name.trim(),
+    rating,
+    text: input.text.trim(),
+  });
   return { ok: true as const, review: rev };
 }
 
@@ -270,7 +366,9 @@ async function currentAdminPin(): Promise<string> {
   return s.admin_pin || ENV_ADMIN_PIN();
 }
 
-export async function adminLogin(pin: string): Promise<{ ok: boolean; token?: string; error?: string }> {
+export async function adminLogin(
+  pin: string,
+): Promise<{ ok: boolean; token?: string; error?: string }> {
   if (pin !== (await currentAdminPin())) return { ok: false, error: "Incorrect PIN" };
   const token = await signToken("admin", "admin");
   return { ok: true, token };
@@ -285,12 +383,36 @@ async function requireAdmin(token?: string): Promise<boolean> {
 export async function adminData(token?: string) {
   if (!(await requireAdmin(token))) return { ok: false as const, error: "Unauthorized" };
   const store = getStore();
-  const [orders, users, leads, repairs, returns, reviews, giftCards, customProducts, settingsList, appointments, stockAlerts, questions] = await Promise.all([
-    store.listAllOrders(), store.listUsers(), store.listLeads(), store.listRepairs(), store.listReturns(),
-    store.listAllReviews(), store.listGiftCards(), store.listCustomProducts(), store.listSettings(),
-    store.listAppointments(), store.listStockAlerts(), store.listAllQuestions(),
+  const [
+    orders,
+    users,
+    leads,
+    repairs,
+    returns,
+    reviews,
+    giftCards,
+    customProducts,
+    settingsList,
+    appointments,
+    stockAlerts,
+    questions,
+  ] = await Promise.all([
+    store.listAllOrders(),
+    store.listUsers(),
+    store.listLeads(),
+    store.listRepairs(),
+    store.listReturns(),
+    store.listAllReviews(),
+    store.listGiftCards(),
+    store.listCustomProducts(),
+    store.listSettings(),
+    store.listAppointments(),
+    store.listStockAlerts(),
+    store.listAllQuestions(),
   ]);
-  const revenue = orders.filter((o) => o.payment.status === "paid").reduce((s, o) => s + o.total, 0);
+  const revenue = orders
+    .filter((o) => o.payment.status === "paid")
+    .reduce((s, o) => s + o.total, 0);
   const settings: Record<string, string> = {};
   for (const s of settingsList) settings[s.key] = s.value;
   const stats = {
@@ -308,22 +430,49 @@ export async function adminData(token?: string) {
     questions: questions.filter((q) => !q.answer).length,
     stockAlerts: stockAlerts.length,
   };
-  return { ok: true as const, stats, orders, users, leads, repairs, returns, reviews, giftCards, customProducts, settings, appointments, stockAlerts, questions };
+  return {
+    ok: true as const,
+    stats,
+    orders,
+    users,
+    leads,
+    repairs,
+    returns,
+    reviews,
+    giftCards,
+    customProducts,
+    settings,
+    appointments,
+    stockAlerts,
+    questions,
+  };
 }
 
-export async function adminSetReturnStatus(token: string | undefined, returnId: string, status: "requested" | "approved" | "received" | "refunded" | "rejected") {
+export async function adminSetReturnStatus(
+  token: string | undefined,
+  returnId: string,
+  status: "requested" | "approved" | "received" | "refunded" | "rejected",
+) {
   if (!(await requireAdmin(token))) return { ok: false as const, error: "Unauthorized" };
   const ret = await getStore().updateReturn(returnId, status);
   return { ok: true as const, ret };
 }
 
-export async function adminSetOrderStatus(token: string | undefined, orderId: string, status: Order["status"]) {
+export async function adminSetOrderStatus(
+  token: string | undefined,
+  orderId: string,
+  status: Order["status"],
+) {
   if (!(await requireAdmin(token))) return { ok: false as const, error: "Unauthorized" };
   const order = await getStore().updateOrder(orderId, { status });
   return { ok: true as const, order };
 }
 
-export async function adminSetRepairStatus(token: string | undefined, repairId: string, status: "received" | "quoted" | "in-progress" | "completed") {
+export async function adminSetRepairStatus(
+  token: string | undefined,
+  repairId: string,
+  status: "received" | "quoted" | "in-progress" | "completed",
+) {
   if (!(await requireAdmin(token))) return { ok: false as const, error: "Unauthorized" };
   const repair = await getStore().updateRepair(repairId, status);
   return { ok: true as const, repair };
@@ -335,7 +484,17 @@ export async function adminListCoupons(token?: string) {
   return { ok: true as const, coupons: await getStore().listCoupons() };
 }
 
-export async function adminUpsertCoupon(token: string | undefined, coupon: { code: string; type: string; value: number; minOrder?: number; label: string; active: boolean }) {
+export async function adminUpsertCoupon(
+  token: string | undefined,
+  coupon: {
+    code: string;
+    type: string;
+    value: number;
+    minOrder?: number;
+    label: string;
+    active: boolean;
+  },
+) {
   if (!(await requireAdmin(token))) return { ok: false as const, error: "Unauthorized" };
   const code = coupon.code.trim().toUpperCase();
   if (!code) return { ok: false as const, error: "Code required" };
@@ -393,12 +552,14 @@ export async function adminSetProduct(
   }
   if (patch.price !== undefined) {
     const p = Math.round(patch.price);
-    if (!Number.isFinite(p) || p < 0) return { ok: false as const, error: "Price must be a positive number" };
+    if (!Number.isFinite(p) || p < 0)
+      return { ok: false as const, error: "Price must be a positive number" };
     clean.price = p;
   }
   if (patch.image !== undefined) {
     const img = patch.image.trim();
-    if (img.length > 3_000_000) return { ok: false as const, error: "Image is too large — please use a smaller file" };
+    if (img.length > 3_000_000)
+      return { ok: false as const, error: "Image is too large — please use a smaller file" };
     clean.image = img;
   }
   if (patch.active !== undefined) clean.active = !!patch.active;
@@ -431,19 +592,38 @@ export async function getPublicSettings() {
 }
 
 // ── Appointments ─────────────────────────────────────────────────────────────
-export async function submitAppointment(input: { name: string; phone: string; email?: string; type: "virtual" | "in-store"; preferredDate: string; message?: string }) {
+export async function submitAppointment(input: {
+  name: string;
+  phone: string;
+  email?: string;
+  type: "virtual" | "in-store";
+  preferredDate: string;
+  message?: string;
+}) {
   if (!input.name?.trim() || !input.phone?.trim() || !input.preferredDate?.trim()) {
     return { ok: false as const, error: "Please fill in your name, phone and a preferred date" };
   }
   const appt = await getStore().createAppointment({
-    name: input.name.trim(), phone: input.phone.trim(), email: input.email?.trim() || undefined,
+    name: input.name.trim(),
+    phone: input.phone.trim(),
+    email: input.email?.trim() || undefined,
     type: input.type === "in-store" ? "in-store" : "virtual",
-    preferredDate: input.preferredDate.trim(), message: input.message?.trim() || undefined,
+    preferredDate: input.preferredDate.trim(),
+    message: input.message?.trim() || undefined,
   });
-  notifyStore(`New ${appt.type} appointment · ${appt.preferredDate}`, { Name: appt.name, Phone: appt.phone, When: appt.preferredDate, Type: appt.type }).catch(() => {});
+  notifyStore(`New ${appt.type} appointment · ${appt.preferredDate}`, {
+    Name: appt.name,
+    Phone: appt.phone,
+    When: appt.preferredDate,
+    Type: appt.type,
+  }).catch(() => {});
   return { ok: true as const, id: appt.id };
 }
-export async function adminSetAppointmentStatus(token: string | undefined, id: string, status: "requested" | "confirmed" | "completed" | "cancelled") {
+export async function adminSetAppointmentStatus(
+  token: string | undefined,
+  id: string,
+  status: "requested" | "confirmed" | "completed" | "cancelled",
+) {
   if (!(await requireAdmin(token))) return { ok: false as const, error: "Unauthorized" };
   const appt = await getStore().updateAppointment(id, status);
   return { ok: true as const, appt };
@@ -452,16 +632,26 @@ export async function adminSetAppointmentStatus(token: string | undefined, id: s
 // ── Back-in-stock alerts ─────────────────────────────────────────────────────
 export async function submitStockAlert(input: { productId: string; email: string }) {
   const email = input.email?.trim();
-  if (!input.productId || !email || !email.includes("@")) return { ok: false as const, error: "Please enter a valid email" };
+  if (!input.productId || !email || !email.includes("@"))
+    return { ok: false as const, error: "Please enter a valid email" };
   await getStore().createStockAlert({ productId: input.productId, email });
   return { ok: true as const };
 }
 
 // ── Product Q&A ──────────────────────────────────────────────────────────────
 export async function submitQuestion(input: { productId: string; name: string; question: string }) {
-  if (!input.productId || !input.name?.trim() || !input.question?.trim()) return { ok: false as const, error: "Please complete your question" };
-  const q = await getStore().createQuestion({ productId: input.productId, name: input.name.trim(), question: input.question.trim() });
-  notifyStore(`New product question`, { Product: input.productId, From: input.name, Question: input.question }).catch(() => {});
+  if (!input.productId || !input.name?.trim() || !input.question?.trim())
+    return { ok: false as const, error: "Please complete your question" };
+  const q = await getStore().createQuestion({
+    productId: input.productId,
+    name: input.name.trim(),
+    question: input.question.trim(),
+  });
+  notifyStore(`New product question`, {
+    Product: input.productId,
+    From: input.name,
+    Question: input.question,
+  }).catch(() => {});
   return { ok: true as const, question: q };
 }
 /** Public: answered questions for a product. */
@@ -483,10 +673,21 @@ export async function adminDeleteQuestion(token: string | undefined, id: string)
 
 // ── Order fulfilment ──────────────────────────────────────────────────────────
 
-export async function adminSetTracking(token: string | undefined, orderId: string, number: string, carrier?: string) {
+export async function adminSetTracking(
+  token: string | undefined,
+  orderId: string,
+  number: string,
+  carrier?: string,
+) {
   if (!(await requireAdmin(token))) return { ok: false as const, error: "Unauthorized" };
   const trimmed = number.trim();
-  const tracking = trimmed ? { number: trimmed, carrier: carrier?.trim() || undefined, updatedAt: new Date().toISOString() } : undefined;
+  const tracking = trimmed
+    ? {
+        number: trimmed,
+        carrier: carrier?.trim() || undefined,
+        updatedAt: new Date().toISOString(),
+      }
+    : undefined;
   const order = await getStore().setOrderTracking(orderId, tracking);
   // Notify the customer their order has shipped (fire-and-forget)
   if (order && tracking) sendShippingNotification(order).catch(() => {});
@@ -494,13 +695,24 @@ export async function adminSetTracking(token: string | undefined, orderId: strin
 }
 
 /** Admin: record a manual (phone/WhatsApp) order. Marked paid for COD/cash. */
-export async function adminCreateOrder(token: string | undefined, input: {
-  items: OrderItem[]; address: Record<string, string>; paymentMethod: string; markPaid?: boolean;
-}) {
+export async function adminCreateOrder(
+  token: string | undefined,
+  input: {
+    items: OrderItem[];
+    address: Record<string, string>;
+    paymentMethod: string;
+    markPaid?: boolean;
+  },
+) {
   if (!(await requireAdmin(token))) return { ok: false as const, error: "Unauthorized" };
   if (!input.items?.length) return { ok: false as const, error: "Add at least one item" };
-  const res = await createOrder({ items: input.items, address: input.address, paymentMethod: input.paymentMethod as "razorpay" | "upi" | "cod" });
-  if (!res.ok || !res.order) return { ok: false as const, error: res.error ?? "Could not create order" };
+  const res = await createOrder({
+    items: input.items,
+    address: input.address,
+    paymentMethod: input.paymentMethod as "razorpay" | "upi" | "cod",
+  });
+  if (!res.ok || !res.order)
+    return { ok: false as const, error: res.error ?? "Could not create order" };
   if (input.markPaid) await confirmPayment(res.order.id, "manual-" + Date.now());
   return { ok: true as const, order: res.order };
 }
@@ -520,7 +732,11 @@ export async function adminDeleteReview(token: string | undefined, id: string) {
 
 // ── Gift-card management ────────────────────────────────────────────────────────
 
-export async function adminSetGiftCardActive(token: string | undefined, code: string, active: boolean) {
+export async function adminSetGiftCardActive(
+  token: string | undefined,
+  code: string,
+  active: boolean,
+) {
   if (!(await requireAdmin(token))) return { ok: false as const, error: "Unauthorized" };
   await getStore().setGiftCardActive(code, active);
   return { ok: true as const, giftCards: await getStore().listGiftCards() };
@@ -531,7 +747,8 @@ export async function adminSetGiftCardActive(token: string | undefined, code: st
 export async function adminAdjustPoints(token: string | undefined, userId: string, delta: number) {
   if (!(await requireAdmin(token))) return { ok: false as const, error: "Unauthorized" };
   const d = Math.round(delta);
-  if (!Number.isFinite(d) || d === 0) return { ok: false as const, error: "Enter a non-zero amount" };
+  if (!Number.isFinite(d) || d === 0)
+    return { ok: false as const, error: "Enter a non-zero amount" };
   const balance = await getStore().addPoints(userId, d);
   return { ok: true as const, balance };
 }
@@ -539,22 +756,45 @@ export async function adminAdjustPoints(token: string | undefined, userId: strin
 // ── Custom products (admin-created) ──────────────────────────────────────────────
 
 function slugify(s: string) {
-  return s.toLowerCase().trim().replace(/[^a-z0-9]+/g, "-").replace(/^-+|-+$/g, "").slice(0, 60) || "product";
+  return (
+    s
+      .toLowerCase()
+      .trim()
+      .replace(/[^a-z0-9]+/g, "-")
+      .replace(/^-+|-+$/g, "")
+      .slice(0, 60) || "product"
+  );
 }
 
-export async function adminCreateProduct(token: string | undefined, input: {
-  name: string; category: string; collection?: string; price: number; image?: string; description?: string;
-}) {
+export async function adminCreateProduct(
+  token: string | undefined,
+  input: {
+    name: string;
+    category: string;
+    collection?: string;
+    price: number;
+    image?: string;
+    description?: string;
+  },
+) {
   if (!(await requireAdmin(token))) return { ok: false as const, error: "Unauthorized" };
   const name = input.name?.trim();
   if (!name) return { ok: false as const, error: "Name is required" };
   const price = Math.round(input.price);
-  if (!Number.isFinite(price) || price < 0) return { ok: false as const, error: "Price must be a positive number" };
-  if (input.image && input.image.length > 3_000_000) return { ok: false as const, error: "Image is too large" };
+  if (!Number.isFinite(price) || price < 0)
+    return { ok: false as const, error: "Price must be a positive number" };
+  if (input.image && input.image.length > 3_000_000)
+    return { ok: false as const, error: "Image is too large" };
   const id = "hon-" + slugify(name) + "-" + Math.random().toString(36).slice(2, 6);
-  const sku = "HON-" + (input.category || "GEN").slice(0, 3).toUpperCase() + "-" + Math.floor(100 + Math.random() * 900);
+  const sku =
+    "HON-" +
+    (input.category || "GEN").slice(0, 3).toUpperCase() +
+    "-" +
+    Math.floor(100 + Math.random() * 900);
   await getStore().createCustomProduct({
-    id, sku, name,
+    id,
+    sku,
+    name,
     category: input.category || "rings",
     collection: input.collection?.trim() || "Bespoke",
     price,
@@ -565,14 +805,35 @@ export async function adminCreateProduct(token: string | undefined, input: {
   return { ok: true as const, products: await getStore().listCustomProducts() };
 }
 
-export async function adminUpdateProduct(token: string | undefined, id: string, patch: {
-  name?: string; category?: string; collection?: string; price?: number; image?: string; description?: string; active?: boolean;
-}) {
+export async function adminUpdateProduct(
+  token: string | undefined,
+  id: string,
+  patch: {
+    name?: string;
+    category?: string;
+    collection?: string;
+    price?: number;
+    image?: string;
+    description?: string;
+    active?: boolean;
+  },
+) {
   if (!(await requireAdmin(token))) return { ok: false as const, error: "Unauthorized" };
   const clean: any = {};
-  if (patch.name !== undefined) { const n = patch.name.trim(); if (!n) return { ok: false as const, error: "Name cannot be empty" }; clean.name = n; }
-  if (patch.price !== undefined) { const p = Math.round(patch.price); if (!Number.isFinite(p) || p < 0) return { ok: false as const, error: "Invalid price" }; clean.price = p; }
-  if (patch.image !== undefined) { if (patch.image.length > 3_000_000) return { ok: false as const, error: "Image too large" }; clean.image = patch.image.trim(); }
+  if (patch.name !== undefined) {
+    const n = patch.name.trim();
+    if (!n) return { ok: false as const, error: "Name cannot be empty" };
+    clean.name = n;
+  }
+  if (patch.price !== undefined) {
+    const p = Math.round(patch.price);
+    if (!Number.isFinite(p) || p < 0) return { ok: false as const, error: "Invalid price" };
+    clean.price = p;
+  }
+  if (patch.image !== undefined) {
+    if (patch.image.length > 3_000_000) return { ok: false as const, error: "Image too large" };
+    clean.image = patch.image.trim();
+  }
   if (patch.category !== undefined) clean.category = patch.category;
   if (patch.collection !== undefined) clean.collection = patch.collection.trim();
   if (patch.description !== undefined) clean.description = patch.description.trim();
@@ -588,7 +849,11 @@ export async function adminDeleteProduct(token: string | undefined, id: string) 
 }
 
 /** Admin: bump the price of many catalog products by a percentage (via overrides). */
-export async function adminBulkPrice(token: string | undefined, items: { productId: string; basePrice: number }[], percent: number) {
+export async function adminBulkPrice(
+  token: string | undefined,
+  items: { productId: string; basePrice: number }[],
+  percent: number,
+) {
   if (!(await requireAdmin(token))) return { ok: false as const, error: "Unauthorized" };
   const factor = 1 + percent / 100;
   if (!Number.isFinite(factor)) return { ok: false as const, error: "Invalid percentage" };
@@ -601,7 +866,11 @@ export async function adminBulkPrice(token: string | undefined, items: { product
 }
 
 /** Admin: set stock for many products at once. */
-export async function adminBulkStock(token: string | undefined, productIds: string[], stock: number) {
+export async function adminBulkStock(
+  token: string | undefined,
+  productIds: string[],
+  stock: number,
+) {
   if (!(await requireAdmin(token))) return { ok: false as const, error: "Unauthorized" };
   const s = Math.max(0, Math.floor(stock));
   const store = getStore();
@@ -611,14 +880,26 @@ export async function adminBulkStock(token: string | undefined, productIds: stri
 
 // ── Store settings ──────────────────────────────────────────────────────────────
 
-const SETTING_KEYS = ["gst_rate", "free_ship_threshold", "gold_rate_override", "store_hours", "store_address", "store_phone", "admin_pin", "ga4_id", "meta_pixel_id", "gstin"] as const;
+const SETTING_KEYS = [
+  "gst_rate",
+  "free_ship_threshold",
+  "gold_rate_override",
+  "store_hours",
+  "store_address",
+  "store_phone",
+  "admin_pin",
+  "ga4_id",
+  "meta_pixel_id",
+  "gstin",
+] as const;
 
 export async function adminSetSettings(token: string | undefined, values: Record<string, string>) {
   if (!(await requireAdmin(token))) return { ok: false as const, error: "Unauthorized" };
   const store = getStore();
   for (const [k, v] of Object.entries(values)) {
     if (!(SETTING_KEYS as readonly string[]).includes(k)) continue;
-    if (k === "admin_pin" && v.trim() && v.trim().length < 4) return { ok: false as const, error: "PIN must be at least 4 characters" };
+    if (k === "admin_pin" && v.trim() && v.trim().length < 4)
+      return { ok: false as const, error: "PIN must be at least 4 characters" };
     await store.setSetting(k, v.trim());
   }
   return { ok: true as const, settings: await settingsMap() };
@@ -631,12 +912,21 @@ export async function adminSetSettings(token: string | undefined, values: Record
  * Razorpay webhook at a Worker route that calls this. Far more robust than
  * trusting the browser's payment callback.
  */
-export async function handleRazorpayWebhook(rawBody: string, signature: string): Promise<{ ok: boolean; error?: string }> {
+export async function handleRazorpayWebhook(
+  rawBody: string,
+  signature: string,
+): Promise<{ ok: boolean; error?: string }> {
   const secret = (globalThis as any).process?.env?.RAZORPAY_WEBHOOK_SECRET as string | undefined;
   if (!secret) return { ok: false, error: "Webhook secret not configured" };
 
   // HMAC-SHA256 verify
-  const key = await crypto.subtle.importKey("raw", new TextEncoder().encode(secret), { name: "HMAC", hash: "SHA-256" }, false, ["sign"]);
+  const key = await crypto.subtle.importKey(
+    "raw",
+    new TextEncoder().encode(secret),
+    { name: "HMAC", hash: "SHA-256" },
+    false,
+    ["sign"],
+  );
   const sigBuf = await crypto.subtle.sign("HMAC", key, new TextEncoder().encode(rawBody));
   const expected = [...new Uint8Array(sigBuf)].map((b) => b.toString(16).padStart(2, "0")).join("");
   if (expected !== signature) return { ok: false, error: "Invalid signature" };
@@ -644,7 +934,8 @@ export async function handleRazorpayWebhook(rawBody: string, signature: string):
   try {
     const event = JSON.parse(rawBody);
     if (event.event === "payment.captured" || event.event === "order.paid") {
-      const rzpOrderId = event.payload?.payment?.entity?.order_id ?? event.payload?.order?.entity?.id;
+      const rzpOrderId =
+        event.payload?.payment?.entity?.order_id ?? event.payload?.order?.entity?.id;
       const paymentId = event.payload?.payment?.entity?.id ?? "webhook";
       // Find our order by the stored razorpay reference
       const orders = await getStore().listAllOrders();

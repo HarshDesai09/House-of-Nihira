@@ -8,7 +8,11 @@ export const Route = createFileRoute("/buyback")({
   head: () => ({
     meta: [
       { title: "Lifetime Buyback & Exchange — House of Nihira" },
-      { name: "description", content: "Exchange your House of Nihira gold at 100% value, or sell back anytime. Transparent, lifetime buyback policy." },
+      {
+        name: "description",
+        content:
+          "Exchange your House of Nihira gold at 100% value, or sell back anytime. Transparent, lifetime buyback policy.",
+      },
     ],
   }),
 });
@@ -55,10 +59,26 @@ function BuybackPage() {
           <p className="eyebrow-gold text-center mb-14">How Exchange Works</p>
           <div className="grid md:grid-cols-4 gap-8">
             {[
-              { n: "01", title: "Bring It In", body: "Visit our Mumbai atelier or request a free insured pickup anywhere in India." },
-              { n: "02", title: "Free Valuation", body: "We assess purity and weight transparently in front of you, at today's gold rate." },
-              { n: "03", title: "Choose", body: "Apply the full value to a new piece, or take a buyback in cash." },
-              { n: "04", title: "Done", body: "Walk away with something new — or the value of your gold, instantly." },
+              {
+                n: "01",
+                title: "Bring It In",
+                body: "Visit our Mumbai atelier or request a free insured pickup anywhere in India.",
+              },
+              {
+                n: "02",
+                title: "Free Valuation",
+                body: "We assess purity and weight transparently in front of you, at today's gold rate.",
+              },
+              {
+                n: "03",
+                title: "Choose",
+                body: "Apply the full value to a new piece, or take a buyback in cash.",
+              },
+              {
+                n: "04",
+                title: "Done",
+                body: "Walk away with something new — or the value of your gold, instantly.",
+              },
             ].map((s) => (
               <div key={s.n} className="border-t-2 border-primary pt-5">
                 <span className="font-display text-2xl text-primary">{s.n}</span>
@@ -118,13 +138,23 @@ function BuybackPage() {
       <section className="py-16 bg-secondary border-t border-border">
         <div className="mx-auto max-w-3xl px-6 lg:px-10 text-center">
           <TrendingUp className="h-8 w-8 mx-auto text-primary mb-4" />
-          <h2 className="font-display text-3xl lg:text-4xl text-balance">Ready to exchange or upgrade?</h2>
-          <p className="mt-4 text-muted-foreground">Book a free valuation — in store or from home.</p>
+          <h2 className="font-display text-3xl lg:text-4xl text-balance">
+            Ready to exchange or upgrade?
+          </h2>
+          <p className="mt-4 text-muted-foreground">
+            Book a free valuation — in store or from home.
+          </p>
           <div className="mt-8 flex flex-wrap justify-center gap-4">
-            <Link to="/consultation" className="bg-primary text-primary-foreground px-8 py-4 text-[11px] uppercase tracking-[0.28em] hover:opacity-90 transition-opacity">
+            <Link
+              to="/consultation"
+              className="bg-primary text-primary-foreground px-8 py-4 text-[11px] uppercase tracking-[0.28em] hover:opacity-90 transition-opacity"
+            >
               Book Free Valuation
             </Link>
-            <Link to="/visit" className="border border-border px-8 py-4 text-[11px] uppercase tracking-[0.28em] hover:border-foreground transition-colors">
+            <Link
+              to="/visit"
+              className="border border-border px-8 py-4 text-[11px] uppercase tracking-[0.28em] hover:border-foreground transition-colors"
+            >
               Visit Our Store
             </Link>
           </div>

@@ -90,7 +90,10 @@ function SitemapPage() {
                 <ul className="space-y-3">
                   {section.links.map((link) => (
                     <li key={link.label}>
-                      <Link to={link.to as never} className="text-sm text-muted-foreground hover:text-foreground transition-colors link-underline">
+                      <Link
+                        to={link.to as never}
+                        className="text-sm text-muted-foreground hover:text-foreground transition-colors link-underline"
+                      >
                         {link.label}
                       </Link>
                     </li>
@@ -105,7 +108,12 @@ function SitemapPage() {
             <p className="eyebrow mb-8">All Products ({PRODUCTS.length})</p>
             <div className="grid sm:grid-cols-2 lg:grid-cols-4 gap-x-8 gap-y-2">
               {PRODUCTS.map((p) => (
-                <Link key={p.id} to="/shop/$productId" params={{ productId: p.id }} className="text-sm text-muted-foreground hover:text-foreground transition-colors py-1 link-underline">
+                <Link
+                  key={p.id}
+                  to="/shop/$productId"
+                  params={{ productId: p.id }}
+                  className="text-sm text-muted-foreground hover:text-foreground transition-colors py-1 link-underline"
+                >
                   {p.name}
                 </Link>
               ))}
@@ -117,7 +125,12 @@ function SitemapPage() {
             <p className="eyebrow mb-8">Journal ({POSTS.length} articles)</p>
             <div className="grid sm:grid-cols-2 lg:grid-cols-3 gap-x-8 gap-y-2">
               {POSTS.map((p) => (
-                <Link key={p.slug} to="/journal/$slug" params={{ slug: p.slug }} className="text-sm text-muted-foreground hover:text-foreground transition-colors py-1 link-underline">
+                <Link
+                  key={p.slug}
+                  to="/journal/$slug"
+                  params={{ slug: p.slug }}
+                  className="text-sm text-muted-foreground hover:text-foreground transition-colors py-1 link-underline"
+                >
                   {p.title}
                 </Link>
               ))}

@@ -11,7 +11,8 @@ export const Route = createFileRoute("/care")({
       { title: "Jewelry Care Guide — Time Machine Kiosk" },
       {
         name: "description",
-        content: "How to clean, store, and care for your gold, diamond, pearl, and gemstone jewelry.",
+        content:
+          "How to clean, store, and care for your gold, diamond, pearl, and gemstone jewelry.",
       },
     ],
   }),
@@ -125,9 +126,9 @@ function CarePage() {
             Annual inspection — always free.
           </h2>
           <p className="mt-7 text-base text-muted-foreground leading-relaxed max-w-xl mx-auto">
-            Bring any piece purchased from us to our Arundel Mills atelier once a year. We'll inspect
-            prongs, clasps, and settings, professionally clean the piece, and re-rhodium plate white
-            gold — all at no charge.
+            Bring any piece purchased from us to our Arundel Mills atelier once a year. We'll
+            inspect prongs, clasps, and settings, professionally clean the piece, and re-rhodium
+            plate white gold — all at no charge.
           </p>
           <div className="mt-10 flex flex-wrap justify-center gap-4">
             <Link

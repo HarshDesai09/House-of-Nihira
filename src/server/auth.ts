@@ -15,7 +15,9 @@ function genOtp(): string {
   return String(n);
 }
 
-export async function requestOtp(phone: string): Promise<{ ok: boolean; devOtp?: string; error?: string }> {
+export async function requestOtp(
+  phone: string,
+): Promise<{ ok: boolean; devOtp?: string; error?: string }> {
   if (!/^\d{10}$/.test(phone)) return { ok: false, error: "Invalid phone number" };
   const store = getStore();
   const code = genOtp();
@@ -35,7 +37,12 @@ export async function verifyOtp(
   code: string,
   name?: string,
   refCode?: string,
-): Promise<{ ok: boolean; token?: string; user?: { id: string; name: string; phone: string }; error?: string }> {
+): Promise<{
+  ok: boolean;
+  token?: string;
+  user?: { id: string; name: string; phone: string };
+  error?: string;
+}> {
   const store = getStore();
   const rec = await store.getOtp(phone);
   if (!rec) return { ok: false, error: "No OTP requested. Please try again." };

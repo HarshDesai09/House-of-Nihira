@@ -4,18 +4,22 @@
  */
 export function JsonLd({ data }: { data: Record<string, unknown> }) {
   return (
-    <script
-      type="application/ld+json"
-      dangerouslySetInnerHTML={{ __html: JSON.stringify(data) }}
-    />
+    <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(data) }} />
   );
 }
 
 const ORIGIN = "https://houseofnihira.com";
 
 export function productSchema(p: {
-  id: string; name: string; sku: string; description: string; price: number;
-  gallery: string[]; certification?: string; stock?: number; category: string;
+  id: string;
+  name: string;
+  sku: string;
+  description: string;
+  price: number;
+  gallery: string[];
+  certification?: string;
+  stock?: number;
+  category: string;
 }) {
   return {
     "@context": "https://schema.org",
@@ -26,13 +30,22 @@ export function productSchema(p: {
     sku: p.sku,
     category: p.category,
     brand: { "@type": "Brand", name: "House of Nihira" },
-    ...(p.certification ? { additionalProperty: { "@type": "PropertyValue", name: "Certification", value: p.certification } } : {}),
+    ...(p.certification
+      ? {
+          additionalProperty: {
+            "@type": "PropertyValue",
+            name: "Certification",
+            value: p.certification,
+          },
+        }
+      : {}),
     offers: {
       "@type": "Offer",
       url: `${ORIGIN}/shop/${p.id}`,
       priceCurrency: "INR",
       price: p.price,
-      availability: (p.stock ?? 1) > 0 ? "https://schema.org/InStock" : "https://schema.org/OutOfStock",
+      availability:
+        (p.stock ?? 1) > 0 ? "https://schema.org/InStock" : "https://schema.org/OutOfStock",
       seller: { "@type": "Organization", name: "House of Nihira" },
     },
   };
@@ -43,7 +56,8 @@ export function organizationSchema() {
     "@context": "https://schema.org",
     "@type": "JewelryStore",
     name: "House of Nihira",
-    description: "Handcrafted diamond, gold & bridal jewellery. BIS Hallmarked, IGI & GIA certified. Mumbai.",
+    description:
+      "Handcrafted diamond, gold & bridal jewellery. BIS Hallmarked, IGI & GIA certified. Mumbai.",
     url: ORIGIN,
     logo: `${ORIGIN}/icon-512.png`,
     image: `${ORIGIN}/og-image.jpg`,
@@ -57,10 +71,7 @@ export function organizationSchema() {
       postalCode: "400002",
       addressCountry: "IN",
     },
-    sameAs: [
-      "https://instagram.com/houseofnihira",
-      "https://facebook.com/houseofnihira",
-    ],
+    sameAs: ["https://instagram.com/houseofnihira", "https://facebook.com/houseofnihira"],
     priceRange: "₹₹₹",
   };
 }

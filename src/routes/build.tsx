@@ -15,26 +15,94 @@ export const Route = createFileRoute("/build")({
   head: () => ({
     meta: [
       { title: "Ring Builder — Time Machine Kiosk" },
-      { name: "description", content: "Design your own ring — choose your metal, stone, and size." },
+      {
+        name: "description",
+        content: "Design your own ring — choose your metal, stone, and size.",
+      },
     ],
   }),
 });
 
-interface Metal { id: string; name: string; description: string; priceAdd: number; color: string }
-interface Stone { id: string; name: string; description: string; priceAdd: number; image: string; color: string }
+interface Metal {
+  id: string;
+  name: string;
+  description: string;
+  priceAdd: number;
+  color: string;
+}
+interface Stone {
+  id: string;
+  name: string;
+  description: string;
+  priceAdd: number;
+  image: string;
+  color: string;
+}
 
 const METALS: Metal[] = [
-  { id: "platinum", name: "Platinum 950", description: "The most durable precious metal. Cool white, hypoallergenic.", priceAdd: 0, color: "#E8E8E8" },
-  { id: "18k-white", name: "18k White Gold", description: "Classic white gold with rhodium plating.", priceAdd: -500, color: "#F0F0E8" },
-  { id: "18k-yellow", name: "18k Yellow Gold", description: "Warm, traditional, timeless.", priceAdd: -800, color: "#E8C84A" },
-  { id: "18k-rose", name: "18k Rose Gold", description: "Romantic blush tone. Increasingly popular.", priceAdd: -700, color: "#E8A898" },
+  {
+    id: "platinum",
+    name: "Platinum 950",
+    description: "The most durable precious metal. Cool white, hypoallergenic.",
+    priceAdd: 0,
+    color: "#E8E8E8",
+  },
+  {
+    id: "18k-white",
+    name: "18k White Gold",
+    description: "Classic white gold with rhodium plating.",
+    priceAdd: -500,
+    color: "#F0F0E8",
+  },
+  {
+    id: "18k-yellow",
+    name: "18k Yellow Gold",
+    description: "Warm, traditional, timeless.",
+    priceAdd: -800,
+    color: "#E8C84A",
+  },
+  {
+    id: "18k-rose",
+    name: "18k Rose Gold",
+    description: "Romantic blush tone. Increasingly popular.",
+    priceAdd: -700,
+    color: "#E8A898",
+  },
 ];
 
 const STONES: Stone[] = [
-  { id: "diamond", name: "Round Brilliant Diamond", description: "1.00 ct, F-VS1, GIA certified. The timeless choice.", priceAdd: 0, image: heroRing, color: "#F8F8FF" },
-  { id: "emerald", name: "Colombian Emerald", description: "1.20 ct, Muzo-origin. Vivid green with natural character.", priceAdd: -1200, image: emeraldRing, color: "#2D7A4A" },
-  { id: "sapphire", name: "Ceylon Sapphire", description: "1.50 ct, cornflower blue. Royal and striking.", priceAdd: -800, image: sapphireRing, color: "#1A4480" },
-  { id: "ruby", name: "Burmese Ruby", description: "0.85 ct, pigeon blood red. The rarest of coloured stones.", priceAdd: 1500, image: productRing, color: "#9B1B30" },
+  {
+    id: "diamond",
+    name: "Round Brilliant Diamond",
+    description: "1.00 ct, F-VS1, GIA certified. The timeless choice.",
+    priceAdd: 0,
+    image: heroRing,
+    color: "#F8F8FF",
+  },
+  {
+    id: "emerald",
+    name: "Colombian Emerald",
+    description: "1.20 ct, Muzo-origin. Vivid green with natural character.",
+    priceAdd: -1200,
+    image: emeraldRing,
+    color: "#2D7A4A",
+  },
+  {
+    id: "sapphire",
+    name: "Ceylon Sapphire",
+    description: "1.50 ct, cornflower blue. Royal and striking.",
+    priceAdd: -800,
+    image: sapphireRing,
+    color: "#1A4480",
+  },
+  {
+    id: "ruby",
+    name: "Burmese Ruby",
+    description: "0.85 ct, pigeon blood red. The rarest of coloured stones.",
+    priceAdd: 1500,
+    image: productRing,
+    color: "#9B1B30",
+  },
 ];
 
 const SIZES = ["4", "4.5", "5", "5.5", "6", "6.5", "7", "7.5", "8", "8.5", "9"];
@@ -52,12 +120,7 @@ function BuildPage() {
 
   const price = BASE_PRICE + (metal?.priceAdd ?? 0) + (stone?.priceAdd ?? 0);
 
-  const canNext = [
-    !!metal,
-    !!stone,
-    !!size,
-    true,
-  ];
+  const canNext = [!!metal, !!stone, !!size, true];
 
   const handleAdd = () => {
     add("celestia-diamond-ring", { qty: 1, size: size ?? undefined });
@@ -80,9 +143,11 @@ function BuildPage() {
                 <button
                   onClick={() => i < step && setStep(i)}
                   className={`flex items-center gap-2 px-4 py-2 text-[11px] uppercase tracking-[0.22em] border transition-colors ${
-                    i === step ? "bg-foreground text-background border-foreground" :
-                    i < step ? "border-primary text-primary cursor-pointer hover:bg-primary/10" :
-                    "border-border text-muted-foreground cursor-default"
+                    i === step
+                      ? "bg-foreground text-background border-foreground"
+                      : i < step
+                        ? "border-primary text-primary cursor-pointer hover:bg-primary/10"
+                        : "border-border text-muted-foreground cursor-default"
                   }`}
                 >
                   {i < step && <Check className="h-3 w-3" />}
@@ -105,7 +170,9 @@ function BuildPage() {
                 <div className="absolute bottom-0 left-0 right-0 bg-gradient-to-t from-black/70 to-transparent p-6 text-ivory">
                   {metal && stone && (
                     <>
-                      <p className="text-[10px] uppercase tracking-[0.28em] text-ivory/70">Your Design</p>
+                      <p className="text-[10px] uppercase tracking-[0.28em] text-ivory/70">
+                        Your Design
+                      </p>
                       <p className="mt-1 font-display text-xl">{stone.name}</p>
                       <p className="text-sm text-ivory/80">in {metal.name}</p>
                       <p className="mt-2 text-xl tabular-nums">{formatPrice(price)}</p>
@@ -120,7 +187,9 @@ function BuildPage() {
               {step === 0 && (
                 <div>
                   <h2 className="font-display text-3xl mb-2">Choose your metal</h2>
-                  <p className="text-muted-foreground text-sm mb-8">The setting defines the character of the piece.</p>
+                  <p className="text-muted-foreground text-sm mb-8">
+                    The setting defines the character of the piece.
+                  </p>
                   <div className="grid sm:grid-cols-2 gap-4">
                     {METALS.map((m) => (
                       <button
@@ -129,12 +198,20 @@ function BuildPage() {
                         className={`text-left p-6 border-2 transition-all ${metal?.id === m.id ? "border-foreground" : "border-border hover:border-muted-foreground"}`}
                       >
                         <div className="flex items-center gap-3 mb-3">
-                          <div className="h-6 w-6 rounded-full border border-border" style={{ background: m.color }} />
+                          <div
+                            className="h-6 w-6 rounded-full border border-border"
+                            style={{ background: m.color }}
+                          />
                           <span className="font-display text-xl">{m.name}</span>
                         </div>
-                        <p className="text-xs text-muted-foreground leading-relaxed">{m.description}</p>
+                        <p className="text-xs text-muted-foreground leading-relaxed">
+                          {m.description}
+                        </p>
                         {m.priceAdd !== 0 && (
-                          <p className="mt-3 text-sm text-primary">{m.priceAdd > 0 ? "+" : ""}{formatPrice(Math.abs(m.priceAdd))} {m.priceAdd > 0 ? "added" : "saved"}</p>
+                          <p className="mt-3 text-sm text-primary">
+                            {m.priceAdd > 0 ? "+" : ""}
+                            {formatPrice(Math.abs(m.priceAdd))} {m.priceAdd > 0 ? "added" : "saved"}
+                          </p>
                         )}
                       </button>
                     ))}
@@ -145,7 +222,9 @@ function BuildPage() {
               {step === 1 && (
                 <div>
                   <h2 className="font-display text-3xl mb-2">Choose your stone</h2>
-                  <p className="text-muted-foreground text-sm mb-8">Each stone is individually selected for quality and character.</p>
+                  <p className="text-muted-foreground text-sm mb-8">
+                    Each stone is individually selected for quality and character.
+                  </p>
                   <div className="grid sm:grid-cols-2 gap-4">
                     {STONES.map((s) => (
                       <button
@@ -158,12 +237,21 @@ function BuildPage() {
                         </div>
                         <div className="p-5">
                           <div className="flex items-center gap-2 mb-1">
-                            <div className="h-4 w-4 rounded-full border border-border" style={{ background: s.color }} />
+                            <div
+                              className="h-4 w-4 rounded-full border border-border"
+                              style={{ background: s.color }}
+                            />
                             <span className="font-display text-lg">{s.name}</span>
                           </div>
-                          <p className="text-xs text-muted-foreground leading-relaxed">{s.description}</p>
+                          <p className="text-xs text-muted-foreground leading-relaxed">
+                            {s.description}
+                          </p>
                           {s.priceAdd !== 0 && (
-                            <p className="mt-2 text-sm text-primary">{s.priceAdd > 0 ? "+" : ""}{formatPrice(Math.abs(s.priceAdd))} {s.priceAdd > 0 ? "added" : "saved"}</p>
+                            <p className="mt-2 text-sm text-primary">
+                              {s.priceAdd > 0 ? "+" : ""}
+                              {formatPrice(Math.abs(s.priceAdd))}{" "}
+                              {s.priceAdd > 0 ? "added" : "saved"}
+                            </p>
                           )}
                         </div>
                       </button>
@@ -177,7 +265,10 @@ function BuildPage() {
                   <h2 className="font-display text-3xl mb-2">Choose your size</h2>
                   <p className="text-muted-foreground text-sm mb-8">
                     Not sure? Visit us for a free professional sizing or check our{" "}
-                    <Link to="/care" className="underline underline-offset-4">sizing guide</Link>.
+                    <Link to="/care" className="underline underline-offset-4">
+                      sizing guide
+                    </Link>
+                    .
                   </p>
                   <div className="flex flex-wrap gap-3">
                     {SIZES.map((s) => (
@@ -211,7 +302,9 @@ function BuildPage() {
                     ))}
                   </dl>
                   <p className="mt-6 text-xs text-muted-foreground leading-relaxed">
-                    This is a representative piece from our collection. Your jeweler will confirm stone selection and final pricing before production begins. Lead time: 4–6 weeks.
+                    This is a representative piece from our collection. Your jeweler will confirm
+                    stone selection and final pricing before production begins. Lead time: 4–6
+                    weeks.
                   </p>
                   {added ? (
                     <div className="mt-8 bg-primary/10 border border-primary/20 px-6 py-4 text-sm text-primary flex items-center gap-2">

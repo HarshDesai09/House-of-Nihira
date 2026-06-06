@@ -6,7 +6,8 @@
 import type { Order } from "./db";
 
 const RESEND_KEY = () => (globalThis as any).process?.env?.RESEND_API_KEY as string | undefined;
-const FROM = (globalThis as any).process?.env?.EMAIL_FROM || "House of Nihira <orders@houseofnihira.com>";
+const FROM =
+  (globalThis as any).process?.env?.EMAIL_FROM || "House of Nihira <orders@houseofnihira.com>";
 const STORE_EMAIL = (globalThis as any).process?.env?.STORE_EMAIL || "hello@houseofnihira.com";
 
 const inr = (n: number) => "₹" + n.toLocaleString("en-IN");
@@ -32,7 +33,10 @@ export async function sendOrderConfirmation(order: Order): Promise<void> {
   const to = order.address.email;
   if (!to) return;
   const rows = order.items
-    .map((i) => `<tr><td>${i.name}${i.qty > 1 ? ` × ${i.qty}` : ""}</td><td align="right">${inr(i.price * i.qty)}</td></tr>`)
+    .map(
+      (i) =>
+        `<tr><td>${i.name}${i.qty > 1 ? ` × ${i.qty}` : ""}</td><td align="right">${inr(i.price * i.qty)}</td></tr>`,
+    )
     .join("");
   const html = `
     <div style="font-family:Inter,Arial,sans-serif;max-width:560px;margin:auto;color:#1a1a1a">

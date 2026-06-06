@@ -12,13 +12,27 @@ export const Route = createFileRoute("/compare")({
   head: () => ({
     meta: [
       { title: "Compare Jewellery — House of Nihira" },
-      { name: "description", content: "Compare House of Nihira pieces side by side — price, metal, stones, certification & more." },
+      {
+        name: "description",
+        content:
+          "Compare House of Nihira pieces side by side — price, metal, stones, certification & more.",
+      },
     ],
   }),
 });
 
 // Spec rows to compare across products
-const SPEC_KEYS = ["Metal", "Centre stone", "Stone", "Diamonds", "Certification", "Weight", "Length", "Clarity", "Colour"];
+const SPEC_KEYS = [
+  "Metal",
+  "Centre stone",
+  "Stone",
+  "Diamonds",
+  "Certification",
+  "Weight",
+  "Length",
+  "Clarity",
+  "Colour",
+];
 
 function ComparePage() {
   const { ids, remove, clear } = useCompare();
@@ -43,9 +57,13 @@ function ComparePage() {
           <GitCompare className="h-10 w-10 mx-auto text-muted-foreground mb-6" />
           <h1 className="font-display text-4xl lg:text-5xl">Nothing to compare yet</h1>
           <p className="mt-4 text-muted-foreground max-w-sm mx-auto">
-            Add pieces to compare using the compare icon on any product, then see them side by side here.
+            Add pieces to compare using the compare icon on any product, then see them side by side
+            here.
           </p>
-          <Link to="/shop" className="mt-8 inline-block bg-primary text-primary-foreground px-8 py-4 text-[11px] uppercase tracking-[0.28em] hover:opacity-90 transition-opacity">
+          <Link
+            to="/shop"
+            className="mt-8 inline-block bg-primary text-primary-foreground px-8 py-4 text-[11px] uppercase tracking-[0.28em] hover:opacity-90 transition-opacity"
+          >
             Browse Collection
           </Link>
         </section>
@@ -64,7 +82,10 @@ function ComparePage() {
             <p className="eyebrow-gold">Side by Side</p>
             <h1 className="mt-3 font-display text-4xl lg:text-5xl">Compare Pieces</h1>
           </div>
-          <button onClick={clear} className="text-[11px] uppercase tracking-[0.22em] text-muted-foreground hover:text-foreground transition-colors">
+          <button
+            onClick={clear}
+            className="text-[11px] uppercase tracking-[0.22em] text-muted-foreground hover:text-foreground transition-colors"
+          >
             Clear All
           </button>
         </div>
@@ -77,17 +98,41 @@ function ComparePage() {
               <tr>
                 <th className="w-32 lg:w-44 text-left align-bottom p-3" />
                 {items.map((p) => (
-                  <th key={p.id} className="p-3 align-top text-left" style={{ width: `${100 / items.length}%` }}>
+                  <th
+                    key={p.id}
+                    className="p-3 align-top text-left"
+                    style={{ width: `${100 / items.length}%` }}
+                  >
                     <div className="relative">
-                      <button onClick={() => remove(p.id)} className="absolute top-2 right-2 z-10 p-1.5 bg-background/80 backdrop-blur-sm hover:bg-background transition-colors" aria-label="Remove">
+                      <button
+                        onClick={() => remove(p.id)}
+                        className="absolute top-2 right-2 z-10 p-1.5 bg-background/80 backdrop-blur-sm hover:bg-background transition-colors"
+                        aria-label="Remove"
+                      >
                         <X className="h-3.5 w-3.5" />
                       </button>
-                      <Link to="/shop/$productId" params={{ productId: p.id }} className="block aspect-[3/4] bg-secondary overflow-hidden group">
-                        <img src={p.gallery[0]} alt={p.name} className="h-full w-full object-cover group-hover:scale-105 transition-transform duration-700" />
+                      <Link
+                        to="/shop/$productId"
+                        params={{ productId: p.id }}
+                        className="block aspect-[3/4] bg-secondary overflow-hidden group"
+                      >
+                        <img
+                          src={p.gallery[0]}
+                          alt={p.name}
+                          className="h-full w-full object-cover group-hover:scale-105 transition-transform duration-700"
+                        />
                       </Link>
-                      <Link to="/shop/$productId" params={{ productId: p.id }} className="block mt-3">
-                        <p className="text-[9px] uppercase tracking-[0.2em] text-muted-foreground">{p.collection}</p>
-                        <p className="font-display text-base lg:text-lg leading-tight mt-1">{p.name}</p>
+                      <Link
+                        to="/shop/$productId"
+                        params={{ productId: p.id }}
+                        className="block mt-3"
+                      >
+                        <p className="text-[9px] uppercase tracking-[0.2em] text-muted-foreground">
+                          {p.collection}
+                        </p>
+                        <p className="font-display text-base lg:text-lg leading-tight mt-1">
+                          {p.name}
+                        </p>
                       </Link>
                     </div>
                   </th>
@@ -96,26 +141,56 @@ function ComparePage() {
             </thead>
             <tbody className="text-sm">
               <CompareRow label="Price">
-                {items.map((p) => <td key={p.id} className="p-3 align-top border-t border-border"><span className="text-primary font-medium tabular-nums">{convert(p.price)}</span></td>)}
+                {items.map((p) => (
+                  <td key={p.id} className="p-3 align-top border-t border-border">
+                    <span className="text-primary font-medium tabular-nums">
+                      {convert(p.price)}
+                    </span>
+                  </td>
+                ))}
               </CompareRow>
               <CompareRow label="SKU">
-                {items.map((p) => <td key={p.id} className="p-3 align-top border-t border-border text-muted-foreground text-xs">{p.sku}</td>)}
+                {items.map((p) => (
+                  <td
+                    key={p.id}
+                    className="p-3 align-top border-t border-border text-muted-foreground text-xs"
+                  >
+                    {p.sku}
+                  </td>
+                ))}
               </CompareRow>
               <CompareRow label="Category">
-                {items.map((p) => <td key={p.id} className="p-3 align-top border-t border-border capitalize">{p.category}</td>)}
+                {items.map((p) => (
+                  <td key={p.id} className="p-3 align-top border-t border-border capitalize">
+                    {p.category}
+                  </td>
+                ))}
               </CompareRow>
               {activeSpecs.map((key) => (
                 <CompareRow key={key} label={key}>
                   {items.map((p) => {
                     const v = getSpec(p, key);
-                    return <td key={p.id} className={`p-3 align-top border-t border-border ${v === "—" ? "text-muted-foreground/40" : ""}`}>{v}</td>;
+                    return (
+                      <td
+                        key={p.id}
+                        className={`p-3 align-top border-t border-border ${v === "—" ? "text-muted-foreground/40" : ""}`}
+                      >
+                        {v}
+                      </td>
+                    );
                   })}
                 </CompareRow>
               ))}
               <CompareRow label="Certified">
                 {items.map((p) => (
                   <td key={p.id} className="p-3 align-top border-t border-border">
-                    {p.certification ? <span className="inline-flex items-center gap-1 text-primary text-xs"><Check className="h-3.5 w-3.5" /> {p.certification}</span> : <span className="text-muted-foreground/40">—</span>}
+                    {p.certification ? (
+                      <span className="inline-flex items-center gap-1 text-primary text-xs">
+                        <Check className="h-3.5 w-3.5" /> {p.certification}
+                      </span>
+                    ) : (
+                      <span className="text-muted-foreground/40">—</span>
+                    )}
                   </td>
                 ))}
               </CompareRow>
@@ -138,7 +213,10 @@ function ComparePage() {
 
         {items.length < 3 && (
           <div className="mx-auto max-w-7xl px-6 lg:px-10 mt-8">
-            <Link to="/shop" className="inline-block link-underline text-[11px] uppercase tracking-[0.28em] text-primary">
+            <Link
+              to="/shop"
+              className="inline-block link-underline text-[11px] uppercase tracking-[0.28em] text-primary"
+            >
               + Add more pieces to compare
             </Link>
           </div>
@@ -153,7 +231,9 @@ function ComparePage() {
 function CompareRow({ label, children }: { label: string; children: React.ReactNode }) {
   return (
     <tr>
-      <td className="p-3 align-top border-t border-border text-[10px] uppercase tracking-[0.18em] text-muted-foreground font-medium">{label}</td>
+      <td className="p-3 align-top border-t border-border text-[10px] uppercase tracking-[0.18em] text-muted-foreground font-medium">
+        {label}
+      </td>
       {children}
     </tr>
   );

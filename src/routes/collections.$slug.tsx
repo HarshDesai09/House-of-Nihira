@@ -23,14 +23,14 @@ const COLLECTION_META: Record<string, CollectionMeta> = {
       "Our most refined pieces — each one a quiet statement of craft and restraint. The Maison Signature collection represents the highest expression of our atelier.",
     image: heroRing,
   },
-  "heritage": {
+  heritage: {
     name: "Heritage",
     headline: "Built to outlive the moment.",
     description:
       "Inspired by centuries of goldsmithing tradition. Heritage pieces draw from Byzantine, Mughal, and Art Deco references — filtered through our modern atelier.",
     image: workshop,
   },
-  "celestial": {
+  celestial: {
     name: "Celestial",
     headline: "Light caught in stone.",
     description:
@@ -44,7 +44,7 @@ const COLLECTION_META: Record<string, CollectionMeta> = {
       "Deep sapphires, dark settings, maximum diamonds. Noir Royale is for those who prefer their statement pieces to do the speaking.",
     image: feature,
   },
-  "eternity": {
+  eternity: {
     name: "Eternity",
     headline: "The symbol, perfected.",
     description:
@@ -116,7 +116,9 @@ function CollectionPage() {
       {/* Description */}
       <section className="py-16 lg:py-20 border-b border-border">
         <div className="mx-auto max-w-7xl px-6 lg:px-10 flex flex-col lg:flex-row lg:items-end justify-between gap-8">
-          <p className="max-w-xl text-base text-muted-foreground leading-relaxed">{meta.description}</p>
+          <p className="max-w-xl text-base text-muted-foreground leading-relaxed">
+            {meta.description}
+          </p>
           <p className="text-[11px] uppercase tracking-[0.28em] text-muted-foreground shrink-0">
             {products.length} {products.length === 1 ? "piece" : "pieces"}
           </p>
@@ -152,7 +154,9 @@ function CollectionPage() {
                       className="absolute inset-0 h-full w-full object-cover transition-transform duration-[1400ms] ease-out group-hover:scale-105"
                     />
                     {p.badge && (
-                      <span className={`absolute top-3 left-3 px-2.5 py-1 text-[9px] uppercase tracking-[0.22em] ${p.badge === "new" ? "bg-primary text-primary-foreground" : "bg-foreground text-background"}`}>
+                      <span
+                        className={`absolute top-3 left-3 px-2.5 py-1 text-[9px] uppercase tracking-[0.22em] ${p.badge === "new" ? "bg-primary text-primary-foreground" : "bg-foreground text-background"}`}
+                      >
                         {p.badge === "new" ? "New" : "Best Seller"}
                       </span>
                     )}
@@ -164,7 +168,9 @@ function CollectionPage() {
                       }}
                       className="absolute top-3 right-3 p-2 bg-background/80 backdrop-blur-sm hover:bg-background transition-colors"
                     >
-                      <Heart className={`h-4 w-4 ${has(p.id) ? "fill-primary text-primary" : ""}`} />
+                      <Heart
+                        className={`h-4 w-4 ${has(p.id) ? "fill-primary text-primary" : ""}`}
+                      />
                     </button>
                   </Link>
                   <Link to="/shop/$productId" params={{ productId: p.id }} className="block mt-5">

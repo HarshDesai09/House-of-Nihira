@@ -19,7 +19,10 @@ export function BestSellers() {
             <p className="eyebrow-gold">Most Loved</p>
             <h2 className="mt-4 font-display text-4xl sm:text-5xl text-foreground">Best Sellers</h2>
           </div>
-          <Link to="/shop" className="hidden sm:block link-underline text-[11px] uppercase tracking-[0.28em] text-muted-foreground hover:text-gold transition-colors">
+          <Link
+            to="/shop"
+            className="hidden sm:block link-underline text-[11px] uppercase tracking-[0.28em] text-muted-foreground hover:text-gold transition-colors"
+          >
             View All →
           </Link>
         </div>
@@ -28,7 +31,11 @@ export function BestSellers() {
           {items.map((p) => (
             <div key={p.id} className="group">
               <div className="relative overflow-hidden bg-secondary aspect-[3/4]">
-                <Link to="/shop/$productId" params={{ productId: p.id }} className="block absolute inset-0">
+                <Link
+                  to="/shop/$productId"
+                  params={{ productId: p.id }}
+                  className="block absolute inset-0"
+                >
                   <img
                     src={p.gallery[0]}
                     alt={p.name}
@@ -46,27 +53,40 @@ export function BestSellers() {
                   aria-label="Save to wishlist"
                   className="absolute top-3 right-3 p-2 bg-black/60 backdrop-blur-sm hover:bg-black/80 transition-colors"
                 >
-                  <Heart className={`h-3.5 w-3.5 ${has(p.id) ? "fill-primary text-primary" : "text-ivory"}`} />
+                  <Heart
+                    className={`h-3.5 w-3.5 ${has(p.id) ? "fill-primary text-primary" : "text-ivory"}`}
+                  />
                 </button>
                 {/* Quick view on hover */}
                 <div className="absolute inset-x-0 bottom-0 translate-y-full group-hover:translate-y-0 transition-transform duration-400 bg-black/90 backdrop-blur-sm py-3 text-center">
-                  <Link to="/shop/$productId" params={{ productId: p.id }} className="text-[10px] uppercase tracking-[0.28em] text-gold">
+                  <Link
+                    to="/shop/$productId"
+                    params={{ productId: p.id }}
+                    className="text-[10px] uppercase tracking-[0.28em] text-gold"
+                  >
                     View Details
                   </Link>
                 </div>
               </div>
               <Link to="/shop/$productId" params={{ productId: p.id }} className="block mt-4">
-                <p className="text-[9px] uppercase tracking-[0.26em] text-gold/70 mb-1">{p.collection}</p>
+                <p className="text-[9px] uppercase tracking-[0.26em] text-gold/70 mb-1">
+                  {p.collection}
+                </p>
                 <h4 className="font-display text-lg text-foreground leading-tight">{p.name}</h4>
                 <p className="mt-1 text-xs text-muted-foreground">{p.meta}</p>
-                <p className="mt-2 text-sm tabular-nums text-gold font-medium">{convert(p.price)}</p>
+                <p className="mt-2 text-sm tabular-nums text-gold font-medium">
+                  {convert(p.price)}
+                </p>
               </Link>
             </div>
           ))}
         </div>
 
         <div className="mt-12 text-center sm:hidden">
-          <Link to="/shop" className="text-[11px] uppercase tracking-[0.28em] text-gold link-underline">
+          <Link
+            to="/shop"
+            className="text-[11px] uppercase tracking-[0.28em] text-gold link-underline"
+          >
             View All Best Sellers →
           </Link>
         </div>

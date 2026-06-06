@@ -65,13 +65,20 @@ export function addCustomProducts(items: RawCustomProduct[]) {
       price: c.price,
       gallery: c.image ? [c.image] : [],
       description: c.description || "",
-      details: ["Handcrafted in our Mumbai atelier", "BIS Hallmarked gold", "Certificate of authenticity included"],
+      details: [
+        "Handcrafted in our Mumbai atelier",
+        "BIS Hallmarked gold",
+        "Certificate of authenticity included",
+      ],
       specs: [],
       active: c.active ?? true,
     });
     changed = true;
   }
-  if (changed) { version++; listeners.forEach((l) => l()); }
+  if (changed) {
+    version++;
+    listeners.forEach((l) => l());
+  }
 }
 
 /** A product is shown on the storefront unless explicitly deactivated. */
