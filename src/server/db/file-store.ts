@@ -25,6 +25,7 @@ import type {
   StockAlert,
   Question,
   Registry,
+  BuybackRequest,
 } from "./types";
 import { DEFAULT_COUPONS } from "./coupons";
 
@@ -47,6 +48,7 @@ interface DB {
   stockAlerts: StockAlert[];
   questions: Question[];
   registries: Registry[];
+  buybacks: BuybackRequest[];
 }
 
 const DATA_DIR = path.resolve(process.cwd(), ".data");
@@ -71,6 +73,7 @@ const empty: DB = {
   stockAlerts: [],
   questions: [],
   registries: [],
+  buybacks: [],
 };
 
 async function read(): Promise<DB> {
@@ -507,5 +510,25 @@ export class FileStore implements Store {
     Object.assign(reg, patch);
     await write(db);
     return reg;
+  }
+
+  async createBuyback(b: Omit<BuybackRequest, "id" | "createdAt" | "status" | "estimate">): Promise<BuybackRequest> {
+    const db = await read();
+    const bb: BuybackRequest = { ...b, id: uid(), status: "requested", createdAt: now() };
+    db.buybacks.push(bb);
+    await write(db);
+    return bb;
+  }
+  async listBuybacks(): Promise<BuybackRequest[]> {
+    const db = await read();
+    return [...db.buybacks].reverse();
+  }
+  async updateBuyback(id: string, patch: Partial<Pick<BuybackRequest, "status" | "estimate">>): Promise<BuybackRequest | null> {
+    const db = await read();
+    const bb = db.buybacks.find((x) => x.id === id);
+    if (!bb) return null;
+    Object.assign(bb, patch);
+    await write(db);
+    return bb;
   }
 }

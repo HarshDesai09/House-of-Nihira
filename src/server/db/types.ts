@@ -48,6 +48,22 @@ export interface Question {
   createdAt: string;
 }
 
+/** An old-gold / jewellery buyback or exchange valuation request. */
+export interface BuybackRequest {
+  id: string;
+  name: string;
+  phone: string;
+  email?: string;
+  itemType: string;       // gold | diamond | mixed | other
+  weightGrams?: number;
+  purity?: string;        // 22K / 24K / 18K …
+  intent: string;         // exchange | cash
+  description?: string;
+  status: "requested" | "quoted" | "accepted" | "completed" | "declined";
+  estimate?: number;
+  createdAt: string;
+}
+
 /** A shareable gift registry of products a customer is hoping to receive. */
 export interface Registry {
   id: string;
@@ -325,6 +341,11 @@ export interface Store {
   listAllQuestions(): Promise<Question[]>;
   answerQuestion(id: string, answer: string): Promise<Question | null>;
   deleteQuestion(id: string): Promise<void>;
+
+  // Buyback / exchange valuations
+  createBuyback(b: Omit<BuybackRequest, "id" | "createdAt" | "status" | "estimate">): Promise<BuybackRequest>;
+  listBuybacks(): Promise<BuybackRequest[]>;
+  updateBuyback(id: string, patch: Partial<Pick<BuybackRequest, "status" | "estimate">>): Promise<BuybackRequest | null>;
 
   // Gift registries
   createRegistry(r: Omit<Registry, "id" | "createdAt">): Promise<Registry>;

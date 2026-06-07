@@ -427,3 +427,12 @@ export const getRegistryFn = createServerFn({ method: "POST" })
 export const reserveRegistryItemFn = createServerFn({ method: "POST" })
   .inputValidator((d: { code: string; productId: string; byName?: string }) => d)
   .handler(async ({ data }) => (await import("@/server/commerce")).reserveRegistryItem(data.code, data.productId, data.byName));
+
+// ── Buyback / exchange valuation ────────────────────────────────────────────────
+export const submitBuybackFn = createServerFn({ method: "POST" })
+  .inputValidator((d: { name: string; phone: string; email?: string; itemType: string; weightGrams?: number; purity?: string; intent: string; description?: string }) => d)
+  .handler(async ({ data }) => (await import("@/server/commerce")).submitBuyback(data));
+
+export const adminSetBuybackStatusFn = createServerFn({ method: "POST" })
+  .inputValidator((d: { token?: string; id: string; status: string; estimate?: number }) => d)
+  .handler(async ({ data }) => (await import("@/server/commerce")).adminSetBuybackStatus(data.token, data.id, data.status as any, data.estimate));

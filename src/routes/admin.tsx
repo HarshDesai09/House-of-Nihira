@@ -76,6 +76,7 @@ import {
   adminSetAppointmentStatusFn,
   adminAnswerQuestionFn,
   adminDeleteQuestionFn,
+  adminSetBuybackStatusFn,
 } from "@/rpc";
 import { PRODUCTS, formatPrice, CATEGORY_LABEL, type Category } from "@/data/products";
 
@@ -110,11 +111,13 @@ type Tab =
   | "giftcards"
   | "appointments"
   | "questions"
+  | "buybacks"
   | "settings";
 const ORDER_STATUSES = ["pending", "confirmed", "crafting", "shipped", "delivered", "cancelled"];
 const REPAIR_STATUSES = ["received", "quoted", "in-progress", "completed"];
 const RETURN_STATUSES = ["requested", "approved", "received", "refunded", "rejected"];
 const APPT_STATUSES = ["requested", "confirmed", "completed", "cancelled"];
+const BUYBACK_STATUSES = ["requested", "quoted", "accepted", "completed", "declined"];
 const LOW_STOCK = 3;
 
 interface AdminData {
@@ -132,6 +135,7 @@ interface AdminData {
     appointments: number;
     questions: number;
     stockAlerts: number;
+    buybacks: number;
   };
   orders: any[];
   users: any[];
@@ -145,6 +149,7 @@ interface AdminData {
   appointments: any[];
   stockAlerts: any[];
   questions: any[];
+  buybacks: any[];
 }
 
 // Minimal CSV export helper
@@ -273,6 +278,7 @@ function AdminPage() {
       icon: CalendarHeart,
       badge: data?.stats.appointments,
     },
+    { id: "buybacks", label: "Buyback", icon: RefreshCw, badge: data?.stats.buybacks },
     { id: "leads", label: "Leads", icon: Sparkles, badge: data?.leads.length },
     { id: "repairs", label: "Repairs", icon: Wrench, badge: data?.stats.pendingRepairs },
     { id: "returns", label: "Returns", icon: RotateCcw, badge: data?.stats.pendingReturns },
@@ -358,6 +364,8 @@ function AdminPage() {
             <GiftCardsTab giftCards={data.giftCards} token={token} reload={reload} />
           ) : tab === "appointments" ? (
             <AppointmentsTab appointments={data.appointments} token={token} reload={reload} />
+          ) : tab === "buybacks" ? (
+            <BuybacksTab buybacks={data.buybacks} token={token} reload={reload} />
           ) : tab === "leads" ? (
             <Leads leads={data.leads} />
           ) : tab === "repairs" ? (
@@ -2694,6 +2702,42 @@ function Settings({
 }
 
 // ── Appointments ────────────────────────────────────────────────────────────────
+function BuybacksTab({ buybacks, token, reload }: { buybacks: any[]; token: string; reload: () => void }) {
+  const [est, setEst] = useState<Record<string, string>>({});
+  if (buybacks.length === 0) return <Empty text="No buyback / exchange requests yet." />;
+  const setStatus = async (id: string, status: string) => {
+    const e = parseInt(est[id] ?? "");
+    await adminSetBuybackStatusFn({ data: { token, id, status, estimate: isNaN(e) ? undefined : e } });
+    reload();
+  };
+  return (
+    <div>
+      <h3 className="font-display text-xl mb-4">Buyback & Exchange <span className="text-sm text-muted-foreground">({buybacks.length})</span></h3>
+      <div className="border border-border divide-y divide-border bg-card">
+        {buybacks.map((b) => (
+          <div key={b.id} className="p-4 flex flex-wrap items-center gap-4">
+            <div className="min-w-0 flex-1">
+              <div className="flex items-center gap-2 flex-wrap">
+                <span className="text-sm font-medium">{b.name}</span>
+                <StatusPill s={b.status} />
+                <span className="text-[10px] uppercase tracking-[0.18em] text-primary">{b.itemType} · {b.intent}</span>
+                {b.estimate ? <span className="text-[11px] tabular-nums text-muted-foreground">est. {inr(b.estimate)}</span> : null}
+              </div>
+              <p className="text-xs text-muted-foreground mt-1 truncate">
+                +91 {b.phone}{b.email ? ` · ${b.email}` : ""}{b.purity ? ` · ${b.purity}` : ""}{b.weightGrams ? ` · ${b.weightGrams}g` : ""}{b.description ? ` · ${b.description}` : ""}
+              </p>
+            </div>
+            <input value={est[b.id] ?? (b.estimate ? String(b.estimate) : "")} onChange={(e) => setEst((s) => ({ ...s, [b.id]: e.target.value.replace(/\D/g, "") }))} placeholder="₹ estimate" className="w-28 text-sm bg-background border border-border px-2 py-1.5 outline-none focus:border-primary" />
+            <select value={b.status} onChange={(e) => setStatus(b.id, e.target.value)} className="text-xs bg-background border border-border px-2 py-1.5 outline-none focus:border-primary capitalize">
+              {BUYBACK_STATUSES.map((s) => <option key={s} value={s}>{s}</option>)}
+            </select>
+          </div>
+        ))}
+      </div>
+    </div>
+  );
+}
+
 function AppointmentsTab({
   appointments,
   token,

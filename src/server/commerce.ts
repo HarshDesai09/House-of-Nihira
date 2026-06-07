@@ -412,6 +412,7 @@ export async function adminData(token?: string) {
     store.listStockAlerts(),
     store.listAllQuestions(),
   ]);
+  const buybacks = await store.listBuybacks();
   const revenue = orders
     .filter((o) => o.payment.status === "paid")
     .reduce((s, o) => s + o.total, 0);
@@ -431,6 +432,7 @@ export async function adminData(token?: string) {
     appointments: appointments.filter((a) => a.status === "requested").length,
     questions: questions.filter((q) => !q.answer).length,
     stockAlerts: stockAlerts.length,
+    buybacks: buybacks.filter((b) => b.status === "requested").length,
   };
   return {
     ok: true as const,
@@ -447,6 +449,7 @@ export async function adminData(token?: string) {
     appointments,
     stockAlerts,
     questions,
+    buybacks,
   };
 }
 
@@ -671,6 +674,30 @@ export async function adminDeleteQuestion(token: string | undefined, id: string)
   if (!(await requireAdmin(token))) return { ok: false as const, error: "Unauthorized" };
   await getStore().deleteQuestion(id);
   return { ok: true as const, questions: await getStore().listAllQuestions() };
+}
+
+// ── Buyback / exchange valuation ──────────────────────────────────────────────
+export async function submitBuyback(input: {
+  name: string; phone: string; email?: string; itemType: string; weightGrams?: number; purity?: string; intent: string; description?: string;
+}) {
+  if (!input.name?.trim() || !input.phone?.trim()) return { ok: false as const, error: "Please share your name and phone number" };
+  const bb = await getStore().createBuyback({
+    name: input.name.trim(), phone: input.phone.trim(), email: input.email?.trim() || undefined,
+    itemType: input.itemType || "gold",
+    weightGrams: typeof input.weightGrams === "number" && input.weightGrams > 0 ? input.weightGrams : undefined,
+    purity: input.purity?.trim() || undefined,
+    intent: input.intent === "cash" ? "cash" : "exchange",
+    description: input.description?.trim() || undefined,
+  });
+  notifyStore(`New buyback request · ${bb.itemType}`, { Name: bb.name, Phone: bb.phone, Item: bb.itemType, Intent: bb.intent }).catch(() => {});
+  return { ok: true as const, id: bb.id };
+}
+export async function adminSetBuybackStatus(token: string | undefined, id: string, status: "requested" | "quoted" | "accepted" | "completed" | "declined", estimate?: number) {
+  if (!(await requireAdmin(token))) return { ok: false as const, error: "Unauthorized" };
+  const patch: any = { status };
+  if (estimate !== undefined) patch.estimate = Math.max(0, Math.round(estimate)) || undefined;
+  const bb = await getStore().updateBuyback(id, patch);
+  return { ok: true as const, buyback: bb };
 }
 
 // ── Gift registry ────────────────────────────────────────────────────────────

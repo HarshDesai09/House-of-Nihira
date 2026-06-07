@@ -23,6 +23,7 @@ import type {
   StockAlert,
   Question,
   Registry,
+  BuybackRequest,
 } from "./types";
 import { DEFAULT_COUPONS } from "./coupons";
 
@@ -680,6 +681,36 @@ export class D1Store implements Store {
       .run();
     return m;
   }
+
+  async createBuyback(b: Omit<BuybackRequest, "id" | "createdAt" | "status" | "estimate">): Promise<BuybackRequest> {
+    const bb: BuybackRequest = { ...b, id: uid(), status: "requested", createdAt: now() };
+    await this.db
+      .prepare("INSERT INTO buybacks (id, name, phone, email, item_type, weight_grams, purity, intent, description, status, created_at) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)")
+      .bind(bb.id, bb.name, bb.phone, bb.email ?? null, bb.itemType, bb.weightGrams ?? null, bb.purity ?? null, bb.intent, bb.description ?? null, bb.status, bb.createdAt)
+      .run();
+    return bb;
+  }
+  async listBuybacks(): Promise<BuybackRequest[]> {
+    const { results } = await this.db.prepare("SELECT * FROM buybacks ORDER BY created_at DESC").all<any>();
+    return results.map(mapBuyback);
+  }
+  async updateBuyback(id: string, patch: Partial<Pick<BuybackRequest, "status" | "estimate">>): Promise<BuybackRequest | null> {
+    const existing = await this.db.prepare("SELECT * FROM buybacks WHERE id = ?").bind(id).first<any>();
+    if (!existing) return null;
+    const cur = mapBuyback(existing);
+    const m = { ...cur, ...patch };
+    await this.db.prepare("UPDATE buybacks SET status=?, estimate=? WHERE id=?").bind(m.status, m.estimate ?? null, id).run();
+    return m;
+  }
+}
+
+function mapBuyback(r: any): BuybackRequest {
+  return {
+    id: r.id, name: r.name, phone: r.phone, email: r.email ?? undefined,
+    itemType: r.item_type, weightGrams: r.weight_grams ?? undefined, purity: r.purity ?? undefined,
+    intent: r.intent, description: r.description ?? undefined, status: r.status,
+    estimate: r.estimate ?? undefined, createdAt: r.created_at,
+  };
 }
 
 function mapRegistry(r: any): Registry {
