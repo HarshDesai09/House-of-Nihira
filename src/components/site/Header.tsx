@@ -14,7 +14,6 @@ import { BRAND as BRAND_INFO } from "@/data/brand";
 import { useCart, useCartDrawer, useWishlist } from "@/store/cart";
 import { useCurrency } from "@/store/ui";
 import { useAuth } from "@/store/auth";
-import { useLang } from "@/store/lang";
 import { useCompare } from "@/store/compare";
 import { PRODUCTS, formatPrice, type Category } from "@/data/products";
 
@@ -156,7 +155,6 @@ export function Header() {
   const { ids } = useWishlist();
   const { setOpen: setCartOpen } = useCartDrawer();
   const { isLoggedIn } = useAuth();
-  const { lang, setLang } = useLang();
   const { count: compareCount } = useCompare();
 
   const onHome = location.pathname === "/";
@@ -283,15 +281,6 @@ export function Header() {
                   Visit
                 </Link>
               </nav>
-
-              {/* Language toggle */}
-              <button
-                onClick={() => setLang(lang === "en" ? "hi" : "en")}
-                aria-label="Toggle language"
-                className="text-[10px] uppercase tracking-[0.14em] hover:text-gold transition-colors font-medium"
-              >
-                {lang === "en" ? "हिं" : "EN"}
-              </button>
 
               {/* Search */}
               <button

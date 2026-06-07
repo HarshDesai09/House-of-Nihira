@@ -26,7 +26,7 @@ export function GoldRateTicker() {
               className={`h-1.5 w-1.5 rounded-full animate-pulse ${rates.source === "live" ? "bg-emerald-400" : "bg-amber-400"}`}
             />
             <span className="text-[9px] uppercase tracking-[0.28em] text-ivory/50 hidden lg:inline">
-              {rates.source === "live" ? "Live Rates" : "Indicative"}
+              Today's Rates
             </span>
           </span>
         </div>
