@@ -1,6 +1,5 @@
 import { TrendingUp, TrendingDown } from "lucide-react";
 import { useGoldRates } from "@/store/ui";
-import { ThemeSwitcher } from "@/components/site/ThemeSwitcher";
 
 /**
  * Live gold rate ticker — a uniquely Indian trust signal.
@@ -22,9 +21,6 @@ export function GoldRateTicker() {
     <div className="bg-ink text-ivory border-b border-primary-foreground/10">
       <div className="mx-auto max-w-7xl px-6 lg:px-10 h-9 flex items-center justify-between gap-4 overflow-hidden">
         <div className="flex items-center gap-3 shrink-0">
-          {/* Top-left: live theme switcher */}
-          <ThemeSwitcher />
-          <span className="h-3 w-px bg-ivory/15 hidden sm:block" />
           <span className="flex items-center gap-1.5">
             <span
               className={`h-1.5 w-1.5 rounded-full animate-pulse ${rates.source === "live" ? "bg-emerald-400" : "bg-amber-400"}`}

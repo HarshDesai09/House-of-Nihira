@@ -6,15 +6,13 @@ import {
   ShoppingBag,
   Menu,
   X,
-  Moon,
-  Sun,
   ChevronDown,
   User,
   GitCompare,
 } from "lucide-react";
 import { BRAND as BRAND_INFO } from "@/data/brand";
 import { useCart, useCartDrawer, useWishlist } from "@/store/cart";
-import { useDark, useCurrency, CURRENCIES, type Currency } from "@/store/ui";
+import { useCurrency } from "@/store/ui";
 import { useAuth } from "@/store/auth";
 import { useLang } from "@/store/lang";
 import { useCompare } from "@/store/compare";
@@ -157,8 +155,6 @@ export function Header() {
   const { count } = useCart();
   const { ids } = useWishlist();
   const { setOpen: setCartOpen } = useCartDrawer();
-  const { dark, toggle: toggleDark } = useDark();
-  const { currency, setCurrency } = useCurrency();
   const { isLoggedIn } = useAuth();
   const { lang, setLang } = useLang();
   const { count: compareCount } = useCompare();
@@ -295,32 +291,6 @@ export function Header() {
                 className="text-[10px] uppercase tracking-[0.14em] hover:text-gold transition-colors font-medium"
               >
                 {lang === "en" ? "हिं" : "EN"}
-              </button>
-
-              {/* Currency */}
-              <select
-                value={currency}
-                onChange={(e) => setCurrency(e.target.value as Currency)}
-                className="bg-transparent text-[10px] uppercase tracking-[0.18em] border-none outline-none cursor-pointer hover:text-gold transition-colors hidden sm:block"
-              >
-                {CURRENCIES.map((c) => (
-                  <option key={c} value={c}>
-                    {c}
-                  </option>
-                ))}
-              </select>
-
-              {/* Dark mode */}
-              <button
-                onClick={toggleDark}
-                aria-label="Toggle dark mode"
-                className="hover:text-gold transition-colors"
-              >
-                {dark ? (
-                  <Sun className="h-[16px] w-[16px]" />
-                ) : (
-                  <Moon className="h-[16px] w-[16px]" />
-                )}
               </button>
 
               {/* Search */}
