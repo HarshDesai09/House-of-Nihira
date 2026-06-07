@@ -596,6 +596,12 @@ export async function getPublicSettings() {
     store_hours: s.store_hours ?? "",
     store_address: s.store_address ?? "",
     store_phone: s.store_phone ?? "",
+    festival_active: s.festival_active ?? "",
+    festival_title: s.festival_title ?? "",
+    festival_subtitle: s.festival_subtitle ?? "",
+    festival_cta_label: s.festival_cta_label ?? "",
+    festival_cta_link: s.festival_cta_link ?? "",
+    festival_coupon: s.festival_coupon ?? "",
   };
 }
 
@@ -1019,6 +1025,12 @@ const SETTING_KEYS = [
   "ga4_id",
   "meta_pixel_id",
   "gstin",
+  "festival_active",
+  "festival_title",
+  "festival_subtitle",
+  "festival_cta_label",
+  "festival_cta_link",
+  "festival_coupon",
 ] as const;
 
 export async function adminSetSettings(token: string | undefined, values: Record<string, string>) {

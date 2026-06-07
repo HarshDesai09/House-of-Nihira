@@ -2584,6 +2584,12 @@ function Settings({
     store_phone: settings.store_phone ?? "",
     ga4_id: settings.ga4_id ?? "",
     meta_pixel_id: settings.meta_pixel_id ?? "",
+    festival_active: settings.festival_active ?? "",
+    festival_title: settings.festival_title ?? "",
+    festival_subtitle: settings.festival_subtitle ?? "",
+    festival_cta_label: settings.festival_cta_label ?? "",
+    festival_cta_link: settings.festival_cta_link ?? "",
+    festival_coupon: settings.festival_coupon ?? "",
     admin_pin: "",
   });
   const [busy, setBusy] = useState(false);
@@ -2604,6 +2610,12 @@ function Settings({
       store_phone: form.store_phone,
       ga4_id: form.ga4_id,
       meta_pixel_id: form.meta_pixel_id,
+      festival_active: form.festival_active,
+      festival_title: form.festival_title,
+      festival_subtitle: form.festival_subtitle,
+      festival_cta_label: form.festival_cta_label,
+      festival_cta_link: form.festival_cta_link,
+      festival_coupon: form.festival_coupon,
     };
     if (form.admin_pin.trim()) values.admin_pin = form.admin_pin.trim();
     const res = (await adminSetSettingsFn({ data: { token, values } })) as any;
@@ -2680,6 +2692,24 @@ function Settings({
           placeholder="123456789012345"
           hint="Loads the Meta Pixel for ad tracking."
         />
+      </div>
+
+      <div className="border border-border bg-card p-6 space-y-5">
+        <div className="flex items-center justify-between">
+          <h3 className="font-display text-xl">Festival campaign</h3>
+          <label className="flex items-center gap-2 text-sm cursor-pointer">
+            <input type="checkbox" checked={form.festival_active === "1"} onChange={(e) => set("festival_active", e.target.checked ? "1" : "")} className="accent-primary h-4 w-4" />
+            Show on homepage
+          </label>
+        </div>
+        <p className="text-[11px] text-muted-foreground -mt-2">Tick the box, fill the fields and save to show a festive banner on the homepage (Akshaya Tritiya, Dhanteras, Diwali…).</p>
+        <Field k="festival_title" label="Headline" placeholder="Dhanteras Collection" />
+        <Field k="festival_subtitle" label="Subtitle" placeholder="Auspicious gold & diamonds for the festival of prosperity." />
+        <div className="grid grid-cols-2 gap-3">
+          <Field k="festival_cta_label" label="Button text" placeholder="Shop Dhanteras" />
+          <Field k="festival_cta_link" label="Button link" placeholder="/shop?c=bridal" />
+        </div>
+        <Field k="festival_coupon" label="Coupon code (optional)" placeholder="DHAN10" />
       </div>
 
       <div className="border border-border bg-card p-6 space-y-5">
