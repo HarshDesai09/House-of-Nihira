@@ -48,6 +48,20 @@ export interface Question {
   createdAt: string;
 }
 
+/** A shareable gift registry of products a customer is hoping to receive. */
+export interface Registry {
+  id: string;
+  code: string;          // short shareable code used in the URL
+  ownerId: string;
+  ownerName: string;
+  title: string;
+  eventType: string;     // wedding | anniversary | birthday | other
+  eventDate?: string;
+  message?: string;
+  items: { productId: string; reservedBy?: string }[];
+  createdAt: string;
+}
+
 export interface GiftCard {
   code: string;
   amount: number; // original value
@@ -311,4 +325,10 @@ export interface Store {
   listAllQuestions(): Promise<Question[]>;
   answerQuestion(id: string, answer: string): Promise<Question | null>;
   deleteQuestion(id: string): Promise<void>;
+
+  // Gift registries
+  createRegistry(r: Omit<Registry, "id" | "createdAt">): Promise<Registry>;
+  getRegistryByCode(code: string): Promise<Registry | null>;
+  getRegistryByOwner(ownerId: string): Promise<Registry | null>;
+  updateRegistry(id: string, patch: Partial<Pick<Registry, "title" | "eventType" | "eventDate" | "message" | "items">>): Promise<Registry | null>;
 }

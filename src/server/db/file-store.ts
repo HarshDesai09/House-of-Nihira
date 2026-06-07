@@ -24,6 +24,7 @@ import type {
   Appointment,
   StockAlert,
   Question,
+  Registry,
 } from "./types";
 import { DEFAULT_COUPONS } from "./coupons";
 
@@ -45,6 +46,7 @@ interface DB {
   appointments: Appointment[];
   stockAlerts: StockAlert[];
   questions: Question[];
+  registries: Registry[];
 }
 
 const DATA_DIR = path.resolve(process.cwd(), ".data");
@@ -68,6 +70,7 @@ const empty: DB = {
   appointments: [],
   stockAlerts: [],
   questions: [],
+  registries: [],
 };
 
 async function read(): Promise<DB> {
@@ -480,5 +483,29 @@ export class FileStore implements Store {
     const db = await read();
     db.questions = db.questions.filter((x) => x.id !== id);
     await write(db);
+  }
+
+  async createRegistry(r: Omit<Registry, "id" | "createdAt">): Promise<Registry> {
+    const db = await read();
+    const reg: Registry = { ...r, id: uid(), createdAt: now() };
+    db.registries.push(reg);
+    await write(db);
+    return reg;
+  }
+  async getRegistryByCode(code: string): Promise<Registry | null> {
+    const db = await read();
+    return db.registries.find((x) => x.code === code) ?? null;
+  }
+  async getRegistryByOwner(ownerId: string): Promise<Registry | null> {
+    const db = await read();
+    return db.registries.find((x) => x.ownerId === ownerId) ?? null;
+  }
+  async updateRegistry(id: string, patch: Partial<Pick<Registry, "title" | "eventType" | "eventDate" | "message" | "items">>): Promise<Registry | null> {
+    const db = await read();
+    const reg = db.registries.find((x) => x.id === id);
+    if (!reg) return null;
+    Object.assign(reg, patch);
+    await write(db);
+    return reg;
   }
 }

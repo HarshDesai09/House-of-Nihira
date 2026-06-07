@@ -22,6 +22,7 @@ import type {
   Appointment,
   StockAlert,
   Question,
+  Registry,
 } from "./types";
 import { DEFAULT_COUPONS } from "./coupons";
 
@@ -651,6 +652,42 @@ export class D1Store implements Store {
   async deleteQuestion(id: string): Promise<void> {
     await this.db.prepare("DELETE FROM questions WHERE id = ?").bind(id).run();
   }
+
+  async createRegistry(r: Omit<Registry, "id" | "createdAt">): Promise<Registry> {
+    const reg: Registry = { ...r, id: uid(), createdAt: now() };
+    await this.db
+      .prepare("INSERT INTO registries (id, code, owner_id, owner_name, title, event_type, event_date, message, items, created_at) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?)")
+      .bind(reg.id, reg.code, reg.ownerId, reg.ownerName, reg.title, reg.eventType, reg.eventDate ?? null, reg.message ?? null, JSON.stringify(reg.items), reg.createdAt)
+      .run();
+    return reg;
+  }
+  async getRegistryByCode(code: string): Promise<Registry | null> {
+    const r = await this.db.prepare("SELECT * FROM registries WHERE code = ?").bind(code).first<any>();
+    return r ? mapRegistry(r) : null;
+  }
+  async getRegistryByOwner(ownerId: string): Promise<Registry | null> {
+    const r = await this.db.prepare("SELECT * FROM registries WHERE owner_id = ? ORDER BY created_at DESC LIMIT 1").bind(ownerId).first<any>();
+    return r ? mapRegistry(r) : null;
+  }
+  async updateRegistry(id: string, patch: Partial<Pick<Registry, "title" | "eventType" | "eventDate" | "message" | "items">>): Promise<Registry | null> {
+    const existing = await this.db.prepare("SELECT * FROM registries WHERE id = ?").bind(id).first<any>();
+    if (!existing) return null;
+    const cur = mapRegistry(existing);
+    const m = { ...cur, ...patch };
+    await this.db
+      .prepare("UPDATE registries SET title=?, event_type=?, event_date=?, message=?, items=? WHERE id=?")
+      .bind(m.title, m.eventType, m.eventDate ?? null, m.message ?? null, JSON.stringify(m.items), id)
+      .run();
+    return m;
+  }
+}
+
+function mapRegistry(r: any): Registry {
+  return {
+    id: r.id, code: r.code, ownerId: r.owner_id, ownerName: r.owner_name,
+    title: r.title, eventType: r.event_type, eventDate: r.event_date ?? undefined,
+    message: r.message ?? undefined, items: JSON.parse(r.items || "[]"), createdAt: r.created_at,
+  };
 }
 
 function mapAppointment(r: any): Appointment {

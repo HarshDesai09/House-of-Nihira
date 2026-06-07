@@ -673,6 +673,75 @@ export async function adminDeleteQuestion(token: string | undefined, id: string)
   return { ok: true as const, questions: await getStore().listAllQuestions() };
 }
 
+// ── Gift registry ────────────────────────────────────────────────────────────
+function registryCode(name: string) {
+  const base = name.toLowerCase().replace(/[^a-z]/g, "").slice(0, 8) || "nihira";
+  return base + "-" + Math.random().toString(36).slice(2, 6);
+}
+
+/** Create or update the signed-in customer's gift registry. */
+export async function saveMyRegistry(token: string | undefined, input: {
+  title: string; eventType: string; eventDate?: string; message?: string; productIds: string[];
+}) {
+  const session = await getSession(token);
+  if (!session) return { ok: false as const, error: "Please sign in to create a registry" };
+  if (!input.title?.trim()) return { ok: false as const, error: "Give your registry a title" };
+  const store = getStore();
+  const ids = [...new Set((input.productIds || []).filter(Boolean))].slice(0, 60);
+  const existing = await store.getRegistryByOwner(session.id);
+  if (existing) {
+    // Preserve any existing reservations for items that remain
+    const items = ids.map((pid) => ({
+      productId: pid,
+      reservedBy: existing.items.find((i) => i.productId === pid)?.reservedBy,
+    }));
+    const updated = await store.updateRegistry(existing.id, {
+      title: input.title.trim(), eventType: input.eventType || "wedding",
+      eventDate: input.eventDate?.trim() || undefined, message: input.message?.trim() || undefined, items,
+    });
+    return { ok: true as const, registry: updated };
+  }
+  const reg = await store.createRegistry({
+    code: registryCode(session.name || "nihira"),
+    ownerId: session.id,
+    ownerName: session.name || "A House of Nihira customer",
+    title: input.title.trim(),
+    eventType: input.eventType || "wedding",
+    eventDate: input.eventDate?.trim() || undefined,
+    message: input.message?.trim() || undefined,
+    items: ids.map((pid) => ({ productId: pid })),
+  });
+  return { ok: true as const, registry: reg };
+}
+
+/** The signed-in customer's own registry (for managing/sharing). */
+export async function getMyRegistry(token: string | undefined) {
+  const session = await getSession(token);
+  if (!session) return { ok: false as const, error: "Not signed in" };
+  const reg = await getStore().getRegistryByOwner(session.id);
+  return { ok: true as const, registry: reg };
+}
+
+/** Public: a registry by its shareable code. */
+export async function getRegistry(code: string) {
+  const reg = await getStore().getRegistryByCode(code.trim());
+  if (!reg) return { ok: false as const, error: "Registry not found" };
+  return { ok: true as const, registry: reg };
+}
+
+/** Public: a guest marks an item as the one they're gifting. */
+export async function reserveRegistryItem(code: string, productId: string, byName?: string) {
+  const store = getStore();
+  const reg = await store.getRegistryByCode(code.trim());
+  if (!reg) return { ok: false as const, error: "Registry not found" };
+  const item = reg.items.find((i) => i.productId === productId);
+  if (!item) return { ok: false as const, error: "That piece isn't on this registry" };
+  if (item.reservedBy) return { ok: false as const, error: "Someone has already claimed this piece" };
+  item.reservedBy = (byName?.trim() || "A guest").slice(0, 60);
+  const updated = await store.updateRegistry(reg.id, { items: reg.items });
+  return { ok: true as const, registry: updated };
+}
+
 // ── Order fulfilment ──────────────────────────────────────────────────────────
 
 export async function adminSetTracking(

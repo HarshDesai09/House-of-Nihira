@@ -88,6 +88,7 @@ export function Footer() {
               {[
                 { label: "Our Story", to: "/about" },
                 { label: "Book Appointment", to: "/appointment" },
+                { label: "Gift Registry", to: "/registry" },
                 { label: "Refer a Friend", to: "/refer" },
                 { label: "Find Your Style", to: "/stylist" },
                 { label: "Virtual Try-On", to: "/try-on" },

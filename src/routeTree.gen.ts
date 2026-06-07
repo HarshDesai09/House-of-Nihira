@@ -52,6 +52,7 @@ import { Route as AccountRouteImport } from './routes/account'
 import { Route as AboutRouteImport } from './routes/about'
 import { Route as IndexRouteImport } from './routes/index'
 import { Route as ShopProductIdRouteImport } from './routes/shop_.$productId'
+import { Route as RegistryCodeRouteImport } from './routes/registry_.$code'
 import { Route as JournalSlugRouteImport } from './routes/journal.$slug'
 import { Route as CollectionsSlugRouteImport } from './routes/collections.$slug'
 
@@ -270,6 +271,11 @@ const ShopProductIdRoute = ShopProductIdRouteImport.update({
   path: '/shop/$productId',
   getParentRoute: () => rootRouteImport,
 } as any)
+const RegistryCodeRoute = RegistryCodeRouteImport.update({
+  id: '/registry_/$code',
+  path: '/registry/$code',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const JournalSlugRoute = JournalSlugRouteImport.update({
   id: '/$slug',
   path: '/$slug',
@@ -326,6 +332,7 @@ export interface FileRoutesByFullPath {
   '/wishlist': typeof WishlistRoute
   '/collections/$slug': typeof CollectionsSlugRoute
   '/journal/$slug': typeof JournalSlugRoute
+  '/registry/$code': typeof RegistryCodeRoute
   '/shop/$productId': typeof ShopProductIdRoute
 }
 export interface FileRoutesByTo {
@@ -373,6 +380,7 @@ export interface FileRoutesByTo {
   '/wishlist': typeof WishlistRoute
   '/collections/$slug': typeof CollectionsSlugRoute
   '/journal/$slug': typeof JournalSlugRoute
+  '/registry/$code': typeof RegistryCodeRoute
   '/shop/$productId': typeof ShopProductIdRoute
 }
 export interface FileRoutesById {
@@ -421,6 +429,7 @@ export interface FileRoutesById {
   '/wishlist': typeof WishlistRoute
   '/collections/$slug': typeof CollectionsSlugRoute
   '/journal/$slug': typeof JournalSlugRoute
+  '/registry_/$code': typeof RegistryCodeRoute
   '/shop_/$productId': typeof ShopProductIdRoute
 }
 export interface FileRouteTypes {
@@ -470,6 +479,7 @@ export interface FileRouteTypes {
     | '/wishlist'
     | '/collections/$slug'
     | '/journal/$slug'
+    | '/registry/$code'
     | '/shop/$productId'
   fileRoutesByTo: FileRoutesByTo
   to:
@@ -517,6 +527,7 @@ export interface FileRouteTypes {
     | '/wishlist'
     | '/collections/$slug'
     | '/journal/$slug'
+    | '/registry/$code'
     | '/shop/$productId'
   id:
     | '__root__'
@@ -564,6 +575,7 @@ export interface FileRouteTypes {
     | '/wishlist'
     | '/collections/$slug'
     | '/journal/$slug'
+    | '/registry_/$code'
     | '/shop_/$productId'
   fileRoutesById: FileRoutesById
 }
@@ -611,6 +623,7 @@ export interface RootRouteChildren {
   VisitRoute: typeof VisitRoute
   WishlistRoute: typeof WishlistRoute
   CollectionsSlugRoute: typeof CollectionsSlugRoute
+  RegistryCodeRoute: typeof RegistryCodeRoute
   ShopProductIdRoute: typeof ShopProductIdRoute
 }
 
@@ -917,6 +930,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof ShopProductIdRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/registry_/$code': {
+      id: '/registry_/$code'
+      path: '/registry/$code'
+      fullPath: '/registry/$code'
+      preLoaderRoute: typeof RegistryCodeRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/journal/$slug': {
       id: '/journal/$slug'
       path: '/$slug'
@@ -989,6 +1009,7 @@ const rootRouteChildren: RootRouteChildren = {
   VisitRoute: VisitRoute,
   WishlistRoute: WishlistRoute,
   CollectionsSlugRoute: CollectionsSlugRoute,
+  RegistryCodeRoute: RegistryCodeRoute,
   ShopProductIdRoute: ShopProductIdRoute,
 }
 export const routeTree = rootRouteImport

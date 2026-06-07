@@ -410,3 +410,20 @@ export const adminDeleteQuestionFn = createServerFn({ method: "POST" })
 export const conciergeFn = createServerFn({ method: "POST" })
   .inputValidator((d: { messages: { role: "user" | "assistant"; content: string }[] }) => d)
   .handler(async ({ data }) => (await import("@/server/concierge")).askConcierge(data.messages));
+
+// ── Gift registry ──────────────────────────────────────────────────────────────
+export const saveMyRegistryFn = createServerFn({ method: "POST" })
+  .inputValidator((d: { token?: string; title: string; eventType: string; eventDate?: string; message?: string; productIds: string[] }) => d)
+  .handler(async ({ data }) => (await import("@/server/commerce")).saveMyRegistry(data.token, data));
+
+export const getMyRegistryFn = createServerFn({ method: "POST" })
+  .inputValidator((d: { token?: string }) => d)
+  .handler(async ({ data }) => (await import("@/server/commerce")).getMyRegistry(data.token));
+
+export const getRegistryFn = createServerFn({ method: "POST" })
+  .inputValidator((d: { code: string }) => d)
+  .handler(async ({ data }) => (await import("@/server/commerce")).getRegistry(data.code));
+
+export const reserveRegistryItemFn = createServerFn({ method: "POST" })
+  .inputValidator((d: { code: string; productId: string; byName?: string }) => d)
+  .handler(async ({ data }) => (await import("@/server/commerce")).reserveRegistryItem(data.code, data.productId, data.byName));
