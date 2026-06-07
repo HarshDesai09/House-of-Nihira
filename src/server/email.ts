@@ -54,6 +54,22 @@ export async function sendOrderConfirmation(order: Order): Promise<void> {
   await send(to, `Order Confirmed — ${order.id} · House of Nihira`, html);
 }
 
+/** Send a branded marketing campaign email to one recipient. */
+export async function sendCampaign(to: string, subject: string, bodyText: string): Promise<void> {
+  const paragraphs = bodyText
+    .split(/\n{2,}/)
+    .map((p) => `<p style="margin:0 0 14px;line-height:1.6">${p.replace(/\n/g, "<br/>")}</p>`)
+    .join("");
+  const html = `
+    <div style="font-family:Inter,Arial,sans-serif;max-width:560px;margin:auto;color:#1a1a1a">
+      <p style="font-family:Georgia,serif;font-size:22px;letter-spacing:2px;text-transform:uppercase;color:#1B4332">House of Nihira</p>
+      <div style="font-size:15px;color:#1a1a1a">${paragraphs}</div>
+      <p style="margin-top:24px"><a href="https://houseofnihira.com/shop" style="background:#1B4332;color:#fff;padding:12px 22px;text-decoration:none;font-size:12px;letter-spacing:2px;text-transform:uppercase">Shop the Collection</a></p>
+      <p style="color:#6b6358;font-size:12px;margin-top:24px">House of Nihira · Mumbai · ${STORE_EMAIL}</p>
+    </div>`;
+  await send(to, subject, html);
+}
+
 /** Tell the customer their order has shipped, with the tracking number. */
 export async function sendShippingNotification(order: Order): Promise<void> {
   const to = order.address.email;

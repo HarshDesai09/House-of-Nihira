@@ -458,3 +458,12 @@ export const getMyProfileFn = createServerFn({ method: "POST" })
 export const updateMyProfileFn = createServerFn({ method: "POST" })
   .inputValidator((d: { token?: string; name?: string; email?: string; birthday?: string; anniversary?: string }) => d)
   .handler(async ({ data }) => (await import("@/server/auth")).updateMyProfile(data.token, data));
+
+// ── Newsletter campaigns ─────────────────────────────────────────────────────────
+export const adminNewsletterAudienceFn = createServerFn({ method: "POST" })
+  .inputValidator((d: { token?: string }) => d)
+  .handler(async ({ data }) => (await import("@/server/commerce")).adminNewsletterAudience(data.token));
+
+export const adminSendNewsletterFn = createServerFn({ method: "POST" })
+  .inputValidator((d: { token?: string; subject: string; body: string }) => d)
+  .handler(async ({ data }) => (await import("@/server/commerce")).adminSendNewsletter(data.token, data.subject, data.body));

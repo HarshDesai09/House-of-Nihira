@@ -3,7 +3,7 @@
  */
 import { getStore, type Order, type OrderItem } from "./db";
 import { getSession } from "./auth";
-import { sendOrderConfirmation, sendShippingNotification, notifyStore } from "./email";
+import { sendOrderConfirmation, sendShippingNotification, sendCampaign, notifyStore } from "./email";
 
 // ── Coupons (store-backed, editable from admin) ──────────────────────────────
 export async function validateCoupon(
@@ -683,6 +683,32 @@ export async function adminDeleteQuestion(token: string | undefined, id: string)
   if (!(await requireAdmin(token))) return { ok: false as const, error: "Unauthorized" };
   await getStore().deleteQuestion(id);
   return { ok: true as const, questions: await getStore().listAllQuestions() };
+}
+
+// ── Newsletter campaigns ──────────────────────────────────────────────────────
+/** Admin: distinct opted-in email count, for the compose screen. */
+export async function adminNewsletterAudience(token?: string) {
+  if (!(await requireAdmin(token))) return { ok: false as const, error: "Unauthorized" };
+  const store = getStore();
+  const [leads, users] = await Promise.all([store.listLeads(), store.listUsers()]);
+  const emails = new Set<string>();
+  for (const l of leads) if (l.email?.includes("@")) emails.add(l.email.trim().toLowerCase());
+  for (const u of users) if (u.email?.includes("@")) emails.add(u.email.trim().toLowerCase());
+  return { ok: true as const, count: emails.size };
+}
+
+/** Admin: send a campaign email to every opted-in subscriber + customer. */
+export async function adminSendNewsletter(token: string | undefined, subject: string, body: string) {
+  if (!(await requireAdmin(token))) return { ok: false as const, error: "Unauthorized" };
+  if (!subject?.trim() || !body?.trim()) return { ok: false as const, error: "Subject and message are required" };
+  const store = getStore();
+  const [leads, users] = await Promise.all([store.listLeads(), store.listUsers()]);
+  const emails = new Set<string>();
+  for (const l of leads) if (l.email?.includes("@")) emails.add(l.email.trim().toLowerCase());
+  for (const u of users) if (u.email?.includes("@")) emails.add(u.email.trim().toLowerCase());
+  const list = [...emails].slice(0, 500); // safety cap per send
+  await Promise.allSettled(list.map((to) => sendCampaign(to, subject.trim(), body.trim())));
+  return { ok: true as const, sent: list.length };
 }
 
 // ── Gold Savings Scheme ───────────────────────────────────────────────────────

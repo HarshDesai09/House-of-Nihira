@@ -78,6 +78,8 @@ import {
   adminDeleteQuestionFn,
   adminSetBuybackStatusFn,
   adminSetSavingsStatusFn,
+  adminNewsletterAudienceFn,
+  adminSendNewsletterFn,
 } from "@/rpc";
 import { PRODUCTS, formatPrice, CATEGORY_LABEL, type Category } from "@/data/products";
 
@@ -375,7 +377,7 @@ function AdminPage() {
           ) : tab === "savings" ? (
             <SavingsTab plans={data.savingsPlans} token={token} reload={reload} />
           ) : tab === "leads" ? (
-            <Leads leads={data.leads} />
+            <Leads leads={data.leads} token={token} />
           ) : tab === "repairs" ? (
             <Repairs repairs={data.repairs} onStatus={setRepairStatus} />
           ) : tab === "returns" ? (
@@ -1183,8 +1185,59 @@ function Customers({
   );
 }
 
-function Leads({ leads }: { leads: any[] }) {
-  if (leads.length === 0) return <Empty text="No leads captured yet." />;
+function Leads({ leads, token }: { leads: any[]; token: string }) {
+  return (
+    <div className="space-y-8">
+      <NewsletterComposer token={token} />
+      <div>
+        <h3 className="font-display text-xl mb-4">Subscribers <span className="text-sm text-muted-foreground">({leads.length})</span></h3>
+        {leads.length === 0 ? (
+          <Empty text="No leads captured yet." />
+        ) : (
+          <LeadsList leads={leads} />
+        )}
+      </div>
+    </div>
+  );
+}
+
+function NewsletterComposer({ token }: { token: string }) {
+  const [audience, setAudience] = useState<number | null>(null);
+  const [subject, setSubject] = useState("");
+  const [body, setBody] = useState("");
+  const [busy, setBusy] = useState(false);
+  const [msg, setMsg] = useState("");
+
+  useEffect(() => {
+    adminNewsletterAudienceFn({ data: { token } }).then((r: any) => { if (r.ok) setAudience(r.count); });
+  }, [token]);
+
+  const send = async () => {
+    if (!subject.trim() || !body.trim()) { setMsg("Subject and message are required."); return; }
+    if (!confirm(`Send this email to ${audience ?? 0} subscriber(s)?`)) return;
+    setBusy(true); setMsg("");
+    const res = (await adminSendNewsletterFn({ data: { token, subject: subject.trim(), body: body.trim() } })) as any;
+    setBusy(false);
+    if (res.ok) { setMsg(`Sent to ${res.sent} subscriber(s).`); setSubject(""); setBody(""); }
+    else setMsg(res.error ?? "Could not send");
+  };
+
+  return (
+    <div className="border border-border bg-card p-6">
+      <div className="flex items-center justify-between mb-1">
+        <h3 className="font-display text-xl inline-flex items-center gap-2"><Mail className="h-4 w-4 text-primary" /> Newsletter campaign</h3>
+        <span className="text-xs text-muted-foreground">{audience ?? "…"} recipients</span>
+      </div>
+      <p className="text-[11px] text-muted-foreground mb-4">Emails every subscriber + customer with an email on file. Requires RESEND_API_KEY to actually deliver (otherwise logged).</p>
+      <input value={subject} onChange={(e) => setSubject(e.target.value)} placeholder="Subject" className="w-full bg-background border border-border px-3 py-2.5 text-sm outline-none focus:border-primary mb-3" />
+      <textarea value={body} onChange={(e) => setBody(e.target.value)} rows={5} placeholder="Write your message… (blank lines start new paragraphs)" className="w-full bg-background border border-border px-3 py-2.5 text-sm outline-none focus:border-primary resize-none" />
+      {msg && <p className="mt-3 text-sm text-primary">{msg}</p>}
+      <button onClick={send} disabled={busy} className="mt-4 bg-primary text-primary-foreground px-6 py-3 text-[11px] uppercase tracking-[0.24em] hover:opacity-90 disabled:opacity-50">{busy ? "Sending…" : "Send campaign"}</button>
+    </div>
+  );
+}
+
+function LeadsList({ leads }: { leads: any[] }) {
   return (
     <div className="border border-border divide-y divide-border bg-card">
       {leads.map((l) => (
