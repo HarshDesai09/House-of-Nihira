@@ -780,6 +780,7 @@ function OrderDetailModal({
                 <td className="py-2">
                   {i.name}
                   {i.size ? ` · ${i.size}` : ""}
+                  {i.engraving ? <span className="block text-[11px] text-primary">✦ Engraving: “{i.engraving}”</span> : null}
                 </td>
                 <td className="text-muted-foreground">{i.sku}</td>
                 <td className="text-center tabular-nums">{i.qty}</td>
@@ -788,6 +789,12 @@ function OrderDetailModal({
             ))}
           </tbody>
         </table>
+        {order.giftMessage && (
+          <div className="border border-primary/30 bg-primary/5 px-4 py-3 text-sm">
+            <span className="text-[10px] uppercase tracking-[0.2em] text-primary">Gift message</span>
+            <p className="mt-1 italic">“{order.giftMessage}”</p>
+          </div>
+        )}
         <div className="ml-auto sm:w-56 text-sm space-y-1">
           <Row label="Subtotal" value={inr(order.subtotal)} />
           {order.discount > 0 && <Row label="Discount" value={`− ${inr(order.discount)}`} />}

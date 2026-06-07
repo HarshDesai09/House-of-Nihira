@@ -130,8 +130,8 @@ export class D1Store implements Store {
     };
     await this.db
       .prepare(
-        `INSERT INTO orders (id, user_id, items, subtotal, discount, shipping, tax, total, coupon_code, status, payment, address, created_at)
-         VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`,
+        `INSERT INTO orders (id, user_id, items, subtotal, discount, shipping, tax, total, coupon_code, status, payment, address, gift_message, created_at)
+         VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`,
       )
       .bind(
         order.id,
@@ -146,6 +146,7 @@ export class D1Store implements Store {
         order.status,
         JSON.stringify(order.payment),
         JSON.stringify(order.address),
+        order.giftMessage ?? null,
         order.createdAt,
       )
       .run();
@@ -781,6 +782,7 @@ function mapOrder(row: any): Order {
     payment: JSON.parse(row.payment),
     address: JSON.parse(row.address),
     tracking: row.tracking ? JSON.parse(row.tracking) : undefined,
+    giftMessage: row.gift_message ?? undefined,
     createdAt: row.created_at,
   };
 }

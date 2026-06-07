@@ -772,7 +772,7 @@ function EngravingOption({
         <div className="flex items-center gap-2">
           <Pencil className="h-4 w-4 text-primary" />
           <span className="text-sm font-medium">Add engraving</span>
-          <span className="text-xs text-muted-foreground">+$45</span>
+          <span className="text-xs text-primary uppercase tracking-[0.18em]">Complimentary</span>
         </div>
         <ChevronDown
           className={`h-4 w-4 text-muted-foreground transition-transform ${open ? "rotate-180" : ""}`}
@@ -833,17 +833,21 @@ function ProductPage() {
     [product.id, product.category],
   );
 
+  const engravingEligible =
+    product.category === "rings" ||
+    product.category === "bracelets" ||
+    product.category === "pendants" ||
+    product.category === "bangles";
+
   const handleAdd = useCallback(() => {
-    add(product.id, { qty, size });
-  }, [add, product.id, qty, size]);
+    add(product.id, { qty, size, engraving: engravingEligible ? engraving : undefined });
+  }, [add, product.id, qty, size, engraving, engravingEligible]);
 
   const handleBuyNow = useCallback(() => {
-    add(product.id, { qty, size });
+    add(product.id, { qty, size, engraving: engravingEligible ? engraving : undefined });
     setTimeout(() => setOpen(false), 0);
     window.location.href = "/checkout";
-  }, [add, product.id, qty, size, setOpen]);
-
-  const engravingEligible = product.category === "rings" || product.category === "bracelets";
+  }, [add, product.id, qty, size, engraving, engravingEligible, setOpen]);
 
   return (
     <main className="min-h-screen bg-background text-foreground">

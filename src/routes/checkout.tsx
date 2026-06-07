@@ -176,6 +176,7 @@ function CheckoutPage() {
           sku: p.sku,
           qty: l.qty,
           size: l.size,
+          engraving: l.engraving,
           price: p.price,
         };
       })
@@ -185,6 +186,7 @@ function CheckoutPage() {
       sku: string;
       qty: number;
       size?: string;
+      engraving?: string;
       price: number;
     }[];
     if (giftWrap)
@@ -239,6 +241,7 @@ function CheckoutPage() {
           couponCode: coupon?.code,
           redeemPoints: usePoints ? points : undefined,
           giftCardCode: giftCard?.code,
+          giftMessage: giftNote || undefined,
           address,
           paymentMethod: payMethod,
           token: token ?? undefined,
@@ -415,6 +418,9 @@ function CheckoutPage() {
                           {p.collection}
                           {l.size ? ` · Size ${l.size}` : ""}
                         </p>
+                        {l.engraving && (
+                          <p className="text-[11px] text-primary truncate">Engraving: “{l.engraving}”</p>
+                        )}
                       </div>
                       <span className="text-sm tabular-nums">{convert(p.price * l.qty)}</span>
                     </li>

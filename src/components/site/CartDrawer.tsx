@@ -87,6 +87,9 @@ export function CartDrawer() {
                             {p.collection}
                             {l.size ? ` · Size ${l.size}` : ""}
                           </p>
+                          {l.engraving && (
+                            <p className="text-[11px] text-primary truncate">Engraving: “{l.engraving}”</p>
+                          )}
                         </div>
                         <span className="text-sm tabular-nums shrink-0">
                           {formatPrice(p.price * l.qty)}

@@ -15,11 +15,12 @@ export interface CartLine {
   id: string;
   qty: number;
   size?: string;
+  engraving?: string;
 }
 
 interface CartCtx {
   items: CartLine[];
-  add: (id: string, opts?: { qty?: number; size?: string }) => void;
+  add: (id: string, opts?: { qty?: number; size?: string; engraving?: string }) => void;
   remove: (id: string, size?: string) => void;
   setQty: (id: string, qty: number, size?: string) => void;
   clear: () => void;
@@ -106,15 +107,16 @@ export function StoreProvider({ children }: { children: React.ReactNode }) {
   const add = useCallback<CartCtx["add"]>((id, opts) => {
     const qty = opts?.qty ?? 1;
     const size = opts?.size;
+    const engraving = opts?.engraving?.trim() || undefined;
     const product = PRODUCTS.find((p) => p.id === id);
     setItems((prev) => {
-      const i = prev.findIndex((l) => l.id === id && l.size === size);
+      const i = prev.findIndex((l) => l.id === id && l.size === size && l.engraving === engraving);
       if (i >= 0) {
         const next = [...prev];
         next[i] = { ...next[i], qty: next[i].qty + qty };
         return next;
       }
-      return [...prev, { id, qty, size }];
+      return [...prev, { id, qty, size, engraving }];
     });
     setOpen(true);
     if (product) toast.success(`${product.name} added to bag`, { duration: 2500 });

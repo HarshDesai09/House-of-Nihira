@@ -113,6 +113,7 @@ export interface OrderItem {
   sku: string;
   qty: number;
   size?: string;
+  engraving?: string;
   price: number;
 }
 
@@ -137,6 +138,7 @@ export interface Order {
   };
   address: Record<string, string>;
   tracking?: { number: string; carrier?: string; updatedAt: string };
+  giftMessage?: string;
   createdAt: string;
 }
 

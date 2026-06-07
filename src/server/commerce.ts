@@ -32,6 +32,7 @@ export interface CreateOrderInput {
   couponCode?: string;
   redeemPoints?: number;
   giftCardCode?: string;
+  giftMessage?: string;
   address: Record<string, string>;
   paymentMethod: "razorpay" | "upi" | "cod";
 }
@@ -131,6 +132,7 @@ export async function createOrder(
       giftCode,
     },
     address: input.address,
+    giftMessage: input.giftMessage?.trim() || undefined,
   });
 
   // Decrement tracked inventory for ordered items
