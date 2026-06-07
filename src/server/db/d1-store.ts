@@ -86,22 +86,26 @@ export class D1Store implements Store {
   }
   async updateUser(
     id: string,
-    patch: Partial<Pick<User, "name" | "email" | "referralCode">>,
+    patch: Partial<Pick<User, "name" | "email" | "referralCode" | "birthday" | "anniversary">>,
   ): Promise<User | null> {
     const existing = await this.getUserById(id);
     if (!existing) return null;
     const name = patch.name ?? existing.name;
     const email = patch.email ?? existing.email ?? null;
     const referralCode = patch.referralCode ?? existing.referralCode ?? null;
+    const birthday = patch.birthday ?? existing.birthday ?? null;
+    const anniversary = patch.anniversary ?? existing.anniversary ?? null;
     await this.db
-      .prepare("UPDATE users SET name = ?, email = ?, referral_code = ? WHERE id = ?")
-      .bind(name, email, referralCode, id)
+      .prepare("UPDATE users SET name = ?, email = ?, referral_code = ?, birthday = ?, anniversary = ? WHERE id = ?")
+      .bind(name, email, referralCode, birthday, anniversary, id)
       .run();
     return {
       ...existing,
       name,
       email: email ?? undefined,
       referralCode: referralCode ?? undefined,
+      birthday: birthday ?? undefined,
+      anniversary: anniversary ?? undefined,
     };
   }
 
@@ -862,6 +866,8 @@ function mapUser(row: any): User {
     points: row.points ?? 0,
     referralCode: row.referral_code ?? undefined,
     referredBy: row.referred_by ?? undefined,
+    birthday: row.birthday ?? undefined,
+    anniversary: row.anniversary ?? undefined,
     createdAt: row.created_at,
   };
 }

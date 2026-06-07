@@ -449,3 +449,12 @@ export const getMySavingsFn = createServerFn({ method: "POST" })
 export const adminSetSavingsStatusFn = createServerFn({ method: "POST" })
   .inputValidator((d: { token?: string; id: string; status: string }) => d)
   .handler(async ({ data }) => (await import("@/server/commerce")).adminSetSavingsStatus(data.token, data.id, data.status as any));
+
+// ── Loyalty profile + tiers ──────────────────────────────────────────────────────
+export const getMyProfileFn = createServerFn({ method: "POST" })
+  .inputValidator((d: { token?: string }) => d)
+  .handler(async ({ data }) => (await import("@/server/auth")).getMyProfile(data.token));
+
+export const updateMyProfileFn = createServerFn({ method: "POST" })
+  .inputValidator((d: { token?: string; name?: string; email?: string; birthday?: string; anniversary?: string }) => d)
+  .handler(async ({ data }) => (await import("@/server/auth")).updateMyProfile(data.token, data));

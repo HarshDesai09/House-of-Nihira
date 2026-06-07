@@ -13,6 +13,8 @@ export interface User {
   points: number;
   referralCode?: string;
   referredBy?: string;
+  birthday?: string;
+  anniversary?: string;
   createdAt: string;
 }
 
@@ -252,7 +254,7 @@ export interface Store {
   getUserByReferralCode(code: string): Promise<User | null>;
   updateUser(
     id: string,
-    patch: Partial<Pick<User, "name" | "email" | "referralCode">>,
+    patch: Partial<Pick<User, "name" | "email" | "referralCode" | "birthday" | "anniversary">>,
   ): Promise<User | null>;
 
   // OTP

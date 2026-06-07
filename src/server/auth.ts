@@ -97,6 +97,44 @@ export async function getSession(token: string | undefined) {
   return user ? { id: user.id, name: user.name, phone: user.phone, email: user.email } : null;
 }
 
+/** Maison loyalty tier from the points balance. */
+export function loyaltyTier(points: number): { name: string; next?: string; toNext?: number } {
+  if (points >= 5000) return { name: "Platinum" };
+  if (points >= 1000) return { name: "Gold", next: "Platinum", toNext: 5000 - points };
+  return { name: "Silver", next: "Gold", toNext: 1000 - points };
+}
+
+/** The signed-in customer's profile, points, tier and important dates. */
+export async function getMyProfile(token: string | undefined) {
+  if (!token) return { ok: false as const, error: "Not signed in" };
+  const payload = await verifyToken(token);
+  if (!payload) return { ok: false as const, error: "Not signed in" };
+  const user = await getStore().getUserById(payload.sub);
+  if (!user) return { ok: false as const, error: "Not signed in" };
+  return {
+    ok: true as const,
+    profile: {
+      name: user.name, email: user.email, phone: user.phone, points: user.points,
+      birthday: user.birthday, anniversary: user.anniversary, tier: loyaltyTier(user.points),
+    },
+  };
+}
+
+/** Update the signed-in customer's profile + important dates. */
+export async function updateMyProfile(token: string | undefined, patch: { name?: string; email?: string; birthday?: string; anniversary?: string }) {
+  if (!token) return { ok: false as const, error: "Not signed in" };
+  const payload = await verifyToken(token);
+  if (!payload) return { ok: false as const, error: "Not signed in" };
+  const clean: any = {};
+  if (patch.name !== undefined && patch.name.trim()) clean.name = patch.name.trim().slice(0, 80);
+  if (patch.email !== undefined) clean.email = patch.email.trim() || undefined;
+  if (patch.birthday !== undefined) clean.birthday = patch.birthday.trim() || undefined;
+  if (patch.anniversary !== undefined) clean.anniversary = patch.anniversary.trim() || undefined;
+  const user = await getStore().updateUser(payload.sub, clean);
+  if (!user) return { ok: false as const, error: "Could not update" };
+  return { ok: true as const, profile: { name: user.name, email: user.email, birthday: user.birthday, anniversary: user.anniversary, tier: loyaltyTier(user.points) } };
+}
+
 /** The signed-in customer's referral code (created on demand) + how many joined. */
 export async function getMyReferral(token: string | undefined) {
   if (!token) return { ok: false as const, error: "Not signed in" };
