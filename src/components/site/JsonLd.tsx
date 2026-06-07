@@ -61,7 +61,7 @@ export function organizationSchema() {
     url: ORIGIN,
     logo: `${ORIGIN}/icon-512.png`,
     image: `${ORIGIN}/og-image.jpg`,
-    telephone: "+91 98765 43210",
+    telephone: "+91 88855 90577",
     email: "hello@houseofnihira.com",
     address: {
       "@type": "PostalAddress",
@@ -71,7 +71,7 @@ export function organizationSchema() {
       postalCode: "400002",
       addressCountry: "IN",
     },
-    sameAs: ["https://instagram.com/houseofnihira", "https://facebook.com/houseofnihira"],
+    sameAs: ["https://www.instagram.com/house.of.nihira", "https://facebook.com/houseofnihira"],
     priceRange: "₹₹₹",
   };
 }

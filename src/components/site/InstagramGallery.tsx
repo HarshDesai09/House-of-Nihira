@@ -30,7 +30,7 @@ export function InstagramGallery() {
           <div>
             <p className="eyebrow-gold">Follow Our World</p>
             <h2 className="mt-3 font-display text-3xl lg:text-4xl text-foreground">
-              @houseofnihira
+              @house.of.nihira
             </h2>
           </div>
           <a

@@ -182,7 +182,7 @@ function CommunityPage() {
               rel="noopener noreferrer"
               className="inline-flex items-center gap-2 bg-primary text-primary-foreground px-8 py-4 text-[11px] uppercase tracking-[0.28em] hover:opacity-90 transition-opacity"
             >
-              <Instagram className="h-4 w-4" /> Follow @houseofnihira
+              <Instagram className="h-4 w-4" /> Follow @house.of.nihira
             </a>
           </div>
         </div>

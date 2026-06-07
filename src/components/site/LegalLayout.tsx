@@ -50,7 +50,7 @@ export function LegalLayout({
             >
               hello@houseofnihira.com
             </a>{" "}
-            or call +91 98765 43210.
+            or call +91 88855 90577.
           </p>
         </div>
       </section>
