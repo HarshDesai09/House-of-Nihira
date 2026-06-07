@@ -12,36 +12,18 @@ import workshop from "@/assets/atelier-workshop.jpg";
 import hands from "@/assets/atelier-hands.jpg";
 import type { Category } from "@/data/products";
 
-const CATEGORIES: { title: string; subtitle: string; image: string; c: Category; span?: string }[] =
-  [
-    { title: "Rings", subtitle: "Solitaires, halos & navratna", image: ring, c: "rings" },
-    { title: "Earrings", subtitle: "Jhumkas, chandbalis & studs", image: earrings, c: "earrings" },
-    {
-      title: "Necklaces",
-      subtitle: "Rivières, haars & chokers",
-      image: necklace,
-      c: "necklaces",
-      span: "md:col-span-2",
-    },
-    { title: "Bangles", subtitle: "Kadhas, diamond & meenakari", image: bracelet, c: "bangles" },
-    { title: "Pendants", subtitle: "Om, Ganesha & solitaire", image: pendant, c: "pendants" },
-    {
-      title: "Bridal",
-      subtitle: "Complete sets for your big day",
-      image: feature,
-      c: "bridal",
-      span: "md:col-span-2",
-    },
-    {
-      title: "Mangalsutra",
-      subtitle: "Classic, modern & regional",
-      image: heroRing,
-      c: "mangalsutra",
-    },
-    { title: "Chains", subtitle: "Rope, Byzantine & figaro", image: sapphire, c: "chains" },
-    { title: "Bracelets", subtitle: "Tennis, kundan & gold kara", image: hands, c: "bracelets" },
-    { title: "Brooches", subtitle: "Peacock, lotus & art deco", image: workshop, c: "brooches" },
-  ];
+const CATEGORIES: { title: string; subtitle: string; image: string; c: Category }[] = [
+  { title: "Rings", subtitle: "Solitaires, halos & navratna", image: ring, c: "rings" },
+  { title: "Earrings", subtitle: "Jhumkas, chandbalis & studs", image: earrings, c: "earrings" },
+  { title: "Necklaces", subtitle: "Rivières, haars & chokers", image: necklace, c: "necklaces" },
+  { title: "Bangles", subtitle: "Kadhas, diamond & meenakari", image: bracelet, c: "bangles" },
+  { title: "Pendants", subtitle: "Om, Ganesha & solitaire", image: pendant, c: "pendants" },
+  { title: "Bridal", subtitle: "Complete sets for your big day", image: feature, c: "bridal" },
+  { title: "Mangalsutra", subtitle: "Classic, modern & regional", image: heroRing, c: "mangalsutra" },
+  { title: "Chains", subtitle: "Rope, Byzantine & figaro", image: sapphire, c: "chains" },
+  { title: "Bracelets", subtitle: "Tennis, kundan & gold kara", image: hands, c: "bracelets" },
+  { title: "Brooches", subtitle: "Peacock, lotus & art deco", image: workshop, c: "brooches" },
+];
 
 export function Collections() {
   return (
@@ -59,13 +41,13 @@ export function Collections() {
           </p>
         </div>
 
-        <div className="grid grid-cols-2 md:grid-cols-4 gap-4 lg:gap-5">
+        <div className="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-5 gap-4 lg:gap-5">
           {CATEGORIES.map((cat) => (
             <Link
               key={cat.title}
               to="/shop"
               search={{ c: cat.c }}
-              className={`group relative block overflow-hidden bg-ink aspect-[3/4] ${cat.span ?? ""}`}
+              className="group relative block overflow-hidden bg-ink aspect-[3/4]"
             >
               <img
                 src={cat.image}
@@ -75,13 +57,13 @@ export function Collections() {
               />
               {/* Gold vignette */}
               <div className="absolute inset-0 bg-gradient-to-t from-black/90 via-black/30 to-black/10" />
-              <div className="absolute inset-x-0 bottom-0 p-5 lg:p-7 text-ivory">
-                <p className="text-[9px] uppercase tracking-[0.32em] text-gold/70 mb-2">
+              <div className="absolute inset-x-0 bottom-0 p-4 lg:p-5 text-ivory">
+                <p className="text-[8px] lg:text-[9px] uppercase tracking-[0.28em] text-gold/70 mb-1.5 line-clamp-1">
                   {cat.subtitle}
                 </p>
-                <div className="flex items-end justify-between gap-2">
-                  <h3 className="font-display text-2xl lg:text-3xl text-ivory">{cat.title}</h3>
-                  <ArrowUpRight className="h-5 w-5 text-gold/70 transition-transform duration-500 group-hover:translate-x-1 group-hover:-translate-y-1 group-hover:text-gold shrink-0" />
+                <div className="flex items-end justify-between gap-1.5">
+                  <h3 className="font-display text-xl lg:text-2xl text-ivory leading-tight">{cat.title}</h3>
+                  <ArrowUpRight className="h-4 w-4 lg:h-5 lg:w-5 text-gold/70 transition-transform duration-500 group-hover:translate-x-1 group-hover:-translate-y-1 group-hover:text-gold shrink-0" />
                 </div>
               </div>
               {/* Gold border on hover */}
