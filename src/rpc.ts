@@ -405,3 +405,8 @@ export const adminDeleteQuestionFn = createServerFn({ method: "POST" })
   .handler(async ({ data }) =>
     (await import("@/server/commerce")).adminDeleteQuestion(data.token, data.id),
   );
+
+// ── AI shopping concierge ──────────────────────────────────────────────────────
+export const conciergeFn = createServerFn({ method: "POST" })
+  .inputValidator((d: { messages: { role: "user" | "assistant"; content: string }[] }) => d)
+  .handler(async ({ data }) => (await import("@/server/concierge")).askConcierge(data.messages));
