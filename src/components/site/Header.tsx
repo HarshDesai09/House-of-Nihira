@@ -197,6 +197,9 @@ export function Header() {
                 onMouseLeave={() => setShopOpen(false)}
               >
                 <button
+                  type="button"
+                  onClick={() => setShopOpen((o) => !o)}
+                  aria-expanded={shopOpen}
                   className={`flex items-center gap-1 text-[11px] uppercase tracking-[0.24em] transition-colors duration-300 ${solid ? "hover:text-gold" : "text-ivory/85 hover:text-gold"}`}
                 >
                   Collections{" "}
@@ -205,17 +208,22 @@ export function Header() {
                   />
                 </button>
                 {shopOpen && (
-                  <div className="absolute top-full left-0 w-56 bg-background border border-border shadow-luxe py-3 mt-2">
-                    {NAV_SHOP.map((item) => (
-                      <Link
-                        key={item.c}
-                        to="/shop"
-                        search={{ c: item.c }}
-                        className="block px-5 py-2.5 text-[11px] uppercase tracking-[0.22em] text-muted-foreground hover:text-gold hover:bg-secondary transition-colors"
-                      >
-                        {item.label}
-                      </Link>
-                    ))}
+                  // pt-2 is a transparent bridge so moving the cursor onto the
+                  // menu doesn't cross a dead zone and close it.
+                  <div className="absolute top-full left-0 pt-2 z-50">
+                    <div className="w-56 bg-background border border-border shadow-luxe py-3">
+                      {NAV_SHOP.map((item) => (
+                        <Link
+                          key={item.c}
+                          to="/shop"
+                          search={{ c: item.c }}
+                          onClick={() => setShopOpen(false)}
+                          className="block px-5 py-2.5 text-[11px] uppercase tracking-[0.22em] text-muted-foreground hover:text-gold hover:bg-secondary transition-colors"
+                        >
+                          {item.label}
+                        </Link>
+                      ))}
+                    </div>
                   </div>
                 )}
               </div>
