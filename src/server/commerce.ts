@@ -413,6 +413,7 @@ export async function adminData(token?: string) {
     store.listAllQuestions(),
   ]);
   const buybacks = await store.listBuybacks();
+  const savingsPlans = await store.listSavingsPlans();
   const revenue = orders
     .filter((o) => o.payment.status === "paid")
     .reduce((s, o) => s + o.total, 0);
@@ -433,6 +434,7 @@ export async function adminData(token?: string) {
     questions: questions.filter((q) => !q.answer).length,
     stockAlerts: stockAlerts.length,
     buybacks: buybacks.filter((b) => b.status === "requested").length,
+    savings: savingsPlans.filter((p) => p.status === "enrolled").length,
   };
   return {
     ok: true as const,
@@ -450,6 +452,7 @@ export async function adminData(token?: string) {
     stockAlerts,
     questions,
     buybacks,
+    savingsPlans,
   };
 }
 
@@ -674,6 +677,33 @@ export async function adminDeleteQuestion(token: string | undefined, id: string)
   if (!(await requireAdmin(token))) return { ok: false as const, error: "Unauthorized" };
   await getStore().deleteQuestion(id);
   return { ok: true as const, questions: await getStore().listAllQuestions() };
+}
+
+// ── Gold Savings Scheme ───────────────────────────────────────────────────────
+export async function enrollSavings(token: string | undefined, input: {
+  name: string; phone: string; email?: string; monthlyAmount: number; tenureMonths?: number;
+}) {
+  if (!input.name?.trim() || !input.phone?.trim()) return { ok: false as const, error: "Please share your name and phone number" };
+  const amount = Math.round(input.monthlyAmount);
+  if (!Number.isFinite(amount) || amount < 500) return { ok: false as const, error: "Minimum monthly amount is ₹500" };
+  const session = await getSession(token);
+  const plan = await getStore().createSavingsPlan({
+    userId: session?.id,
+    name: input.name.trim(), phone: input.phone.trim(), email: input.email?.trim() || undefined,
+    monthlyAmount: amount, tenureMonths: input.tenureMonths && input.tenureMonths > 0 ? Math.round(input.tenureMonths) : 11,
+  });
+  notifyStore(`New Gold Savings enrolment · ₹${amount}/mo`, { Name: plan.name, Phone: plan.phone, Monthly: `₹${amount}`, Tenure: `${plan.tenureMonths} months` }).catch(() => {});
+  return { ok: true as const, plan };
+}
+export async function getMySavings(token: string | undefined) {
+  const session = await getSession(token);
+  if (!session) return { ok: false as const, error: "Not signed in" };
+  return { ok: true as const, plan: await getStore().getSavingsPlanByUser(session.id) };
+}
+export async function adminSetSavingsStatus(token: string | undefined, id: string, status: "enrolled" | "active" | "matured" | "cancelled") {
+  if (!(await requireAdmin(token))) return { ok: false as const, error: "Unauthorized" };
+  const plan = await getStore().updateSavingsPlan(id, status);
+  return { ok: true as const, plan };
 }
 
 // ── Buyback / exchange valuation ──────────────────────────────────────────────

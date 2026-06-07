@@ -436,3 +436,16 @@ export const submitBuybackFn = createServerFn({ method: "POST" })
 export const adminSetBuybackStatusFn = createServerFn({ method: "POST" })
   .inputValidator((d: { token?: string; id: string; status: string; estimate?: number }) => d)
   .handler(async ({ data }) => (await import("@/server/commerce")).adminSetBuybackStatus(data.token, data.id, data.status as any, data.estimate));
+
+// ── Gold Savings Scheme ──────────────────────────────────────────────────────────
+export const enrollSavingsFn = createServerFn({ method: "POST" })
+  .inputValidator((d: { token?: string; name: string; phone: string; email?: string; monthlyAmount: number; tenureMonths?: number }) => d)
+  .handler(async ({ data }) => (await import("@/server/commerce")).enrollSavings(data.token, data));
+
+export const getMySavingsFn = createServerFn({ method: "POST" })
+  .inputValidator((d: { token?: string }) => d)
+  .handler(async ({ data }) => (await import("@/server/commerce")).getMySavings(data.token));
+
+export const adminSetSavingsStatusFn = createServerFn({ method: "POST" })
+  .inputValidator((d: { token?: string; id: string; status: string }) => d)
+  .handler(async ({ data }) => (await import("@/server/commerce")).adminSetSavingsStatus(data.token, data.id, data.status as any));

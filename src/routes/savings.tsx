@@ -3,6 +3,8 @@ import { createFileRoute, Link } from "@tanstack/react-router";
 import { Sparkles, Check, TrendingUp, Calendar, Gift, ShieldCheck } from "lucide-react";
 import { Header } from "@/components/site/Header";
 import { Footer } from "@/components/site/Footer";
+import { useAuth } from "@/store/auth";
+import { enrollSavingsFn } from "@/rpc";
 
 export const Route = createFileRoute("/savings")({
   component: SavingsPage,
@@ -22,8 +24,26 @@ const MONTHLY_OPTIONS = [2000, 3000, 5000, 10000, 25000];
 const TENURE = 11; // pay 11, get 12th as bonus
 
 function SavingsPage() {
+  const { token, user } = useAuth();
   const [monthly, setMonthly] = useState(5000);
   const [enrolled, setEnrolled] = useState(false);
+  const [showForm, setShowForm] = useState(false);
+  const [name, setName] = useState(user?.name ?? "");
+  const [phone, setPhone] = useState(user?.phone ?? "");
+  const [email, setEmail] = useState("");
+  const [busy, setBusy] = useState(false);
+  const [err, setErr] = useState("");
+
+  const enroll = async () => {
+    if (!name.trim() || !phone.trim()) { setErr("Please enter your name and phone"); return; }
+    setBusy(true); setErr("");
+    try {
+      const res = await enrollSavingsFn({ data: { token: token ?? undefined, name: name.trim(), phone: phone.trim(), email: email.trim() || undefined, monthlyAmount: monthly, tenureMonths: TENURE } });
+      if (res.ok) setEnrolled(true);
+      else setErr(res.error ?? "Could not enrol");
+    } catch { setErr("Something went wrong. Please try again."); }
+    finally { setBusy(false); }
+  };
 
   const totalPaid = monthly * TENURE;
   const bonus = monthly; // one month free
@@ -113,12 +133,24 @@ function SavingsPage() {
                     ₹{redeemValue.toLocaleString("en-IN")}
                   </p>
                 </div>
-                <button
-                  onClick={() => setEnrolled(true)}
-                  className="mt-8 w-full bg-primary text-primary-foreground py-4 text-[11px] uppercase tracking-[0.28em] hover:opacity-90 transition-opacity"
-                >
-                  Enrol Now
-                </button>
+                {!showForm ? (
+                  <button
+                    onClick={() => setShowForm(true)}
+                    className="mt-8 w-full bg-primary text-primary-foreground py-4 text-[11px] uppercase tracking-[0.28em] hover:opacity-90 transition-opacity"
+                  >
+                    Enrol Now
+                  </button>
+                ) : (
+                  <div className="mt-8 space-y-3">
+                    <input value={name} onChange={(e) => setName(e.target.value)} placeholder="Full name" className="w-full bg-background border border-border px-4 py-3 text-sm outline-none focus:border-primary" />
+                    <input value={phone} onChange={(e) => setPhone(e.target.value)} placeholder="Phone" className="w-full bg-background border border-border px-4 py-3 text-sm outline-none focus:border-primary" />
+                    <input type="email" value={email} onChange={(e) => setEmail(e.target.value)} placeholder="Email (optional)" className="w-full bg-background border border-border px-4 py-3 text-sm outline-none focus:border-primary" />
+                    {err && <p className="text-xs text-destructive">{err}</p>}
+                    <button onClick={enroll} disabled={busy} className="w-full bg-primary text-primary-foreground py-4 text-[11px] uppercase tracking-[0.28em] hover:opacity-90 transition-opacity disabled:opacity-50">
+                      {busy ? "Enrolling…" : `Confirm ₹${monthly.toLocaleString("en-IN")}/month plan`}
+                    </button>
+                  </div>
+                )}
                 <p className="mt-3 text-[10px] text-muted-foreground text-center">
                   No hidden charges · Cancel anytime
                 </p>

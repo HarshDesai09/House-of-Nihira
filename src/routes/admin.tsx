@@ -77,6 +77,7 @@ import {
   adminAnswerQuestionFn,
   adminDeleteQuestionFn,
   adminSetBuybackStatusFn,
+  adminSetSavingsStatusFn,
 } from "@/rpc";
 import { PRODUCTS, formatPrice, CATEGORY_LABEL, type Category } from "@/data/products";
 
@@ -112,12 +113,14 @@ type Tab =
   | "appointments"
   | "questions"
   | "buybacks"
+  | "savings"
   | "settings";
 const ORDER_STATUSES = ["pending", "confirmed", "crafting", "shipped", "delivered", "cancelled"];
 const REPAIR_STATUSES = ["received", "quoted", "in-progress", "completed"];
 const RETURN_STATUSES = ["requested", "approved", "received", "refunded", "rejected"];
 const APPT_STATUSES = ["requested", "confirmed", "completed", "cancelled"];
 const BUYBACK_STATUSES = ["requested", "quoted", "accepted", "completed", "declined"];
+const SAVINGS_STATUSES = ["enrolled", "active", "matured", "cancelled"];
 const LOW_STOCK = 3;
 
 interface AdminData {
@@ -136,6 +139,7 @@ interface AdminData {
     questions: number;
     stockAlerts: number;
     buybacks: number;
+    savings: number;
   };
   orders: any[];
   users: any[];
@@ -150,6 +154,7 @@ interface AdminData {
   stockAlerts: any[];
   questions: any[];
   buybacks: any[];
+  savingsPlans: any[];
 }
 
 // Minimal CSV export helper
@@ -279,6 +284,7 @@ function AdminPage() {
       badge: data?.stats.appointments,
     },
     { id: "buybacks", label: "Buyback", icon: RefreshCw, badge: data?.stats.buybacks },
+    { id: "savings", label: "Savings", icon: TrendingUp, badge: data?.stats.savings },
     { id: "leads", label: "Leads", icon: Sparkles, badge: data?.leads.length },
     { id: "repairs", label: "Repairs", icon: Wrench, badge: data?.stats.pendingRepairs },
     { id: "returns", label: "Returns", icon: RotateCcw, badge: data?.stats.pendingReturns },
@@ -366,6 +372,8 @@ function AdminPage() {
             <AppointmentsTab appointments={data.appointments} token={token} reload={reload} />
           ) : tab === "buybacks" ? (
             <BuybacksTab buybacks={data.buybacks} token={token} reload={reload} />
+          ) : tab === "savings" ? (
+            <SavingsTab plans={data.savingsPlans} token={token} reload={reload} />
           ) : tab === "leads" ? (
             <Leads leads={data.leads} />
           ) : tab === "repairs" ? (
@@ -2702,6 +2710,35 @@ function Settings({
 }
 
 // ── Appointments ────────────────────────────────────────────────────────────────
+function SavingsTab({ plans, token, reload }: { plans: any[]; token: string; reload: () => void }) {
+  if (plans.length === 0) return <Empty text="No Gold Savings enrolments yet." />;
+  const setStatus = async (id: string, status: string) => { await adminSetSavingsStatusFn({ data: { token, id, status } }); reload(); };
+  return (
+    <div>
+      <h3 className="font-display text-xl mb-4">Gold Savings Scheme <span className="text-sm text-muted-foreground">({plans.length})</span></h3>
+      <div className="border border-border divide-y divide-border bg-card">
+        {plans.map((p) => (
+          <div key={p.id} className="p-4 flex flex-wrap items-center gap-4">
+            <div className="min-w-0 flex-1">
+              <div className="flex items-center gap-2 flex-wrap">
+                <span className="text-sm font-medium">{p.name}</span>
+                <StatusPill s={p.status} />
+                <span className="text-sm tabular-nums text-primary">{inr(p.monthlyAmount)}/mo</span>
+                <span className="text-[11px] text-muted-foreground">× {p.tenureMonths} mo → {inr(p.monthlyAmount * (p.tenureMonths + 1))}</span>
+              </div>
+              <p className="text-xs text-muted-foreground mt-1">+91 {p.phone}{p.email ? ` · ${p.email}` : ""} · {fmtDate(p.createdAt)}</p>
+            </div>
+            <a href={`https://wa.me/91${p.phone}`} target="_blank" rel="noopener noreferrer" className="text-[11px] uppercase tracking-[0.2em] text-primary shrink-0">WhatsApp →</a>
+            <select value={p.status} onChange={(e) => setStatus(p.id, e.target.value)} className="text-xs bg-background border border-border px-2 py-1.5 outline-none focus:border-primary capitalize">
+              {SAVINGS_STATUSES.map((s) => <option key={s} value={s}>{s}</option>)}
+            </select>
+          </div>
+        ))}
+      </div>
+    </div>
+  );
+}
+
 function BuybacksTab({ buybacks, token, reload }: { buybacks: any[]; token: string; reload: () => void }) {
   const [est, setEst] = useState<Record<string, string>>({});
   if (buybacks.length === 0) return <Empty text="No buyback / exchange requests yet." />;

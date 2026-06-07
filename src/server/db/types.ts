@@ -48,6 +48,19 @@ export interface Question {
   createdAt: string;
 }
 
+/** A Gold Savings Scheme enrolment. */
+export interface SavingsPlan {
+  id: string;
+  userId?: string;
+  name: string;
+  phone: string;
+  email?: string;
+  monthlyAmount: number;
+  tenureMonths: number;
+  status: "enrolled" | "active" | "matured" | "cancelled";
+  createdAt: string;
+}
+
 /** An old-gold / jewellery buyback or exchange valuation request. */
 export interface BuybackRequest {
   id: string;
@@ -341,6 +354,12 @@ export interface Store {
   listAllQuestions(): Promise<Question[]>;
   answerQuestion(id: string, answer: string): Promise<Question | null>;
   deleteQuestion(id: string): Promise<void>;
+
+  // Gold Savings Scheme
+  createSavingsPlan(p: Omit<SavingsPlan, "id" | "createdAt" | "status">): Promise<SavingsPlan>;
+  listSavingsPlans(): Promise<SavingsPlan[]>;
+  getSavingsPlanByUser(userId: string): Promise<SavingsPlan | null>;
+  updateSavingsPlan(id: string, status: SavingsPlan["status"]): Promise<SavingsPlan | null>;
 
   // Buyback / exchange valuations
   createBuyback(b: Omit<BuybackRequest, "id" | "createdAt" | "status" | "estimate">): Promise<BuybackRequest>;

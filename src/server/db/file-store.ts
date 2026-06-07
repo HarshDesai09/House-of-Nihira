@@ -26,6 +26,7 @@ import type {
   Question,
   Registry,
   BuybackRequest,
+  SavingsPlan,
 } from "./types";
 import { DEFAULT_COUPONS } from "./coupons";
 
@@ -49,6 +50,7 @@ interface DB {
   questions: Question[];
   registries: Registry[];
   buybacks: BuybackRequest[];
+  savingsPlans: SavingsPlan[];
 }
 
 const DATA_DIR = path.resolve(process.cwd(), ".data");
@@ -74,6 +76,7 @@ const empty: DB = {
   questions: [],
   registries: [],
   buybacks: [],
+  savingsPlans: [],
 };
 
 async function read(): Promise<DB> {
@@ -530,5 +533,29 @@ export class FileStore implements Store {
     Object.assign(bb, patch);
     await write(db);
     return bb;
+  }
+
+  async createSavingsPlan(p: Omit<SavingsPlan, "id" | "createdAt" | "status">): Promise<SavingsPlan> {
+    const db = await read();
+    const plan: SavingsPlan = { ...p, id: uid(), status: "enrolled", createdAt: now() };
+    db.savingsPlans.push(plan);
+    await write(db);
+    return plan;
+  }
+  async listSavingsPlans(): Promise<SavingsPlan[]> {
+    const db = await read();
+    return [...db.savingsPlans].reverse();
+  }
+  async getSavingsPlanByUser(userId: string): Promise<SavingsPlan | null> {
+    const db = await read();
+    return [...db.savingsPlans].reverse().find((x) => x.userId === userId) ?? null;
+  }
+  async updateSavingsPlan(id: string, status: SavingsPlan["status"]): Promise<SavingsPlan | null> {
+    const db = await read();
+    const plan = db.savingsPlans.find((x) => x.id === id);
+    if (!plan) return null;
+    plan.status = status;
+    await write(db);
+    return plan;
   }
 }

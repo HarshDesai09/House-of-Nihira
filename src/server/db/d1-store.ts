@@ -24,6 +24,7 @@ import type {
   Question,
   Registry,
   BuybackRequest,
+  SavingsPlan,
 } from "./types";
 import { DEFAULT_COUPONS } from "./coupons";
 
@@ -702,6 +703,35 @@ export class D1Store implements Store {
     await this.db.prepare("UPDATE buybacks SET status=?, estimate=? WHERE id=?").bind(m.status, m.estimate ?? null, id).run();
     return m;
   }
+
+  async createSavingsPlan(p: Omit<SavingsPlan, "id" | "createdAt" | "status">): Promise<SavingsPlan> {
+    const plan: SavingsPlan = { ...p, id: uid(), status: "enrolled", createdAt: now() };
+    await this.db
+      .prepare("INSERT INTO savings_plans (id, user_id, name, phone, email, monthly_amount, tenure_months, status, created_at) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)")
+      .bind(plan.id, plan.userId ?? null, plan.name, plan.phone, plan.email ?? null, plan.monthlyAmount, plan.tenureMonths, plan.status, plan.createdAt)
+      .run();
+    return plan;
+  }
+  async listSavingsPlans(): Promise<SavingsPlan[]> {
+    const { results } = await this.db.prepare("SELECT * FROM savings_plans ORDER BY created_at DESC").all<any>();
+    return results.map(mapSavings);
+  }
+  async getSavingsPlanByUser(userId: string): Promise<SavingsPlan | null> {
+    const r = await this.db.prepare("SELECT * FROM savings_plans WHERE user_id = ? ORDER BY created_at DESC LIMIT 1").bind(userId).first<any>();
+    return r ? mapSavings(r) : null;
+  }
+  async updateSavingsPlan(id: string, status: SavingsPlan["status"]): Promise<SavingsPlan | null> {
+    await this.db.prepare("UPDATE savings_plans SET status=? WHERE id=?").bind(status, id).run();
+    const r = await this.db.prepare("SELECT * FROM savings_plans WHERE id = ?").bind(id).first<any>();
+    return r ? mapSavings(r) : null;
+  }
+}
+
+function mapSavings(r: any): SavingsPlan {
+  return {
+    id: r.id, userId: r.user_id ?? undefined, name: r.name, phone: r.phone, email: r.email ?? undefined,
+    monthlyAmount: r.monthly_amount, tenureMonths: r.tenure_months, status: r.status, createdAt: r.created_at,
+  };
 }
 
 function mapBuyback(r: any): BuybackRequest {
