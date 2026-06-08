@@ -1,7 +1,18 @@
 # Luxe Jewel Display — Cowork + GitHub Workflow
 
 ## Repository
-**GitHub:** https://github.com/Sanketh-24/luxe-jewel-display
+**GitHub:** https://github.com/HarshDesai09/House-of-Nihira-
+
+---
+
+## Branch & deployment workflow
+
+We use a **staging → pull request → main** flow:
+
+- **`staging`** — the working branch. All day-to-day changes are committed and pushed here.
+- **`main`** — the deployment branch. Merging a PR into `main` triggers deployment.
+
+Never push directly to `main`. Changes reach `main` only through a reviewed pull request from `staging`.
 
 ---
 
@@ -11,23 +22,41 @@ At the start of any session, run this in Terminal to get the newest changes:
 
 ```bash
 cd ~/Downloads/luxe-jewel-display-main
-git pull origin main
+git checkout staging
+git pull origin staging
 ```
 
 ---
 
 ## How Claude pushes changes to GitHub
 
-When Claude makes changes in this folder, run:
+When Claude makes changes in this folder, they are committed and pushed to **`staging`**:
 
 ```bash
 cd ~/Downloads/luxe-jewel-display-main
 git add -A
 git commit -m "describe what changed"
-git push origin main
+git push origin staging
 ```
 
-Or just tell Claude: **"Push my changes to GitHub"** and it will do all three steps automatically.
+Or just tell Claude: **"Push my changes to GitHub"** and it will do all three steps automatically (to `staging`).
+
+---
+
+## How to deploy (open a PR from staging to main)
+
+When the changes on `staging` are ready to go live, open a pull request into `main`.
+Use the GitHub CLI (`gh`) for all GitHub operations:
+
+```bash
+gh pr create --base main --head staging \
+  --title "Release: <summary>" \
+  --body "<what's included>"
+```
+
+Merging that PR into `main` starts the deployment.
+
+Or just tell Claude: **"Open a release PR"** and it will create the staging → main pull request.
 
 ---
 
@@ -67,7 +96,8 @@ src/
 | Add a new product | "Add a new ring called X to products.ts" |
 | Change a color or font | "Update the primary color in styles.css" |
 | Pull latest GitHub changes | "Pull the latest from GitHub" |
-| Push changes to GitHub | "Push my changes to GitHub" |
+| Push changes to staging | "Push my changes to GitHub" |
+| Deploy (PR staging → main) | "Open a release PR" |
 | Fix a bug on a specific page | "Fix the cart page" / "Fix the checkout form" |
 
 ---
