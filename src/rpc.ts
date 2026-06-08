@@ -467,3 +467,12 @@ export const adminNewsletterAudienceFn = createServerFn({ method: "POST" })
 export const adminSendNewsletterFn = createServerFn({ method: "POST" })
   .inputValidator((d: { token?: string; subject: string; body: string }) => d)
   .handler(async ({ data }) => (await import("@/server/commerce")).adminSendNewsletter(data.token, data.subject, data.body));
+
+// ── Abandoned cart recovery ──────────────────────────────────────────────────────
+export const saveAbandonedCartFn = createServerFn({ method: "POST" })
+  .inputValidator((d: { token?: string; email: string; items: { name: string; qty: number; price: number }[]; total: number }) => d)
+  .handler(async ({ data }) => (await import("@/server/commerce")).saveAbandonedCart(data.token, data));
+
+export const adminSendCartRecoveryFn = createServerFn({ method: "POST" })
+  .inputValidator((d: { token?: string; id: string }) => d)
+  .handler(async ({ data }) => (await import("@/server/commerce")).adminSendCartRecovery(data.token, data.id));

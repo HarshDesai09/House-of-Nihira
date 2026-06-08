@@ -27,6 +27,7 @@ import type {
   Registry,
   BuybackRequest,
   SavingsPlan,
+  AbandonedCart,
 } from "./types";
 import { DEFAULT_COUPONS } from "./coupons";
 
@@ -51,6 +52,7 @@ interface DB {
   registries: Registry[];
   buybacks: BuybackRequest[];
   savingsPlans: SavingsPlan[];
+  abandonedCarts: AbandonedCart[];
 }
 
 const DATA_DIR = path.resolve(process.cwd(), ".data");
@@ -77,6 +79,7 @@ const empty: DB = {
   registries: [],
   buybacks: [],
   savingsPlans: [],
+  abandonedCarts: [],
 };
 
 async function read(): Promise<DB> {
@@ -557,5 +560,39 @@ export class FileStore implements Store {
     plan.status = status;
     await write(db);
     return plan;
+  }
+
+  async upsertAbandonedCart(email: string, data: { userId?: string; items: AbandonedCart["items"]; total: number }): Promise<AbandonedCart> {
+    const db = await read();
+    const key = email.trim().toLowerCase();
+    let c = db.abandonedCarts.find((x) => x.email === key);
+    if (c) {
+      c.items = data.items; c.total = data.total; c.userId = data.userId ?? c.userId;
+      c.recovered = false; c.notified = false; c.updatedAt = now();
+    } else {
+      c = { id: uid(), email: key, userId: data.userId, items: data.items, total: data.total, createdAt: now(), updatedAt: now() };
+      db.abandonedCarts.push(c);
+    }
+    await write(db);
+    return c;
+  }
+  async listAbandonedCarts(): Promise<AbandonedCart[]> {
+    const db = await read();
+    return [...db.abandonedCarts].reverse();
+  }
+  async getAbandonedCart(id: string): Promise<AbandonedCart | null> {
+    const db = await read();
+    return db.abandonedCarts.find((x) => x.id === id) ?? null;
+  }
+  async markAbandonedCart(id: string, patch: Partial<Pick<AbandonedCart, "recovered" | "notified">>): Promise<void> {
+    const db = await read();
+    const c = db.abandonedCarts.find((x) => x.id === id);
+    if (c) { Object.assign(c, patch, { updatedAt: now() }); await write(db); }
+  }
+  async clearAbandonedCartByEmail(email: string): Promise<void> {
+    const db = await read();
+    const key = email.trim().toLowerCase();
+    const c = db.abandonedCarts.find((x) => x.email === key);
+    if (c) { c.recovered = true; c.updatedAt = now(); await write(db); }
   }
 }

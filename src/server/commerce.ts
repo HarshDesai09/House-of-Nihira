@@ -141,6 +141,11 @@ export async function createOrder(
     if (stock !== null) await store.setStock(item.productId, Math.max(0, stock - item.qty));
   }
 
+  // This cart converted — clear any abandoned-cart record for the buyer
+  if (input.address.email) {
+    try { await store.clearAbandonedCartByEmail(input.address.email); } catch { /* best effort */ }
+  }
+
   // Notify the store of the new order (fire-and-forget)
   notifyStore(`New order ${order.id} · ${inrFmt(order.total)}`, {
     Order: order.id,
@@ -414,6 +419,7 @@ export async function adminData(token?: string) {
   ]);
   const buybacks = await store.listBuybacks();
   const savingsPlans = await store.listSavingsPlans();
+  const abandonedCarts = (await store.listAbandonedCarts()).filter((c) => !c.recovered);
   const revenue = orders
     .filter((o) => o.payment.status === "paid")
     .reduce((s, o) => s + o.total, 0);
@@ -435,6 +441,7 @@ export async function adminData(token?: string) {
     stockAlerts: stockAlerts.length,
     buybacks: buybacks.filter((b) => b.status === "requested").length,
     savings: savingsPlans.filter((p) => p.status === "enrolled").length,
+    abandoned: abandonedCarts.length,
   };
   return {
     ok: true as const,
@@ -453,6 +460,7 @@ export async function adminData(token?: string) {
     questions,
     buybacks,
     savingsPlans,
+    abandonedCarts,
   };
 }
 
@@ -683,6 +691,25 @@ export async function adminDeleteQuestion(token: string | undefined, id: string)
   if (!(await requireAdmin(token))) return { ok: false as const, error: "Unauthorized" };
   await getStore().deleteQuestion(id);
   return { ok: true as const, questions: await getStore().listAllQuestions() };
+}
+
+// ── Abandoned cart recovery ───────────────────────────────────────────────────
+export async function saveAbandonedCart(token: string | undefined, input: { email: string; items: { name: string; qty: number; price: number }[]; total: number }) {
+  const email = input.email?.trim().toLowerCase();
+  if (!email || !email.includes("@") || !input.items?.length) return { ok: false as const };
+  const session = await getSession(token);
+  await getStore().upsertAbandonedCart(email, { userId: session?.id, items: input.items.slice(0, 30), total: Math.round(input.total) || 0 });
+  return { ok: true as const };
+}
+export async function adminSendCartRecovery(token: string | undefined, id: string) {
+  if (!(await requireAdmin(token))) return { ok: false as const, error: "Unauthorized" };
+  const cart = await getStore().getAbandonedCart(id);
+  if (!cart) return { ok: false as const, error: "Cart not found" };
+  const list = cart.items.map((i) => `• ${i.name} ×${i.qty}`).join("\n");
+  const body = `Your selections are waiting.\n\nYou left these beautiful pieces in your bag:\n\n${list}\n\nComplete your order before they're gone — we've kept them safe for you.`;
+  await sendCampaign(cart.email, "You left something beautiful behind ✨", body);
+  await getStore().markAbandonedCart(id, { notified: true });
+  return { ok: true as const };
 }
 
 // ── Newsletter campaigns ──────────────────────────────────────────────────────

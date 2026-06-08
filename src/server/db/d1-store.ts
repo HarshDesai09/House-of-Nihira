@@ -25,6 +25,7 @@ import type {
   Registry,
   BuybackRequest,
   SavingsPlan,
+  AbandonedCart,
 } from "./types";
 import { DEFAULT_COUPONS } from "./coupons";
 
@@ -729,6 +730,47 @@ export class D1Store implements Store {
     const r = await this.db.prepare("SELECT * FROM savings_plans WHERE id = ?").bind(id).first<any>();
     return r ? mapSavings(r) : null;
   }
+
+  async upsertAbandonedCart(email: string, data: { userId?: string; items: AbandonedCart["items"]; total: number }): Promise<AbandonedCart> {
+    const key = email.trim().toLowerCase();
+    const existing = await this.db.prepare("SELECT * FROM abandoned_carts WHERE email = ?").bind(key).first<any>();
+    const t = now();
+    if (existing) {
+      await this.db.prepare("UPDATE abandoned_carts SET user_id=?, items=?, total=?, recovered=0, notified=0, updated_at=? WHERE email=?")
+        .bind(data.userId ?? existing.user_id ?? null, JSON.stringify(data.items), data.total, t, key).run();
+      return mapAbandoned({ ...existing, user_id: data.userId ?? existing.user_id, items: JSON.stringify(data.items), total: data.total, recovered: 0, notified: 0, updated_at: t });
+    }
+    const c: AbandonedCart = { id: uid(), email: key, userId: data.userId, items: data.items, total: data.total, createdAt: t, updatedAt: t };
+    await this.db.prepare("INSERT INTO abandoned_carts (id, email, user_id, items, total, recovered, notified, created_at, updated_at) VALUES (?, ?, ?, ?, ?, 0, 0, ?, ?)")
+      .bind(c.id, c.email, c.userId ?? null, JSON.stringify(c.items), c.total, c.createdAt, c.updatedAt).run();
+    return c;
+  }
+  async listAbandonedCarts(): Promise<AbandonedCart[]> {
+    const { results } = await this.db.prepare("SELECT * FROM abandoned_carts ORDER BY updated_at DESC").all<any>();
+    return results.map(mapAbandoned);
+  }
+  async getAbandonedCart(id: string): Promise<AbandonedCart | null> {
+    const r = await this.db.prepare("SELECT * FROM abandoned_carts WHERE id = ?").bind(id).first<any>();
+    return r ? mapAbandoned(r) : null;
+  }
+  async markAbandonedCart(id: string, patch: Partial<Pick<AbandonedCart, "recovered" | "notified">>): Promise<void> {
+    const sets: string[] = []; const vals: any[] = [];
+    if (patch.recovered !== undefined) { sets.push("recovered=?"); vals.push(patch.recovered ? 1 : 0); }
+    if (patch.notified !== undefined) { sets.push("notified=?"); vals.push(patch.notified ? 1 : 0); }
+    if (sets.length === 0) return;
+    sets.push("updated_at=?"); vals.push(now()); vals.push(id);
+    await this.db.prepare(`UPDATE abandoned_carts SET ${sets.join(", ")} WHERE id=?`).bind(...vals).run();
+  }
+  async clearAbandonedCartByEmail(email: string): Promise<void> {
+    await this.db.prepare("UPDATE abandoned_carts SET recovered=1, updated_at=? WHERE email=?").bind(now(), email.trim().toLowerCase()).run();
+  }
+}
+
+function mapAbandoned(r: any): AbandonedCart {
+  return {
+    id: r.id, email: r.email, userId: r.user_id ?? undefined, items: JSON.parse(r.items || "[]"),
+    total: r.total, recovered: !!r.recovered, notified: !!r.notified, createdAt: r.created_at, updatedAt: r.updated_at,
+  };
 }
 
 function mapSavings(r: any): SavingsPlan {

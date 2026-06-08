@@ -35,6 +35,7 @@ import {
   CalendarHeart,
   MessageCircleQuestion,
   Bell,
+  ShoppingBag,
 } from "lucide-react";
 import {
   LineChart,
@@ -80,6 +81,7 @@ import {
   adminSetSavingsStatusFn,
   adminNewsletterAudienceFn,
   adminSendNewsletterFn,
+  adminSendCartRecoveryFn,
 } from "@/rpc";
 import { PRODUCTS, formatPrice, CATEGORY_LABEL, type Category } from "@/data/products";
 
@@ -116,6 +118,7 @@ type Tab =
   | "questions"
   | "buybacks"
   | "savings"
+  | "abandoned"
   | "settings";
 const ORDER_STATUSES = ["pending", "confirmed", "crafting", "shipped", "delivered", "cancelled"];
 const REPAIR_STATUSES = ["received", "quoted", "in-progress", "completed"];
@@ -142,6 +145,7 @@ interface AdminData {
     stockAlerts: number;
     buybacks: number;
     savings: number;
+    abandoned: number;
   };
   orders: any[];
   users: any[];
@@ -157,6 +161,7 @@ interface AdminData {
   questions: any[];
   buybacks: any[];
   savingsPlans: any[];
+  abandonedCarts: any[];
 }
 
 // Minimal CSV export helper
@@ -287,6 +292,7 @@ function AdminPage() {
     },
     { id: "buybacks", label: "Buyback", icon: RefreshCw, badge: data?.stats.buybacks },
     { id: "savings", label: "Savings", icon: TrendingUp, badge: data?.stats.savings },
+    { id: "abandoned", label: "Abandoned", icon: ShoppingBag, badge: data?.stats.abandoned },
     { id: "leads", label: "Leads", icon: Sparkles, badge: data?.leads.length },
     { id: "repairs", label: "Repairs", icon: Wrench, badge: data?.stats.pendingRepairs },
     { id: "returns", label: "Returns", icon: RotateCcw, badge: data?.stats.pendingReturns },
@@ -376,6 +382,8 @@ function AdminPage() {
             <BuybacksTab buybacks={data.buybacks} token={token} reload={reload} />
           ) : tab === "savings" ? (
             <SavingsTab plans={data.savingsPlans} token={token} reload={reload} />
+          ) : tab === "abandoned" ? (
+            <AbandonedTab carts={data.abandonedCarts} token={token} reload={reload} />
           ) : tab === "leads" ? (
             <Leads leads={data.leads} token={token} />
           ) : tab === "repairs" ? (
@@ -2793,6 +2801,39 @@ function Settings({
 }
 
 // ── Appointments ────────────────────────────────────────────────────────────────
+function AbandonedTab({ carts, token, reload }: { carts: any[]; token: string; reload: () => void }) {
+  const [sending, setSending] = useState<string | null>(null);
+  if (carts.length === 0) return <Empty text="No abandoned carts — every shopper is checking out 🎉" />;
+  const recover = async (id: string) => {
+    setSending(id);
+    await adminSendCartRecoveryFn({ data: { token, id } });
+    setSending(null); reload();
+  };
+  return (
+    <div>
+      <h3 className="font-display text-xl mb-1">Abandoned carts <span className="text-sm text-muted-foreground">({carts.length})</span></h3>
+      <p className="text-xs text-muted-foreground mb-4">Shoppers who entered their email at checkout but didn't complete. Send a recovery email (needs RESEND_API_KEY to deliver).</p>
+      <div className="border border-border divide-y divide-border bg-card">
+        {carts.map((c) => (
+          <div key={c.id} className="p-4 flex flex-wrap items-center gap-4">
+            <div className="min-w-0 flex-1">
+              <div className="flex items-center gap-2 flex-wrap">
+                <span className="text-sm font-medium">{c.email}</span>
+                <span className="text-sm tabular-nums text-primary">{inr(c.total)}</span>
+                {c.notified ? <span className="text-[9px] uppercase tracking-[0.16em] text-muted-foreground border border-border px-1.5 py-0.5">Emailed</span> : null}
+              </div>
+              <p className="text-xs text-muted-foreground mt-1 truncate">{c.items.map((i: any) => `${i.name} ×${i.qty}`).join(", ")} · {fmtDate(c.updatedAt)}</p>
+            </div>
+            <button onClick={() => recover(c.id)} disabled={sending === c.id} className="inline-flex items-center gap-2 text-[11px] uppercase tracking-[0.22em] border border-border px-3 py-2 hover:border-primary disabled:opacity-50">
+              <Mail className="h-3.5 w-3.5" /> {sending === c.id ? "Sending…" : c.notified ? "Resend" : "Send recovery"}
+            </button>
+          </div>
+        ))}
+      </div>
+    </div>
+  );
+}
+
 function SavingsTab({ plans, token, reload }: { plans: any[]; token: string; reload: () => void }) {
   if (plans.length === 0) return <Empty text="No Gold Savings enrolments yet." />;
   const setStatus = async (id: string, status: string) => { await adminSetSavingsStatusFn({ data: { token, id, status } }); reload(); };

@@ -50,6 +50,19 @@ export interface Question {
   createdAt: string;
 }
 
+/** A cart left behind at checkout, for recovery outreach. */
+export interface AbandonedCart {
+  id: string;
+  email: string;
+  userId?: string;
+  items: { name: string; qty: number; price: number }[];
+  total: number;
+  recovered?: boolean;
+  notified?: boolean;
+  createdAt: string;
+  updatedAt: string;
+}
+
 /** A Gold Savings Scheme enrolment. */
 export interface SavingsPlan {
   id: string;
@@ -356,6 +369,13 @@ export interface Store {
   listAllQuestions(): Promise<Question[]>;
   answerQuestion(id: string, answer: string): Promise<Question | null>;
   deleteQuestion(id: string): Promise<void>;
+
+  // Abandoned carts
+  upsertAbandonedCart(email: string, data: { userId?: string; items: AbandonedCart["items"]; total: number }): Promise<AbandonedCart>;
+  listAbandonedCarts(): Promise<AbandonedCart[]>;
+  getAbandonedCart(id: string): Promise<AbandonedCart | null>;
+  markAbandonedCart(id: string, patch: Partial<Pick<AbandonedCart, "recovered" | "notified">>): Promise<void>;
+  clearAbandonedCartByEmail(email: string): Promise<void>;
 
   // Gold Savings Scheme
   createSavingsPlan(p: Omit<SavingsPlan, "id" | "createdAt" | "status">): Promise<SavingsPlan>;
