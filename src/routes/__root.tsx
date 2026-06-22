@@ -49,6 +49,25 @@ function injectAnalytics(raw: { ga4_id?: string; meta_pixel_id?: string }) {
   }
 }
 
+const isHex = (v?: string) => !!v && /^#[0-9a-fA-F]{3,8}$/.test(v.trim());
+
+/** Apply admin branding overrides (colours + favicon) on the client. */
+function injectBranding(s: { brand_primary?: string; brand_gold?: string; brand_favicon?: string }) {
+  if (typeof document === "undefined") return;
+  const root = document.documentElement;
+  if (isHex(s.brand_primary)) root.style.setProperty("--primary", s.brand_primary!.trim());
+  if (isHex(s.brand_gold)) root.style.setProperty("--gold", s.brand_gold!.trim());
+  if (s.brand_favicon && s.brand_favicon.startsWith("data:image")) {
+    document
+      .querySelectorAll('link[rel="icon"], link[rel="apple-touch-icon"]')
+      .forEach((el) => el.parentNode?.removeChild(el));
+    const link = document.createElement("link");
+    link.rel = "icon";
+    link.href = s.brand_favicon;
+    document.head.appendChild(link);
+  }
+}
+
 /** App-start side effects: catalog overrides, referral capture, analytics. */
 function ProductOverridesLoader() {
   useEffect(() => {
@@ -70,9 +89,12 @@ function ProductOverridesLoader() {
           .catch(() => {});
       });
 
-    // Analytics pixels (only if configured in admin Settings)
+    // Analytics pixels + branding overrides (only if configured in admin Settings)
     publicSettingsFn()
-      .then((s: any) => injectAnalytics(s))
+      .then((s: any) => {
+        injectAnalytics(s);
+        injectBranding(s);
+      })
       .catch(() => {});
   }, []);
   return null;
@@ -151,7 +173,7 @@ export const Route = createRootRoute({
       {
         name: "description",
         content:
-          "House of Nihira — handcrafted diamond, gold & bridal jewellery. BIS Hallmarked, IGI & GIA certified. Mumbai. Rings, necklaces, mangalsutra, bangles & more.",
+          "House of Nihira — handcrafted diamond, gold & bridal jewellery. BIS Hallmarked, IGI & GIA certified. Rings, necklaces, mangalsutra, bangles & more.",
       },
       { name: "author", content: "House of Nihira" },
       { property: "og:title", content: "House of Nihira — Luxury Indian Jewellery" },

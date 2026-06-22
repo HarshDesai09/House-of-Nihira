@@ -47,6 +47,10 @@ export interface Product {
   weightGrams?: number;
   /** Admin override: false hides the product from the storefront. Default active. */
   active?: boolean;
+  /** Admin override: highlight on the homepage Featured strip. */
+  featured?: boolean;
+  /** Admin override: optional product video URL (mp4 or YouTube/Vimeo embed). */
+  video?: string;
 }
 
 const indianSizes = ["4", "5", "6", "7", "8", "9", "10", "11", "12", "13", "14", "15"];
@@ -54,7 +58,7 @@ const chainLengths = ['16"', '18"', '20"', '22"', '24"'];
 const bangleSizes = ["2/2", "2/4", "2/6", "2/8", "2/10", "2/12", "2/14"];
 
 const baseDetails = [
-  "Handcrafted in our Mumbai atelier by master karigars",
+  "Handcrafted by our master karigars",
   "BIS Hallmarked gold, certified purity",
   "Complimentary lifetime cleaning & inspection",
   "Presented in House of Nihira signature packaging",

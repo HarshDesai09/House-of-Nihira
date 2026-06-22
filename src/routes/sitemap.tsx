@@ -2,14 +2,19 @@ import { createFileRoute, Link } from "@tanstack/react-router";
 import { Header } from "@/components/site/Header";
 import { Footer } from "@/components/site/Footer";
 import { PRODUCTS } from "@/data/products";
+import { publishedPagesFn } from "@/rpc";
 import { POSTS } from "./journal";
 
 export const Route = createFileRoute("/sitemap")({
   component: SitemapPage,
+  loader: async () => {
+    const pages = (await publishedPagesFn()) as { slug: string; title: string }[];
+    return { pages: Array.isArray(pages) ? pages : [] };
+  },
   head: () => ({
     meta: [
-      { title: "Sitemap — Time Machine Kiosk" },
-      { name: "description", content: "All pages on the Time Machine Kiosk website." },
+      { title: "Sitemap — House of Nihira" },
+      { name: "description", content: "All pages on the House of Nihira website." },
     ],
   }),
 });
@@ -70,6 +75,7 @@ const SECTIONS = [
 ];
 
 function SitemapPage() {
+  const { pages } = Route.useLoaderData() as { pages: { slug: string; title: string }[] };
   return (
     <main className="min-h-screen bg-background text-foreground">
       <Header />
@@ -119,6 +125,24 @@ function SitemapPage() {
               ))}
             </div>
           </div>
+
+          {/* CMS pages */}
+          {pages.length > 0 && (
+            <div className="mt-12 border-t border-border pt-12">
+              <p className="eyebrow mb-8">Pages ({pages.length})</p>
+              <div className="grid sm:grid-cols-2 lg:grid-cols-3 gap-x-8 gap-y-2">
+                {pages.map((p) => (
+                  <a
+                    key={p.slug}
+                    href={`/pages/${p.slug}`}
+                    className="text-sm text-muted-foreground hover:text-foreground transition-colors py-1 link-underline"
+                  >
+                    {p.title}
+                  </a>
+                ))}
+              </div>
+            </div>
+          )}
 
           {/* Journal */}
           <div className="mt-12 border-t border-border pt-12">

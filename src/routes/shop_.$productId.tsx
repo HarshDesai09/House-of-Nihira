@@ -35,6 +35,8 @@ import {
   submitStockAlertFn,
   submitQuestionFn,
   listQuestionsFn,
+  submitInquiryFn,
+  publicSettingsFn,
 } from "@/rpc";
 import { useProductOverrides } from "@/data/overrides";
 import { useCart, useWishlist, useCartDrawer, trackRecentlyViewed } from "@/store/cart";
@@ -666,20 +668,25 @@ function BundleSection({ product }: { product: Product }) {
 }
 
 // ── Sticky Add-to-Bag bar ────────────────────────────────────────────────────
-function StickyBuyBar({
+// WhatsApp icon (shared)
+function WhatsAppIcon({ className }: { className?: string }) {
+  return (
+    <svg className={className} viewBox="0 0 24 24" aria-hidden="true">
+      <path d="M17.472 14.382c-.297-.149-1.758-.867-2.03-.967-.273-.099-.471-.148-.67.15-.197.297-.767.966-.94 1.164-.173.199-.347.223-.644.075-.297-.15-1.255-.463-2.39-1.475-.883-.788-1.48-1.761-1.653-2.059-.173-.297-.018-.458.13-.606.134-.133.298-.347.446-.52.149-.174.198-.298.298-.497.099-.198.05-.371-.025-.52-.075-.149-.669-1.612-.916-2.207-.242-.579-.487-.5-.669-.51-.173-.008-.371-.01-.57-.01-.198 0-.52.074-.792.372-.272.297-1.04 1.016-1.04 2.479 0 1.462 1.065 2.875 1.213 3.074.149.198 2.096 3.2 5.077 4.487.709.306 1.262.489 1.694.625.712.227 1.36.195 1.871.118.571-.085 1.758-.719 2.006-1.413.248-.694.248-1.289.173-1.413-.074-.124-.272-.198-.57-.347z" />
+      <path d="M12 0C5.373 0 0 5.373 0 12c0 2.136.562 4.14 1.543 5.875L0 24l6.293-1.52A11.947 11.947 0 0012 24c6.627 0 12-5.373 12-12S18.627 0 12 0zm0 21.818a9.818 9.818 0 01-5.017-1.372l-.36-.214-3.733.902.938-3.636-.235-.374A9.818 9.818 0 012.182 12C2.182 6.577 6.577 2.182 12 2.182S21.818 6.577 21.818 12 17.423 21.818 12 21.818z" />
+    </svg>
+  );
+}
+
+// Sticky WhatsApp bar — primary mobile lead-capture CTA, thumb-reachable
+function StickyWhatsAppBar({
   product,
-  qty,
-  size,
-  onAdd,
+  onConnect,
   triggerRef,
-  convert,
 }: {
   product: Product;
-  qty: number;
-  size?: string;
-  onAdd: () => void;
+  onConnect: () => void;
   triggerRef: React.RefObject<HTMLDivElement | null>;
-  convert: (n: number) => string;
 }) {
   const [visible, setVisible] = useState(false);
 
@@ -694,9 +701,9 @@ function StickyBuyBar({
   if (!visible) return null;
 
   return (
-    <div className="fixed bottom-0 inset-x-0 z-[80] bg-background/95 backdrop-blur-xl border-t border-border shadow-luxe">
-      <div className="mx-auto max-w-7xl px-6 lg:px-10 py-4 flex items-center justify-between gap-6">
-        <div className="flex items-center gap-4 min-w-0">
+    <div className="fixed bottom-0 inset-x-0 z-[80] bg-background/95 backdrop-blur-xl border-t border-border shadow-luxe pb-[env(safe-area-inset-bottom)]">
+      <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-10 py-3 flex items-center gap-3 sm:gap-6">
+        <div className="hidden sm:flex items-center gap-4 min-w-0 flex-1">
           <div className="w-12 h-12 bg-secondary/40 overflow-hidden shrink-0">
             <img
               src={product.gallery[0]}
@@ -706,18 +713,132 @@ function StickyBuyBar({
           </div>
           <div className="min-w-0">
             <p className="font-display text-lg truncate">{product.name}</p>
-            <p className="text-sm text-muted-foreground tabular-nums">
-              {convert(product.price * qty)}
-              {size ? ` · Size ${size}` : ""}
-            </p>
+            <p className="text-xs text-muted-foreground">Interested? Let's talk on WhatsApp.</p>
           </div>
         </div>
         <button
-          onClick={onAdd}
-          className="shrink-0 bg-foreground text-background px-8 py-3.5 text-[11px] uppercase tracking-[0.28em] hover:bg-primary transition-colors duration-500"
+          onClick={onConnect}
+          className="flex-1 sm:flex-none flex items-center justify-center gap-2.5 bg-[#25D366] text-black px-6 py-4 min-h-[3.25rem] text-[11px] uppercase tracking-[0.24em] font-medium hover:opacity-90 transition-opacity"
         >
-          Add to Bag
+          <WhatsAppIcon className="h-4 w-4 fill-current" />
+          Connect on WhatsApp
         </button>
+      </div>
+    </div>
+  );
+}
+
+// Inquiry capture — collects a lead (name + phone), then hands off to WhatsApp.
+function InquiryModal({
+  product,
+  waHref,
+  onClose,
+}: {
+  product: Product;
+  waHref: string;
+  onClose: () => void;
+}) {
+  const [name, setName] = useState("");
+  const [phone, setPhone] = useState("");
+  const [message, setMessage] = useState("");
+  const valid = name.trim().length > 1 && phone.replace(/[^\d]/g, "").length >= 7;
+
+  useEffect(() => {
+    const onKey = (e: KeyboardEvent) => {
+      if (e.key === "Escape") onClose();
+    };
+    window.addEventListener("keydown", onKey);
+    document.body.style.overflow = "hidden";
+    return () => {
+      window.removeEventListener("keydown", onKey);
+      document.body.style.overflow = "";
+    };
+  }, [onClose]);
+
+  // Fire-and-forget lead capture; the WhatsApp navigation still happens in the
+  // same user gesture (the Continue button is a real link), so it's never blocked.
+  const capture = () => {
+    submitInquiryFn({
+      data: {
+        name: name.trim(),
+        phone: phone.trim(),
+        productId: product.id,
+        productName: product.name,
+        message: message.trim() || undefined,
+      },
+    }).catch(() => {});
+  };
+
+  return (
+    <div
+      className="fixed inset-0 z-[90] flex items-end sm:items-center justify-center p-0 sm:p-4 bg-foreground/50 backdrop-blur-sm"
+      onClick={(e) => {
+        if (e.target === e.currentTarget) onClose();
+      }}
+    >
+      <div className="bg-background w-full sm:max-w-md shadow-luxe max-h-[92vh] overflow-y-auto">
+        <div className="flex items-center justify-between p-5 border-b border-border">
+          <div>
+            <p className="eyebrow">Enquiry</p>
+            <h2 className="mt-1 font-display text-2xl">Connect on WhatsApp</h2>
+          </div>
+          <button onClick={onClose} aria-label="Close" className="p-2 hover:bg-secondary transition-colors">
+            <X className="h-5 w-5" />
+          </button>
+        </div>
+
+        <div className="p-5 space-y-4">
+          <p className="text-sm text-muted-foreground leading-relaxed">
+            Leave your details for <span className="text-foreground">{product.name}</span> and our
+            atelier will assist you personally on WhatsApp.
+          </p>
+          <input
+            value={name}
+            onChange={(e) => setName(e.target.value)}
+            placeholder="Your name"
+            className="w-full bg-background border border-border px-4 py-3.5 text-sm outline-none focus:border-foreground"
+          />
+          <input
+            value={phone}
+            onChange={(e) => setPhone(e.target.value)}
+            inputMode="tel"
+            placeholder="Phone / WhatsApp number"
+            className="w-full bg-background border border-border px-4 py-3.5 text-sm outline-none focus:border-foreground"
+          />
+          <textarea
+            value={message}
+            onChange={(e) => setMessage(e.target.value)}
+            rows={2}
+            placeholder="Anything specific? (optional)"
+            className="w-full bg-background border border-border px-4 py-3 text-sm outline-none focus:border-foreground resize-none"
+          />
+
+          <a
+            href={valid ? waHref : undefined}
+            target="_blank"
+            rel="noopener noreferrer"
+            aria-disabled={!valid}
+            onClick={(e) => {
+              if (!valid) {
+                e.preventDefault();
+                return;
+              }
+              capture();
+              onClose();
+            }}
+            className={`flex items-center justify-center gap-2.5 w-full px-8 py-4 min-h-[3.5rem] text-[11px] uppercase tracking-[0.24em] font-medium transition-all ${
+              valid
+                ? "bg-[#25D366] text-black hover:opacity-90"
+                : "bg-secondary text-muted-foreground cursor-not-allowed"
+            }`}
+          >
+            <WhatsAppIcon className="h-4 w-4 fill-current" />
+            Continue to WhatsApp
+          </a>
+          <p className="text-center text-[11px] text-muted-foreground">
+            We'll only use your details to help with this enquiry.
+          </p>
+        </div>
       </div>
     </div>
   );
@@ -798,32 +919,67 @@ function EngravingOption({
   );
 }
 
+// ── Product video (mp4 file or YouTube/Vimeo embed) ──────────────────────────
+function ProductVideo({ url }: { url: string }) {
+  const yt = url.match(/(?:youtube\.com\/watch\?v=|youtu\.be\/|youtube\.com\/embed\/)([\w-]{11})/);
+  const vimeo = url.match(/vimeo\.com\/(?:video\/)?(\d+)/);
+  const embed = yt
+    ? `https://www.youtube.com/embed/${yt[1]}`
+    : vimeo
+      ? `https://player.vimeo.com/video/${vimeo[1]}`
+      : null;
+  return (
+    <div className="mt-4 aspect-video w-full overflow-hidden bg-black">
+      {embed ? (
+        <iframe
+          src={embed}
+          title="Product video"
+          className="h-full w-full"
+          allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture"
+          allowFullScreen
+        />
+      ) : (
+        <video src={url} controls playsInline className="h-full w-full object-cover" />
+      )}
+    </div>
+  );
+}
+
 // ── Main product page ─────────────────────────────────────────────────────────
 function ProductPage() {
   const { product } = Route.useLoaderData() as { product: Product };
   useProductOverrides(); // re-render once admin overrides load
+  // Read override-driven fields (e.g. video) from the live catalog, since the
+  // SSR loader snapshot predates client-applied admin overrides.
+  const liveVideo = getProduct(product.id)?.video;
   const unavailable = product.active === false;
-  const { add } = useCart();
   const { has, toggle } = useWishlist();
-  const { toggle: toggleCompare, has: inCompare } = useCompare();
-  const { setOpen } = useCartDrawer();
 
-  const { convert } = useCurrency();
   const [active, setActive] = useState(0);
   const [size, setSize] = useState<string | undefined>(
     product.sizes?.[Math.floor(product.sizes.length / 2)],
   );
-  const [qty, setQty] = useState(1);
   const [zoom, setZoom] = useState<{ x: number; y: number } | null>(null);
   const [sizeGuideOpen, setSizeGuideOpen] = useState(false);
   const [lightboxOpen, setLightboxOpen] = useState(false);
+  const [inquiryOpen, setInquiryOpen] = useState(false);
   const [engraving, setEngraving] = useState("");
+  const [waNumber, setWaNumber] = useState(STORE.whatsapp);
   const buyBtnRef = useRef<HTMLDivElement>(null);
 
   // Track recently viewed
   useEffect(() => {
     trackRecentlyViewed(product.id);
   }, [product.id]);
+
+  // Use the admin-configured WhatsApp number when set (Settings → Store info).
+  useEffect(() => {
+    publicSettingsFn()
+      .then((s: any) => {
+        if (s?.store_whatsapp) setWaNumber(String(s.store_whatsapp).replace(/[^\d]/g, ""));
+      })
+      .catch(() => {});
+  }, []);
 
   const related = useMemo(
     () =>
@@ -839,28 +995,26 @@ function ProductPage() {
     product.category === "pendants" ||
     product.category === "bangles";
 
-  const handleAdd = useCallback(() => {
-    add(product.id, { qty, size, engraving: engravingEligible ? engraving : undefined });
-  }, [add, product.id, qty, size, engraving, engravingEligible]);
-
-  const handleBuyNow = useCallback(() => {
-    add(product.id, { qty, size, engraving: engravingEligible ? engraving : undefined });
-    setTimeout(() => setOpen(false), 0);
-    window.location.href = "/checkout";
-  }, [add, product.id, qty, size, engraving, engravingEligible, setOpen]);
+  // Pre-filled WhatsApp inquiry — the single primary call-to-action.
+  const inquiryText =
+    `Hello House of Nihira! I'm interested in the *${product.name}* (${product.sku}).` +
+    (size ? ` Size: ${size}.` : "") +
+    (engravingEligible && engraving ? ` Engraving: "${engraving}".` : "") +
+    ` Could you please share more details, pricing and availability?`;
+  const waHref = `https://wa.me/${waNumber}?text=${encodeURIComponent(inquiryText)}`;
 
   return (
     <main className="min-h-screen bg-background text-foreground">
       <JsonLd data={productSchema(product)} />
       <Header />
-      <StickyBuyBar
+      <StickyWhatsAppBar
         product={product}
-        qty={qty}
-        size={size}
-        onAdd={handleAdd}
+        onConnect={() => setInquiryOpen(true)}
         triggerRef={buyBtnRef}
-        convert={convert}
       />
+      {inquiryOpen && (
+        <InquiryModal product={product} waHref={waHref} onClose={() => setInquiryOpen(false)} />
+      )}
 
       {sizeGuideOpen && <SizeGuideModal onClose={() => setSizeGuideOpen(false)} />}
       {lightboxOpen && (
@@ -950,6 +1104,7 @@ function ProductPage() {
                 ))}
               </div>
             )}
+            {liveVideo && <ProductVideo url={liveVideo} />}
           </div>
 
           {/* Info */}
@@ -959,23 +1114,10 @@ function ProductPage() {
               {product.name}
             </h1>
             <p className="mt-3 text-sm text-muted-foreground">{product.meta}</p>
-            <div className="mt-5 flex items-center gap-4">
-              <p className="text-2xl tabular-nums">{convert(product.price)}</p>
-              {product.stock !== undefined && product.stock <= 3 && (
-                <span
-                  className={`px-2.5 py-1 text-[9px] uppercase tracking-[0.22em] ${product.stock === 1 ? "bg-destructive/10 text-destructive" : "bg-amber-50 text-amber-700"}`}
-                >
-                  {product.stock === 1 ? "Last one" : `Only ${product.stock} left`}
-                </span>
-              )}
-            </div>
 
-            <p className="mt-7 text-base text-muted-foreground leading-relaxed">
+            <p className="mt-6 text-base text-muted-foreground leading-relaxed">
               {product.description}
             </p>
-
-            {/* EMI calculator */}
-            <EmiCalculator price={product.price} />
 
             {/* Size selector */}
             {product.sizes && (
@@ -996,7 +1138,7 @@ function ProductPage() {
                     <button
                       key={s}
                       onClick={() => setSize(s)}
-                      className={`min-w-[3rem] px-4 py-2.5 text-sm border transition-colors ${
+                      className={`min-w-[3.25rem] min-h-[3rem] px-4 py-3 text-sm border transition-colors ${
                         size === s
                           ? "bg-foreground text-background border-foreground"
                           : "border-border hover:border-foreground"
@@ -1009,28 +1151,6 @@ function ProductPage() {
               </div>
             )}
 
-            {/* Qty */}
-            <div className="mt-8 flex items-center gap-6">
-              <p className="text-[11px] uppercase tracking-[0.24em]">Quantity</p>
-              <div className="inline-flex items-center border border-border">
-                <button
-                  aria-label="Decrease"
-                  onClick={() => setQty((q) => Math.max(1, q - 1))}
-                  className="p-2.5 hover:bg-secondary transition-colors"
-                >
-                  <Minus className="h-3.5 w-3.5" />
-                </button>
-                <span className="w-10 text-center text-sm tabular-nums">{qty}</span>
-                <button
-                  aria-label="Increase"
-                  onClick={() => setQty((q) => q + 1)}
-                  className="p-2.5 hover:bg-secondary transition-colors"
-                >
-                  <Plus className="h-3.5 w-3.5" />
-                </button>
-              </div>
-            </div>
-
             {/* Engraving */}
             <EngravingOption
               eligible={engravingEligible}
@@ -1038,62 +1158,35 @@ function ProductPage() {
               onChange={setEngraving}
             />
 
-            {/* Actions */}
-            <div ref={buyBtnRef} className="mt-8 flex flex-col gap-3">
+            {/* Primary CTA — WhatsApp only (lead generation, no online checkout) */}
+            <div ref={buyBtnRef} className="mt-8">
               <button
-                onClick={handleAdd}
-                className="bg-foreground text-background px-8 py-4 text-[11px] uppercase tracking-[0.28em] hover:bg-primary transition-colors duration-500"
+                onClick={() => setInquiryOpen(true)}
+                className="flex items-center justify-center gap-3 w-full bg-[#25D366] text-black px-8 py-5 min-h-[3.5rem] text-xs uppercase tracking-[0.24em] font-medium shadow-luxe hover:opacity-90 active:scale-[0.99] transition-all duration-300"
               >
-                Add to Bag — {convert(product.price * qty)}
+                <WhatsAppIcon className="h-5 w-5 fill-current" />
+                Connect on WhatsApp
               </button>
-              <button
-                onClick={handleBuyNow}
-                className="bg-primary text-primary-foreground px-8 py-4 text-[11px] uppercase tracking-[0.28em] hover:opacity-90 transition-opacity"
-              >
-                Buy It Now
-              </button>
-              <div className="grid grid-cols-2 gap-3">
+              <p className="mt-3 text-center text-xs text-muted-foreground leading-relaxed">
+                Loved this piece? Message us on WhatsApp for pricing, availability and a personal
+                consultation — our atelier will help you make it yours.
+              </p>
+
+              {/* Secondary, non-purchase actions */}
+              <div className="mt-6 flex items-center justify-center gap-6">
                 <button
                   onClick={() => toggle(product.id)}
-                  className="inline-flex items-center justify-center gap-2 border border-border px-4 py-4 text-[11px] uppercase tracking-[0.2em] hover:border-foreground transition-colors"
+                  className="inline-flex items-center gap-2 min-h-[2.75rem] text-[11px] uppercase tracking-[0.22em] text-muted-foreground hover:text-foreground transition-colors"
                 >
                   <Heart
                     className={`h-4 w-4 ${has(product.id) ? "fill-primary text-primary" : ""}`}
                   />
-                  {has(product.id) ? "Saved" : "Wishlist"}
+                  {has(product.id) ? "Saved" : "Save"}
                 </button>
-                <button
-                  onClick={() => toggleCompare(product.id, product.name)}
-                  className={`inline-flex items-center justify-center gap-2 border px-4 py-4 text-[11px] uppercase tracking-[0.2em] transition-colors ${
-                    inCompare(product.id)
-                      ? "border-primary text-primary"
-                      : "border-border hover:border-foreground"
-                  }`}
-                >
-                  <GitCompare className="h-4 w-4" />
-                  {inCompare(product.id) ? "Comparing" : "Compare"}
-                </button>
+                <span className="h-4 w-px bg-border" />
+                <ShareButton product={product} />
               </div>
             </div>
-
-            {/* Notify me + Share + WhatsApp */}
-            <div className="mt-5 flex flex-wrap items-center gap-5">
-              <NotifyMe productId={product.id} />
-              <ShareButton product={product} />
-            </div>
-            {/* WhatsApp inquiry */}
-            <a
-              href={`https://wa.me/${STORE.whatsapp}?text=${encodeURIComponent(`Hello House of Nihira! I am interested in the *${product.name}* (${product.sku}). Could you please share more details and availability?`)}`}
-              target="_blank"
-              rel="noopener noreferrer"
-              className="mt-4 flex items-center justify-center gap-2.5 w-full border border-[#25D366]/50 text-[#25D366] py-3.5 text-[11px] uppercase tracking-[0.26em] hover:bg-[#25D366] hover:text-black transition-all duration-500"
-            >
-              <svg className="h-4 w-4 fill-current" viewBox="0 0 24 24">
-                <path d="M17.472 14.382c-.297-.149-1.758-.867-2.03-.967-.273-.099-.471-.148-.67.15-.197.297-.767.966-.94 1.164-.173.199-.347.223-.644.075-.297-.15-1.255-.463-2.39-1.475-.883-.788-1.48-1.761-1.653-2.059-.173-.297-.018-.458.13-.606.134-.133.298-.347.446-.52.149-.174.198-.298.298-.497.099-.198.05-.371-.025-.52-.075-.149-.669-1.612-.916-2.207-.242-.579-.487-.5-.669-.51-.173-.008-.371-.01-.57-.01-.198 0-.52.074-.792.372-.272.297-1.04 1.016-1.04 2.479 0 1.462 1.065 2.875 1.213 3.074.149.198 2.096 3.2 5.077 4.487.709.306 1.262.489 1.694.625.712.227 1.36.195 1.871.118.571-.085 1.758-.719 2.006-1.413.248-.694.248-1.289.173-1.413-.074-.124-.272-.198-.57-.347z" />
-                <path d="M12 0C5.373 0 0 5.373 0 12c0 2.136.562 4.14 1.543 5.875L0 24l6.293-1.52A11.947 11.947 0 0012 24c6.627 0 12-5.373 12-12S18.627 0 12 0zm0 21.818a9.818 9.818 0 01-5.017-1.372l-.36-.214-3.733.902.938-3.636-.235-.374A9.818 9.818 0 012.182 12C2.182 6.577 6.577 2.182 12 2.182S21.818 6.577 21.818 12 17.423 21.818 12 21.818z" />
-              </svg>
-              Enquire on WhatsApp
-            </a>
 
             {/* Shipping / packaging */}
             <div className="mt-8 grid grid-cols-1 sm:grid-cols-2 gap-3">
@@ -1155,9 +1248,6 @@ function ProductPage() {
               ))}
             </div>
 
-            {/* Bundle */}
-            <BundleSection product={product} />
-
             {/* Care guide link */}
             <p className="mt-6 text-[11px] text-muted-foreground">
               Not sure how to care for this piece?{" "}
@@ -1210,12 +1300,9 @@ function ProductPage() {
                       </span>
                     )}
                   </div>
-                  <div className="mt-5 flex items-start justify-between gap-3">
-                    <div>
-                      <h3 className="font-display text-xl">{p.name}</h3>
-                      <p className="mt-1 text-xs text-muted-foreground">{p.meta}</p>
-                    </div>
-                    <span className="text-sm tabular-nums">{convert(p.price)}</span>
+                  <div className="mt-5">
+                    <h3 className="font-display text-xl">{p.name}</h3>
+                    <p className="mt-1 text-xs text-muted-foreground">{p.meta}</p>
                   </div>
                 </Link>
               ))}

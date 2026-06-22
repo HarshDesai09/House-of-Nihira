@@ -1,21 +1,31 @@
 import { createFileRoute, Link } from "@tanstack/react-router";
 import { Header } from "@/components/site/Header";
 import { Footer } from "@/components/site/Footer";
+import { CmsPage } from "@/components/site/CmsPage";
+import { publicPageFn } from "@/rpc";
 import workshop from "@/assets/atelier-workshop.jpg";
 import hands from "@/assets/atelier-hands.jpg";
 import feature from "@/assets/collection-feature.jpg";
 
 export const Route = createFileRoute("/about")({
   component: AboutPage,
-  head: () => ({
-    meta: [
-      { title: "Our Story — Time Machine Kiosk" },
-      {
-        name: "description",
-        content:
-          "The story behind Time Machine Kiosk — a family-run fine jewelry atelier at Arundel Mills, Hanover, MD.",
-      },
-    ],
+  loader: async () => {
+    const r = (await publicPageFn({ data: { slug: "about" } })) as any;
+    return { cms: r?.ok ? r.page : null };
+  },
+  head: ({ loaderData }) => ({
+    meta: loaderData?.cms
+      ? [
+          { title: `${loaderData.cms.seoTitle || loaderData.cms.title} — House of Nihira` },
+          { name: "description", content: loaderData.cms.seoDescription || loaderData.cms.title },
+        ]
+      : [
+          { title: "Our Story — House of Nihira" },
+          {
+            name: "description",
+            content: "The story behind House of Nihira — a family-run fine jewellery atelier.",
+          },
+        ],
   }),
 });
 
@@ -43,6 +53,8 @@ const MILESTONES = [
 ];
 
 function AboutPage() {
+  const { cms } = Route.useLoaderData() as { cms: any };
+  if (cms) return <CmsPage page={cms} />;
   return (
     <main className="min-h-screen bg-background text-foreground">
       <Header />

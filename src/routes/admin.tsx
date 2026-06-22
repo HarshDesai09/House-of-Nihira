@@ -34,6 +34,7 @@ import {
   AlertTriangle,
   CalendarHeart,
   MessageCircleQuestion,
+  MessageSquare,
   Bell,
   ShoppingBag,
 } from "lucide-react";
@@ -73,6 +74,11 @@ import {
   adminBulkPriceFn,
   adminBulkStockFn,
   adminSetSettingsFn,
+  adminSetInquiryStatusFn,
+  adminSetInquiryNoteFn,
+  adminListPagesFn,
+  adminUpsertPageFn,
+  adminDeletePageFn,
   issueGiftCardFn,
   adminSetAppointmentStatusFn,
   adminAnswerQuestionFn,
@@ -84,6 +90,7 @@ import {
   adminSendCartRecoveryFn,
 } from "@/rpc";
 import { PRODUCTS, formatPrice, CATEGORY_LABEL, type Category } from "@/data/products";
+import { HOME_SECTIONS } from "@/data/homepage";
 
 export const Route = createFileRoute("/admin")({
   component: AdminPage,
@@ -107,8 +114,10 @@ type Tab =
   | "analytics"
   | "orders"
   | "products"
+  | "pages"
   | "coupons"
   | "customers"
+  | "inquiries"
   | "leads"
   | "repairs"
   | "returns"
@@ -126,6 +135,7 @@ const RETURN_STATUSES = ["requested", "approved", "received", "refunded", "rejec
 const APPT_STATUSES = ["requested", "confirmed", "completed", "cancelled"];
 const BUYBACK_STATUSES = ["requested", "quoted", "accepted", "completed", "declined"];
 const SAVINGS_STATUSES = ["enrolled", "active", "matured", "cancelled"];
+const INQUIRY_STATUSES = ["new", "contacted", "converted", "closed"];
 const LOW_STOCK = 3;
 
 interface AdminData {
@@ -134,6 +144,8 @@ interface AdminData {
     revenue: number;
     customers: number;
     leads: number;
+    inquiries: number;
+    newInquiries: number;
     repairs: number;
     pendingRepairs: number;
     returns: number;
@@ -150,6 +162,7 @@ interface AdminData {
   orders: any[];
   users: any[];
   leads: any[];
+  inquiries: any[];
   repairs: any[];
   returns: any[];
   reviews: any[];
@@ -279,8 +292,15 @@ function AdminPage() {
     { id: "analytics", label: "Analytics", icon: BarChart3 },
     { id: "orders", label: "Orders", icon: Package, badge: data?.orders.length },
     { id: "products", label: "Products", icon: Boxes },
+    { id: "pages", label: "Pages", icon: FileText },
     { id: "coupons", label: "Coupons", icon: Tag },
     { id: "customers", label: "Customers", icon: Users, badge: data?.users.length },
+    {
+      id: "inquiries",
+      label: "Inquiries",
+      icon: MessageSquare,
+      badge: data?.stats.newInquiries,
+    },
     { id: "reviews", label: "Reviews", icon: Star, badge: data?.stats.reviews },
     { id: "questions", label: "Q&A", icon: MessageCircleQuestion, badge: data?.stats.questions },
     { id: "giftcards", label: "Gift Cards", icon: CreditCard, badge: data?.stats.giftCards },
@@ -366,10 +386,14 @@ function AdminPage() {
             <Orders orders={data.orders} onStatus={setOrderStatus} token={token} reload={reload} />
           ) : tab === "products" ? (
             <Products token={token} customProducts={data.customProducts} reload={reload} />
+          ) : tab === "pages" ? (
+            <PagesTab token={token} />
           ) : tab === "coupons" ? (
             <Coupons token={token} />
           ) : tab === "customers" ? (
             <Customers users={data.users} orders={data.orders} token={token} reload={reload} />
+          ) : tab === "inquiries" ? (
+            <InquiriesTab inquiries={data.inquiries} token={token} reload={reload} />
           ) : tab === "reviews" ? (
             <ReviewsTab reviews={data.reviews} token={token} reload={reload} />
           ) : tab === "questions" ? (
@@ -1267,6 +1291,463 @@ function LeadsList({ leads }: { leads: any[] }) {
   );
 }
 
+// ── WhatsApp / product inquiries ────────────────────────────────────────────
+const INQUIRY_BADGE: Record<string, string> = {
+  new: "bg-primary/15 text-primary",
+  contacted: "bg-amber-100 text-amber-700",
+  converted: "bg-emerald-100 text-emerald-700",
+  closed: "bg-secondary text-muted-foreground",
+};
+
+function InquiriesTab({
+  inquiries,
+  token,
+  reload,
+}: {
+  inquiries: any[];
+  token: string;
+  reload: () => void;
+}) {
+  const [q, setQ] = useState("");
+  const [filter, setFilter] = useState("all");
+  const [busy, setBusy] = useState<string | null>(null);
+
+  const setStatus = async (id: string, status: string) => {
+    setBusy(id);
+    await adminSetInquiryStatusFn({ data: { token, id, status } });
+    setBusy(null);
+    reload();
+  };
+
+  const filtered = inquiries.filter((i) => {
+    if (filter !== "all" && i.status !== filter) return false;
+    if (!q.trim()) return true;
+    const hay = `${i.name} ${i.phone} ${i.email ?? ""} ${i.productName ?? ""}`.toLowerCase();
+    return hay.includes(q.trim().toLowerCase());
+  });
+
+  const exportCSV = () => {
+    const rows: (string | number)[][] = [
+      ["Date", "Name", "Phone", "Email", "Product", "Message", "Status", "Note"],
+      ...inquiries.map((i) => [
+        fmtDate(i.createdAt),
+        i.name,
+        i.phone,
+        i.email ?? "",
+        i.productName ?? "",
+        i.message ?? "",
+        i.status,
+        i.note ?? "",
+      ]),
+    ];
+    downloadCSV(`nihira-inquiries-${Date.now()}.csv`, rows);
+  };
+
+  const counts = INQUIRY_STATUSES.reduce(
+    (acc, s) => ({ ...acc, [s]: inquiries.filter((i) => i.status === s).length }),
+    {} as Record<string, number>,
+  );
+
+  return (
+    <div className="space-y-6">
+      <div className="flex flex-wrap items-center justify-between gap-4">
+        <div>
+          <h3 className="font-display text-xl">
+            WhatsApp Inquiries{" "}
+            <span className="text-sm text-muted-foreground">({inquiries.length})</span>
+          </h3>
+          <p className="text-[11px] text-muted-foreground mt-1">
+            Leads captured when a visitor taps “Connect on WhatsApp” on a product.
+          </p>
+        </div>
+        <button
+          onClick={exportCSV}
+          disabled={inquiries.length === 0}
+          className="inline-flex items-center gap-2 border border-border px-4 py-2.5 text-[11px] uppercase tracking-[0.2em] hover:border-foreground transition-colors disabled:opacity-40"
+        >
+          <Download className="h-3.5 w-3.5" /> Export CSV
+        </button>
+      </div>
+
+      <div className="flex flex-wrap items-center gap-2">
+        {["all", ...INQUIRY_STATUSES].map((s) => (
+          <button
+            key={s}
+            onClick={() => setFilter(s)}
+            className={`px-3 py-1.5 text-[11px] uppercase tracking-[0.18em] border transition-colors ${
+              filter === s
+                ? "bg-foreground text-background border-foreground"
+                : "border-border hover:border-foreground"
+            }`}
+          >
+            {s}
+            {s !== "all" && counts[s] ? ` ${counts[s]}` : ""}
+          </button>
+        ))}
+        <input
+          value={q}
+          onChange={(e) => setQ(e.target.value)}
+          placeholder="Search name, phone, product…"
+          className="ml-auto bg-background border border-border px-3 py-2 text-sm outline-none focus:border-primary min-w-[12rem]"
+        />
+      </div>
+
+      {filtered.length === 0 ? (
+        <Empty text="No inquiries yet." />
+      ) : (
+        <div className="border border-border divide-y divide-border bg-card">
+          {filtered.map((i) => (
+            <div key={i.id} className="p-4 space-y-3">
+              <div className="flex flex-col sm:flex-row sm:items-center gap-3">
+                <div className="min-w-0 flex-1">
+                  <div className="flex items-center gap-2 flex-wrap">
+                    <p className="text-sm font-medium">{i.name}</p>
+                    <span
+                      className={`px-2 py-0.5 text-[9px] uppercase tracking-[0.18em] ${INQUIRY_BADGE[i.status] ?? "bg-secondary"}`}
+                    >
+                      {i.status}
+                    </span>
+                  </div>
+                  <p className="text-xs text-muted-foreground mt-1">
+                    {i.productName ? `${i.productName} · ` : ""}
+                    {i.phone}
+                    {i.email ? ` · ${i.email}` : ""}
+                  </p>
+                  {i.message && (
+                    <p className="text-xs text-foreground/70 mt-1 italic">“{i.message}”</p>
+                  )}
+                </div>
+                <div className="flex items-center gap-2 shrink-0">
+                  <a
+                    href={`https://wa.me/${i.phone.replace(/[^\d]/g, "")}`}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className="inline-flex items-center gap-1.5 border border-[#25D366]/60 text-[#1a9e4b] px-3 py-2 text-[10px] uppercase tracking-[0.18em] hover:bg-[#25D366] hover:text-white transition-colors"
+                  >
+                    <MessageSquare className="h-3.5 w-3.5" /> Reply
+                  </a>
+                  <select
+                    value={i.status}
+                    disabled={busy === i.id}
+                    onChange={(e) => setStatus(i.id, e.target.value)}
+                    className="bg-background border border-border px-2.5 py-2 text-xs outline-none focus:border-primary disabled:opacity-50"
+                  >
+                    {INQUIRY_STATUSES.map((s) => (
+                      <option key={s} value={s}>
+                        {s}
+                      </option>
+                    ))}
+                  </select>
+                  <span className="text-[10px] text-muted-foreground hidden lg:inline">
+                    {fmtDate(i.createdAt)}
+                  </span>
+                </div>
+              </div>
+              <NoteField token={token} inquiry={i} />
+            </div>
+          ))}
+        </div>
+      )}
+    </div>
+  );
+}
+
+// Internal follow-up note on an inquiry — saves on blur.
+function NoteField({ token, inquiry }: { token: string; inquiry: any }) {
+  const [note, setNote] = useState(inquiry.note ?? "");
+  const [saved, setSaved] = useState(false);
+  const dirty = note !== (inquiry.note ?? "");
+
+  const save = async () => {
+    if (!dirty) return;
+    await adminSetInquiryNoteFn({ data: { token, id: inquiry.id, note } });
+    setSaved(true);
+    setTimeout(() => setSaved(false), 1500);
+  };
+
+  return (
+    <div className="flex items-center gap-2">
+      <input
+        value={note}
+        onChange={(e) => setNote(e.target.value)}
+        onBlur={save}
+        placeholder="Add an internal note (follow-up, quote sent, etc.)"
+        className="flex-1 bg-secondary/40 border border-border px-3 py-2 text-xs outline-none focus:border-primary"
+      />
+      {saved ? (
+        <Check className="h-4 w-4 text-primary shrink-0" />
+      ) : dirty ? (
+        <button onClick={save} className="text-[10px] uppercase tracking-[0.18em] text-primary shrink-0">
+          Save
+        </button>
+      ) : null}
+    </div>
+  );
+}
+
+// ── Content pages (CMS) ─────────────────────────────────────────────────────
+const slugify = (s: string) =>
+  s
+    .toLowerCase()
+    .trim()
+    .replace(/[^a-z0-9]+/g, "-")
+    .replace(/^-+|-+$/g, "");
+
+const EMPTY_PAGE = {
+  id: undefined as string | undefined,
+  slug: "",
+  title: "",
+  body: "",
+  published: true,
+  seoTitle: "",
+  seoDescription: "",
+  showInFooter: false,
+};
+
+function PagesTab({ token }: { token: string }) {
+  const [pages, setPages] = useState<any[]>([]);
+  const [editing, setEditing] = useState<typeof EMPTY_PAGE | null>(null);
+  const [slugTouched, setSlugTouched] = useState(false);
+  const [busy, setBusy] = useState(false);
+  const [err, setErr] = useState("");
+
+  const load = () =>
+    adminListPagesFn({ data: { token } }).then((r: any) => {
+      if (r.ok) setPages(r.pages);
+    });
+  useEffect(() => {
+    load();
+  }, [token]);
+
+  const startNew = () => {
+    setErr("");
+    setSlugTouched(false);
+    setEditing({ ...EMPTY_PAGE });
+  };
+  const startEdit = (p: any) => {
+    setErr("");
+    setSlugTouched(true);
+    setEditing({
+      id: p.id,
+      slug: p.slug,
+      title: p.title,
+      body: p.body,
+      published: p.published,
+      seoTitle: p.seoTitle ?? "",
+      seoDescription: p.seoDescription ?? "",
+      showInFooter: p.showInFooter ?? false,
+    });
+  };
+
+  const save = async () => {
+    if (!editing) return;
+    setBusy(true);
+    setErr("");
+    const res = (await adminUpsertPageFn({ data: { token, ...editing } })) as any;
+    setBusy(false);
+    if (res.ok) {
+      setEditing(null);
+      load();
+    } else setErr(res.error ?? "Could not save");
+  };
+
+  const remove = async (p: any) => {
+    if (!confirm(`Delete page “${p.title}”? This cannot be undone.`)) return;
+    await adminDeletePageFn({ data: { token, id: p.id } });
+    load();
+  };
+
+  if (editing) {
+    const set = (k: keyof typeof EMPTY_PAGE, v: any) =>
+      setEditing((e) => (e ? { ...e, [k]: v } : e));
+    return (
+      <div className="max-w-3xl space-y-5">
+        <button
+          onClick={() => setEditing(null)}
+          className="text-[11px] uppercase tracking-[0.24em] text-muted-foreground hover:text-foreground"
+        >
+          ← All pages
+        </button>
+        <h3 className="font-display text-2xl">{editing.id ? "Edit page" : "New page"}</h3>
+
+        <div>
+          <label className="block text-[11px] uppercase tracking-[0.2em] text-muted-foreground mb-1.5">
+            Title
+          </label>
+          <input
+            value={editing.title}
+            onChange={(e) => {
+              set("title", e.target.value);
+              if (!slugTouched && !editing.id) set("slug", slugify(e.target.value));
+            }}
+            className="w-full bg-background border border-border px-3 py-2.5 text-sm outline-none focus:border-primary"
+          />
+        </div>
+
+        <div>
+          <label className="block text-[11px] uppercase tracking-[0.2em] text-muted-foreground mb-1.5">
+            URL slug
+          </label>
+          <div className="flex items-center gap-2">
+            <span className="text-sm text-muted-foreground">/pages/</span>
+            <input
+              value={editing.slug}
+              onChange={(e) => {
+                setSlugTouched(true);
+                set("slug", slugify(e.target.value));
+              }}
+              className="flex-1 bg-background border border-border px-3 py-2.5 text-sm outline-none focus:border-primary"
+            />
+          </div>
+        </div>
+
+        <div>
+          <label className="block text-[11px] uppercase tracking-[0.2em] text-muted-foreground mb-1.5">
+            Content
+          </label>
+          <textarea
+            value={editing.body}
+            onChange={(e) => set("body", e.target.value)}
+            rows={12}
+            placeholder="Write your page content. Leave a blank line between paragraphs. Lines starting with # become headings."
+            className="w-full bg-background border border-border px-3 py-2.5 text-sm outline-none focus:border-primary resize-y leading-relaxed"
+          />
+        </div>
+
+        <div className="grid sm:grid-cols-2 gap-4">
+          <div>
+            <label className="block text-[11px] uppercase tracking-[0.2em] text-muted-foreground mb-1.5">
+              SEO title
+            </label>
+            <input
+              value={editing.seoTitle}
+              onChange={(e) => set("seoTitle", e.target.value)}
+              placeholder={editing.title}
+              className="w-full bg-background border border-border px-3 py-2.5 text-sm outline-none focus:border-primary"
+            />
+          </div>
+          <div>
+            <label className="block text-[11px] uppercase tracking-[0.2em] text-muted-foreground mb-1.5">
+              SEO description
+            </label>
+            <input
+              value={editing.seoDescription}
+              onChange={(e) => set("seoDescription", e.target.value)}
+              className="w-full bg-background border border-border px-3 py-2.5 text-sm outline-none focus:border-primary"
+            />
+          </div>
+        </div>
+
+        <div className="flex flex-wrap items-center gap-6">
+          <label className="flex items-center gap-2 text-sm cursor-pointer">
+            <input
+              type="checkbox"
+              checked={editing.published}
+              onChange={(e) => set("published", e.target.checked)}
+              className="accent-primary h-4 w-4"
+            />
+            Published
+          </label>
+          <label className="flex items-center gap-2 text-sm cursor-pointer">
+            <input
+              type="checkbox"
+              checked={editing.showInFooter}
+              onChange={(e) => set("showInFooter", e.target.checked)}
+              className="accent-primary h-4 w-4"
+            />
+            Show link in footer
+          </label>
+        </div>
+
+        {err && <p className="text-sm text-destructive">{err}</p>}
+        <div className="flex items-center gap-3">
+          <button
+            onClick={save}
+            disabled={busy}
+            className="bg-primary text-primary-foreground px-8 py-3 text-[11px] uppercase tracking-[0.24em] hover:opacity-90 disabled:opacity-50"
+          >
+            {busy ? "Saving…" : "Save page"}
+          </button>
+          {editing.id && editing.published && (
+            <a
+              href={`/pages/${editing.slug}`}
+              target="_blank"
+              rel="noopener noreferrer"
+              className="inline-flex items-center gap-1.5 text-[11px] uppercase tracking-[0.2em] text-muted-foreground hover:text-foreground"
+            >
+              <Eye className="h-3.5 w-3.5" /> View
+            </a>
+          )}
+        </div>
+      </div>
+    );
+  }
+
+  return (
+    <div className="space-y-6">
+      <div className="flex items-center justify-between gap-4">
+        <div>
+          <h3 className="font-display text-xl">
+            Pages <span className="text-sm text-muted-foreground">({pages.length})</span>
+          </h3>
+          <p className="text-[11px] text-muted-foreground mt-1">
+            Create and edit content pages — About, Privacy, Terms, FAQ or anything custom.
+          </p>
+        </div>
+        <button
+          onClick={startNew}
+          className="inline-flex items-center gap-2 bg-primary text-primary-foreground px-5 py-2.5 text-[11px] uppercase tracking-[0.24em] hover:opacity-90"
+        >
+          <Plus className="h-3.5 w-3.5" /> New page
+        </button>
+      </div>
+
+      {pages.length === 0 ? (
+        <Empty text="No pages yet. Create your first one." />
+      ) : (
+        <div className="border border-border divide-y divide-border bg-card">
+          {pages.map((p) => (
+            <div key={p.id} className="p-4 flex items-center justify-between gap-4">
+              <div className="min-w-0">
+                <div className="flex items-center gap-2 flex-wrap">
+                  <p className="text-sm font-medium truncate">{p.title}</p>
+                  <span
+                    className={`px-2 py-0.5 text-[9px] uppercase tracking-[0.18em] ${p.published ? "bg-emerald-100 text-emerald-700" : "bg-secondary text-muted-foreground"}`}
+                  >
+                    {p.published ? "Live" : "Draft"}
+                  </span>
+                  {p.showInFooter && (
+                    <span className="px-2 py-0.5 text-[9px] uppercase tracking-[0.18em] bg-primary/15 text-primary">
+                      Footer
+                    </span>
+                  )}
+                </div>
+                <p className="text-xs text-muted-foreground mt-1">/pages/{p.slug}</p>
+              </div>
+              <div className="flex items-center gap-1 shrink-0">
+                <button
+                  onClick={() => startEdit(p)}
+                  className="p-2 hover:bg-secondary transition-colors"
+                  aria-label="Edit"
+                >
+                  <Pencil className="h-4 w-4" />
+                </button>
+                <button
+                  onClick={() => remove(p)}
+                  className="p-2 hover:bg-secondary text-destructive transition-colors"
+                  aria-label="Delete"
+                >
+                  <Trash2 className="h-4 w-4" />
+                </button>
+              </div>
+            </div>
+          ))}
+        </div>
+      )}
+    </div>
+  );
+}
+
 function Repairs({
   repairs,
   onStatus,
@@ -1358,6 +1839,8 @@ interface Override {
   price?: number;
   image?: string;
   active?: boolean;
+  featured?: boolean;
+  video?: string;
 }
 
 /**
@@ -1408,7 +1891,7 @@ function Products({
   const [saved, setSaved] = useState<string | null>(null);
   const [q, setQ] = useState("");
   const [editing, setEditing] = useState<string | null>(null);
-  const [form, setForm] = useState({ name: "", price: "", image: "" });
+  const [form, setForm] = useState({ name: "", price: "", image: "", video: "" });
   const [formErr, setFormErr] = useState("");
   const [busy, setBusy] = useState(false);
   const [uploading, setUploading] = useState(false);
@@ -1460,8 +1943,17 @@ function Products({
       price: o.price ?? p.price,
       image: o.image ?? p.gallery[0],
       active: o.active ?? true,
+      featured: o.featured ?? p.featured ?? false,
+      video: o.video ?? p.video ?? "",
       edited: !!(o.name !== undefined || o.price !== undefined || o.image !== undefined),
     };
+  };
+
+  const toggleFeatured = async (p: any) => {
+    const res = (await adminSetProductFn({
+      data: { token, productId: p.id, patch: { featured: !eff(p).featured } },
+    })) as any;
+    if (res.ok) applyOverrides(res.overrides);
   };
 
   const saveStock = async (id: string) => {
@@ -1481,7 +1973,7 @@ function Products({
   const openEdit = (p: any) => {
     const e = eff(p);
     setEditing(p.id);
-    setForm({ name: e.name, price: String(e.price), image: e.image });
+    setForm({ name: e.name, price: String(e.price), image: e.image, video: e.video });
     setFormErr("");
   };
 
@@ -1496,6 +1988,7 @@ function Products({
           name: form.name.trim(),
           price: parseInt(form.price) || 0,
           image: form.image.trim(),
+          video: form.video.trim(),
         },
       },
     })) as any;
@@ -1645,12 +2138,25 @@ function Products({
                         Hidden
                       </span>
                     )}
+                    {e.featured && (
+                      <span className="text-[9px] uppercase tracking-[0.16em] text-gold border border-gold/40 px-1.5 py-0.5">
+                        Featured
+                      </span>
+                    )}
                   </p>
                   <p className="text-[11px] text-muted-foreground">
                     {p.sku} · {formatPrice(e.price)}
                   </p>
                 </div>
                 <div className="flex items-center gap-1.5 shrink-0">
+                  <button
+                    onClick={() => toggleFeatured(p)}
+                    className={`p-1.5 hover:bg-secondary transition-colors ${e.featured ? "text-gold" : "text-muted-foreground hover:text-foreground"}`}
+                    aria-label={e.featured ? "Unfeature product" : "Feature product"}
+                    title={e.featured ? "Remove from Featured" : "Mark as Featured"}
+                  >
+                    <Star className={`h-4 w-4 ${e.featured ? "fill-gold" : ""}`} />
+                  </button>
                   <button
                     onClick={() => toggleActive(p)}
                     className="p-1.5 text-muted-foreground hover:text-foreground hover:bg-secondary transition-colors"
@@ -1759,6 +2265,17 @@ function Products({
                           />
                         )}
                       </div>
+                    </div>
+                    <div>
+                      <label className="block text-[10px] uppercase tracking-[0.2em] text-muted-foreground mb-1">
+                        Video URL (optional)
+                      </label>
+                      <input
+                        value={form.video}
+                        onChange={(ev) => setForm((f) => ({ ...f, video: ev.target.value }))}
+                        placeholder="https://…/clip.mp4 or a YouTube/Vimeo embed URL"
+                        className="w-full bg-background border border-border px-3 py-2 text-sm outline-none focus:border-primary"
+                      />
                     </div>
                     {formErr && <p className="text-xs text-destructive">{formErr}</p>}
                     <div className="flex items-center gap-2 pt-1">
@@ -2627,6 +3144,61 @@ function GiftCardsTab({
 }
 
 // ── Settings ────────────────────────────────────────────────────────────────────
+// Image upload field that stores a data URL (logo, favicon, etc.).
+function ImageSetting({
+  label,
+  value,
+  onChange,
+}: {
+  label: string;
+  value: string;
+  onChange: (v: string) => void;
+}) {
+  const [busy, setBusy] = useState(false);
+  const upload = async (file?: File) => {
+    if (!file || !file.type.startsWith("image/")) return;
+    setBusy(true);
+    try {
+      onChange(await fileToDataUrl(file, 512, 0.9));
+    } finally {
+      setBusy(false);
+    }
+  };
+  return (
+    <div>
+      <label className="block text-[11px] uppercase tracking-[0.2em] text-muted-foreground mb-1.5">
+        {label}
+      </label>
+      <div className="flex items-center gap-3">
+        <div className="h-12 w-12 border border-border bg-secondary/40 flex items-center justify-center overflow-hidden shrink-0">
+          {value ? (
+            <img src={value} alt={label} className="h-full w-full object-contain" />
+          ) : (
+            <Upload className="h-4 w-4 text-muted-foreground" />
+          )}
+        </div>
+        <label className="cursor-pointer border border-border px-3 py-2 text-[10px] uppercase tracking-[0.18em] hover:border-foreground transition-colors">
+          {busy ? "…" : value ? "Replace" : "Upload"}
+          <input
+            type="file"
+            accept="image/*"
+            className="hidden"
+            onChange={(e) => upload(e.target.files?.[0])}
+          />
+        </label>
+        {value && (
+          <button
+            onClick={() => onChange("")}
+            className="text-[10px] uppercase tracking-[0.18em] text-destructive"
+          >
+            Remove
+          </button>
+        )}
+      </div>
+    </div>
+  );
+}
+
 function Settings({
   settings,
   token,
@@ -2643,6 +3215,24 @@ function Settings({
     store_hours: settings.store_hours ?? "",
     store_address: settings.store_address ?? "",
     store_phone: settings.store_phone ?? "",
+    store_whatsapp: settings.store_whatsapp ?? "",
+    store_email: settings.store_email ?? "",
+    home_hero_tagline: settings.home_hero_tagline ?? "",
+    home_hero_intro: settings.home_hero_intro ?? "",
+    home_cta_primary: settings.home_cta_primary ?? "",
+    home_cta_secondary: settings.home_cta_secondary ?? "",
+    brand_primary: settings.brand_primary ?? "",
+    brand_gold: settings.brand_gold ?? "",
+    brand_logo: settings.brand_logo ?? "",
+    brand_favicon: settings.brand_favicon ?? "",
+    footer_about: settings.footer_about ?? "",
+    social_instagram: settings.social_instagram ?? "",
+    social_facebook: settings.social_facebook ?? "",
+    social_youtube: settings.social_youtube ?? "",
+    social_pinterest: settings.social_pinterest ?? "",
+    seo_title: settings.seo_title ?? "",
+    seo_description: settings.seo_description ?? "",
+    seo_keywords: settings.seo_keywords ?? "",
     ga4_id: settings.ga4_id ?? "",
     meta_pixel_id: settings.meta_pixel_id ?? "",
     festival_active: settings.festival_active ?? "",
@@ -2657,6 +3247,10 @@ function Settings({
   const [msg, setMsg] = useState("");
   const [err, setErr] = useState("");
   const set = (k: string, v: string) => setForm((f) => ({ ...f, [k]: v }));
+  // Homepage section visibility (checkbox = visible). Stored as home_hide_<key>.
+  const [visible, setVisible] = useState<Record<string, boolean>>(() =>
+    Object.fromEntries(HOME_SECTIONS.map((s) => [s.key, settings[`home_hide_${s.key}`] !== "1"])),
+  );
 
   const save = async () => {
     setBusy(true);
@@ -2669,6 +3263,27 @@ function Settings({
       store_hours: form.store_hours,
       store_address: form.store_address,
       store_phone: form.store_phone,
+      store_whatsapp: form.store_whatsapp,
+      store_email: form.store_email,
+      home_hero_tagline: form.home_hero_tagline,
+      home_hero_intro: form.home_hero_intro,
+      home_cta_primary: form.home_cta_primary,
+      home_cta_secondary: form.home_cta_secondary,
+      ...Object.fromEntries(
+        HOME_SECTIONS.map((s) => [`home_hide_${s.key}`, visible[s.key] ? "" : "1"]),
+      ),
+      brand_primary: form.brand_primary,
+      brand_gold: form.brand_gold,
+      brand_logo: form.brand_logo,
+      brand_favicon: form.brand_favicon,
+      footer_about: form.footer_about,
+      social_instagram: form.social_instagram,
+      social_facebook: form.social_facebook,
+      social_youtube: form.social_youtube,
+      social_pinterest: form.social_pinterest,
+      seo_title: form.seo_title,
+      seo_description: form.seo_description,
+      seo_keywords: form.seo_keywords,
       ga4_id: form.ga4_id,
       meta_pixel_id: form.meta_pixel_id,
       festival_active: form.festival_active,
@@ -2734,9 +3349,157 @@ function Settings({
 
       <div className="border border-border bg-card p-6 space-y-5">
         <h3 className="font-display text-xl">Store information</h3>
-        <Field k="store_phone" label="Phone" placeholder="+91 …" />
+        <Field k="store_phone" label="Phone" placeholder="+91 81253 36696" />
+        <Field
+          k="store_whatsapp"
+          label="WhatsApp number"
+          placeholder="918125336696"
+          hint="Digits only, with country code (no +, spaces or dashes)."
+        />
+        <Field k="store_email" label="Email" placeholder="hello@houseofnihira.com" />
         <Field k="store_hours" label="Opening hours" placeholder="Mon–Sat, 11am–8pm" />
-        <Field k="store_address" label="Address" placeholder="Bandra West, Mumbai" />
+        <Field k="store_address" label="Address" placeholder="Shop No. 12, Zaveri Bazaar" />
+      </div>
+
+      <div className="border border-border bg-card p-6 space-y-5">
+        <h3 className="font-display text-xl">Homepage</h3>
+        <p className="text-[11px] text-muted-foreground -mt-2">
+          Edit the hero text and choose which sections appear on the homepage.
+        </p>
+        <Field
+          k="home_hero_tagline"
+          label="Hero tagline"
+          placeholder="Timeless Elegance. Crafted for Generations."
+        />
+        <Field
+          k="home_hero_intro"
+          label="Hero intro line"
+          placeholder="Discover handcrafted jewellery that celebrates love, heritage…"
+        />
+        <div className="grid grid-cols-2 gap-3">
+          <Field k="home_cta_primary" label="Primary button" placeholder="Explore Collections" />
+          <Field k="home_cta_secondary" label="Secondary button" placeholder="Bridal Collection" />
+        </div>
+        <div>
+          <p className="text-[11px] uppercase tracking-[0.2em] text-muted-foreground mb-3">
+            Visible sections
+          </p>
+          <div className="grid sm:grid-cols-2 gap-x-6 gap-y-2.5">
+            {HOME_SECTIONS.map((s) => (
+              <label key={s.key} className="flex items-center gap-2 text-sm cursor-pointer">
+                <input
+                  type="checkbox"
+                  checked={visible[s.key] ?? true}
+                  onChange={(e) => setVisible((v) => ({ ...v, [s.key]: e.target.checked }))}
+                  className="accent-primary h-4 w-4"
+                />
+                {s.label}
+              </label>
+            ))}
+          </div>
+        </div>
+      </div>
+
+      <div className="border border-border bg-card p-6 space-y-5">
+        <h3 className="font-display text-xl">Branding &amp; design</h3>
+        <p className="text-[11px] text-muted-foreground -mt-2">
+          Logo, favicon, brand colours, footer text and social links.
+        </p>
+        <div className="grid grid-cols-2 gap-4">
+          <div>
+            <label className="block text-[11px] uppercase tracking-[0.2em] text-muted-foreground mb-1.5">
+              Primary colour
+            </label>
+            <div className="flex items-center gap-2">
+              <input
+                type="color"
+                value={form.brand_primary || "#1B4332"}
+                onChange={(e) => set("brand_primary", e.target.value)}
+                className="h-10 w-12 bg-background border border-border cursor-pointer"
+              />
+              <input
+                value={form.brand_primary}
+                onChange={(e) => set("brand_primary", e.target.value)}
+                placeholder="#1B4332"
+                className="flex-1 bg-background border border-border px-3 py-2.5 text-sm outline-none focus:border-primary"
+              />
+            </div>
+          </div>
+          <div>
+            <label className="block text-[11px] uppercase tracking-[0.2em] text-muted-foreground mb-1.5">
+              Accent (gold)
+            </label>
+            <div className="flex items-center gap-2">
+              <input
+                type="color"
+                value={form.brand_gold || "#B8960C"}
+                onChange={(e) => set("brand_gold", e.target.value)}
+                className="h-10 w-12 bg-background border border-border cursor-pointer"
+              />
+              <input
+                value={form.brand_gold}
+                onChange={(e) => set("brand_gold", e.target.value)}
+                placeholder="#B8960C"
+                className="flex-1 bg-background border border-border px-3 py-2.5 text-sm outline-none focus:border-primary"
+              />
+            </div>
+          </div>
+        </div>
+        <div className="grid grid-cols-2 gap-4">
+          <ImageSetting
+            label="Logo"
+            value={form.brand_logo}
+            onChange={(v) => set("brand_logo", v)}
+          />
+          <ImageSetting
+            label="Favicon"
+            value={form.brand_favicon}
+            onChange={(v) => set("brand_favicon", v)}
+          />
+        </div>
+        <div>
+          <label className="block text-[11px] uppercase tracking-[0.2em] text-muted-foreground mb-1.5">
+            Footer about text
+          </label>
+          <textarea
+            value={form.footer_about}
+            onChange={(e) => set("footer_about", e.target.value)}
+            rows={2}
+            placeholder="A short line about the brand, shown in the footer."
+            className="w-full bg-background border border-border px-3 py-2.5 text-sm outline-none focus:border-primary resize-none"
+          />
+        </div>
+        <div className="grid grid-cols-2 gap-3">
+          <Field k="social_instagram" label="Instagram URL" placeholder="https://instagram.com/…" />
+          <Field k="social_facebook" label="Facebook URL" placeholder="https://facebook.com/…" />
+          <Field k="social_youtube" label="YouTube URL" placeholder="https://youtube.com/…" />
+          <Field k="social_pinterest" label="Pinterest URL" placeholder="https://pinterest.com/…" />
+        </div>
+      </div>
+
+      <div className="border border-border bg-card p-6 space-y-5">
+        <h3 className="font-display text-xl">SEO</h3>
+        <p className="text-[11px] text-muted-foreground -mt-2">
+          Homepage search title, description and keywords. (Each CMS page has its own SEO fields.)
+        </p>
+        <Field k="seo_title" label="Homepage title" placeholder="House of Nihira — Timeless Elegance" />
+        <div>
+          <label className="block text-[11px] uppercase tracking-[0.2em] text-muted-foreground mb-1.5">
+            Meta description
+          </label>
+          <textarea
+            value={form.seo_description}
+            onChange={(e) => set("seo_description", e.target.value)}
+            rows={2}
+            className="w-full bg-background border border-border px-3 py-2.5 text-sm outline-none focus:border-primary resize-none"
+          />
+        </div>
+        <Field
+          k="seo_keywords"
+          label="Keywords"
+          placeholder="luxury jewellery, diamond rings, bridal…"
+          hint="Comma-separated."
+        />
       </div>
 
       <div className="border border-border bg-card p-6 space-y-5">

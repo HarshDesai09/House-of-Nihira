@@ -16,6 +16,7 @@ import { useCurrency } from "@/store/ui";
 import { useAuth } from "@/store/auth";
 import { useCompare } from "@/store/compare";
 import { PRODUCTS, formatPrice, type Category } from "@/data/products";
+import { publicSettingsFn } from "@/rpc";
 
 const BRAND = BRAND_INFO.name;
 
@@ -150,6 +151,7 @@ export function Header() {
   const [open, setOpen] = useState(false);
   const [searchOpen, setSearchOpen] = useState(false);
   const [shopOpen, setShopOpen] = useState(false);
+  const [logo, setLogo] = useState("");
   const { location } = useRouterState();
   const { count } = useCart();
   const { ids } = useWishlist();
@@ -170,6 +172,14 @@ export function Header() {
     setOpen(false);
     setShopOpen(false);
   }, [location.pathname]);
+
+  useEffect(() => {
+    publicSettingsFn()
+      .then((s: any) => {
+        if (s?.brand_logo) setLogo(s.brand_logo);
+      })
+      .catch(() => {});
+  }, []);
 
   const solid = scrolled || !onHome;
 
@@ -261,16 +271,26 @@ export function Header() {
               to="/"
               className="flex flex-col items-center px-4 lg:px-8 hover:opacity-80 transition-opacity duration-500"
             >
-              <span
-                className={`font-display font-normal tracking-[0.22em] uppercase whitespace-nowrap transition-all duration-300 ${solid ? "text-[13px] lg:text-[15px] text-foreground" : "text-[15px] lg:text-[17px] text-ivory"}`}
-              >
-                {BRAND}
-              </span>
-              <span
-                className={`mt-0.5 text-[8px] tracking-[0.42em] uppercase text-gold/80 ${solid ? "" : "text-gold/70"}`}
-              >
-                Fine Jewellery
-              </span>
+              {logo ? (
+                <img
+                  src={logo}
+                  alt={BRAND}
+                  className={`w-auto object-contain transition-all duration-300 ${solid ? "h-8 lg:h-9" : "h-10 lg:h-12"}`}
+                />
+              ) : (
+                <>
+                  <span
+                    className={`font-display font-normal tracking-[0.22em] uppercase whitespace-nowrap transition-all duration-300 ${solid ? "text-[13px] lg:text-[15px] text-foreground" : "text-[15px] lg:text-[17px] text-ivory"}`}
+                  >
+                    {BRAND}
+                  </span>
+                  <span
+                    className={`mt-0.5 text-[8px] tracking-[0.42em] uppercase text-gold/80 ${solid ? "" : "text-gold/70"}`}
+                  >
+                    Fine Jewellery
+                  </span>
+                </>
+              )}
             </Link>
 
             {/* Right */}

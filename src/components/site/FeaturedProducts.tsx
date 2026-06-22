@@ -1,0 +1,60 @@
+import { Link } from "@tanstack/react-router";
+import { PRODUCTS, formatPrice } from "@/data/products";
+import { isActive, useProductOverrides } from "@/data/overrides";
+
+/**
+ * Homepage strip of admin-picked Featured products. Re-renders when catalog
+ * overrides load (featured flag is applied client-side from the admin store).
+ */
+export function FeaturedProducts() {
+  useProductOverrides();
+  const featured = PRODUCTS.filter((p) => p.featured && isActive(p)).slice(0, 4);
+  if (featured.length === 0) return null;
+
+  return (
+    <section className="py-20 lg:py-28 border-t border-border">
+      <div className="mx-auto max-w-7xl px-6 lg:px-10">
+        <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-6 mb-12">
+          <div>
+            <p className="eyebrow-gold">Handpicked</p>
+            <h2 className="mt-4 font-display text-3xl lg:text-5xl">Featured pieces</h2>
+          </div>
+          <Link
+            to="/shop"
+            className="shrink-0 text-[11px] uppercase tracking-[0.28em] link-underline text-muted-foreground hover:text-foreground"
+          >
+            View all
+          </Link>
+        </div>
+        <div className="grid grid-cols-2 lg:grid-cols-4 gap-6 lg:gap-8">
+          {featured.map((p) => (
+            <Link
+              key={p.id}
+              to="/shop/$productId"
+              params={{ productId: p.id }}
+              className="group block"
+            >
+              <div className="relative overflow-hidden bg-secondary/40 aspect-[4/5]">
+                <img
+                  src={p.gallery[0]}
+                  alt={p.name}
+                  loading="lazy"
+                  className="absolute inset-0 h-full w-full object-cover transition-transform duration-[1400ms] ease-out group-hover:scale-105"
+                />
+                <span className="absolute top-3 left-3 px-2.5 py-1 text-[9px] uppercase tracking-[0.22em] bg-gold text-black">
+                  Featured
+                </span>
+              </div>
+              <div className="mt-4">
+                <h3 className="font-display text-lg leading-tight">{p.name}</h3>
+                <p className="mt-1 text-sm text-muted-foreground tabular-nums">
+                  {formatPrice(p.price)}
+                </p>
+              </div>
+            </Link>
+          ))}
+        </div>
+      </div>
+    </section>
+  );
+}

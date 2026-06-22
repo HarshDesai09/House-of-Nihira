@@ -2,6 +2,8 @@
  * Commerce domain logic — coupons, orders, payments (Razorpay), leads, repair.
  */
 import { getStore, type Order, type OrderItem } from "./db";
+import { HOME_SETTING_KEYS } from "@/data/homepage";
+import { BRAND_SETTING_KEYS } from "@/data/branding";
 import { getSession } from "./auth";
 import { sendOrderConfirmation, sendShippingNotification, sendCampaign, notifyStore } from "./email";
 
@@ -245,6 +247,132 @@ export async function captureLead(
   return { ok: true, id: lead.id };
 }
 
+// ── Inquiries (WhatsApp / product enquiries) ────────────────────────────────
+export async function submitInquiry(input: {
+  name: string;
+  phone: string;
+  email?: string;
+  productId?: string;
+  productName?: string;
+  message?: string;
+}) {
+  const name = input.name?.trim();
+  const phone = input.phone?.trim();
+  if (!name || !phone) return { ok: false as const, error: "Name and phone are required" };
+  if (!/^[+\d][\d\s-]{6,}$/.test(phone)) return { ok: false as const, error: "Enter a valid phone number" };
+  const inquiry = await getStore().createInquiry({
+    name,
+    phone,
+    email: input.email?.trim() || undefined,
+    productId: input.productId,
+    productName: input.productName,
+    message: input.message?.trim() || undefined,
+  });
+  notifyStore("New product inquiry", {
+    Name: name,
+    Phone: phone,
+    Product: input.productName ?? "—",
+  }).catch(() => {});
+  return { ok: true as const, id: inquiry.id };
+}
+
+export async function adminSetInquiryStatus(
+  token: string | undefined,
+  id: string,
+  status: "new" | "contacted" | "converted" | "closed",
+) {
+  if (!(await requireAdmin(token))) return { ok: false as const, error: "Unauthorized" };
+  const inquiry = await getStore().updateInquiry(id, { status });
+  return { ok: true as const, inquiry };
+}
+
+export async function adminSetInquiryNote(token: string | undefined, id: string, note: string) {
+  if (!(await requireAdmin(token))) return { ok: false as const, error: "Unauthorized" };
+  const inquiry = await getStore().updateInquiry(id, { note });
+  return { ok: true as const, inquiry };
+}
+
+// ── Content pages (CMS) ─────────────────────────────────────────────────────
+const SLUG_RE = /^[a-z0-9]+(?:-[a-z0-9]+)*$/;
+const RESERVED_SLUGS = new Set([
+  "shop",
+  "cart",
+  "checkout",
+  "admin",
+  "account",
+  "wishlist",
+  "confirmation",
+]);
+
+export async function adminListPages(token?: string) {
+  if (!(await requireAdmin(token))) return { ok: false as const, error: "Unauthorized" };
+  return { ok: true as const, pages: await getStore().listPages() };
+}
+
+export async function adminUpsertPage(
+  token: string | undefined,
+  input: {
+    id?: string;
+    slug: string;
+    title: string;
+    body: string;
+    published?: boolean;
+    seoTitle?: string;
+    seoDescription?: string;
+    showInFooter?: boolean;
+  },
+) {
+  if (!(await requireAdmin(token))) return { ok: false as const, error: "Unauthorized" };
+  const slug = input.slug?.trim().toLowerCase();
+  const title = input.title?.trim();
+  if (!slug || !SLUG_RE.test(slug)) return { ok: false as const, error: "Invalid slug (use lowercase-words-with-dashes)" };
+  if (RESERVED_SLUGS.has(slug)) return { ok: false as const, error: "That slug is reserved" };
+  if (!title) return { ok: false as const, error: "Title is required" };
+  const store = getStore();
+  const clash = await store.getPageBySlug(slug);
+  if (clash && clash.id !== input.id) return { ok: false as const, error: "A page with that slug already exists" };
+  const data = {
+    slug,
+    title,
+    body: input.body ?? "",
+    published: input.published ?? false,
+    seoTitle: input.seoTitle?.trim() || undefined,
+    seoDescription: input.seoDescription?.trim() || undefined,
+    showInFooter: input.showInFooter ?? false,
+  };
+  const page = input.id
+    ? await store.updatePage(input.id, data)
+    : await store.createPage(data);
+  return { ok: true as const, page };
+}
+
+export async function adminDeletePage(token: string | undefined, id: string) {
+  if (!(await requireAdmin(token))) return { ok: false as const, error: "Unauthorized" };
+  await getStore().deletePage(id);
+  return { ok: true as const };
+}
+
+/** Public: fetch a single published page by slug (for the storefront). */
+export async function getPublicPage(slug: string) {
+  const page = await getStore().getPageBySlug(slug);
+  if (!page || !page.published) return { ok: false as const };
+  return { ok: true as const, page };
+}
+
+/** Public: list published pages flagged for the footer (slug + title). */
+export async function getFooterPages() {
+  const pages = await getStore().listPages();
+  return pages
+    .filter((p) => p.published && p.showInFooter)
+    .map((p) => ({ slug: p.slug, title: p.title }));
+}
+
+/** Public: all published pages (for the sitemap). */
+export async function getPublishedPages() {
+  const pages = await getStore().listPages();
+  return pages.filter((p) => p.published).map((p) => ({ slug: p.slug, title: p.title }));
+}
+
 // ── Repair requests ────────────────────────────────────────────────────────
 export async function submitRepair(input: {
   name: string;
@@ -394,6 +522,7 @@ export async function adminData(token?: string) {
     orders,
     users,
     leads,
+    inquiries,
     repairs,
     returns,
     reviews,
@@ -407,6 +536,7 @@ export async function adminData(token?: string) {
     store.listAllOrders(),
     store.listUsers(),
     store.listLeads(),
+    store.listInquiries(),
     store.listRepairs(),
     store.listReturns(),
     store.listAllReviews(),
@@ -430,6 +560,8 @@ export async function adminData(token?: string) {
     revenue,
     customers: users.length,
     leads: leads.length,
+    inquiries: inquiries.length,
+    newInquiries: inquiries.filter((i) => i.status === "new").length,
     repairs: repairs.length,
     pendingRepairs: repairs.filter((r) => r.status === "received").length,
     returns: returns.length,
@@ -449,6 +581,7 @@ export async function adminData(token?: string) {
     orders,
     users,
     leads,
+    inquiries,
     repairs,
     returns,
     reviews,
@@ -556,11 +689,25 @@ export async function adminListProducts(token?: string) {
 export async function adminSetProduct(
   token: string | undefined,
   productId: string,
-  patch: { name?: string; price?: number; image?: string; active?: boolean },
+  patch: {
+    name?: string;
+    price?: number;
+    image?: string;
+    active?: boolean;
+    featured?: boolean;
+    video?: string;
+  },
 ) {
   if (!(await requireAdmin(token))) return { ok: false as const, error: "Unauthorized" };
   if (!productId) return { ok: false as const, error: "Missing product" };
-  const clean: { name?: string; price?: number; image?: string; active?: boolean } = {};
+  const clean: {
+    name?: string;
+    price?: number;
+    image?: string;
+    active?: boolean;
+    featured?: boolean;
+    video?: string;
+  } = {};
   if (patch.name !== undefined) {
     const n = patch.name.trim();
     if (!n) return { ok: false as const, error: "Name cannot be empty" };
@@ -579,6 +726,12 @@ export async function adminSetProduct(
     clean.image = img;
   }
   if (patch.active !== undefined) clean.active = !!patch.active;
+  if (patch.featured !== undefined) clean.featured = !!patch.featured;
+  if (patch.video !== undefined) {
+    const v = patch.video.trim();
+    if (v.length > 2000) return { ok: false as const, error: "Video URL is too long" };
+    clean.video = v;
+  }
   await getStore().setProductOverride(productId, clean);
   return { ok: true as const, overrides: await getStore().listProductOverrides() };
 }
@@ -597,13 +750,15 @@ export async function getCustomProducts() {
 /** Public: settings safe to expose to the browser (analytics + store info). */
 export async function getPublicSettings() {
   const s = await settingsMap();
-  return {
+  const pub: Record<string, string> = {
     ga4_id: s.ga4_id ?? "",
     meta_pixel_id: s.meta_pixel_id ?? "",
     gstin: s.gstin ?? "",
     store_hours: s.store_hours ?? "",
     store_address: s.store_address ?? "",
     store_phone: s.store_phone ?? "",
+    store_whatsapp: s.store_whatsapp ?? "",
+    store_email: s.store_email ?? "",
     festival_active: s.festival_active ?? "",
     festival_title: s.festival_title ?? "",
     festival_subtitle: s.festival_subtitle ?? "",
@@ -611,6 +766,11 @@ export async function getPublicSettings() {
     festival_cta_link: s.festival_cta_link ?? "",
     festival_coupon: s.festival_coupon ?? "",
   };
+  // Homepage management keys (hero text + section visibility).
+  for (const k of HOME_SETTING_KEYS) pub[k] = s[k] ?? "";
+  // Branding & SEO keys.
+  for (const k of BRAND_SETTING_KEYS) pub[k] = s[k] ?? "";
+  return pub;
 }
 
 // ── Appointments ─────────────────────────────────────────────────────────────
@@ -1074,6 +1234,8 @@ const SETTING_KEYS = [
   "store_hours",
   "store_address",
   "store_phone",
+  "store_whatsapp",
+  "store_email",
   "admin_pin",
   "ga4_id",
   "meta_pixel_id",
@@ -1084,6 +1246,8 @@ const SETTING_KEYS = [
   "festival_cta_label",
   "festival_cta_link",
   "festival_coupon",
+  ...HOME_SETTING_KEYS,
+  ...BRAND_SETTING_KEYS,
 ] as const;
 
 export async function adminSetSettings(token: string | undefined, values: Record<string, string>) {

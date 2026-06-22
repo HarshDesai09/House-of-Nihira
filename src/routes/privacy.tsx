@@ -1,20 +1,33 @@
 import { createFileRoute } from "@tanstack/react-router";
 import { LegalLayout } from "@/components/site/LegalLayout";
+import { CmsPage } from "@/components/site/CmsPage";
+import { publicPageFn } from "@/rpc";
 
 export const Route = createFileRoute("/privacy")({
   component: PrivacyPage,
-  head: () => ({
-    meta: [
-      { title: "Privacy Policy — House of Nihira" },
-      {
-        name: "description",
-        content: "How House of Nihira collects, uses, and protects your personal information.",
-      },
-    ],
+  loader: async () => {
+    const r = (await publicPageFn({ data: { slug: "privacy" } })) as any;
+    return { cms: r?.ok ? r.page : null };
+  },
+  head: ({ loaderData }) => ({
+    meta: loaderData?.cms
+      ? [
+          { title: `${loaderData.cms.seoTitle || loaderData.cms.title} — House of Nihira` },
+          { name: "description", content: loaderData.cms.seoDescription || loaderData.cms.title },
+        ]
+      : [
+          { title: "Privacy Policy — House of Nihira" },
+          {
+            name: "description",
+            content: "How House of Nihira collects, uses, and protects your personal information.",
+          },
+        ],
   }),
 });
 
 function PrivacyPage() {
+  const { cms } = Route.useLoaderData() as { cms: any };
+  if (cms) return <CmsPage page={cms} />;
   return (
     <LegalLayout
       title="Privacy Policy"

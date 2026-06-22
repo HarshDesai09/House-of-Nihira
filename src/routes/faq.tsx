@@ -3,18 +3,29 @@ import { useState } from "react";
 import { ChevronDown } from "lucide-react";
 import { Header } from "@/components/site/Header";
 import { Footer } from "@/components/site/Footer";
+import { CmsPage } from "@/components/site/CmsPage";
+import { publicPageFn } from "@/rpc";
 
 export const Route = createFileRoute("/faq")({
   component: FaqPage,
-  head: () => ({
-    meta: [
-      { title: "FAQ — Time Machine Kiosk" },
-      {
-        name: "description",
-        content:
-          "Frequently asked questions about shipping, returns, ring sizing, custom orders, and more.",
-      },
-    ],
+  loader: async () => {
+    const r = (await publicPageFn({ data: { slug: "faq" } })) as any;
+    return { cms: r?.ok ? r.page : null };
+  },
+  head: ({ loaderData }) => ({
+    meta: loaderData?.cms
+      ? [
+          { title: `${loaderData.cms.seoTitle || loaderData.cms.title} — House of Nihira` },
+          { name: "description", content: loaderData.cms.seoDescription || loaderData.cms.title },
+        ]
+      : [
+          { title: "FAQ — House of Nihira" },
+          {
+            name: "description",
+            content:
+              "Frequently asked questions about shipping, returns, ring sizing, custom orders, and more.",
+          },
+        ],
   }),
 });
 
@@ -102,7 +113,10 @@ function FaqItem({ q, a }: { q: string; a: string }) {
 }
 
 function FaqPage() {
+  const { cms } = Route.useLoaderData() as { cms: any };
   const categories = [...new Set(FAQS.map((f) => f.category))];
+
+  if (cms) return <CmsPage page={cms} />;
 
   return (
     <main className="min-h-screen bg-background text-foreground">

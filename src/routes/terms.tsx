@@ -1,21 +1,34 @@
 import { createFileRoute } from "@tanstack/react-router";
 import { LegalLayout } from "@/components/site/LegalLayout";
+import { CmsPage } from "@/components/site/CmsPage";
+import { publicPageFn } from "@/rpc";
 
 export const Route = createFileRoute("/terms")({
   component: TermsPage,
-  head: () => ({
-    meta: [
-      { title: "Terms of Service — House of Nihira" },
-      {
-        name: "description",
-        content:
-          "The terms and conditions governing your use of the House of Nihira website and purchases.",
-      },
-    ],
+  loader: async () => {
+    const r = (await publicPageFn({ data: { slug: "terms" } })) as any;
+    return { cms: r?.ok ? r.page : null };
+  },
+  head: ({ loaderData }) => ({
+    meta: loaderData?.cms
+      ? [
+          { title: `${loaderData.cms.seoTitle || loaderData.cms.title} — House of Nihira` },
+          { name: "description", content: loaderData.cms.seoDescription || loaderData.cms.title },
+        ]
+      : [
+          { title: "Terms of Service — House of Nihira" },
+          {
+            name: "description",
+            content:
+              "The terms and conditions governing your use of the House of Nihira website and purchases.",
+          },
+        ],
   }),
 });
 
 function TermsPage() {
+  const { cms } = Route.useLoaderData() as { cms: any };
+  if (cms) return <CmsPage page={cms} />;
   return (
     <LegalLayout
       title="Terms of Service"

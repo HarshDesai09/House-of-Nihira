@@ -14,7 +14,7 @@ const PILLARS = [
   {
     icon: ShieldCheck,
     title: "Premium Craftsmanship",
-    body: "Our master karigars average 30 years of experience. Each piece undergoes 48-point quality inspection before leaving our Mumbai atelier.",
+    body: "Our master karigars average 30 years of experience. Each piece undergoes 48-point quality inspection before leaving our atelier.",
   },
   {
     icon: HeartHandshake,

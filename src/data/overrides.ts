@@ -19,6 +19,8 @@ export interface RawOverride {
   price?: number | null;
   image?: string | null;
   active?: boolean | null;
+  featured?: boolean | null;
+  video?: string | null;
 }
 
 let version = 0;
@@ -33,6 +35,8 @@ export function applyProductOverrides(overrides: RawOverride[]) {
     if (o.price != null) p.price = o.price;
     if (o.image != null && o.image !== "") p.gallery = [o.image, ...p.gallery.slice(1)];
     if (o.active != null) p.active = o.active;
+    if (o.featured != null) p.featured = o.featured;
+    if (o.video != null && o.video !== "") p.video = o.video;
   }
   version++;
   listeners.forEach((l) => l());

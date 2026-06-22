@@ -57,16 +57,15 @@ export function organizationSchema() {
     "@type": "JewelryStore",
     name: "House of Nihira",
     description:
-      "Handcrafted diamond, gold & bridal jewellery. BIS Hallmarked, IGI & GIA certified. Mumbai.",
+      "Handcrafted diamond, gold & bridal jewellery. BIS Hallmarked, IGI & GIA certified.",
     url: ORIGIN,
     logo: `${ORIGIN}/icon-512.png`,
     image: `${ORIGIN}/og-image.jpg`,
-    telephone: "+91 88855 90577",
+    telephone: "+91 81253 36696",
     email: "hello@houseofnihira.com",
     address: {
       "@type": "PostalAddress",
       streetAddress: "Shop No. 12, Zaveri Bazaar",
-      addressLocality: "Mumbai",
       addressRegion: "Maharashtra",
       postalCode: "400002",
       addressCountry: "IN",

@@ -14,10 +14,6 @@ const DICT: Record<string, { en: string; hi: string }> = {
   "nav.visit": { en: "Visit", hi: "स्टोर" },
   "nav.ringBuilder": { en: "Ring Builder", hi: "रिंग बिल्डर" },
 
-  "hero.eyebrow": {
-    en: "Mumbai · Est. 2010 · BIS Hallmarked",
-    hi: "मुंबई · स्थापित 2010 · BIS हॉलमार्क",
-  },
   "hero.tagline": {
     en: "Timeless Elegance. Crafted for Generations.",
     hi: "कालातीत सुंदरता। पीढ़ियों के लिए निर्मित।",

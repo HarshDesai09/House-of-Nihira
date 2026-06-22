@@ -9,6 +9,8 @@ import type {
   OtpRecord,
   Order,
   Lead,
+  Inquiry,
+  Page,
   RepairRequest,
   ContactMessage,
   Coupon,
@@ -271,6 +273,104 @@ export class D1Store implements Store {
       createdAt: r.created_at,
     }));
   }
+
+  async createInquiry(i: Omit<Inquiry, "id" | "createdAt" | "status">): Promise<Inquiry> {
+    const inquiry: Inquiry = { ...i, id: uid(), status: "new", createdAt: now() };
+    await this.db
+      .prepare(
+        "INSERT INTO inquiries (id, name, phone, email, product_id, product_name, message, note, status, created_at) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?)",
+      )
+      .bind(
+        inquiry.id,
+        inquiry.name,
+        inquiry.phone,
+        inquiry.email ?? null,
+        inquiry.productId ?? null,
+        inquiry.productName ?? null,
+        inquiry.message ?? null,
+        inquiry.note ?? null,
+        inquiry.status,
+        inquiry.createdAt,
+      )
+      .run();
+    return inquiry;
+  }
+  async listInquiries(): Promise<Inquiry[]> {
+    const { results } = await this.db
+      .prepare("SELECT * FROM inquiries ORDER BY created_at DESC")
+      .all<any>();
+    return results.map(mapInquiry);
+  }
+  async updateInquiry(
+    id: string,
+    patch: Partial<Pick<Inquiry, "status" | "note">>,
+  ): Promise<Inquiry | null> {
+    if (patch.status !== undefined)
+      await this.db.prepare("UPDATE inquiries SET status = ? WHERE id = ?").bind(patch.status, id).run();
+    if (patch.note !== undefined)
+      await this.db.prepare("UPDATE inquiries SET note = ? WHERE id = ?").bind(patch.note, id).run();
+    const row = await this.db.prepare("SELECT * FROM inquiries WHERE id = ?").bind(id).first<any>();
+    return row ? mapInquiry(row) : null;
+  }
+
+  async createPage(p: Omit<Page, "id" | "createdAt" | "updatedAt">): Promise<Page> {
+    const ts = now();
+    const page: Page = { ...p, id: uid(), createdAt: ts, updatedAt: ts };
+    await this.db
+      .prepare(
+        "INSERT INTO pages (id, slug, title, body, published, seo_title, seo_description, show_in_footer, created_at, updated_at) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?)",
+      )
+      .bind(
+        page.id,
+        page.slug,
+        page.title,
+        page.body,
+        page.published ? 1 : 0,
+        page.seoTitle ?? null,
+        page.seoDescription ?? null,
+        page.showInFooter ? 1 : 0,
+        page.createdAt,
+        page.updatedAt,
+      )
+      .run();
+    return page;
+  }
+  async listPages(): Promise<Page[]> {
+    const { results } = await this.db
+      .prepare("SELECT * FROM pages ORDER BY updated_at DESC")
+      .all<any>();
+    return results.map(mapPage);
+  }
+  async getPageBySlug(slug: string): Promise<Page | null> {
+    const row = await this.db.prepare("SELECT * FROM pages WHERE slug = ?").bind(slug).first<any>();
+    return row ? mapPage(row) : null;
+  }
+  async updatePage(id: string, patch: Partial<Omit<Page, "id" | "createdAt">>): Promise<Page | null> {
+    const cur = await this.db.prepare("SELECT * FROM pages WHERE id = ?").bind(id).first<any>();
+    if (!cur) return null;
+    const next = { ...mapPage(cur), ...patch, updatedAt: now() };
+    await this.db
+      .prepare(
+        "UPDATE pages SET slug = ?, title = ?, body = ?, published = ?, seo_title = ?, seo_description = ?, show_in_footer = ?, updated_at = ? WHERE id = ?",
+      )
+      .bind(
+        next.slug,
+        next.title,
+        next.body,
+        next.published ? 1 : 0,
+        next.seoTitle ?? null,
+        next.seoDescription ?? null,
+        next.showInFooter ? 1 : 0,
+        next.updatedAt,
+        id,
+      )
+      .run();
+    return next;
+  }
+  async deletePage(id: string): Promise<void> {
+    await this.db.prepare("DELETE FROM pages WHERE id = ?").bind(id).run();
+  }
+
   async listRepairs(): Promise<RepairRequest[]> {
     const { results } = await this.db
       .prepare("SELECT * FROM repairs ORDER BY created_at DESC")
@@ -351,7 +451,7 @@ export class D1Store implements Store {
     };
     await this.db
       .prepare(
-        "INSERT OR REPLACE INTO product_overrides (product_id, name, price, image, active, updated_at) VALUES (?, ?, ?, ?, ?, ?)",
+        "INSERT OR REPLACE INTO product_overrides (product_id, name, price, image, active, featured, video, updated_at) VALUES (?, ?, ?, ?, ?, ?, ?, ?)",
       )
       .bind(
         productId,
@@ -359,6 +459,8 @@ export class D1Store implements Store {
         merged.price ?? null,
         merged.image ?? null,
         merged.active === undefined ? null : merged.active ? 1 : 0,
+        merged.featured === undefined ? null : merged.featured ? 1 : 0,
+        merged.video ?? null,
         merged.updatedAt,
       )
       .run();
@@ -881,6 +983,8 @@ function mapOverride(r: any): ProductOverride {
     price: r.price ?? undefined,
     image: r.image ?? undefined,
     active: r.active === null || r.active === undefined ? undefined : !!r.active,
+    featured: r.featured === null || r.featured === undefined ? undefined : !!r.featured,
+    video: r.video ?? undefined,
     updatedAt: r.updated_at,
   };
 }
@@ -896,6 +1000,36 @@ function mapRepair(r: any): RepairRequest {
     photoName: r.photo_name ?? undefined,
     status: r.status,
     createdAt: r.created_at,
+  };
+}
+
+function mapInquiry(r: any): Inquiry {
+  return {
+    id: r.id,
+    name: r.name,
+    phone: r.phone,
+    email: r.email ?? undefined,
+    productId: r.product_id ?? undefined,
+    productName: r.product_name ?? undefined,
+    message: r.message ?? undefined,
+    note: r.note ?? undefined,
+    status: r.status,
+    createdAt: r.created_at,
+  };
+}
+
+function mapPage(r: any): Page {
+  return {
+    id: r.id,
+    slug: r.slug,
+    title: r.title,
+    body: r.body,
+    published: !!r.published,
+    seoTitle: r.seo_title ?? undefined,
+    seoDescription: r.seo_description ?? undefined,
+    showInFooter: !!r.show_in_footer,
+    createdAt: r.created_at,
+    updatedAt: r.updated_at,
   };
 }
 

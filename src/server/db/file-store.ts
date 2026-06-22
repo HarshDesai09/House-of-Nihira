@@ -11,6 +11,8 @@ import type {
   OtpRecord,
   Order,
   Lead,
+  Inquiry,
+  Page,
   RepairRequest,
   ContactMessage,
   Coupon,
@@ -36,6 +38,8 @@ interface DB {
   otps: OtpRecord[];
   orders: Order[];
   leads: Lead[];
+  inquiries: Inquiry[];
+  pages: Page[];
   repairs: RepairRequest[];
   contacts: ContactMessage[];
   coupons: Coupon[];
@@ -63,6 +67,8 @@ const empty: DB = {
   otps: [],
   orders: [],
   leads: [],
+  inquiries: [],
+  pages: [],
   repairs: [],
   contacts: [],
   coupons: [],
@@ -185,6 +191,60 @@ export class FileStore implements Store {
     db.leads.push(lead);
     await write(db);
     return lead;
+  }
+
+  async createInquiry(i: Omit<Inquiry, "id" | "createdAt" | "status">): Promise<Inquiry> {
+    const db = await read();
+    const inquiry: Inquiry = { ...i, id: uid(), status: "new", createdAt: now() };
+    db.inquiries.push(inquiry);
+    await write(db);
+    return inquiry;
+  }
+  async listInquiries(): Promise<Inquiry[]> {
+    const db = await read();
+    return [...db.inquiries].sort((a, b) => (a.createdAt < b.createdAt ? 1 : -1));
+  }
+  async updateInquiry(
+    id: string,
+    patch: Partial<Pick<Inquiry, "status" | "note">>,
+  ): Promise<Inquiry | null> {
+    const db = await read();
+    const found = db.inquiries.find((x) => x.id === id);
+    if (!found) return null;
+    if (patch.status !== undefined) found.status = patch.status;
+    if (patch.note !== undefined) found.note = patch.note;
+    await write(db);
+    return found;
+  }
+
+  async createPage(p: Omit<Page, "id" | "createdAt" | "updatedAt">): Promise<Page> {
+    const db = await read();
+    const ts = now();
+    const page: Page = { ...p, id: uid(), createdAt: ts, updatedAt: ts };
+    db.pages.push(page);
+    await write(db);
+    return page;
+  }
+  async listPages(): Promise<Page[]> {
+    const db = await read();
+    return [...db.pages].sort((a, b) => (a.updatedAt < b.updatedAt ? 1 : -1));
+  }
+  async getPageBySlug(slug: string): Promise<Page | null> {
+    const db = await read();
+    return db.pages.find((p) => p.slug === slug) ?? null;
+  }
+  async updatePage(id: string, patch: Partial<Omit<Page, "id" | "createdAt">>): Promise<Page | null> {
+    const db = await read();
+    const found = db.pages.find((p) => p.id === id);
+    if (!found) return null;
+    Object.assign(found, patch, { updatedAt: now() });
+    await write(db);
+    return found;
+  }
+  async deletePage(id: string): Promise<void> {
+    const db = await read();
+    db.pages = db.pages.filter((p) => p.id !== id);
+    await write(db);
   }
 
   async createRepair(

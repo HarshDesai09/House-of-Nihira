@@ -25,10 +25,10 @@ export function Featured() {
           <div>
             <p className="eyebrow-gold">Master Karigars</p>
             <h2 className="mt-5 font-display text-4xl sm:text-5xl lg:text-[3.25rem] leading-[1.05] text-balance text-foreground">
-              84 hours from sketch to heirloom.
+              From sketch to heirloom.
             </h2>
             <p className="mt-7 text-base text-muted-foreground leading-relaxed max-w-md">
-              Every House of Nihira piece is crafted by hand in our Mumbai atelier. Our master
+              Every House of Nihira piece is crafted by hand in our atelier. Our master
               karigars — some from families that have crafted jewellery for three generations —
               spend days on a single piece so that you have it for a lifetime.
             </p>

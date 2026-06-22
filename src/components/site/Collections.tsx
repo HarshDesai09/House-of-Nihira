@@ -36,7 +36,7 @@ export function Collections() {
           </h2>
           <span className="mt-7 block h-px w-16 bg-gold/50" />
           <p className="mt-6 text-muted-foreground max-w-md text-sm leading-relaxed">
-            From everyday diamonds to heritage bridal sets — every piece handcrafted in our Mumbai
+            From everyday diamonds to heritage bridal sets — every piece handcrafted in our
             atelier.
           </p>
         </div>

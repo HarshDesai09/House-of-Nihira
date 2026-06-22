@@ -78,6 +78,19 @@ export const captureLeadFn = createServerFn({ method: "POST" })
     ),
   );
 
+export const submitInquiryFn = createServerFn({ method: "POST" })
+  .inputValidator(
+    (d: {
+      name: string;
+      phone: string;
+      email?: string;
+      productId?: string;
+      productName?: string;
+      message?: string;
+    }) => d,
+  )
+  .handler(async ({ data }) => (await import("@/server/commerce")).submitInquiry(data));
+
 export const submitRepairFn = createServerFn({ method: "POST" })
   .inputValidator(
     (d: {
@@ -123,6 +136,58 @@ export const adminSetRepairStatusFn = createServerFn({ method: "POST" })
       data.status as any,
     ),
   );
+
+export const adminSetInquiryStatusFn = createServerFn({ method: "POST" })
+  .inputValidator((d: { token?: string; id: string; status: string }) => d)
+  .handler(async ({ data }) =>
+    (await import("@/server/commerce")).adminSetInquiryStatus(data.token, data.id, data.status as any),
+  );
+
+export const adminSetInquiryNoteFn = createServerFn({ method: "POST" })
+  .inputValidator((d: { token?: string; id: string; note: string }) => d)
+  .handler(async ({ data }) =>
+    (await import("@/server/commerce")).adminSetInquiryNote(data.token, data.id, data.note),
+  );
+
+// ── Content pages (CMS) ─────────────────────────────────────────────────────
+export const adminListPagesFn = createServerFn({ method: "POST" })
+  .inputValidator((d: { token?: string }) => d)
+  .handler(async ({ data }) => (await import("@/server/commerce")).adminListPages(data.token));
+
+export const adminUpsertPageFn = createServerFn({ method: "POST" })
+  .inputValidator(
+    (d: {
+      token?: string;
+      id?: string;
+      slug: string;
+      title: string;
+      body: string;
+      published?: boolean;
+      seoTitle?: string;
+      seoDescription?: string;
+      showInFooter?: boolean;
+    }) => d,
+  )
+  .handler(async ({ data }) => {
+    const { token, ...input } = data;
+    return (await import("@/server/commerce")).adminUpsertPage(token, input);
+  });
+
+export const adminDeletePageFn = createServerFn({ method: "POST" })
+  .inputValidator((d: { token?: string; id: string }) => d)
+  .handler(async ({ data }) => (await import("@/server/commerce")).adminDeletePage(data.token, data.id));
+
+export const publicPageFn = createServerFn({ method: "GET" })
+  .inputValidator((d: { slug: string }) => d)
+  .handler(async ({ data }) => (await import("@/server/commerce")).getPublicPage(data.slug));
+
+export const footerPagesFn = createServerFn({ method: "GET" }).handler(async () =>
+  (await import("@/server/commerce")).getFooterPages(),
+);
+
+export const publishedPagesFn = createServerFn({ method: "GET" }).handler(async () =>
+  (await import("@/server/commerce")).getPublishedPages(),
+);
 
 export const adminListCouponsFn = createServerFn({ method: "POST" })
   .inputValidator((d: { token?: string }) => d)
@@ -177,7 +242,14 @@ export const adminSetProductFn = createServerFn({ method: "POST" })
     (d: {
       token?: string;
       productId: string;
-      patch: { name?: string; price?: number; image?: string; active?: boolean };
+      patch: {
+        name?: string;
+        price?: number;
+        image?: string;
+        active?: boolean;
+        featured?: boolean;
+        video?: string;
+      };
     }) => d,
   )
   .handler(async ({ data }) =>

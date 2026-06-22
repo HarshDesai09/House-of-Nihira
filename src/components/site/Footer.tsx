@@ -1,9 +1,26 @@
 import { Link } from "@tanstack/react-router";
+import { useEffect, useState } from "react";
 import { Instagram, Facebook, Youtube } from "lucide-react";
 import { BRAND, STORE } from "@/data/brand";
+import { footerPagesFn, publicSettingsFn } from "@/rpc";
 
 export function Footer() {
+  const [cmsPages, setCmsPages] = useState<{ slug: string; title: string }[]>([]);
+  const [s, setS] = useState<Record<string, string>>({});
+  useEffect(() => {
+    footerPagesFn()
+      .then((r: any) => Array.isArray(r) && setCmsPages(r))
+      .catch(() => {});
+    publicSettingsFn()
+      .then((r: any) => r && setS(r))
+      .catch(() => {});
+  }, []);
   const year = new Date().getFullYear();
+  const socials = [
+    { Icon: Instagram, href: s.social_instagram || STORE.instagram, label: "Instagram" },
+    { Icon: Facebook, href: s.social_facebook || STORE.facebook, label: "Facebook" },
+    { Icon: Youtube, href: s.social_youtube || "#", label: "YouTube" },
+  ].filter((x) => x.href && x.href !== "#");
   return (
     <footer className="bg-primary text-primary-foreground border-t border-primary/20">
       <div className="mx-auto max-w-7xl px-6 lg:px-10 py-16 lg:py-20">
@@ -15,19 +32,15 @@ export function Footer() {
                 {BRAND.name}
               </p>
               <p className="text-[9px] tracking-[0.4em] uppercase text-gold/60 mt-1">
-                Fine Jewellery · Mumbai
+                Fine Jewellery
               </p>
             </div>
             <p className="text-sm text-primary-foreground/55 leading-relaxed max-w-xs">
-              Handcrafted jewellery that celebrates love, heritage, and life's most precious
-              moments. BIS Hallmarked. IGI & GIA Certified.
+              {s.footer_about ||
+                "Handcrafted jewellery that celebrates love, heritage, and life's most precious moments. BIS Hallmarked. IGI & GIA Certified."}
             </p>
             <div className="mt-8 flex items-center gap-5">
-              {[
-                { Icon: Instagram, href: STORE.instagram, label: "Instagram" },
-                { Icon: Facebook, href: STORE.facebook, label: "Facebook" },
-                { Icon: Youtube, href: "#", label: "YouTube" },
-              ].map(({ Icon, href, label }) => (
+              {socials.map(({ Icon, href, label }) => (
                 <a
                   key={label}
                   href={href}
@@ -188,6 +201,15 @@ export function Footer() {
             <Link to="/sitemap" className="hover:text-ivory transition-colors">
               Sitemap
             </Link>
+            {cmsPages.map((p) => (
+              <a
+                key={p.slug}
+                href={`/pages/${p.slug}`}
+                className="hover:text-ivory transition-colors"
+              >
+                {p.title}
+              </a>
+            ))}
           </div>
         </div>
       </div>

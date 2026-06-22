@@ -1,7 +1,17 @@
 import heroPoster from "@/assets/hero-ring-still.jpg";
 import { Link } from "@tanstack/react-router";
 
-export function Hero() {
+export function Hero({
+  tagline,
+  intro,
+  ctaPrimary,
+  ctaSecondary,
+}: {
+  tagline?: string;
+  intro?: string;
+  ctaPrimary?: string;
+  ctaSecondary?: string;
+} = {}) {
   return (
     <section
       className="relative min-h-[100svh] w-full overflow-hidden text-ivory"
@@ -23,23 +33,19 @@ export function Hero() {
       {/* Content */}
       <div className="relative z-10 mx-auto max-w-7xl px-6 lg:px-12 min-h-[100svh] flex flex-col justify-center pt-32 pb-24">
         <div className="max-w-2xl">
-          <p className="font-sans text-[10px] tracking-[0.45em] uppercase text-[#B8960C] animate-fade-up delay-100">
-            Mumbai · Est. 2010 · BIS Hallmarked
-          </p>
-
-          <h1 className="mt-8 font-display font-normal text-[2.5rem] sm:text-[3.5rem] lg:text-[5rem] leading-[1.0] tracking-[-0.01em] text-balance animate-fade-up delay-200">
+          <h1 className="font-display font-normal text-[2.5rem] sm:text-[3.5rem] lg:text-[5rem] leading-[1.0] tracking-[-0.01em] text-balance animate-fade-up delay-200">
             <span className="text-gradient-gold">House of</span>
             <br />
             <span className="text-[#F0EDE8]">Nihira</span>
           </h1>
 
           <p className="mt-6 font-serif text-xl sm:text-2xl lg:text-[1.65rem] font-light text-[#B8960C]/80 italic animate-fade-up delay-300">
-            Timeless Elegance. Crafted for Generations.
+            {tagline || "Timeless Elegance. Crafted for Generations."}
           </p>
 
           <p className="mt-6 max-w-lg text-[15px] leading-relaxed text-[#F0EDE8]/60 font-light animate-fade-up delay-400">
-            Discover handcrafted jewellery that celebrates love, heritage, beauty, and life's most
-            precious moments.
+            {intro ||
+              "Discover handcrafted jewellery that celebrates love, heritage, beauty, and life's most precious moments."}
           </p>
 
           <div className="mt-12 flex flex-col sm:flex-row sm:items-center gap-4 animate-fade-up delay-500">
@@ -47,14 +53,14 @@ export function Hero() {
               to="/shop"
               className="inline-flex items-center justify-center gap-3 bg-primary text-primary-foreground px-10 py-4 text-[11px] uppercase tracking-[0.3em] hover:bg-[#2D6A4F] transition-colors duration-500 font-medium"
             >
-              Explore Collections
+              {ctaPrimary || "Explore Collections"}
             </Link>
             <Link
               to="/shop"
               search={{ c: "bridal" }}
               className="inline-flex items-center justify-center gap-3 text-[11px] uppercase tracking-[0.3em] text-[#B8960C] border border-[#B8960C]/50 px-10 py-4 hover:bg-[#B8960C] hover:text-white transition-all duration-500"
             >
-              Bridal Collection
+              {ctaSecondary || "Bridal Collection"}
             </Link>
           </div>
 

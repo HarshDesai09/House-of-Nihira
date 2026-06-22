@@ -209,6 +209,34 @@ export interface Lead {
   createdAt: string;
 }
 
+export type InquiryStatus = "new" | "contacted" | "converted" | "closed";
+
+export interface Inquiry {
+  id: string;
+  name: string;
+  phone: string;
+  email?: string;
+  productId?: string;
+  productName?: string;
+  message?: string;
+  note?: string;
+  status: InquiryStatus;
+  createdAt: string;
+}
+
+export interface Page {
+  id: string;
+  slug: string;
+  title: string;
+  body: string;
+  published: boolean;
+  seoTitle?: string;
+  seoDescription?: string;
+  showInFooter?: boolean;
+  createdAt: string;
+  updatedAt: string;
+}
+
 export interface RepairRequest {
   id: string;
   name: string;
@@ -256,6 +284,8 @@ export interface ProductOverride {
   price?: number;
   image?: string;
   active?: boolean;
+  featured?: boolean;
+  video?: string;
   updatedAt: string;
 }
 
@@ -283,6 +313,18 @@ export interface Store {
 
   // Leads
   createLead(l: Omit<Lead, "id" | "createdAt">): Promise<Lead>;
+
+  // Inquiries (WhatsApp / product enquiries)
+  createInquiry(i: Omit<Inquiry, "id" | "createdAt" | "status">): Promise<Inquiry>;
+  listInquiries(): Promise<Inquiry[]>;
+  updateInquiry(id: string, patch: Partial<Pick<Inquiry, "status" | "note">>): Promise<Inquiry | null>;
+
+  // Content pages (CMS)
+  createPage(p: Omit<Page, "id" | "createdAt" | "updatedAt">): Promise<Page>;
+  listPages(): Promise<Page[]>;
+  getPageBySlug(slug: string): Promise<Page | null>;
+  updatePage(id: string, patch: Partial<Omit<Page, "id" | "createdAt">>): Promise<Page | null>;
+  deletePage(id: string): Promise<void>;
 
   // Repair
   createRepair(r: Omit<RepairRequest, "id" | "createdAt" | "status">): Promise<RepairRequest>;
