@@ -3217,10 +3217,6 @@ function Settings({
     store_phone: settings.store_phone ?? "",
     store_whatsapp: settings.store_whatsapp ?? "",
     store_email: settings.store_email ?? "",
-    home_hero_tagline: settings.home_hero_tagline ?? "",
-    home_hero_intro: settings.home_hero_intro ?? "",
-    home_cta_primary: settings.home_cta_primary ?? "",
-    home_cta_secondary: settings.home_cta_secondary ?? "",
     brand_primary: settings.brand_primary ?? "",
     brand_gold: settings.brand_gold ?? "",
     brand_logo: settings.brand_logo ?? "",
@@ -3265,10 +3261,6 @@ function Settings({
       store_phone: form.store_phone,
       store_whatsapp: form.store_whatsapp,
       store_email: form.store_email,
-      home_hero_tagline: form.home_hero_tagline,
-      home_hero_intro: form.home_hero_intro,
-      home_cta_primary: form.home_cta_primary,
-      home_cta_secondary: form.home_cta_secondary,
       ...Object.fromEntries(
         HOME_SECTIONS.map((s) => [`home_hide_${s.key}`, visible[s.key] ? "" : "1"]),
       ),
@@ -3364,22 +3356,8 @@ function Settings({
       <div className="border border-border bg-card p-6 space-y-5">
         <h3 className="font-display text-xl">Homepage</h3>
         <p className="text-[11px] text-muted-foreground -mt-2">
-          Edit the hero text and choose which sections appear on the homepage.
+          Choose which sections appear on the homepage.
         </p>
-        <Field
-          k="home_hero_tagline"
-          label="Hero tagline"
-          placeholder="Timeless Elegance. Crafted for Generations."
-        />
-        <Field
-          k="home_hero_intro"
-          label="Hero intro line"
-          placeholder="Discover handcrafted jewellery that celebrates love, heritage…"
-        />
-        <div className="grid grid-cols-2 gap-3">
-          <Field k="home_cta_primary" label="Primary button" placeholder="Explore Collections" />
-          <Field k="home_cta_secondary" label="Secondary button" placeholder="Bridal Collection" />
-        </div>
         <div>
           <p className="text-[11px] uppercase tracking-[0.2em] text-muted-foreground mb-3">
             Visible sections

@@ -4,7 +4,6 @@ import { Hero } from "@/components/site/Hero";
 import { TrustRibbon } from "@/components/site/TrustRibbon";
 import { FestivalBanner } from "@/components/site/FestivalBanner";
 import { Collections } from "@/components/site/Collections";
-import { Featured } from "@/components/site/Featured";
 import { FeaturedProducts } from "@/components/site/FeaturedProducts";
 import { BridalBanner } from "@/components/site/BridalBanner";
 import { BestSellers } from "@/components/site/BestSellers";
@@ -56,17 +55,11 @@ function Index() {
       <JsonLd data={organizationSchema()} />
       <JsonLd data={websiteSchema()} />
       <Header />
-      <Hero
-        tagline={settings.home_hero_tagline || undefined}
-        intro={settings.home_hero_intro || undefined}
-        ctaPrimary={settings.home_cta_primary || undefined}
-        ctaSecondary={settings.home_cta_secondary || undefined}
-      />
+      <Hero />
       <TrustRibbon />
       <FestivalBanner />
       {show("featuredproducts") && <FeaturedProducts />}
       {show("collections") && <Collections />}
-      {show("featured") && <Featured />}
       {show("bridal") && <BridalBanner />}
       {show("bestsellers") && <BestSellers />}
       {show("discover") && <DiscoverTools />}
