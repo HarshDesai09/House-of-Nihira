@@ -2,7 +2,7 @@
  * /atelier — brand heritage / craft story page.
  * Editorial long-scroll: hero, mission statement, image essay, values grid.
  */
-import { createFileRoute, Link } from "@tanstack/react-router";
+import { createFileRoute, Link, redirect } from "@tanstack/react-router";
 import workshop from "@/assets/atelier-workshop.jpg";
 import hands from "@/assets/atelier-hands.jpg";
 import feature from "@/assets/p-ring-emerald.jpg";
@@ -10,6 +10,10 @@ import { Header } from "@/components/site/Header";
 import { Footer } from "@/components/site/Footer";
 
 export const Route = createFileRoute("/atelier")({
+  // Custom Design deactivated — redirect any direct visits to the homepage.
+  beforeLoad: () => {
+    throw redirect({ to: "/" });
+  },
   component: AtelierPage,
   head: () => ({
     meta: [

@@ -334,10 +334,10 @@ function VisitPage() {
         <div className="mx-auto max-w-7xl px-6 lg:px-10 grid lg:grid-cols-2 gap-12 lg:gap-20">
           <div>
             <p className="eyebrow">{BRAND.name}</p>
-            <h2 className="mt-4 font-display text-4xl lg:text-5xl">Arundel Mills</h2>
+            <h2 className="mt-4 font-display text-4xl lg:text-5xl">Secunderabad</h2>
             <p className="mt-5 text-muted-foreground leading-relaxed max-w-md">
-              Step inside our Hanover atelier — a quiet room of velvet, brass and natural light,
-              where every piece is sized, set and wrapped by hand.
+              Visit our showroom at Pot Market, near Monda Market — where every piece is sized, set
+              and wrapped by hand. Walk-ins welcome, or book a private appointment below.
             </p>
 
             <ul className="mt-10 space-y-6">
@@ -347,6 +347,14 @@ function VisitPage() {
                   <p className="text-sm">{STORE.addressLine1}</p>
                   <p className="text-sm">{STORE.addressLine2}</p>
                   <p className="text-sm text-muted-foreground">{STORE.country}</p>
+                  <a
+                    href={`https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(STORE.mapQuery)}`}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className="mt-2 inline-block text-[11px] uppercase tracking-[0.24em] text-primary link-underline"
+                  >
+                    Get directions →
+                  </a>
                 </div>
               </li>
               <li className="flex items-start gap-4">
@@ -380,6 +388,21 @@ function VisitPage() {
 
           {/* Appointment form with date/time picker */}
           <AppointmentForm />
+        </div>
+      </section>
+
+      {/* Map */}
+      <section className="pb-20 lg:pb-28">
+        <div className="mx-auto max-w-7xl px-6 lg:px-10">
+          <div className="aspect-[16/9] sm:aspect-[21/9] w-full overflow-hidden border border-border bg-secondary/40">
+            <iframe
+              title={`${BRAND.name} — ${STORE.city}`}
+              src={`https://maps.google.com/maps?q=${encodeURIComponent(STORE.mapQuery)}&output=embed`}
+              className="h-full w-full"
+              loading="lazy"
+              referrerPolicy="no-referrer-when-downgrade"
+            />
+          </div>
         </div>
       </section>
 

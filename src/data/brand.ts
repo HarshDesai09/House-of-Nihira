@@ -7,10 +7,11 @@ export const BRAND = {
 };
 
 export const STORE = {
-  city: "Maharashtra, India",
-  addressLine1: "Shop No. 12, Zaveri Bazaar",
-  addressLine2: "Maharashtra 400002",
+  city: "Secunderabad, Telangana",
+  addressLine1: "Pot Market, Near Monda Market",
+  addressLine2: "Old Jail, Secunderabad – 500003, Telangana",
   country: "India",
+  mapQuery: "Pot Market, Monda Market, Secunderabad, Telangana 500003",
   hoursStore: "Mon–Sat: 10am–8pm · Sun: 11am–6pm",
   hoursContact: ["Mon–Fri: 10AM–7PM", "Saturday: 10AM–8PM", "Sunday: 11AM–6PM"],
   phone: "+91 81253 36696",

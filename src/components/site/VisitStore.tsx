@@ -60,6 +60,14 @@ export function VisitStore() {
                   <p className="text-sm text-[#F0EDE8]">{BRAND.name}</p>
                   <p className="text-sm text-[#F0EDE8]/65 mt-0.5">{STORE.addressLine1}</p>
                   <p className="text-sm text-[#F0EDE8]/65">{STORE.addressLine2}</p>
+                  <a
+                    href={`https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(STORE.mapQuery)}`}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className="mt-1.5 inline-block text-[11px] uppercase tracking-[0.24em] text-gold link-underline"
+                  >
+                    Get directions →
+                  </a>
                 </>
               ),
             },

@@ -11,7 +11,6 @@ import { GoldRateTicker } from "@/components/site/GoldRateTicker";
 import { CookieConsent } from "@/components/site/CookieConsent";
 import { WhatsAppButton } from "@/components/site/WhatsAppButton";
 import { BackToTop } from "@/components/site/BackToTop";
-import { Concierge } from "@/components/site/Concierge";
 import { CompareBar } from "@/components/site/CompareBar";
 import { SpinToWin } from "@/components/site/SpinToWin";
 import { PwaRegister } from "@/components/site/PwaRegister";
@@ -235,7 +234,6 @@ function RootComponent() {
               <CartDrawer />
               <CompareBar />
               <WhatsAppButton />
-              <Concierge />
               <BackToTop />
               <SpinToWin />
               <PwaRegister />

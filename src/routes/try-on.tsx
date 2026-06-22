@@ -1,11 +1,15 @@
 import { useState, useRef, useEffect, useCallback } from "react";
-import { createFileRoute, Link } from "@tanstack/react-router";
+import { createFileRoute, Link, redirect } from "@tanstack/react-router";
 import { Camera, Upload, Move, Maximize2, X, Sparkles, RotateCcw } from "lucide-react";
 import { Header } from "@/components/site/Header";
 import { Footer } from "@/components/site/Footer";
 import { PRODUCTS, formatPrice, type Category } from "@/data/products";
 
 export const Route = createFileRoute("/try-on")({
+  // Feature deactivated — redirect any direct visits to the homepage.
+  beforeLoad: () => {
+    throw redirect({ to: "/" });
+  },
   component: TryOnPage,
   head: () => ({
     meta: [

@@ -104,7 +104,6 @@ export function Footer() {
                 { label: "Gift Registry", to: "/registry" },
                 { label: "Refer a Friend", to: "/refer" },
                 { label: "Find Your Style", to: "/stylist" },
-                { label: "Virtual Try-On", to: "/try-on" },
                 { label: "Birthstone Finder", to: "/birthstone" },
                 { label: "Bridal Planner", to: "/bridal-planner" },
                 { label: "Price Calculators", to: "/tools" },

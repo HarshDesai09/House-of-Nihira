@@ -243,18 +243,6 @@ export function Header() {
               >
                 Occasions
               </Link>
-              <Link
-                to="/try-on"
-                className={`text-[11px] uppercase tracking-[0.24em] transition-colors duration-300 ${solid ? "hover:text-gold" : "text-ivory/85 hover:text-gold"}`}
-              >
-                Try-On
-              </Link>
-              <Link
-                to="/atelier"
-                className={`text-[11px] uppercase tracking-[0.24em] transition-colors duration-300 ${solid ? "hover:text-gold" : "text-ivory/85 hover:text-gold"}`}
-              >
-                Custom Design
-              </Link>
             </nav>
 
             {/* Mobile menu */}
@@ -408,14 +396,12 @@ export function Header() {
                   to: isLoggedIn ? "/account" : "/login",
                 },
                 { label: "Find Your Style", to: "/stylist" },
-                { label: "Virtual Try-On", to: "/try-on" },
                 { label: "Compare Pieces", to: "/compare" },
                 { label: "Birthstone Finder", to: "/birthstone" },
                 { label: "Bridal Planner", to: "/bridal-planner" },
                 { label: "Price Calculators", to: "/tools" },
                 { label: "Shop by Occasion", to: "/occasions" },
                 { label: "Ring Builder", to: "/build" },
-                { label: "Custom Design", to: "/atelier" },
                 { label: "Gold Savings Plan", to: "/savings" },
                 { label: "Book Consultation", to: "/consultation" },
                 { label: "Repair & Restoration", to: "/repair" },

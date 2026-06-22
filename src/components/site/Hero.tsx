@@ -17,14 +17,20 @@ export function Hero({
       className="relative min-h-[100svh] w-full overflow-hidden text-ivory"
       style={{ backgroundColor: "#0A120D" }}
     >
-      {/* Background image */}
+      {/* Background video (still image as poster / fallback) */}
       <div className="absolute inset-0">
-        <img
-          src={heroPoster}
-          alt="House of Nihira — Luxury Indian Jewellery"
-          className="h-full w-full object-cover animate-ken-burns opacity-85"
-          fetchPriority="high"
-        />
+        <video
+          className="h-full w-full object-cover opacity-85"
+          poster={heroPoster}
+          autoPlay
+          muted
+          loop
+          playsInline
+          preload="auto"
+          aria-label="House of Nihira — Luxury Indian Jewellery"
+        >
+          <source src="/hero-ring.mp4" type="video/mp4" />
+        </video>
         {/* Emerald-tinted gradient overlay for Ivory Maison */}
         <div className="absolute inset-0 bg-gradient-to-r from-[#0A120D]/90 via-[#0A120D]/55 to-transparent" />
         <div className="absolute inset-0 bg-gradient-to-t from-[#0A120D]/70 via-transparent to-[#0A120D]/30" />

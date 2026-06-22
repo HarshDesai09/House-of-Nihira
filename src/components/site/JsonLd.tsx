@@ -65,9 +65,10 @@ export function organizationSchema() {
     email: "hello@houseofnihira.com",
     address: {
       "@type": "PostalAddress",
-      streetAddress: "Shop No. 12, Zaveri Bazaar",
-      addressRegion: "Maharashtra",
-      postalCode: "400002",
+      streetAddress: "Pot Market, Near Monda Market, Old Jail",
+      addressLocality: "Secunderabad",
+      addressRegion: "Telangana",
+      postalCode: "500003",
       addressCountry: "IN",
     },
     sameAs: ["https://www.instagram.com/house.of.nihira", "https://facebook.com/houseofnihira"],
