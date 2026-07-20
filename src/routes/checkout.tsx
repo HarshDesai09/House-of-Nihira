@@ -68,9 +68,32 @@ type PayMethod = "razorpay" | "upi" | "cod";
 
 const GST_RATE = 0.03;
 
+// Razorpay is loaded from an external script at runtime, so we declare its
+// (minimal) shape on the window rather than pulling in the full SDK types.
+interface RazorpayOptions {
+  key?: string;
+  amount: number;
+  currency: string;
+  order_id: string;
+  name: string;
+  description: string;
+  prefill: { name: string; email?: string; contact: string };
+  theme: { color: string };
+  handler: (resp: { razorpay_payment_id: string }) => void;
+  modal?: { ondismiss: () => void };
+}
+interface RazorpayInstance {
+  open: () => void;
+}
+declare global {
+  interface Window {
+    Razorpay: new (options: RazorpayOptions) => RazorpayInstance;
+  }
+}
+
 function loadRazorpay(): Promise<boolean> {
   return new Promise((resolve) => {
-    if ((window as any).Razorpay) return resolve(true);
+    if (window.Razorpay) return resolve(true);
     const s = document.createElement("script");
     s.src = "https://checkout.razorpay.com/v1/checkout.js";
     s.onload = () => resolve(true);
@@ -289,7 +312,7 @@ function CheckoutPage() {
           setSubmitting(false);
           return;
         }
-        const rzp = new (window as any).Razorpay({
+        const rzp = new window.Razorpay({
           key: razorpay.keyId,
           amount: razorpay.amount,
           currency: "INR",
@@ -298,7 +321,7 @@ function CheckoutPage() {
           description: `Order ${order.id}`,
           prefill: { name: address.name, email: address.email, contact: address.phone },
           theme: { color: "#1B4332" },
-          handler: async (resp: any) => {
+          handler: async (resp: { razorpay_payment_id: string }) => {
             await confirmPaymentFn({
               data: { orderId: order.id, reference: resp.razorpay_payment_id },
             });

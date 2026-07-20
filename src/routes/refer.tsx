@@ -27,7 +27,7 @@ function ReferPage() {
   useEffect(() => {
     if (!token) return;
     myReferralFn({ data: { token } })
-      .then((r: any) => {
+      .then((r) => {
         if (r.ok) setData({ code: r.code, referred: r.referred, reward: r.reward });
       })
       .catch(() => {});

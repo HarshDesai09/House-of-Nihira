@@ -7,11 +7,11 @@ import { publicSettingsFn } from "@/rpc";
  * in admin Settings (festival_active = "1"). Reads the public settings feed.
  */
 export function FestivalBanner() {
-  const [f, setF] = useState<any>(null);
+  const [f, setF] = useState<Record<string, string> | null>(null);
 
   useEffect(() => {
     publicSettingsFn()
-      .then((s: any) => {
+      .then((s) => {
         if (s?.festival_active === "1" && s?.festival_title) setF(s);
       })
       .catch(() => {});

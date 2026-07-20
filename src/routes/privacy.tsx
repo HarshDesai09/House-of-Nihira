@@ -6,7 +6,7 @@ import { publicPageFn } from "@/rpc";
 export const Route = createFileRoute("/privacy")({
   component: PrivacyPage,
   loader: async () => {
-    const r = (await publicPageFn({ data: { slug: "privacy" } })) as any;
+    const r = await publicPageFn({ data: { slug: "privacy" } });
     return { cms: r?.ok ? r.page : null };
   },
   head: ({ loaderData }) => ({
@@ -26,7 +26,7 @@ export const Route = createFileRoute("/privacy")({
 });
 
 function PrivacyPage() {
-  const { cms } = Route.useLoaderData() as { cms: any };
+  const { cms } = Route.useLoaderData();
   if (cms) return <CmsPage page={cms} />;
   return (
     <LegalLayout

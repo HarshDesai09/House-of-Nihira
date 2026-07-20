@@ -7,6 +7,7 @@ import { useAuth } from "@/store/auth";
 import { useWishlist } from "@/store/cart";
 import { PRODUCTS, formatPrice } from "@/data/products";
 import { getMyRegistryFn, saveMyRegistryFn } from "@/rpc";
+import type { Registry } from "@/server/db";
 
 export const Route = createFileRoute("/registry")({
   component: RegistryPage,
@@ -26,7 +27,7 @@ const EVENTS = ["wedding", "anniversary", "birthday", "other"];
 function RegistryPage() {
   const { token, isLoggedIn, user } = useAuth();
   const { ids } = useWishlist();
-  const [registry, setRegistry] = useState<any>(null);
+  const [registry, setRegistry] = useState<Registry | null>(null);
   const [loaded, setLoaded] = useState(false);
   const [title, setTitle] = useState("");
   const [eventType, setEventType] = useState("wedding");
@@ -40,7 +41,7 @@ function RegistryPage() {
   useEffect(() => {
     if (!token) return;
     getMyRegistryFn({ data: { token } })
-      .then((r: any) => {
+      .then((r) => {
         if (r.ok && r.registry) {
           const reg = r.registry;
           setRegistry(reg);
@@ -48,7 +49,7 @@ function RegistryPage() {
           setEventType(reg.eventType);
           setEventDate(reg.eventDate ?? "");
           setMessage(reg.message ?? "");
-          setSelected(reg.items.map((i: any) => i.productId));
+          setSelected(reg.items.map((i) => i.productId));
         } else if (user) {
           setTitle(`${user.name}'s Registry`);
         }
@@ -58,7 +59,7 @@ function RegistryPage() {
   }, [token, user]);
 
   const choosable = [
-    ...new Set([...(registry?.items.map((i: any) => i.productId) ?? []), ...ids]),
+    ...new Set([...(registry?.items.map((i) => i.productId) ?? []), ...ids]),
   ] as string[];
   const products = choosable
     .map((id) => PRODUCTS.find((p) => p.id === id))
@@ -78,7 +79,7 @@ function RegistryPage() {
     }
     setBusy(true);
     setErr("");
-    const res = (await saveMyRegistryFn({
+    const res = await saveMyRegistryFn({
       data: {
         token: token ?? undefined,
         title,
@@ -87,7 +88,7 @@ function RegistryPage() {
         message,
         productIds: selected,
       },
-    })) as any;
+    });
     setBusy(false);
     if (res.ok) setRegistry(res.registry);
     else setErr(res.error ?? "Could not save");
@@ -161,8 +162,8 @@ function RegistryPage() {
                     </button>
                   </div>
                   <p className="mt-2 text-xs text-muted-foreground">
-                    {registry.items.filter((i: any) => i.reservedBy).length} of{" "}
-                    {registry.items.length} pieces claimed by guests.
+                    {registry.items.filter((i) => i.reservedBy).length} of {registry.items.length}{" "}
+                    pieces claimed by guests.
                   </p>
                 </div>
               )}

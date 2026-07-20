@@ -166,7 +166,7 @@ export function Header() {
 
   useEffect(() => {
     publicSettingsFn()
-      .then((s: any) => {
+      .then((s) => {
         if (s?.brand_logo) setLogo(s.brand_logo);
       })
       .catch(() => {});

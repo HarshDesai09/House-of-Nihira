@@ -89,8 +89,15 @@ import {
   adminSendNewsletterFn,
   adminSendCartRecoveryFn,
 } from "@/rpc";
-import { PRODUCTS, formatPrice, CATEGORY_LABEL, type Category } from "@/data/products";
+import {
+  PRODUCTS,
+  formatPrice,
+  CATEGORY_LABEL,
+  type Category,
+  type Product,
+} from "@/data/products";
 import { HOME_SECTIONS } from "@/data/homepage";
+import type { Page, Coupon } from "@/server/db";
 
 export const Route = createFileRoute("/admin")({
   component: AdminPage,
@@ -138,44 +145,24 @@ const SAVINGS_STATUSES = ["enrolled", "active", "matured", "cancelled"];
 const INQUIRY_STATUSES = ["new", "contacted", "converted", "closed"];
 const LOW_STOCK = 3;
 
-interface AdminData {
-  stats: {
-    orders: number;
-    revenue: number;
-    customers: number;
-    leads: number;
-    inquiries: number;
-    newInquiries: number;
-    repairs: number;
-    pendingRepairs: number;
-    returns: number;
-    pendingReturns: number;
-    reviews: number;
-    giftCards: number;
-    appointments: number;
-    questions: number;
-    stockAlerts: number;
-    buybacks: number;
-    savings: number;
-    abandoned: number;
-  };
-  orders: any[];
-  users: any[];
-  leads: any[];
-  inquiries: any[];
-  repairs: any[];
-  returns: any[];
-  reviews: any[];
-  giftCards: any[];
-  customProducts: any[];
-  settings: Record<string, string>;
-  appointments: any[];
-  stockAlerts: any[];
-  questions: any[];
-  buybacks: any[];
-  savingsPlans: any[];
-  abandonedCarts: any[];
-}
+/** The admin dashboard payload, derived from the admin-data RPC success result. */
+type AdminData = Extract<Awaited<ReturnType<typeof adminDataFn>>, { ok: true }>;
+
+// Element types for each dashboard collection, so child tables/components are typed.
+type AdminOrder = AdminData["orders"][number];
+type AdminUser = AdminData["users"][number];
+type AdminLead = AdminData["leads"][number];
+type AdminInquiry = AdminData["inquiries"][number];
+type AdminRepair = AdminData["repairs"][number];
+type AdminReturn = AdminData["returns"][number];
+type AdminReview = AdminData["reviews"][number];
+type AdminGiftCard = AdminData["giftCards"][number];
+type AdminProduct = AdminData["customProducts"][number];
+type AdminQuestion = AdminData["questions"][number];
+type AdminBuyback = AdminData["buybacks"][number];
+type AdminSavings = AdminData["savingsPlans"][number];
+type AdminAppointment = AdminData["appointments"][number];
+type AdminAbandoned = AdminData["abandonedCarts"][number];
 
 // Minimal CSV export helper
 function downloadCSV(filename: string, rows: (string | number)[][]) {
@@ -204,7 +191,7 @@ function AdminPage() {
   }, []);
 
   const load = useCallback(async (t: string) => {
-    const res = (await adminDataFn({ data: { token: t } })) as any;
+    const res = await adminDataFn({ data: { token: t } });
     if (res.ok) setData(res);
     else {
       setToken(null);
@@ -277,9 +264,6 @@ function AdminPage() {
           >
             {busy ? "Verifying…" : "Enter Dashboard"}
           </button>
-          <p className="mt-4 text-[11px] text-muted-foreground">
-            Demo PIN: <span className="text-primary">nihira2010</span>
-          </p>
         </form>
       </div>
     );
@@ -531,13 +515,13 @@ function Orders({
   token,
   reload,
 }: {
-  orders: any[];
+  orders: AdminOrder[];
   onStatus: (id: string, s: string) => void;
   compact?: boolean;
   token?: string;
   reload?: () => void;
 }) {
-  const [detail, setDetail] = useState<any | null>(null);
+  const [detail, setDetail] = useState<AdminOrder | null>(null);
   const [manual, setManual] = useState(false);
   const [q, setQ] = useState("");
   const [statusFilter, setStatusFilter] = useState("");
@@ -566,7 +550,7 @@ function Orders({
         o.status,
         `${o.payment?.status}/${o.payment?.method}`,
         o.total,
-        o.items.map((i: any) => `${i.name} x${i.qty}`).join("; "),
+        o.items.map((i) => `${i.name} x${i.qty}`).join("; "),
       ]),
     );
     downloadCSV(`nihira-orders-${Date.now()}.csv`, rows);
@@ -662,7 +646,7 @@ function Orders({
               </div>
               <p className="text-xs text-muted-foreground mt-1 truncate">
                 {o.address?.name ?? "Guest"} ·{" "}
-                {o.items.map((i: any) => `${i.name} ×${i.qty}`).join(", ")} · {fmtDate(o.createdAt)}
+                {o.items.map((i) => `${i.name} ×${i.qty}`).join(", ")} · {fmtDate(o.createdAt)}
               </p>
             </button>
             <span className="text-sm tabular-nums shrink-0">{inr(o.total)}</span>
@@ -737,7 +721,7 @@ function OrderDetailModal({
   onClose,
   onSaved,
 }: {
-  order: any;
+  order: AdminOrder;
   token?: string;
   onClose: () => void;
   onSaved: () => void;
@@ -825,7 +809,7 @@ function OrderDetailModal({
             </tr>
           </thead>
           <tbody>
-            {order.items.map((i: any, idx: number) => (
+            {order.items.map((i, idx: number) => (
               <tr key={idx} className="border-b border-border/60">
                 <td className="py-2">
                   {i.name}
@@ -932,7 +916,7 @@ function ManualOrderModal({
       const p = PRODUCTS.find((x) => x.id === r.productId)!;
       return { productId: p.id, name: p.name, sku: p.sku, qty: r.qty, price: p.price };
     });
-    const res = (await adminCreateOrderFn({
+    const res = await adminCreateOrderFn({
       data: {
         token,
         items,
@@ -940,7 +924,7 @@ function ManualOrderModal({
         paymentMethod: method,
         markPaid,
       },
-    })) as any;
+    });
     setBusy(false);
     if (res.ok) onDone();
     else setErr(res.error ?? "Could not create order");
@@ -1057,8 +1041,8 @@ function Customers({
   token,
   reload,
 }: {
-  users: any[];
-  orders: any[];
+  users: AdminUser[];
+  orders: AdminOrder[];
   token: string;
   reload: () => void;
 }) {
@@ -1223,7 +1207,7 @@ function Customers({
   );
 }
 
-function Leads({ leads, token }: { leads: any[]; token: string }) {
+function Leads({ leads, token }: { leads: AdminLead[]; token: string }) {
   return (
     <div className="space-y-8">
       <NewsletterComposer token={token} />
@@ -1245,7 +1229,7 @@ function NewsletterComposer({ token }: { token: string }) {
   const [msg, setMsg] = useState("");
 
   useEffect(() => {
-    adminNewsletterAudienceFn({ data: { token } }).then((r: any) => {
+    adminNewsletterAudienceFn({ data: { token } }).then((r) => {
       if (r.ok) setAudience(r.count);
     });
   }, [token]);
@@ -1258,9 +1242,9 @@ function NewsletterComposer({ token }: { token: string }) {
     if (!confirm(`Send this email to ${audience ?? 0} subscriber(s)?`)) return;
     setBusy(true);
     setMsg("");
-    const res = (await adminSendNewsletterFn({
+    const res = await adminSendNewsletterFn({
       data: { token, subject: subject.trim(), body: body.trim() },
-    })) as any;
+    });
     setBusy(false);
     if (res.ok) {
       setMsg(`Sent to ${res.sent} subscriber(s).`);
@@ -1306,7 +1290,7 @@ function NewsletterComposer({ token }: { token: string }) {
   );
 }
 
-function LeadsList({ leads }: { leads: any[] }) {
+function LeadsList({ leads }: { leads: AdminLead[] }) {
   return (
     <div className="border border-border divide-y divide-border bg-card">
       {leads.map((l) => (
@@ -1341,7 +1325,7 @@ function InquiriesTab({
   token,
   reload,
 }: {
-  inquiries: any[];
+  inquiries: AdminInquiry[];
   token: string;
   reload: () => void;
 }) {
@@ -1490,7 +1474,7 @@ function InquiriesTab({
 }
 
 // Internal follow-up note on an inquiry — saves on blur.
-function NoteField({ token, inquiry }: { token: string; inquiry: any }) {
+function NoteField({ token, inquiry }: { token: string; inquiry: AdminInquiry }) {
   const [note, setNote] = useState(inquiry.note ?? "");
   const [saved, setSaved] = useState(false);
   const dirty = note !== (inquiry.note ?? "");
@@ -1545,14 +1529,14 @@ const EMPTY_PAGE = {
 };
 
 function PagesTab({ token }: { token: string }) {
-  const [pages, setPages] = useState<any[]>([]);
+  const [pages, setPages] = useState<Page[]>([]);
   const [editing, setEditing] = useState<typeof EMPTY_PAGE | null>(null);
   const [slugTouched, setSlugTouched] = useState(false);
   const [busy, setBusy] = useState(false);
   const [err, setErr] = useState("");
 
   const load = () =>
-    adminListPagesFn({ data: { token } }).then((r: any) => {
+    adminListPagesFn({ data: { token } }).then((r) => {
       if (r.ok) setPages(r.pages);
     });
   useEffect(() => {
@@ -1564,7 +1548,7 @@ function PagesTab({ token }: { token: string }) {
     setSlugTouched(false);
     setEditing({ ...EMPTY_PAGE });
   };
-  const startEdit = (p: any) => {
+  const startEdit = (p: Page) => {
     setErr("");
     setSlugTouched(true);
     setEditing({
@@ -1583,7 +1567,7 @@ function PagesTab({ token }: { token: string }) {
     if (!editing) return;
     setBusy(true);
     setErr("");
-    const res = (await adminUpsertPageFn({ data: { token, ...editing } })) as any;
+    const res = await adminUpsertPageFn({ data: { token, ...editing } });
     setBusy(false);
     if (res.ok) {
       setEditing(null);
@@ -1591,14 +1575,14 @@ function PagesTab({ token }: { token: string }) {
     } else setErr(res.error ?? "Could not save");
   };
 
-  const remove = async (p: any) => {
+  const remove = async (p: Page) => {
     if (!confirm(`Delete page “${p.title}”? This cannot be undone.`)) return;
     await adminDeletePageFn({ data: { token, id: p.id } });
     load();
   };
 
   if (editing) {
-    const set = (k: keyof typeof EMPTY_PAGE, v: any) =>
+    const set = (k: keyof typeof EMPTY_PAGE, v: string | boolean) =>
       setEditing((e) => (e ? { ...e, [k]: v } : e));
     return (
       <div className="max-w-3xl space-y-5">
@@ -1792,7 +1776,7 @@ function Repairs({
   repairs,
   onStatus,
 }: {
-  repairs: any[];
+  repairs: AdminRepair[];
   onStatus: (id: string, s: string) => void;
 }) {
   if (repairs.length === 0) return <Empty text="No repair requests yet." />;
@@ -1833,7 +1817,7 @@ function Returns({
   returns,
   onStatus,
 }: {
-  returns: any[];
+  returns: AdminReturn[];
   onStatus: (id: string, s: string) => void;
 }) {
   if (returns.length === 0) return <Empty text="No return requests yet." />;
@@ -1922,7 +1906,7 @@ function Products({
   reload,
 }: {
   token: string;
-  customProducts?: any[];
+  customProducts?: AdminProduct[];
   reload?: () => void;
 }) {
   const [stockMap, setStockMap] = useState<Record<string, number>>({});
@@ -1949,8 +1933,8 @@ function Products({
     try {
       const dataUrl = await fileToDataUrl(file);
       setForm((f) => ({ ...f, image: dataUrl }));
-    } catch (e: any) {
-      setFormErr(e?.message ?? "Could not process that image");
+    } catch (e) {
+      setFormErr(e instanceof Error ? e.message : "Could not process that image");
     } finally {
       setUploading(false);
     }
@@ -1963,20 +1947,20 @@ function Products({
   };
 
   useEffect(() => {
-    adminInventoryFn({ data: { token } }).then((r: any) => {
+    adminInventoryFn({ data: { token } }).then((r) => {
       if (r.ok) {
         const m: Record<string, number> = {};
-        r.stock.forEach((s: any) => (m[s.productId] = s.stock));
+        r.stock.forEach((s) => (m[s.productId] = s.stock));
         setStockMap(m);
       }
     });
-    adminProductsFn({ data: { token } }).then((r: any) => {
+    adminProductsFn({ data: { token } }).then((r) => {
       if (r.ok) applyOverrides(r.overrides);
     });
   }, [token]);
 
   // Effective product values (admin override merged over the catalog default)
-  const eff = (p: any) => {
+  const eff = (p: Product) => {
     const o = overrides[p.id] ?? {};
     return {
       name: o.name ?? p.name,
@@ -1989,10 +1973,10 @@ function Products({
     };
   };
 
-  const toggleFeatured = async (p: any) => {
-    const res = (await adminSetProductFn({
+  const toggleFeatured = async (p: Product) => {
+    const res = await adminSetProductFn({
       data: { token, productId: p.id, patch: { featured: !eff(p).featured } },
-    })) as any;
+    });
     if (res.ok) applyOverrides(res.overrides);
   };
 
@@ -2010,17 +1994,17 @@ function Products({
     setTimeout(() => setSaved(null), 1500);
   };
 
-  const openEdit = (p: any) => {
+  const openEdit = (p: Product) => {
     const e = eff(p);
     setEditing(p.id);
     setForm({ name: e.name, price: String(e.price), image: e.image, video: e.video });
     setFormErr("");
   };
 
-  const saveEdit = async (p: any) => {
+  const saveEdit = async (p: Product) => {
     setBusy(true);
     setFormErr("");
-    const res = (await adminSetProductFn({
+    const res = await adminSetProductFn({
       data: {
         token,
         productId: p.id,
@@ -2031,7 +2015,7 @@ function Products({
           video: form.video.trim(),
         },
       },
-    })) as any;
+    });
     setBusy(false);
     if (res.ok) {
       applyOverrides(res.overrides);
@@ -2039,11 +2023,11 @@ function Products({
     } else setFormErr(res.error ?? "Could not save");
   };
 
-  const toggleActive = async (p: any) => {
+  const toggleActive = async (p: Product) => {
     const next = !eff(p).active;
-    const res = (await adminSetProductFn({
+    const res = await adminSetProductFn({
       data: { token, productId: p.id, patch: { active: next } },
-    })) as any;
+    });
     if (res.ok) applyOverrides(res.overrides);
   };
 
@@ -2415,7 +2399,7 @@ function AddProductModal({
     }
     setBusy(true);
     setErr("");
-    const res = (await adminCreateProductFn({
+    const res = await adminCreateProductFn({
       data: {
         token,
         name: f.name.trim(),
@@ -2425,7 +2409,7 @@ function AddProductModal({
         image: f.image,
         description: f.description.trim(),
       },
-    })) as any;
+    });
     setBusy(false);
     if (res.ok) onDone();
     else setErr(res.error ?? "Could not create product");
@@ -2625,7 +2609,7 @@ function BulkModal({
 }
 
 function Coupons({ token }: { token: string }) {
-  const [coupons, setCoupons] = useState<any[]>([]);
+  const [coupons, setCoupons] = useState<Coupon[]>([]);
   const [form, setForm] = useState({
     code: "",
     type: "percent",
@@ -2636,7 +2620,7 @@ function Coupons({ token }: { token: string }) {
   const [error, setError] = useState("");
 
   const load = useCallback(() => {
-    adminListCouponsFn({ data: { token } }).then((r: any) => {
+    adminListCouponsFn({ data: { token } }).then((r) => {
       if (r.ok) setCoupons(r.coupons);
     });
   }, [token]);
@@ -2652,7 +2636,7 @@ function Coupons({ token }: { token: string }) {
       setError("Code required");
       return;
     }
-    const res = (await adminUpsertCouponFn({
+    const res = await adminUpsertCouponFn({
       data: {
         token,
         coupon: {
@@ -2664,21 +2648,21 @@ function Coupons({ token }: { token: string }) {
           active: true,
         },
       },
-    })) as any;
+    });
     if (res.ok) {
       setCoupons(res.coupons);
       setForm({ code: "", type: "percent", value: "10", minOrder: "", label: "" });
     } else setError(res.error ?? "Failed");
   };
 
-  const toggle = async (c: any) => {
-    const res = (await adminUpsertCouponFn({
+  const toggle = async (c: Coupon) => {
+    const res = await adminUpsertCouponFn({
       data: { token, coupon: { ...c, active: !c.active } },
-    })) as any;
+    });
     if (res.ok) setCoupons(res.coupons);
   };
   const remove = async (code: string) => {
-    const res = (await adminDeleteCouponFn({ data: { token, code } })) as any;
+    const res = await adminDeleteCouponFn({ data: { token, code } });
     if (res.ok) setCoupons(res.coupons);
   };
 
@@ -2816,7 +2800,7 @@ function Analytics({ data }: { data: AdminData }) {
   const aov = paid.length ? Math.round(paid.reduce((s, o) => s + o.total, 0) / paid.length) : 0;
   const prodMap: Record<string, { name: string; qty: number; revenue: number }> = {};
   paid.forEach((o) =>
-    o.items.forEach((it: any) => {
+    o.items.forEach((it) => {
       const p = (prodMap[it.productId] ??= { name: it.name, qty: 0, revenue: 0 });
       p.qty += it.qty;
       p.revenue += it.price * it.qty;
@@ -2837,7 +2821,7 @@ function Analytics({ data }: { data: AdminData }) {
 
   const catMap: Record<string, number> = {};
   paid.forEach((o) =>
-    o.items.forEach((it: any) => {
+    o.items.forEach((it) => {
       const p = PRODUCTS.find((x) => x.id === it.productId);
       const c = p?.category ?? "other";
       catMap[c] = (catMap[c] ?? 0) + it.price * it.qty;
@@ -2862,7 +2846,7 @@ function Analytics({ data }: { data: AdminData }) {
           icon={TrendingUp}
           label="Items sold"
           value={String(
-            paid.reduce((s, o) => s + o.items.reduce((q: number, i: any) => q + i.qty, 0), 0),
+            paid.reduce((s, o) => s + o.items.reduce((q: number, i) => q + i.qty, 0), 0),
           )}
         />
       </div>
@@ -2885,7 +2869,7 @@ function Analytics({ data }: { data: AdminData }) {
                 width={48}
                 tickFormatter={(v) => (v >= 1000 ? `${Math.round(v / 1000)}k` : String(v))}
               />
-              <Tooltip formatter={(v: any) => inr(Number(v))} />
+              <Tooltip formatter={(v: number | string) => inr(Number(v))} />
               <Line
                 type="monotone"
                 dataKey="revenue"
@@ -2965,7 +2949,7 @@ function Analytics({ data }: { data: AdminData }) {
                   stroke="currentColor"
                   className="text-muted-foreground"
                 />
-                <Tooltip formatter={(v: any) => inr(Number(v))} />
+                <Tooltip formatter={(v: number | string) => inr(Number(v))} />
                 <Bar dataKey="value" radius={[0, 3, 3, 0]}>
                   {catData.map((_, i) => (
                     <Cell key={i} fill={GOLD} />
@@ -2986,7 +2970,7 @@ function ReviewsTab({
   token,
   reload,
 }: {
-  reviews: any[];
+  reviews: AdminReview[];
   token: string;
   reload: () => void;
 }) {
@@ -2996,11 +2980,11 @@ function ReviewsTab({
     (r) => filter === "all" || (filter === "hidden" ? r.hidden : !r.hidden),
   );
 
-  const toggle = async (r: any) => {
+  const toggle = async (r: AdminReview) => {
     await adminSetReviewHiddenFn({ data: { token, id: r.id, hidden: !r.hidden } });
     reload();
   };
-  const remove = async (r: any) => {
+  const remove = async (r: AdminReview) => {
     if (!confirm("Delete this review permanently?")) return;
     await adminDeleteReviewFn({ data: { token, id: r.id } });
     reload();
@@ -3015,7 +2999,7 @@ function ReviewsTab({
         </h3>
         <select
           value={filter}
-          onChange={(e) => setFilter(e.target.value as any)}
+          onChange={(e) => setFilter(e.target.value as "all" | "visible" | "hidden")}
           className="text-xs bg-card border border-border px-2 py-2 outline-none focus:border-primary"
         >
           <option value="all">All</option>
@@ -3073,7 +3057,7 @@ function GiftCardsTab({
   token,
   reload,
 }: {
-  giftCards: any[];
+  giftCards: AdminGiftCard[];
   token: string;
   reload: () => void;
 }) {
@@ -3086,7 +3070,7 @@ function GiftCardsTab({
     const a = parseInt(amount);
     if (isNaN(a) || a < 50) return;
     setBusy(true);
-    const res = (await issueGiftCardFn({ data: { amount: a, to: to.trim() } })) as any;
+    const res = await issueGiftCardFn({ data: { amount: a, to: to.trim() } });
     setBusy(false);
     if (res.ok) {
       setIssued(res.code);
@@ -3094,7 +3078,7 @@ function GiftCardsTab({
       reload();
     }
   };
-  const toggle = async (c: any) => {
+  const toggle = async (c: AdminGiftCard) => {
     await adminSetGiftCardActiveFn({ data: { token, code: c.code, active: c.active === false } });
     reload();
   };
@@ -3326,7 +3310,7 @@ function Settings({
       festival_coupon: form.festival_coupon,
     };
     if (form.admin_pin.trim()) values.admin_pin = form.admin_pin.trim();
-    const res = (await adminSetSettingsFn({ data: { token, values } })) as any;
+    const res = await adminSetSettingsFn({ data: { token, values } });
     setBusy(false);
     if (res.ok) {
       setMsg("Settings saved.");
@@ -3603,7 +3587,7 @@ function AbandonedTab({
   token,
   reload,
 }: {
-  carts: any[];
+  carts: AdminAbandoned[];
   token: string;
   reload: () => void;
 }) {
@@ -3639,7 +3623,7 @@ function AbandonedTab({
                 ) : null}
               </div>
               <p className="text-xs text-muted-foreground mt-1 truncate">
-                {c.items.map((i: any) => `${i.name} ×${i.qty}`).join(", ")} · {fmtDate(c.updatedAt)}
+                {c.items.map((i) => `${i.name} ×${i.qty}`).join(", ")} · {fmtDate(c.updatedAt)}
               </p>
             </div>
             <button
@@ -3657,7 +3641,15 @@ function AbandonedTab({
   );
 }
 
-function SavingsTab({ plans, token, reload }: { plans: any[]; token: string; reload: () => void }) {
+function SavingsTab({
+  plans,
+  token,
+  reload,
+}: {
+  plans: AdminSavings[];
+  token: string;
+  reload: () => void;
+}) {
   if (plans.length === 0) return <Empty text="No Gold Savings enrolments yet." />;
   const setStatus = async (id: string, status: string) => {
     await adminSetSavingsStatusFn({ data: { token, id, status } });
@@ -3716,7 +3708,7 @@ function BuybacksTab({
   token,
   reload,
 }: {
-  buybacks: any[];
+  buybacks: AdminBuyback[];
   token: string;
   reload: () => void;
 }) {
@@ -3788,7 +3780,7 @@ function AppointmentsTab({
   token,
   reload,
 }: {
-  appointments: any[];
+  appointments: AdminAppointment[];
   token: string;
   reload: () => void;
 }) {
@@ -3851,7 +3843,7 @@ function QuestionsTab({
   token,
   reload,
 }: {
-  questions: any[];
+  questions: AdminQuestion[];
   token: string;
   reload: () => void;
 }) {

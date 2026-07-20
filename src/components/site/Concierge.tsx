@@ -45,9 +45,9 @@ export function Concierge() {
     setInput("");
     setBusy(true);
     try {
-      const res = (await conciergeFn({
+      const res = await conciergeFn({
         data: { messages: next.filter((m) => m.content !== WELCOME) },
-      })) as any;
+      });
       setMessages((m) => [...m, { role: "assistant", content: res.reply }]);
     } catch {
       setMessages((m) => [

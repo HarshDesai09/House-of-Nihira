@@ -84,17 +84,17 @@ function ProductOverridesLoader() {
 
     // Custom (admin-created) products first so overrides can also target them.
     customProductsFn()
-      .then((rows) => addCustomProducts(rows as any[]))
+      .then((rows) => addCustomProducts(rows))
       .catch(() => {})
       .finally(() => {
         productOverridesFn()
-          .then((rows) => applyProductOverrides(rows as any[]))
+          .then((rows) => applyProductOverrides(rows))
           .catch(() => {});
       });
 
     // Analytics pixels + branding overrides (only if configured in admin Settings)
     publicSettingsFn()
-      .then((s: any) => {
+      .then((s) => {
         injectAnalytics(s);
         injectBranding(s);
       })

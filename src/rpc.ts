@@ -9,6 +9,16 @@
  */
 import { createServerFn } from "@tanstack/react-start";
 import type { CreateOrderInput } from "@/server/commerce";
+import type {
+  Order,
+  OrderItem,
+  RepairRequest,
+  Inquiry,
+  ReturnRequest,
+  Appointment,
+  SavingsPlan,
+  BuybackRequest,
+} from "@/server/db";
 
 // ── Live gold rates ────────────────────────────────────────────────────────
 export const goldRatesFn = createServerFn({ method: "GET" }).handler(async () =>
@@ -123,7 +133,7 @@ export const adminSetOrderStatusFn = createServerFn({ method: "POST" })
     (await import("@/server/commerce")).adminSetOrderStatus(
       data.token,
       data.orderId,
-      data.status as any,
+      data.status as Order["status"],
     ),
   );
 
@@ -133,7 +143,7 @@ export const adminSetRepairStatusFn = createServerFn({ method: "POST" })
     (await import("@/server/commerce")).adminSetRepairStatus(
       data.token,
       data.repairId,
-      data.status as any,
+      data.status as RepairRequest["status"],
     ),
   );
 
@@ -143,7 +153,7 @@ export const adminSetInquiryStatusFn = createServerFn({ method: "POST" })
     (await import("@/server/commerce")).adminSetInquiryStatus(
       data.token,
       data.id,
-      data.status as any,
+      data.status as Inquiry["status"],
     ),
   );
 
@@ -302,7 +312,7 @@ export const adminSetReturnStatusFn = createServerFn({ method: "POST" })
     (await import("@/server/commerce")).adminSetReturnStatus(
       data.token,
       data.returnId,
-      data.status as any,
+      data.status as ReturnRequest["status"],
     ),
   );
 
@@ -336,7 +346,7 @@ export const adminCreateOrderFn = createServerFn({ method: "POST" })
   .inputValidator(
     (d: {
       token?: string;
-      items: any[];
+      items: OrderItem[];
       address: Record<string, string>;
       paymentMethod: string;
       markPaid?: boolean;
@@ -396,7 +406,21 @@ export const adminCreateProductFn = createServerFn({ method: "POST" })
   );
 
 export const adminUpdateProductFn = createServerFn({ method: "POST" })
-  .inputValidator((d: { token?: string; id: string; patch: any }) => d)
+  .inputValidator(
+    (d: {
+      token?: string;
+      id: string;
+      patch: {
+        name?: string;
+        category?: string;
+        collection?: string;
+        price?: number;
+        image?: string;
+        description?: string;
+        active?: boolean;
+      };
+    }) => d,
+  )
   .handler(async ({ data }) =>
     (await import("@/server/commerce")).adminUpdateProduct(data.token, data.id, data.patch),
   );
@@ -454,7 +478,7 @@ export const adminSetAppointmentStatusFn = createServerFn({ method: "POST" })
     (await import("@/server/commerce")).adminSetAppointmentStatus(
       data.token,
       data.id,
-      data.status as any,
+      data.status as Appointment["status"],
     ),
   );
 
@@ -541,7 +565,7 @@ export const adminSetBuybackStatusFn = createServerFn({ method: "POST" })
     (await import("@/server/commerce")).adminSetBuybackStatus(
       data.token,
       data.id,
-      data.status as any,
+      data.status as BuybackRequest["status"],
       data.estimate,
     ),
   );
@@ -570,7 +594,7 @@ export const adminSetSavingsStatusFn = createServerFn({ method: "POST" })
     (await import("@/server/commerce")).adminSetSavingsStatus(
       data.token,
       data.id,
-      data.status as any,
+      data.status as SavingsPlan["status"],
     ),
   );
 

@@ -6,7 +6,7 @@ import { publicPageFn } from "@/rpc";
 export const Route = createFileRoute("/terms")({
   component: TermsPage,
   loader: async () => {
-    const r = (await publicPageFn({ data: { slug: "terms" } })) as any;
+    const r = await publicPageFn({ data: { slug: "terms" } });
     return { cms: r?.ok ? r.page : null };
   },
   head: ({ loaderData }) => ({
@@ -27,7 +27,7 @@ export const Route = createFileRoute("/terms")({
 });
 
 function TermsPage() {
-  const { cms } = Route.useLoaderData() as { cms: any };
+  const { cms } = Route.useLoaderData();
   if (cms) return <CmsPage page={cms} />;
   return (
     <LegalLayout

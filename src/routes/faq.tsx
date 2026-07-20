@@ -9,7 +9,7 @@ import { publicPageFn } from "@/rpc";
 export const Route = createFileRoute("/faq")({
   component: FaqPage,
   loader: async () => {
-    const r = (await publicPageFn({ data: { slug: "faq" } })) as any;
+    const r = await publicPageFn({ data: { slug: "faq" } });
     return { cms: r?.ok ? r.page : null };
   },
   head: ({ loaderData }) => ({
@@ -113,7 +113,7 @@ function FaqItem({ q, a }: { q: string; a: string }) {
 }
 
 function FaqPage() {
-  const { cms } = Route.useLoaderData() as { cms: any };
+  const { cms } = Route.useLoaderData();
   const categories = [...new Set(FAQS.map((f) => f.category))];
 
   if (cms) return <CmsPage page={cms} />;

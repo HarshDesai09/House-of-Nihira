@@ -9,10 +9,10 @@ export function Footer() {
   const [s, setS] = useState<Record<string, string>>({});
   useEffect(() => {
     footerPagesFn()
-      .then((r: any) => Array.isArray(r) && setCmsPages(r))
+      .then((r) => Array.isArray(r) && setCmsPages(r))
       .catch(() => {});
     publicSettingsFn()
-      .then((r: any) => r && setS(r))
+      .then((r) => r && setS(r))
       .catch(() => {});
   }, []);
   const year = new Date().getFullYear();

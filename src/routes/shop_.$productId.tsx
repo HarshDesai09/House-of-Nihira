@@ -42,6 +42,7 @@ import { useProductOverrides } from "@/data/overrides";
 import { useCart, useWishlist, useCartDrawer, trackRecentlyViewed } from "@/store/cart";
 import { useCurrency } from "@/store/ui";
 import { useCompare } from "@/store/compare";
+import type { Review as DbReview } from "@/server/db";
 
 export const Route = createFileRoute("/shop_/$productId")({
   loader: ({ params }) => {
@@ -89,7 +90,7 @@ interface Review {
 const NOTIFY_KEY = "tmk_notify_v1";
 
 // Map a backend review (createdAt) to the UI shape (human date)
-function mapReview(r: any): Review {
+function mapReview(r: DbReview): Review {
   return {
     id: r.id,
     name: r.name,
@@ -262,7 +263,7 @@ function ReviewsSection({ productId }: { productId: string }) {
 
   const loadReviews = () => {
     listReviewsFn({ data: { productId } })
-      .then((rows) => setReviews((rows as any[]).map(mapReview)))
+      .then((rows) => setReviews(rows.map(mapReview)))
       .catch(() => {});
   };
 
@@ -279,8 +280,8 @@ function ReviewsSection({ productId }: { productId: string }) {
     const res = await submitReviewFn({
       data: { productId, name: name.trim(), rating, text: text.trim() },
     });
-    if ((res as any)?.review) {
-      setReviews((prev) => [mapReview((res as any).review), ...prev]);
+    if (res.ok) {
+      setReviews((prev) => [mapReview(res.review), ...prev]);
     } else {
       loadReviews();
     }
@@ -402,7 +403,7 @@ function QASection({ productId }: { productId: string }) {
 
   const load = () => {
     listQuestionsFn({ data: { productId } })
-      .then((r) => setQuestions(r as any[]))
+      .then((r) => setQuestions(r))
       .catch(() => {});
   };
   useEffect(() => {
@@ -979,7 +980,7 @@ function ProductPage() {
   // Use the admin-configured WhatsApp number when set (Settings → Store info).
   useEffect(() => {
     publicSettingsFn()
-      .then((s: any) => {
+      .then((s) => {
         if (s?.store_whatsapp) setWaNumber(String(s.store_whatsapp).replace(/[^\d]/g, ""));
       })
       .catch(() => {});

@@ -4,7 +4,7 @@ import { publicPageFn } from "@/rpc";
 
 export const Route = createFileRoute("/pages/$slug")({
   loader: async ({ params }) => {
-    const res = (await publicPageFn({ data: { slug: params.slug } })) as any;
+    const res = await publicPageFn({ data: { slug: params.slug } });
     if (!res?.ok) throw notFound();
     return { page: res.page };
   },
@@ -32,6 +32,6 @@ export const Route = createFileRoute("/pages/$slug")({
 });
 
 function PageView() {
-  const { page } = Route.useLoaderData() as { page: any };
+  const { page } = Route.useLoaderData();
   return <CmsPage page={page} />;
 }

@@ -20,6 +20,9 @@ import { useWishlist } from "@/store/cart";
 import { useAuth } from "@/store/auth";
 import { myOrdersFn, myPointsFn, getMyProfileFn, updateMyProfileFn } from "@/rpc";
 
+/** The customer profile shape, derived from the profile RPC's success result. */
+type Profile = Extract<Awaited<ReturnType<typeof getMyProfileFn>>, { ok: true }>["profile"];
+
 export const Route = createFileRoute("/account")({
   component: AccountPage,
   head: () => ({
@@ -80,7 +83,7 @@ function AccountPage() {
   const { user, isLoggedIn, logout, token } = useAuth();
   const [realOrders, setRealOrders] = useState<AccountOrder[] | null>(null);
   const [realPoints, setRealPoints] = useState<number | null>(null);
-  const [profile, setProfile] = useState<any>(null);
+  const [profile, setProfile] = useState<Profile | null>(null);
 
   // Pull the customer's real loyalty balance from the backend
   useEffect(() => {
@@ -89,7 +92,7 @@ function AccountPage() {
       .then((p) => setRealPoints(p as number))
       .catch(() => {});
     getMyProfileFn({ data: { token } })
-      .then((r: any) => {
+      .then((r) => {
         if (r.ok) setProfile(r.profile);
       })
       .catch(() => {});
@@ -100,7 +103,7 @@ function AccountPage() {
     if (!token) return;
     myOrdersFn({ data: { token } })
       .then((res) => {
-        const mapped: AccountOrder[] = (res as any[]).map((o) => ({
+        const mapped: AccountOrder[] = res.map((o) => ({
           id: o.id,
           date: new Date(o.createdAt).toLocaleDateString("en-IN", {
             day: "numeric",
@@ -109,7 +112,7 @@ function AccountPage() {
           }),
           status: o.status.charAt(0).toUpperCase() + o.status.slice(1),
           total: o.total,
-          items: o.items.map((i: any) => i.name),
+          items: o.items.map((i) => i.name),
           productId: o.items[0]?.productId,
         }));
         setRealOrders(mapped);
@@ -350,7 +353,7 @@ function AccountPage() {
                   </p>
                   {profile?.tier?.next && (
                     <p className="mt-1 text-[11px] opacity-70">
-                      {profile.tier.toNext.toLocaleString("en-IN")} points to {profile.tier.next}
+                      {profile.tier.toNext?.toLocaleString("en-IN")} points to {profile.tier.next}
                     </p>
                   )}
                 </div>
@@ -474,8 +477,8 @@ function ImportantDates({
   onSaved,
 }: {
   token: string | null;
-  profile: any;
-  onSaved: (p: any) => void;
+  profile: Profile | null;
+  onSaved: (p: Profile) => void;
 }) {
   const [birthday, setBirthday] = useState("");
   const [anniversary, setAnniversary] = useState("");
@@ -491,9 +494,9 @@ function ImportantDates({
     if (!token) return;
     setBusy(true);
     setMsg("");
-    const res = (await updateMyProfileFn({ data: { token, birthday, anniversary } })) as any;
+    const res = await updateMyProfileFn({ data: { token, birthday, anniversary } });
     setBusy(false);
-    if (res.ok) {
+    if (res.ok && profile) {
       onSaved({ ...profile, ...res.profile });
       setMsg("Saved — we'll remember to spoil you.");
     }

@@ -10,7 +10,7 @@ import feature from "@/assets/collection-feature.jpg";
 export const Route = createFileRoute("/about")({
   component: AboutPage,
   loader: async () => {
-    const r = (await publicPageFn({ data: { slug: "about" } })) as any;
+    const r = await publicPageFn({ data: { slug: "about" } });
     return { cms: r?.ok ? r.page : null };
   },
   head: ({ loaderData }) => ({
@@ -53,7 +53,7 @@ const MILESTONES = [
 ];
 
 function AboutPage() {
-  const { cms } = Route.useLoaderData() as { cms: any };
+  const { cms } = Route.useLoaderData();
   if (cms) return <CmsPage page={cms} />;
   return (
     <main className="min-h-screen bg-background text-foreground">

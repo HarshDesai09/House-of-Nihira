@@ -91,7 +91,7 @@ function TrackPage() {
     setSearched(true);
     // Try the real order first
     try {
-      const order = (await getOrderFn({ data: { id } })) as any;
+      const order = await getOrderFn({ data: { id } });
       if (order) {
         const st = mapStatus(order.status);
         setResult({

@@ -5,6 +5,7 @@ import { Header } from "@/components/site/Header";
 import { Footer } from "@/components/site/Footer";
 import { PRODUCTS, formatPrice } from "@/data/products";
 import { getRegistryFn, reserveRegistryItemFn } from "@/rpc";
+import type { Registry } from "@/server/db";
 
 export const Route = createFileRoute("/registry_/$code")({
   component: PublicRegistry,
@@ -18,13 +19,13 @@ export const Route = createFileRoute("/registry_/$code")({
 
 function PublicRegistry() {
   const { code } = useParams({ from: "/registry_/$code" });
-  const [registry, setRegistry] = useState<any>(null);
+  const [registry, setRegistry] = useState<Registry | null>(null);
   const [loaded, setLoaded] = useState(false);
   const [claiming, setClaiming] = useState<string | null>(null);
 
   const load = () =>
     getRegistryFn({ data: { code } })
-      .then((r: any) => setRegistry(r.ok ? r.registry : null))
+      .then((r) => setRegistry(r.ok ? r.registry : null))
       .catch(() => {})
       .finally(() => setLoaded(true));
   useEffect(() => {
@@ -34,7 +35,7 @@ function PublicRegistry() {
   const claim = async (productId: string) => {
     const byName = window.prompt("Add your name so they know who gifted it (optional):") ?? "";
     setClaiming(productId);
-    const res = (await reserveRegistryItemFn({ data: { code, productId, byName } })) as any;
+    const res = await reserveRegistryItemFn({ data: { code, productId, byName } });
     setClaiming(null);
     if (res.ok) setRegistry(res.registry);
     else {
@@ -89,7 +90,7 @@ function PublicRegistry() {
                 registry
               </p>
               <div className="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-5">
-                {registry.items.map((it: any) => {
+                {registry.items.map((it) => {
                   const p = PRODUCTS.find((x) => x.id === it.productId);
                   if (!p) return null;
                   const reserved = !!it.reservedBy;
