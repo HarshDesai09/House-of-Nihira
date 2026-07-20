@@ -1,7 +1,8 @@
 /**
  * Commerce domain logic — coupons, orders, payments (Razorpay), leads, repair.
  */
-import { getStore, type Order, type OrderItem } from "./db";
+import { getStore, type Order, type OrderItem, type Coupon, type BuybackRequest } from "./db";
+import { env } from "./env";
 import { HOME_SETTING_KEYS } from "@/data/homepage";
 import { BRAND_SETTING_KEYS } from "@/data/branding";
 import { getSession } from "./auth";
@@ -220,8 +221,8 @@ export interface RazorpayOrder {
 }
 
 async function createRazorpayOrder(amountInr: number): Promise<RazorpayOrder> {
-  const keyId = (globalThis as any).process?.env?.RAZORPAY_KEY_ID;
-  const keySecret = (globalThis as any).process?.env?.RAZORPAY_KEY_SECRET;
+  const keyId = env("RAZORPAY_KEY_ID");
+  const keySecret = env("RAZORPAY_KEY_SECRET");
   const amount = amountInr * 100; // paise
 
   if (keyId && keySecret) {
@@ -503,7 +504,7 @@ export async function listReviews(productId: string) {
 // ── Admin ────────────────────────────────────────────────────────────────────
 import { signToken, verifyToken } from "./crypto";
 
-const ENV_ADMIN_PIN = () => (globalThis as any).process?.env?.ADMIN_PIN || "nihira2010";
+const ENV_ADMIN_PIN = () => env("ADMIN_PIN") || "nihira2010";
 
 /** Current admin PIN: a value set in Settings wins, else the env/default. */
 async function currentAdminPin(): Promise<string> {
@@ -657,7 +658,7 @@ export async function adminUpsertCoupon(
   if (!(await requireAdmin(token))) return { ok: false as const, error: "Unauthorized" };
   const code = coupon.code.trim().toUpperCase();
   if (!code) return { ok: false as const, error: "Code required" };
-  await getStore().upsertCoupon({ ...coupon, code, type: coupon.type as any });
+  await getStore().upsertCoupon({ ...coupon, code, type: coupon.type as Coupon["type"] });
   return { ok: true as const, coupons: await getStore().listCoupons() };
 }
 
@@ -1010,7 +1011,7 @@ export async function adminSetBuybackStatus(
   estimate?: number,
 ) {
   if (!(await requireAdmin(token))) return { ok: false as const, error: "Unauthorized" };
-  const patch: any = { status };
+  const patch: Partial<Pick<BuybackRequest, "status" | "estimate">> = { status };
   if (estimate !== undefined) patch.estimate = Math.max(0, Math.round(estimate)) || undefined;
   const bb = await getStore().updateBuyback(id, patch);
   return { ok: true as const, buyback: bb };
@@ -1248,7 +1249,7 @@ export async function adminUpdateProduct(
   },
 ) {
   if (!(await requireAdmin(token))) return { ok: false as const, error: "Unauthorized" };
-  const clean: any = {};
+  const clean: typeof patch = {};
   if (patch.name !== undefined) {
     const n = patch.name.trim();
     if (!n) return { ok: false as const, error: "Name cannot be empty" };
@@ -1355,7 +1356,7 @@ export async function handleRazorpayWebhook(
   rawBody: string,
   signature: string,
 ): Promise<{ ok: boolean; error?: string }> {
-  const secret = (globalThis as any).process?.env?.RAZORPAY_WEBHOOK_SECRET as string | undefined;
+  const secret = env("RAZORPAY_WEBHOOK_SECRET");
   if (!secret) return { ok: false, error: "Webhook secret not configured" };
 
   // HMAC-SHA256 verify

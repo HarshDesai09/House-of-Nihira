@@ -30,7 +30,7 @@ export function setD1(db: D1Database) {
 const CF_ENV = "cloudflare:workers";
 const bindingReady = (async () => {
   try {
-    const mod: any = await import(/* @vite-ignore */ CF_ENV);
+    const mod = (await import(/* @vite-ignore */ CF_ENV)) as { env?: { DB?: D1Database } };
     const db = mod?.env?.DB;
     if (db) {
       d1 = db;

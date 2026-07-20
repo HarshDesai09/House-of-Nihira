@@ -11,6 +11,8 @@
  *   GET https://www.goldapi.io/api/XAG/INR   → silver per gram
  */
 
+import { env } from "./env";
+
 export interface GoldRatesData {
   k24: number;
   k22: number;
@@ -22,9 +24,17 @@ export interface GoldRatesData {
   source: "live" | "simulated";
 }
 
+/** Relevant fields of a goldapi.io per-gram response (XAU/INR or XAG/INR). */
+interface GoldApiResponse {
+  price_gram_24k?: number;
+  price_gram_22k?: number;
+  price_gram_18k?: number;
+  chp?: number;
+}
+
 const BASE_RATES = { k24: 7485, k22: 6862, k18: 5614, silver: 92 };
 const CACHE_TTL_MS = 10 * 60 * 1000; // 10 minutes
-const GOLDAPI_KEY = () => (globalThis as any).process?.env?.GOLDAPI_KEY as string | undefined;
+const GOLDAPI_KEY = () => env("GOLDAPI_KEY");
 
 let cache: { data: GoldRatesData; at: number } | null = null;
 
@@ -89,10 +99,10 @@ export async function getGoldRates(): Promise<GoldRatesData> {
     const headers = { "x-access-token": key, "Content-Type": "application/json" };
     const [gold, silver] = await Promise.all([
       fetch("https://www.goldapi.io/api/XAU/INR", { headers }).then(
-        (r) => r.json() as Promise<any>,
+        (r) => r.json() as Promise<GoldApiResponse>,
       ),
       fetch("https://www.goldapi.io/api/XAG/INR", { headers }).then(
-        (r) => r.json() as Promise<any>,
+        (r) => r.json() as Promise<GoldApiResponse>,
       ),
     ]);
 

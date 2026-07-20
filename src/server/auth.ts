@@ -133,7 +133,7 @@ export async function updateMyProfile(
   if (!token) return { ok: false as const, error: "Not signed in" };
   const payload = await verifyToken(token);
   if (!payload) return { ok: false as const, error: "Not signed in" };
-  const clean: any = {};
+  const clean: typeof patch = {};
   if (patch.name !== undefined && patch.name.trim()) clean.name = patch.name.trim().slice(0, 80);
   if (patch.email !== undefined) clean.email = patch.email.trim() || undefined;
   if (patch.birthday !== undefined) clean.birthday = patch.birthday.trim() || undefined;

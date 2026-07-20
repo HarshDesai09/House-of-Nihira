@@ -4,11 +4,11 @@
  * Used for order confirmations (to customer) and store alerts (new lead / repair).
  */
 import type { Order } from "./db";
+import { env } from "./env";
 
-const RESEND_KEY = () => (globalThis as any).process?.env?.RESEND_API_KEY as string | undefined;
-const FROM =
-  (globalThis as any).process?.env?.EMAIL_FROM || "House of Nihira <orders@houseofnihira.com>";
-const STORE_EMAIL = (globalThis as any).process?.env?.STORE_EMAIL || "hello@houseofnihira.com";
+const RESEND_KEY = () => env("RESEND_API_KEY");
+const FROM = env("EMAIL_FROM") || "House of Nihira <orders@houseofnihira.com>";
+const STORE_EMAIL = env("STORE_EMAIL") || "hello@houseofnihira.com";
 
 const inr = (n: number) => "₹" + n.toLocaleString("en-IN");
 

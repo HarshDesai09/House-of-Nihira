@@ -4,10 +4,15 @@
  * key never reaches the browser. Without ANTHROPIC_API_KEY it returns a helpful
  * canned reply, so the widget still works in test mode.
  */
-const ANTHROPIC_KEY = () =>
-  (globalThis as any).process?.env?.ANTHROPIC_API_KEY as string | undefined;
-const MODEL = () =>
-  (globalThis as any).process?.env?.CONCIERGE_MODEL || "claude-haiku-4-5-20251001";
+import { env } from "./env";
+
+const ANTHROPIC_KEY = () => env("ANTHROPIC_API_KEY");
+const MODEL = () => env("CONCIERGE_MODEL") || "claude-haiku-4-5-20251001";
+
+/** Relevant fields of the Anthropic Messages API response. */
+interface AnthropicResponse {
+  content?: { text?: string }[];
+}
 
 const SYSTEM_PROMPT = `You are the House of Nihira shopping concierge — a warm, knowledgeable, concise assistant for a luxury Indian fine-jewellery house in Mumbai.
 
@@ -76,10 +81,9 @@ export async function askConcierge(messages: Msg[]): Promise<{ ok: boolean; repl
       }),
     });
     if (!res.ok) throw new Error("anthropic " + res.status);
-    const data = (await res.json()) as any;
+    const data = (await res.json()) as AnthropicResponse;
     const reply =
-      (data?.content?.[0]?.text as string) ||
-      "I'm sorry, I didn't catch that — could you rephrase?";
+      data?.content?.[0]?.text || "I'm sorry, I didn't catch that — could you rephrase?";
     return { ok: true, reply };
   } catch {
     return {

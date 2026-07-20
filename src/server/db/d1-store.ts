@@ -42,6 +42,14 @@ interface D1PreparedStatement {
   run(): Promise<unknown>;
 }
 
+/**
+ * A raw row read from D1 (dynamic snake_case columns). Values are typed loosely
+ * on purpose: each `map*` helper below converts a row into a strongly-typed
+ * domain object, which is where column types are actually enforced.
+ */
+// eslint-disable-next-line @typescript-eslint/no-explicit-any
+type Row = Record<string, any>;
+
 const uid = () => globalThis.crypto.randomUUID();
 const now = () => new Date().toISOString();
 
@@ -73,18 +81,18 @@ export class D1Store implements Store {
     const row = await this.db
       .prepare("SELECT * FROM users WHERE phone = ?")
       .bind(phone)
-      .first<any>();
+      .first<Row>();
     return row ? mapUser(row) : null;
   }
   async getUserById(id: string): Promise<User | null> {
-    const row = await this.db.prepare("SELECT * FROM users WHERE id = ?").bind(id).first<any>();
+    const row = await this.db.prepare("SELECT * FROM users WHERE id = ?").bind(id).first<Row>();
     return row ? mapUser(row) : null;
   }
   async getUserByReferralCode(code: string): Promise<User | null> {
     const row = await this.db
       .prepare("SELECT * FROM users WHERE referral_code = ?")
       .bind(code)
-      .first<any>();
+      .first<Row>();
     return row ? mapUser(row) : null;
   }
   async updateUser(
@@ -125,7 +133,7 @@ export class D1Store implements Store {
     const row = await this.db
       .prepare("SELECT * FROM otps WHERE phone = ?")
       .bind(phone)
-      .first<any>();
+      .first<Row>();
     return row
       ? { phone: row.phone, code: row.code, expiresAt: row.expires_at, attempts: row.attempts }
       : null;
@@ -165,14 +173,14 @@ export class D1Store implements Store {
     return order;
   }
   async getOrder(id: string): Promise<Order | null> {
-    const row = await this.db.prepare("SELECT * FROM orders WHERE id = ?").bind(id).first<any>();
+    const row = await this.db.prepare("SELECT * FROM orders WHERE id = ?").bind(id).first<Row>();
     return row ? mapOrder(row) : null;
   }
   async listOrdersByUser(userId: string): Promise<Order[]> {
     const { results } = await this.db
       .prepare("SELECT * FROM orders WHERE user_id = ? ORDER BY created_at DESC")
       .bind(userId)
-      .all<any>();
+      .all<Row>();
     return results.map(mapOrder);
   }
   async updateOrder(
@@ -235,7 +243,7 @@ export class D1Store implements Store {
 
   async updateRepair(id: string, status: RepairRequest["status"]): Promise<RepairRequest | null> {
     await this.db.prepare("UPDATE repairs SET status = ? WHERE id = ?").bind(status, id).run();
-    const row = await this.db.prepare("SELECT * FROM repairs WHERE id = ?").bind(id).first<any>();
+    const row = await this.db.prepare("SELECT * FROM repairs WHERE id = ?").bind(id).first<Row>();
     return row ? mapRepair(row) : null;
   }
 
@@ -253,20 +261,20 @@ export class D1Store implements Store {
   async listAllOrders(): Promise<Order[]> {
     const { results } = await this.db
       .prepare("SELECT * FROM orders ORDER BY created_at DESC")
-      .all<any>();
+      .all<Row>();
     return results.map(mapOrder);
   }
   async listUsers(): Promise<User[]> {
     const { results } = await this.db
       .prepare("SELECT * FROM users ORDER BY created_at DESC")
-      .all<any>();
+      .all<Row>();
     return results.map(mapUser);
   }
   async listLeads(): Promise<Lead[]> {
     const { results } = await this.db
       .prepare("SELECT * FROM leads ORDER BY created_at DESC")
-      .all<any>();
-    return results.map((r: any) => ({
+      .all<Row>();
+    return results.map((r: Row) => ({
       id: r.id,
       email: r.email,
       phone: r.phone ?? undefined,
@@ -300,7 +308,7 @@ export class D1Store implements Store {
   async listInquiries(): Promise<Inquiry[]> {
     const { results } = await this.db
       .prepare("SELECT * FROM inquiries ORDER BY created_at DESC")
-      .all<any>();
+      .all<Row>();
     return results.map(mapInquiry);
   }
   async updateInquiry(
@@ -317,7 +325,7 @@ export class D1Store implements Store {
         .prepare("UPDATE inquiries SET note = ? WHERE id = ?")
         .bind(patch.note, id)
         .run();
-    const row = await this.db.prepare("SELECT * FROM inquiries WHERE id = ?").bind(id).first<any>();
+    const row = await this.db.prepare("SELECT * FROM inquiries WHERE id = ?").bind(id).first<Row>();
     return row ? mapInquiry(row) : null;
   }
 
@@ -346,18 +354,18 @@ export class D1Store implements Store {
   async listPages(): Promise<Page[]> {
     const { results } = await this.db
       .prepare("SELECT * FROM pages ORDER BY updated_at DESC")
-      .all<any>();
+      .all<Row>();
     return results.map(mapPage);
   }
   async getPageBySlug(slug: string): Promise<Page | null> {
-    const row = await this.db.prepare("SELECT * FROM pages WHERE slug = ?").bind(slug).first<any>();
+    const row = await this.db.prepare("SELECT * FROM pages WHERE slug = ?").bind(slug).first<Row>();
     return row ? mapPage(row) : null;
   }
   async updatePage(
     id: string,
     patch: Partial<Omit<Page, "id" | "createdAt">>,
   ): Promise<Page | null> {
-    const cur = await this.db.prepare("SELECT * FROM pages WHERE id = ?").bind(id).first<any>();
+    const cur = await this.db.prepare("SELECT * FROM pages WHERE id = ?").bind(id).first<Row>();
     if (!cur) return null;
     const next = { ...mapPage(cur), ...patch, updatedAt: now() };
     await this.db
@@ -385,12 +393,12 @@ export class D1Store implements Store {
   async listRepairs(): Promise<RepairRequest[]> {
     const { results } = await this.db
       .prepare("SELECT * FROM repairs ORDER BY created_at DESC")
-      .all<any>();
+      .all<Row>();
     return results.map(mapRepair);
   }
 
   async listCoupons(): Promise<Coupon[]> {
-    const { results } = await this.db.prepare("SELECT * FROM coupons").all<any>();
+    const { results } = await this.db.prepare("SELECT * FROM coupons").all<Row>();
     if (results.length === 0) {
       for (const c of DEFAULT_COUPONS) {
         await this.db
@@ -402,7 +410,7 @@ export class D1Store implements Store {
       }
       return [...DEFAULT_COUPONS];
     }
-    return results.map((r: any) => ({
+    return results.map((r: Row) => ({
       code: r.code,
       type: r.type,
       value: r.value,
@@ -427,7 +435,7 @@ export class D1Store implements Store {
     const row = await this.db
       .prepare("SELECT stock FROM inventory WHERE product_id = ?")
       .bind(productId)
-      .first<any>();
+      .first<Row>();
     return row ? row.stock : null;
   }
   async setStock(productId: string, stock: number): Promise<void> {
@@ -437,12 +445,12 @@ export class D1Store implements Store {
       .run();
   }
   async listStock(): Promise<StockRecord[]> {
-    const { results } = await this.db.prepare("SELECT * FROM inventory").all<any>();
-    return results.map((r: any) => ({ productId: r.product_id, stock: r.stock }));
+    const { results } = await this.db.prepare("SELECT * FROM inventory").all<Row>();
+    return results.map((r: Row) => ({ productId: r.product_id, stock: r.stock }));
   }
 
   async listProductOverrides(): Promise<ProductOverride[]> {
-    const { results } = await this.db.prepare("SELECT * FROM product_overrides").all<any>();
+    const { results } = await this.db.prepare("SELECT * FROM product_overrides").all<Row>();
     return results.map(mapOverride);
   }
   async setProductOverride(
@@ -452,7 +460,7 @@ export class D1Store implements Store {
     const existing = await this.db
       .prepare("SELECT * FROM product_overrides WHERE product_id = ?")
       .bind(productId)
-      .first<any>();
+      .first<Row>();
     const cur = existing ? mapOverride(existing) : { productId, updatedAt: "" };
     const merged: ProductOverride = {
       ...cur,
@@ -486,7 +494,7 @@ export class D1Store implements Store {
     const row = await this.db
       .prepare("SELECT points FROM users WHERE id = ?")
       .bind(userId)
-      .first<any>();
+      .first<Row>();
     return row ? row.points : 0;
   }
 
@@ -511,7 +519,7 @@ export class D1Store implements Store {
     const r = await this.db
       .prepare("SELECT * FROM gift_cards WHERE code = ?")
       .bind(code)
-      .first<any>();
+      .first<Row>();
     return r ? mapGiftCard(r) : null;
   }
   async setGiftCardBalance(code: string, balance: number): Promise<void> {
@@ -523,7 +531,7 @@ export class D1Store implements Store {
   async listGiftCards(): Promise<GiftCard[]> {
     const { results } = await this.db
       .prepare("SELECT * FROM gift_cards ORDER BY created_at DESC")
-      .all<any>();
+      .all<Row>();
     return results.map(mapGiftCard);
   }
   async setGiftCardActive(code: string, active: boolean): Promise<void> {
@@ -558,12 +566,12 @@ export class D1Store implements Store {
   async listReturns(): Promise<ReturnRequest[]> {
     const { results } = await this.db
       .prepare("SELECT * FROM returns ORDER BY created_at DESC")
-      .all<any>();
+      .all<Row>();
     return results.map(mapReturn);
   }
   async updateReturn(id: string, status: ReturnRequest["status"]): Promise<ReturnRequest | null> {
     await this.db.prepare("UPDATE returns SET status = ? WHERE id = ?").bind(status, id).run();
-    const r = await this.db.prepare("SELECT * FROM returns WHERE id = ?").bind(id).first<any>();
+    const r = await this.db.prepare("SELECT * FROM returns WHERE id = ?").bind(id).first<Row>();
     return r ? mapReturn(r) : null;
   }
 
@@ -581,13 +589,13 @@ export class D1Store implements Store {
     const { results } = await this.db
       .prepare("SELECT * FROM reviews WHERE product_id = ? ORDER BY created_at DESC")
       .bind(productId)
-      .all<any>();
+      .all<Row>();
     return results.map(mapReview);
   }
   async listAllReviews(): Promise<Review[]> {
     const { results } = await this.db
       .prepare("SELECT * FROM reviews ORDER BY created_at DESC")
-      .all<any>();
+      .all<Row>();
     return results.map(mapReview);
   }
   async setReviewHidden(id: string, hidden: boolean): Promise<void> {
@@ -611,7 +619,7 @@ export class D1Store implements Store {
   async listCustomProducts(): Promise<CustomProduct[]> {
     const { results } = await this.db
       .prepare("SELECT * FROM custom_products ORDER BY created_at DESC")
-      .all<any>();
+      .all<Row>();
     return results.map(mapCustomProduct);
   }
   async createCustomProduct(p: Omit<CustomProduct, "createdAt">): Promise<CustomProduct> {
@@ -642,7 +650,7 @@ export class D1Store implements Store {
     const existing = await this.db
       .prepare("SELECT * FROM custom_products WHERE id = ?")
       .bind(id)
-      .first<any>();
+      .first<Row>();
     if (!existing) return null;
     const cur = mapCustomProduct(existing);
     const m = { ...cur, ...patch };
@@ -669,8 +677,8 @@ export class D1Store implements Store {
   }
 
   async listSettings(): Promise<Setting[]> {
-    const { results } = await this.db.prepare("SELECT * FROM settings").all<any>();
-    return results.map((r: any) => ({ key: r.key, value: r.value }));
+    const { results } = await this.db.prepare("SELECT * FROM settings").all<Row>();
+    return results.map((r: Row) => ({ key: r.key, value: r.value }));
   }
   async setSetting(key: string, value: string): Promise<void> {
     await this.db
@@ -704,7 +712,7 @@ export class D1Store implements Store {
   async listAppointments(): Promise<Appointment[]> {
     const { results } = await this.db
       .prepare("SELECT * FROM appointments ORDER BY created_at DESC")
-      .all<any>();
+      .all<Row>();
     return results.map(mapAppointment);
   }
   async updateAppointment(id: string, status: Appointment["status"]): Promise<Appointment | null> {
@@ -712,7 +720,7 @@ export class D1Store implements Store {
     const r = await this.db
       .prepare("SELECT * FROM appointments WHERE id = ?")
       .bind(id)
-      .first<any>();
+      .first<Row>();
     return r ? mapAppointment(r) : null;
   }
 
@@ -731,8 +739,8 @@ export class D1Store implements Store {
   async listStockAlerts(): Promise<StockAlert[]> {
     const { results } = await this.db
       .prepare("SELECT * FROM stock_alerts ORDER BY created_at DESC")
-      .all<any>();
-    return results.map((r: any) => ({
+      .all<Row>();
+    return results.map((r: Row) => ({
       id: r.id,
       productId: r.product_id,
       email: r.email,
@@ -755,18 +763,18 @@ export class D1Store implements Store {
     const { results } = await this.db
       .prepare("SELECT * FROM questions WHERE product_id = ? ORDER BY created_at DESC")
       .bind(productId)
-      .all<any>();
+      .all<Row>();
     return results.map(mapQuestion);
   }
   async listAllQuestions(): Promise<Question[]> {
     const { results } = await this.db
       .prepare("SELECT * FROM questions ORDER BY created_at DESC")
-      .all<any>();
+      .all<Row>();
     return results.map(mapQuestion);
   }
   async answerQuestion(id: string, answer: string): Promise<Question | null> {
     await this.db.prepare("UPDATE questions SET answer = ? WHERE id = ?").bind(answer, id).run();
-    const r = await this.db.prepare("SELECT * FROM questions WHERE id = ?").bind(id).first<any>();
+    const r = await this.db.prepare("SELECT * FROM questions WHERE id = ?").bind(id).first<Row>();
     return r ? mapQuestion(r) : null;
   }
   async deleteQuestion(id: string): Promise<void> {
@@ -798,14 +806,14 @@ export class D1Store implements Store {
     const r = await this.db
       .prepare("SELECT * FROM registries WHERE code = ?")
       .bind(code)
-      .first<any>();
+      .first<Row>();
     return r ? mapRegistry(r) : null;
   }
   async getRegistryByOwner(ownerId: string): Promise<Registry | null> {
     const r = await this.db
       .prepare("SELECT * FROM registries WHERE owner_id = ? ORDER BY created_at DESC LIMIT 1")
       .bind(ownerId)
-      .first<any>();
+      .first<Row>();
     return r ? mapRegistry(r) : null;
   }
   async updateRegistry(
@@ -815,7 +823,7 @@ export class D1Store implements Store {
     const existing = await this.db
       .prepare("SELECT * FROM registries WHERE id = ?")
       .bind(id)
-      .first<any>();
+      .first<Row>();
     if (!existing) return null;
     const cur = mapRegistry(existing);
     const m = { ...cur, ...patch };
@@ -862,7 +870,7 @@ export class D1Store implements Store {
   async listBuybacks(): Promise<BuybackRequest[]> {
     const { results } = await this.db
       .prepare("SELECT * FROM buybacks ORDER BY created_at DESC")
-      .all<any>();
+      .all<Row>();
     return results.map(mapBuyback);
   }
   async updateBuyback(
@@ -872,7 +880,7 @@ export class D1Store implements Store {
     const existing = await this.db
       .prepare("SELECT * FROM buybacks WHERE id = ?")
       .bind(id)
-      .first<any>();
+      .first<Row>();
     if (!existing) return null;
     const cur = mapBuyback(existing);
     const m = { ...cur, ...patch };
@@ -908,14 +916,14 @@ export class D1Store implements Store {
   async listSavingsPlans(): Promise<SavingsPlan[]> {
     const { results } = await this.db
       .prepare("SELECT * FROM savings_plans ORDER BY created_at DESC")
-      .all<any>();
+      .all<Row>();
     return results.map(mapSavings);
   }
   async getSavingsPlanByUser(userId: string): Promise<SavingsPlan | null> {
     const r = await this.db
       .prepare("SELECT * FROM savings_plans WHERE user_id = ? ORDER BY created_at DESC LIMIT 1")
       .bind(userId)
-      .first<any>();
+      .first<Row>();
     return r ? mapSavings(r) : null;
   }
   async updateSavingsPlan(id: string, status: SavingsPlan["status"]): Promise<SavingsPlan | null> {
@@ -923,7 +931,7 @@ export class D1Store implements Store {
     const r = await this.db
       .prepare("SELECT * FROM savings_plans WHERE id = ?")
       .bind(id)
-      .first<any>();
+      .first<Row>();
     return r ? mapSavings(r) : null;
   }
 
@@ -935,7 +943,7 @@ export class D1Store implements Store {
     const existing = await this.db
       .prepare("SELECT * FROM abandoned_carts WHERE email = ?")
       .bind(key)
-      .first<any>();
+      .first<Row>();
     const t = now();
     if (existing) {
       await this.db
@@ -988,14 +996,14 @@ export class D1Store implements Store {
   async listAbandonedCarts(): Promise<AbandonedCart[]> {
     const { results } = await this.db
       .prepare("SELECT * FROM abandoned_carts ORDER BY updated_at DESC")
-      .all<any>();
+      .all<Row>();
     return results.map(mapAbandoned);
   }
   async getAbandonedCart(id: string): Promise<AbandonedCart | null> {
     const r = await this.db
       .prepare("SELECT * FROM abandoned_carts WHERE id = ?")
       .bind(id)
-      .first<any>();
+      .first<Row>();
     return r ? mapAbandoned(r) : null;
   }
   async markAbandonedCart(
@@ -1003,7 +1011,7 @@ export class D1Store implements Store {
     patch: Partial<Pick<AbandonedCart, "recovered" | "notified">>,
   ): Promise<void> {
     const sets: string[] = [];
-    const vals: any[] = [];
+    const vals: (string | number)[] = [];
     if (patch.recovered !== undefined) {
       sets.push("recovered=?");
       vals.push(patch.recovered ? 1 : 0);
@@ -1029,7 +1037,7 @@ export class D1Store implements Store {
   }
 }
 
-function mapAbandoned(r: any): AbandonedCart {
+function mapAbandoned(r: Row): AbandonedCart {
   return {
     id: r.id,
     email: r.email,
@@ -1043,7 +1051,7 @@ function mapAbandoned(r: any): AbandonedCart {
   };
 }
 
-function mapSavings(r: any): SavingsPlan {
+function mapSavings(r: Row): SavingsPlan {
   return {
     id: r.id,
     userId: r.user_id ?? undefined,
@@ -1057,7 +1065,7 @@ function mapSavings(r: any): SavingsPlan {
   };
 }
 
-function mapBuyback(r: any): BuybackRequest {
+function mapBuyback(r: Row): BuybackRequest {
   return {
     id: r.id,
     name: r.name,
@@ -1074,7 +1082,7 @@ function mapBuyback(r: any): BuybackRequest {
   };
 }
 
-function mapRegistry(r: any): Registry {
+function mapRegistry(r: Row): Registry {
   return {
     id: r.id,
     code: r.code,
@@ -1089,7 +1097,7 @@ function mapRegistry(r: any): Registry {
   };
 }
 
-function mapAppointment(r: any): Appointment {
+function mapAppointment(r: Row): Appointment {
   return {
     id: r.id,
     name: r.name,
@@ -1102,7 +1110,7 @@ function mapAppointment(r: any): Appointment {
     createdAt: r.created_at,
   };
 }
-function mapQuestion(r: any): Question {
+function mapQuestion(r: Row): Question {
   return {
     id: r.id,
     productId: r.product_id,
@@ -1113,7 +1121,7 @@ function mapQuestion(r: any): Question {
   };
 }
 
-function mapGiftCard(r: any): GiftCard {
+function mapGiftCard(r: Row): GiftCard {
   return {
     code: r.code,
     amount: r.amount,
@@ -1125,7 +1133,7 @@ function mapGiftCard(r: any): GiftCard {
   };
 }
 
-function mapReview(r: any): Review {
+function mapReview(r: Row): Review {
   return {
     id: r.id,
     productId: r.product_id,
@@ -1137,7 +1145,7 @@ function mapReview(r: any): Review {
   };
 }
 
-function mapCustomProduct(r: any): CustomProduct {
+function mapCustomProduct(r: Row): CustomProduct {
   return {
     id: r.id,
     sku: r.sku,
@@ -1152,7 +1160,7 @@ function mapCustomProduct(r: any): CustomProduct {
   };
 }
 
-function mapReturn(r: any): ReturnRequest {
+function mapReturn(r: Row): ReturnRequest {
   return {
     id: r.id,
     orderId: r.order_id,
@@ -1166,7 +1174,7 @@ function mapReturn(r: any): ReturnRequest {
   };
 }
 
-function mapOverride(r: any): ProductOverride {
+function mapOverride(r: Row): ProductOverride {
   return {
     productId: r.product_id,
     name: r.name ?? undefined,
@@ -1179,7 +1187,7 @@ function mapOverride(r: any): ProductOverride {
   };
 }
 
-function mapRepair(r: any): RepairRequest {
+function mapRepair(r: Row): RepairRequest {
   return {
     id: r.id,
     name: r.name,
@@ -1193,7 +1201,7 @@ function mapRepair(r: any): RepairRequest {
   };
 }
 
-function mapInquiry(r: any): Inquiry {
+function mapInquiry(r: Row): Inquiry {
   return {
     id: r.id,
     name: r.name,
@@ -1208,7 +1216,7 @@ function mapInquiry(r: any): Inquiry {
   };
 }
 
-function mapPage(r: any): Page {
+function mapPage(r: Row): Page {
   return {
     id: r.id,
     slug: r.slug,
@@ -1223,7 +1231,7 @@ function mapPage(r: any): Page {
   };
 }
 
-function mapUser(row: any): User {
+function mapUser(row: Row): User {
   return {
     id: row.id,
     name: row.name,
@@ -1237,7 +1245,7 @@ function mapUser(row: any): User {
     createdAt: row.created_at,
   };
 }
-function mapOrder(row: any): Order {
+function mapOrder(row: Row): Order {
   return {
     id: row.id,
     userId: row.user_id,

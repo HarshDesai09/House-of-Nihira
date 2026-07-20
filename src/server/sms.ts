@@ -4,8 +4,10 @@
  * Prod: plug in MSG91 / Twilio / Firebase using env credentials — the OTP is
  *       sent over SMS and NEVER returned to the client.
  */
-const isProd = (globalThis as any).process?.env?.NODE_ENV === "production";
-const MSG91_KEY = (globalThis as any).process?.env?.MSG91_AUTH_KEY;
+import { env } from "./env";
+
+const isProd = env("NODE_ENV") === "production";
+const MSG91_KEY = env("MSG91_AUTH_KEY");
 
 export async function sendSms(phone: string, message: string): Promise<{ delivered: boolean }> {
   if (isProd && MSG91_KEY) {

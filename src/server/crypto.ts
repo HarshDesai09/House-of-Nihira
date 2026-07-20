@@ -4,8 +4,9 @@
  * Format:  base64url(payloadJson) + "." + base64url(hmac)
  */
 
-const SECRET =
-  (globalThis as any).process?.env?.SESSION_SECRET || "hon-dev-secret-change-in-production";
+import { env } from "./env";
+
+const SECRET = env("SESSION_SECRET") || "hon-dev-secret-change-in-production";
 const TOKEN_TTL_MS = 1000 * 60 * 60 * 24 * 30; // 30 days
 
 export interface TokenPayload {
