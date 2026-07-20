@@ -504,7 +504,10 @@ export async function listReviews(productId: string) {
 // ── Admin ────────────────────────────────────────────────────────────────────
 import { signToken, verifyToken } from "./crypto";
 
-const ENV_ADMIN_PIN = () => env("ADMIN_PIN") || "nihira2010";
+// Last-resort dev default only. In production ALWAYS override with the
+// ADMIN_PIN secret (or Settings → admin_pin); this repo is public so this value
+// is not secret and must not be relied on for security.
+const ENV_ADMIN_PIN = () => env("ADMIN_PIN") || "HoN-1f48ea1d";
 
 /** Current admin PIN: a value set in Settings wins, else the env/default. */
 async function currentAdminPin(): Promise<string> {
@@ -512,10 +515,33 @@ async function currentAdminPin(): Promise<string> {
   return s.admin_pin || ENV_ADMIN_PIN();
 }
 
+// Simple brute-force throttle for the shared admin PIN. Lock for a cool-off
+// window after too many consecutive failures. Note: state is in-memory and
+// per-isolate (resets on redeploy / differs across Workers isolates), so it's
+// defence-in-depth on top of a strong PIN + SESSION_SECRET, not a hard limit.
+const ADMIN_MAX_ATTEMPTS = 5;
+const ADMIN_LOCK_MS = 15 * 60 * 1000; // 15 minutes
+let adminFailCount = 0;
+let adminLockUntil = 0;
+
 export async function adminLogin(
   pin: string,
 ): Promise<{ ok: boolean; token?: string; error?: string }> {
-  if (pin !== (await currentAdminPin())) return { ok: false, error: "Incorrect PIN" };
+  const now = Date.now();
+  if (now < adminLockUntil) {
+    const mins = Math.ceil((adminLockUntil - now) / 60000);
+    return { ok: false, error: `Too many attempts. Try again in ${mins} min.` };
+  }
+  if (pin !== (await currentAdminPin())) {
+    adminFailCount++;
+    if (adminFailCount >= ADMIN_MAX_ATTEMPTS) {
+      adminLockUntil = now + ADMIN_LOCK_MS;
+      adminFailCount = 0;
+    }
+    return { ok: false, error: "Incorrect PIN" };
+  }
+  adminFailCount = 0;
+  adminLockUntil = 0;
   const token = await signToken("admin", "admin");
   return { ok: true, token };
 }
@@ -1338,8 +1364,8 @@ export async function adminSetSettings(token: string | undefined, values: Record
   const store = getStore();
   for (const [k, v] of Object.entries(values)) {
     if (!(SETTING_KEYS as readonly string[]).includes(k)) continue;
-    if (k === "admin_pin" && v.trim() && v.trim().length < 4)
-      return { ok: false as const, error: "PIN must be at least 4 characters" };
+    if (k === "admin_pin" && v.trim() && v.trim().length < 8)
+      return { ok: false as const, error: "PIN must be at least 8 characters" };
     await store.setSetting(k, v.trim());
   }
   return { ok: true as const, settings: await settingsMap() };

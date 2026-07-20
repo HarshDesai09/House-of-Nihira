@@ -3560,7 +3560,7 @@ function Settings({
           k="admin_pin"
           label="Change admin PIN"
           placeholder="Leave blank to keep current"
-          hint="Minimum 4 characters. You'll use this new PIN next time you log in."
+          hint="Minimum 8 characters. You'll use this new PIN next time you log in."
         />
       </div>
 
