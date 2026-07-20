@@ -99,7 +99,9 @@ export class D1Store implements Store {
     const birthday = patch.birthday ?? existing.birthday ?? null;
     const anniversary = patch.anniversary ?? existing.anniversary ?? null;
     await this.db
-      .prepare("UPDATE users SET name = ?, email = ?, referral_code = ?, birthday = ?, anniversary = ? WHERE id = ?")
+      .prepare(
+        "UPDATE users SET name = ?, email = ?, referral_code = ?, birthday = ?, anniversary = ? WHERE id = ?",
+      )
       .bind(name, email, referralCode, birthday, anniversary, id)
       .run();
     return {
@@ -306,9 +308,15 @@ export class D1Store implements Store {
     patch: Partial<Pick<Inquiry, "status" | "note">>,
   ): Promise<Inquiry | null> {
     if (patch.status !== undefined)
-      await this.db.prepare("UPDATE inquiries SET status = ? WHERE id = ?").bind(patch.status, id).run();
+      await this.db
+        .prepare("UPDATE inquiries SET status = ? WHERE id = ?")
+        .bind(patch.status, id)
+        .run();
     if (patch.note !== undefined)
-      await this.db.prepare("UPDATE inquiries SET note = ? WHERE id = ?").bind(patch.note, id).run();
+      await this.db
+        .prepare("UPDATE inquiries SET note = ? WHERE id = ?")
+        .bind(patch.note, id)
+        .run();
     const row = await this.db.prepare("SELECT * FROM inquiries WHERE id = ?").bind(id).first<any>();
     return row ? mapInquiry(row) : null;
   }
@@ -345,7 +353,10 @@ export class D1Store implements Store {
     const row = await this.db.prepare("SELECT * FROM pages WHERE slug = ?").bind(slug).first<any>();
     return row ? mapPage(row) : null;
   }
-  async updatePage(id: string, patch: Partial<Omit<Page, "id" | "createdAt">>): Promise<Page | null> {
+  async updatePage(
+    id: string,
+    patch: Partial<Omit<Page, "id" | "createdAt">>,
+  ): Promise<Page | null> {
     const cur = await this.db.prepare("SELECT * FROM pages WHERE id = ?").bind(id).first<any>();
     if (!cur) return null;
     const next = { ...mapPage(cur), ...patch, updatedAt: now() };
@@ -765,137 +776,316 @@ export class D1Store implements Store {
   async createRegistry(r: Omit<Registry, "id" | "createdAt">): Promise<Registry> {
     const reg: Registry = { ...r, id: uid(), createdAt: now() };
     await this.db
-      .prepare("INSERT INTO registries (id, code, owner_id, owner_name, title, event_type, event_date, message, items, created_at) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?)")
-      .bind(reg.id, reg.code, reg.ownerId, reg.ownerName, reg.title, reg.eventType, reg.eventDate ?? null, reg.message ?? null, JSON.stringify(reg.items), reg.createdAt)
+      .prepare(
+        "INSERT INTO registries (id, code, owner_id, owner_name, title, event_type, event_date, message, items, created_at) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?)",
+      )
+      .bind(
+        reg.id,
+        reg.code,
+        reg.ownerId,
+        reg.ownerName,
+        reg.title,
+        reg.eventType,
+        reg.eventDate ?? null,
+        reg.message ?? null,
+        JSON.stringify(reg.items),
+        reg.createdAt,
+      )
       .run();
     return reg;
   }
   async getRegistryByCode(code: string): Promise<Registry | null> {
-    const r = await this.db.prepare("SELECT * FROM registries WHERE code = ?").bind(code).first<any>();
+    const r = await this.db
+      .prepare("SELECT * FROM registries WHERE code = ?")
+      .bind(code)
+      .first<any>();
     return r ? mapRegistry(r) : null;
   }
   async getRegistryByOwner(ownerId: string): Promise<Registry | null> {
-    const r = await this.db.prepare("SELECT * FROM registries WHERE owner_id = ? ORDER BY created_at DESC LIMIT 1").bind(ownerId).first<any>();
+    const r = await this.db
+      .prepare("SELECT * FROM registries WHERE owner_id = ? ORDER BY created_at DESC LIMIT 1")
+      .bind(ownerId)
+      .first<any>();
     return r ? mapRegistry(r) : null;
   }
-  async updateRegistry(id: string, patch: Partial<Pick<Registry, "title" | "eventType" | "eventDate" | "message" | "items">>): Promise<Registry | null> {
-    const existing = await this.db.prepare("SELECT * FROM registries WHERE id = ?").bind(id).first<any>();
+  async updateRegistry(
+    id: string,
+    patch: Partial<Pick<Registry, "title" | "eventType" | "eventDate" | "message" | "items">>,
+  ): Promise<Registry | null> {
+    const existing = await this.db
+      .prepare("SELECT * FROM registries WHERE id = ?")
+      .bind(id)
+      .first<any>();
     if (!existing) return null;
     const cur = mapRegistry(existing);
     const m = { ...cur, ...patch };
     await this.db
-      .prepare("UPDATE registries SET title=?, event_type=?, event_date=?, message=?, items=? WHERE id=?")
-      .bind(m.title, m.eventType, m.eventDate ?? null, m.message ?? null, JSON.stringify(m.items), id)
+      .prepare(
+        "UPDATE registries SET title=?, event_type=?, event_date=?, message=?, items=? WHERE id=?",
+      )
+      .bind(
+        m.title,
+        m.eventType,
+        m.eventDate ?? null,
+        m.message ?? null,
+        JSON.stringify(m.items),
+        id,
+      )
       .run();
     return m;
   }
 
-  async createBuyback(b: Omit<BuybackRequest, "id" | "createdAt" | "status" | "estimate">): Promise<BuybackRequest> {
+  async createBuyback(
+    b: Omit<BuybackRequest, "id" | "createdAt" | "status" | "estimate">,
+  ): Promise<BuybackRequest> {
     const bb: BuybackRequest = { ...b, id: uid(), status: "requested", createdAt: now() };
     await this.db
-      .prepare("INSERT INTO buybacks (id, name, phone, email, item_type, weight_grams, purity, intent, description, status, created_at) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)")
-      .bind(bb.id, bb.name, bb.phone, bb.email ?? null, bb.itemType, bb.weightGrams ?? null, bb.purity ?? null, bb.intent, bb.description ?? null, bb.status, bb.createdAt)
+      .prepare(
+        "INSERT INTO buybacks (id, name, phone, email, item_type, weight_grams, purity, intent, description, status, created_at) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)",
+      )
+      .bind(
+        bb.id,
+        bb.name,
+        bb.phone,
+        bb.email ?? null,
+        bb.itemType,
+        bb.weightGrams ?? null,
+        bb.purity ?? null,
+        bb.intent,
+        bb.description ?? null,
+        bb.status,
+        bb.createdAt,
+      )
       .run();
     return bb;
   }
   async listBuybacks(): Promise<BuybackRequest[]> {
-    const { results } = await this.db.prepare("SELECT * FROM buybacks ORDER BY created_at DESC").all<any>();
+    const { results } = await this.db
+      .prepare("SELECT * FROM buybacks ORDER BY created_at DESC")
+      .all<any>();
     return results.map(mapBuyback);
   }
-  async updateBuyback(id: string, patch: Partial<Pick<BuybackRequest, "status" | "estimate">>): Promise<BuybackRequest | null> {
-    const existing = await this.db.prepare("SELECT * FROM buybacks WHERE id = ?").bind(id).first<any>();
+  async updateBuyback(
+    id: string,
+    patch: Partial<Pick<BuybackRequest, "status" | "estimate">>,
+  ): Promise<BuybackRequest | null> {
+    const existing = await this.db
+      .prepare("SELECT * FROM buybacks WHERE id = ?")
+      .bind(id)
+      .first<any>();
     if (!existing) return null;
     const cur = mapBuyback(existing);
     const m = { ...cur, ...patch };
-    await this.db.prepare("UPDATE buybacks SET status=?, estimate=? WHERE id=?").bind(m.status, m.estimate ?? null, id).run();
+    await this.db
+      .prepare("UPDATE buybacks SET status=?, estimate=? WHERE id=?")
+      .bind(m.status, m.estimate ?? null, id)
+      .run();
     return m;
   }
 
-  async createSavingsPlan(p: Omit<SavingsPlan, "id" | "createdAt" | "status">): Promise<SavingsPlan> {
+  async createSavingsPlan(
+    p: Omit<SavingsPlan, "id" | "createdAt" | "status">,
+  ): Promise<SavingsPlan> {
     const plan: SavingsPlan = { ...p, id: uid(), status: "enrolled", createdAt: now() };
     await this.db
-      .prepare("INSERT INTO savings_plans (id, user_id, name, phone, email, monthly_amount, tenure_months, status, created_at) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)")
-      .bind(plan.id, plan.userId ?? null, plan.name, plan.phone, plan.email ?? null, plan.monthlyAmount, plan.tenureMonths, plan.status, plan.createdAt)
+      .prepare(
+        "INSERT INTO savings_plans (id, user_id, name, phone, email, monthly_amount, tenure_months, status, created_at) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)",
+      )
+      .bind(
+        plan.id,
+        plan.userId ?? null,
+        plan.name,
+        plan.phone,
+        plan.email ?? null,
+        plan.monthlyAmount,
+        plan.tenureMonths,
+        plan.status,
+        plan.createdAt,
+      )
       .run();
     return plan;
   }
   async listSavingsPlans(): Promise<SavingsPlan[]> {
-    const { results } = await this.db.prepare("SELECT * FROM savings_plans ORDER BY created_at DESC").all<any>();
+    const { results } = await this.db
+      .prepare("SELECT * FROM savings_plans ORDER BY created_at DESC")
+      .all<any>();
     return results.map(mapSavings);
   }
   async getSavingsPlanByUser(userId: string): Promise<SavingsPlan | null> {
-    const r = await this.db.prepare("SELECT * FROM savings_plans WHERE user_id = ? ORDER BY created_at DESC LIMIT 1").bind(userId).first<any>();
+    const r = await this.db
+      .prepare("SELECT * FROM savings_plans WHERE user_id = ? ORDER BY created_at DESC LIMIT 1")
+      .bind(userId)
+      .first<any>();
     return r ? mapSavings(r) : null;
   }
   async updateSavingsPlan(id: string, status: SavingsPlan["status"]): Promise<SavingsPlan | null> {
     await this.db.prepare("UPDATE savings_plans SET status=? WHERE id=?").bind(status, id).run();
-    const r = await this.db.prepare("SELECT * FROM savings_plans WHERE id = ?").bind(id).first<any>();
+    const r = await this.db
+      .prepare("SELECT * FROM savings_plans WHERE id = ?")
+      .bind(id)
+      .first<any>();
     return r ? mapSavings(r) : null;
   }
 
-  async upsertAbandonedCart(email: string, data: { userId?: string; items: AbandonedCart["items"]; total: number }): Promise<AbandonedCart> {
+  async upsertAbandonedCart(
+    email: string,
+    data: { userId?: string; items: AbandonedCart["items"]; total: number },
+  ): Promise<AbandonedCart> {
     const key = email.trim().toLowerCase();
-    const existing = await this.db.prepare("SELECT * FROM abandoned_carts WHERE email = ?").bind(key).first<any>();
+    const existing = await this.db
+      .prepare("SELECT * FROM abandoned_carts WHERE email = ?")
+      .bind(key)
+      .first<any>();
     const t = now();
     if (existing) {
-      await this.db.prepare("UPDATE abandoned_carts SET user_id=?, items=?, total=?, recovered=0, notified=0, updated_at=? WHERE email=?")
-        .bind(data.userId ?? existing.user_id ?? null, JSON.stringify(data.items), data.total, t, key).run();
-      return mapAbandoned({ ...existing, user_id: data.userId ?? existing.user_id, items: JSON.stringify(data.items), total: data.total, recovered: 0, notified: 0, updated_at: t });
+      await this.db
+        .prepare(
+          "UPDATE abandoned_carts SET user_id=?, items=?, total=?, recovered=0, notified=0, updated_at=? WHERE email=?",
+        )
+        .bind(
+          data.userId ?? existing.user_id ?? null,
+          JSON.stringify(data.items),
+          data.total,
+          t,
+          key,
+        )
+        .run();
+      return mapAbandoned({
+        ...existing,
+        user_id: data.userId ?? existing.user_id,
+        items: JSON.stringify(data.items),
+        total: data.total,
+        recovered: 0,
+        notified: 0,
+        updated_at: t,
+      });
     }
-    const c: AbandonedCart = { id: uid(), email: key, userId: data.userId, items: data.items, total: data.total, createdAt: t, updatedAt: t };
-    await this.db.prepare("INSERT INTO abandoned_carts (id, email, user_id, items, total, recovered, notified, created_at, updated_at) VALUES (?, ?, ?, ?, ?, 0, 0, ?, ?)")
-      .bind(c.id, c.email, c.userId ?? null, JSON.stringify(c.items), c.total, c.createdAt, c.updatedAt).run();
+    const c: AbandonedCart = {
+      id: uid(),
+      email: key,
+      userId: data.userId,
+      items: data.items,
+      total: data.total,
+      createdAt: t,
+      updatedAt: t,
+    };
+    await this.db
+      .prepare(
+        "INSERT INTO abandoned_carts (id, email, user_id, items, total, recovered, notified, created_at, updated_at) VALUES (?, ?, ?, ?, ?, 0, 0, ?, ?)",
+      )
+      .bind(
+        c.id,
+        c.email,
+        c.userId ?? null,
+        JSON.stringify(c.items),
+        c.total,
+        c.createdAt,
+        c.updatedAt,
+      )
+      .run();
     return c;
   }
   async listAbandonedCarts(): Promise<AbandonedCart[]> {
-    const { results } = await this.db.prepare("SELECT * FROM abandoned_carts ORDER BY updated_at DESC").all<any>();
+    const { results } = await this.db
+      .prepare("SELECT * FROM abandoned_carts ORDER BY updated_at DESC")
+      .all<any>();
     return results.map(mapAbandoned);
   }
   async getAbandonedCart(id: string): Promise<AbandonedCart | null> {
-    const r = await this.db.prepare("SELECT * FROM abandoned_carts WHERE id = ?").bind(id).first<any>();
+    const r = await this.db
+      .prepare("SELECT * FROM abandoned_carts WHERE id = ?")
+      .bind(id)
+      .first<any>();
     return r ? mapAbandoned(r) : null;
   }
-  async markAbandonedCart(id: string, patch: Partial<Pick<AbandonedCart, "recovered" | "notified">>): Promise<void> {
-    const sets: string[] = []; const vals: any[] = [];
-    if (patch.recovered !== undefined) { sets.push("recovered=?"); vals.push(patch.recovered ? 1 : 0); }
-    if (patch.notified !== undefined) { sets.push("notified=?"); vals.push(patch.notified ? 1 : 0); }
+  async markAbandonedCart(
+    id: string,
+    patch: Partial<Pick<AbandonedCart, "recovered" | "notified">>,
+  ): Promise<void> {
+    const sets: string[] = [];
+    const vals: any[] = [];
+    if (patch.recovered !== undefined) {
+      sets.push("recovered=?");
+      vals.push(patch.recovered ? 1 : 0);
+    }
+    if (patch.notified !== undefined) {
+      sets.push("notified=?");
+      vals.push(patch.notified ? 1 : 0);
+    }
     if (sets.length === 0) return;
-    sets.push("updated_at=?"); vals.push(now()); vals.push(id);
-    await this.db.prepare(`UPDATE abandoned_carts SET ${sets.join(", ")} WHERE id=?`).bind(...vals).run();
+    sets.push("updated_at=?");
+    vals.push(now());
+    vals.push(id);
+    await this.db
+      .prepare(`UPDATE abandoned_carts SET ${sets.join(", ")} WHERE id=?`)
+      .bind(...vals)
+      .run();
   }
   async clearAbandonedCartByEmail(email: string): Promise<void> {
-    await this.db.prepare("UPDATE abandoned_carts SET recovered=1, updated_at=? WHERE email=?").bind(now(), email.trim().toLowerCase()).run();
+    await this.db
+      .prepare("UPDATE abandoned_carts SET recovered=1, updated_at=? WHERE email=?")
+      .bind(now(), email.trim().toLowerCase())
+      .run();
   }
 }
 
 function mapAbandoned(r: any): AbandonedCart {
   return {
-    id: r.id, email: r.email, userId: r.user_id ?? undefined, items: JSON.parse(r.items || "[]"),
-    total: r.total, recovered: !!r.recovered, notified: !!r.notified, createdAt: r.created_at, updatedAt: r.updated_at,
+    id: r.id,
+    email: r.email,
+    userId: r.user_id ?? undefined,
+    items: JSON.parse(r.items || "[]"),
+    total: r.total,
+    recovered: !!r.recovered,
+    notified: !!r.notified,
+    createdAt: r.created_at,
+    updatedAt: r.updated_at,
   };
 }
 
 function mapSavings(r: any): SavingsPlan {
   return {
-    id: r.id, userId: r.user_id ?? undefined, name: r.name, phone: r.phone, email: r.email ?? undefined,
-    monthlyAmount: r.monthly_amount, tenureMonths: r.tenure_months, status: r.status, createdAt: r.created_at,
+    id: r.id,
+    userId: r.user_id ?? undefined,
+    name: r.name,
+    phone: r.phone,
+    email: r.email ?? undefined,
+    monthlyAmount: r.monthly_amount,
+    tenureMonths: r.tenure_months,
+    status: r.status,
+    createdAt: r.created_at,
   };
 }
 
 function mapBuyback(r: any): BuybackRequest {
   return {
-    id: r.id, name: r.name, phone: r.phone, email: r.email ?? undefined,
-    itemType: r.item_type, weightGrams: r.weight_grams ?? undefined, purity: r.purity ?? undefined,
-    intent: r.intent, description: r.description ?? undefined, status: r.status,
-    estimate: r.estimate ?? undefined, createdAt: r.created_at,
+    id: r.id,
+    name: r.name,
+    phone: r.phone,
+    email: r.email ?? undefined,
+    itemType: r.item_type,
+    weightGrams: r.weight_grams ?? undefined,
+    purity: r.purity ?? undefined,
+    intent: r.intent,
+    description: r.description ?? undefined,
+    status: r.status,
+    estimate: r.estimate ?? undefined,
+    createdAt: r.created_at,
   };
 }
 
 function mapRegistry(r: any): Registry {
   return {
-    id: r.id, code: r.code, ownerId: r.owner_id, ownerName: r.owner_name,
-    title: r.title, eventType: r.event_type, eventDate: r.event_date ?? undefined,
-    message: r.message ?? undefined, items: JSON.parse(r.items || "[]"), createdAt: r.created_at,
+    id: r.id,
+    code: r.code,
+    ownerId: r.owner_id,
+    ownerName: r.owner_name,
+    title: r.title,
+    eventType: r.event_type,
+    eventDate: r.event_date ?? undefined,
+    message: r.message ?? undefined,
+    items: JSON.parse(r.items || "[]"),
+    createdAt: r.created_at,
   };
 }
 

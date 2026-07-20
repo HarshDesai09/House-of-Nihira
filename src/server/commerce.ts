@@ -5,7 +5,12 @@ import { getStore, type Order, type OrderItem } from "./db";
 import { HOME_SETTING_KEYS } from "@/data/homepage";
 import { BRAND_SETTING_KEYS } from "@/data/branding";
 import { getSession } from "./auth";
-import { sendOrderConfirmation, sendShippingNotification, sendCampaign, notifyStore } from "./email";
+import {
+  sendOrderConfirmation,
+  sendShippingNotification,
+  sendCampaign,
+  notifyStore,
+} from "./email";
 
 // ── Coupons (store-backed, editable from admin) ──────────────────────────────
 export async function validateCoupon(
@@ -145,7 +150,11 @@ export async function createOrder(
 
   // This cart converted — clear any abandoned-cart record for the buyer
   if (input.address.email) {
-    try { await store.clearAbandonedCartByEmail(input.address.email); } catch { /* best effort */ }
+    try {
+      await store.clearAbandonedCartByEmail(input.address.email);
+    } catch {
+      /* best effort */
+    }
   }
 
   // Notify the store of the new order (fire-and-forget)
@@ -259,7 +268,8 @@ export async function submitInquiry(input: {
   const name = input.name?.trim();
   const phone = input.phone?.trim();
   if (!name || !phone) return { ok: false as const, error: "Name and phone are required" };
-  if (!/^[+\d][\d\s-]{6,}$/.test(phone)) return { ok: false as const, error: "Enter a valid phone number" };
+  if (!/^[+\d][\d\s-]{6,}$/.test(phone))
+    return { ok: false as const, error: "Enter a valid phone number" };
   const inquiry = await getStore().createInquiry({
     name,
     phone,
@@ -325,12 +335,14 @@ export async function adminUpsertPage(
   if (!(await requireAdmin(token))) return { ok: false as const, error: "Unauthorized" };
   const slug = input.slug?.trim().toLowerCase();
   const title = input.title?.trim();
-  if (!slug || !SLUG_RE.test(slug)) return { ok: false as const, error: "Invalid slug (use lowercase-words-with-dashes)" };
+  if (!slug || !SLUG_RE.test(slug))
+    return { ok: false as const, error: "Invalid slug (use lowercase-words-with-dashes)" };
   if (RESERVED_SLUGS.has(slug)) return { ok: false as const, error: "That slug is reserved" };
   if (!title) return { ok: false as const, error: "Title is required" };
   const store = getStore();
   const clash = await store.getPageBySlug(slug);
-  if (clash && clash.id !== input.id) return { ok: false as const, error: "A page with that slug already exists" };
+  if (clash && clash.id !== input.id)
+    return { ok: false as const, error: "A page with that slug already exists" };
   const data = {
     slug,
     title,
@@ -340,9 +352,7 @@ export async function adminUpsertPage(
     seoDescription: input.seoDescription?.trim() || undefined,
     showInFooter: input.showInFooter ?? false,
   };
-  const page = input.id
-    ? await store.updatePage(input.id, data)
-    : await store.createPage(data);
+  const page = input.id ? await store.updatePage(input.id, data) : await store.createPage(data);
   return { ok: true as const, page };
 }
 
@@ -854,11 +864,18 @@ export async function adminDeleteQuestion(token: string | undefined, id: string)
 }
 
 // ── Abandoned cart recovery ───────────────────────────────────────────────────
-export async function saveAbandonedCart(token: string | undefined, input: { email: string; items: { name: string; qty: number; price: number }[]; total: number }) {
+export async function saveAbandonedCart(
+  token: string | undefined,
+  input: { email: string; items: { name: string; qty: number; price: number }[]; total: number },
+) {
   const email = input.email?.trim().toLowerCase();
   if (!email || !email.includes("@") || !input.items?.length) return { ok: false as const };
   const session = await getSession(token);
-  await getStore().upsertAbandonedCart(email, { userId: session?.id, items: input.items.slice(0, 30), total: Math.round(input.total) || 0 });
+  await getStore().upsertAbandonedCart(email, {
+    userId: session?.id,
+    items: input.items.slice(0, 30),
+    total: Math.round(input.total) || 0,
+  });
   return { ok: true as const };
 }
 export async function adminSendCartRecovery(token: string | undefined, id: string) {
@@ -885,9 +902,14 @@ export async function adminNewsletterAudience(token?: string) {
 }
 
 /** Admin: send a campaign email to every opted-in subscriber + customer. */
-export async function adminSendNewsletter(token: string | undefined, subject: string, body: string) {
+export async function adminSendNewsletter(
+  token: string | undefined,
+  subject: string,
+  body: string,
+) {
   if (!(await requireAdmin(token))) return { ok: false as const, error: "Unauthorized" };
-  if (!subject?.trim() || !body?.trim()) return { ok: false as const, error: "Subject and message are required" };
+  if (!subject?.trim() || !body?.trim())
+    return { ok: false as const, error: "Subject and message are required" };
   const store = getStore();
   const [leads, users] = await Promise.all([store.listLeads(), store.listUsers()]);
   const emails = new Set<string>();
@@ -899,19 +921,37 @@ export async function adminSendNewsletter(token: string | undefined, subject: st
 }
 
 // ── Gold Savings Scheme ───────────────────────────────────────────────────────
-export async function enrollSavings(token: string | undefined, input: {
-  name: string; phone: string; email?: string; monthlyAmount: number; tenureMonths?: number;
-}) {
-  if (!input.name?.trim() || !input.phone?.trim()) return { ok: false as const, error: "Please share your name and phone number" };
+export async function enrollSavings(
+  token: string | undefined,
+  input: {
+    name: string;
+    phone: string;
+    email?: string;
+    monthlyAmount: number;
+    tenureMonths?: number;
+  },
+) {
+  if (!input.name?.trim() || !input.phone?.trim())
+    return { ok: false as const, error: "Please share your name and phone number" };
   const amount = Math.round(input.monthlyAmount);
-  if (!Number.isFinite(amount) || amount < 500) return { ok: false as const, error: "Minimum monthly amount is ₹500" };
+  if (!Number.isFinite(amount) || amount < 500)
+    return { ok: false as const, error: "Minimum monthly amount is ₹500" };
   const session = await getSession(token);
   const plan = await getStore().createSavingsPlan({
     userId: session?.id,
-    name: input.name.trim(), phone: input.phone.trim(), email: input.email?.trim() || undefined,
-    monthlyAmount: amount, tenureMonths: input.tenureMonths && input.tenureMonths > 0 ? Math.round(input.tenureMonths) : 11,
+    name: input.name.trim(),
+    phone: input.phone.trim(),
+    email: input.email?.trim() || undefined,
+    monthlyAmount: amount,
+    tenureMonths:
+      input.tenureMonths && input.tenureMonths > 0 ? Math.round(input.tenureMonths) : 11,
   });
-  notifyStore(`New Gold Savings enrolment · ₹${amount}/mo`, { Name: plan.name, Phone: plan.phone, Monthly: `₹${amount}`, Tenure: `${plan.tenureMonths} months` }).catch(() => {});
+  notifyStore(`New Gold Savings enrolment · ₹${amount}/mo`, {
+    Name: plan.name,
+    Phone: plan.phone,
+    Monthly: `₹${amount}`,
+    Tenure: `${plan.tenureMonths} months`,
+  }).catch(() => {});
   return { ok: true as const, plan };
 }
 export async function getMySavings(token: string | undefined) {
@@ -919,7 +959,11 @@ export async function getMySavings(token: string | undefined) {
   if (!session) return { ok: false as const, error: "Not signed in" };
   return { ok: true as const, plan: await getStore().getSavingsPlanByUser(session.id) };
 }
-export async function adminSetSavingsStatus(token: string | undefined, id: string, status: "enrolled" | "active" | "matured" | "cancelled") {
+export async function adminSetSavingsStatus(
+  token: string | undefined,
+  id: string,
+  status: "enrolled" | "active" | "matured" | "cancelled",
+) {
   if (!(await requireAdmin(token))) return { ok: false as const, error: "Unauthorized" };
   const plan = await getStore().updateSavingsPlan(id, status);
   return { ok: true as const, plan };
@@ -927,21 +971,44 @@ export async function adminSetSavingsStatus(token: string | undefined, id: strin
 
 // ── Buyback / exchange valuation ──────────────────────────────────────────────
 export async function submitBuyback(input: {
-  name: string; phone: string; email?: string; itemType: string; weightGrams?: number; purity?: string; intent: string; description?: string;
+  name: string;
+  phone: string;
+  email?: string;
+  itemType: string;
+  weightGrams?: number;
+  purity?: string;
+  intent: string;
+  description?: string;
 }) {
-  if (!input.name?.trim() || !input.phone?.trim()) return { ok: false as const, error: "Please share your name and phone number" };
+  if (!input.name?.trim() || !input.phone?.trim())
+    return { ok: false as const, error: "Please share your name and phone number" };
   const bb = await getStore().createBuyback({
-    name: input.name.trim(), phone: input.phone.trim(), email: input.email?.trim() || undefined,
+    name: input.name.trim(),
+    phone: input.phone.trim(),
+    email: input.email?.trim() || undefined,
     itemType: input.itemType || "gold",
-    weightGrams: typeof input.weightGrams === "number" && input.weightGrams > 0 ? input.weightGrams : undefined,
+    weightGrams:
+      typeof input.weightGrams === "number" && input.weightGrams > 0
+        ? input.weightGrams
+        : undefined,
     purity: input.purity?.trim() || undefined,
     intent: input.intent === "cash" ? "cash" : "exchange",
     description: input.description?.trim() || undefined,
   });
-  notifyStore(`New buyback request · ${bb.itemType}`, { Name: bb.name, Phone: bb.phone, Item: bb.itemType, Intent: bb.intent }).catch(() => {});
+  notifyStore(`New buyback request · ${bb.itemType}`, {
+    Name: bb.name,
+    Phone: bb.phone,
+    Item: bb.itemType,
+    Intent: bb.intent,
+  }).catch(() => {});
   return { ok: true as const, id: bb.id };
 }
-export async function adminSetBuybackStatus(token: string | undefined, id: string, status: "requested" | "quoted" | "accepted" | "completed" | "declined", estimate?: number) {
+export async function adminSetBuybackStatus(
+  token: string | undefined,
+  id: string,
+  status: "requested" | "quoted" | "accepted" | "completed" | "declined",
+  estimate?: number,
+) {
   if (!(await requireAdmin(token))) return { ok: false as const, error: "Unauthorized" };
   const patch: any = { status };
   if (estimate !== undefined) patch.estimate = Math.max(0, Math.round(estimate)) || undefined;
@@ -951,14 +1018,25 @@ export async function adminSetBuybackStatus(token: string | undefined, id: strin
 
 // ── Gift registry ────────────────────────────────────────────────────────────
 function registryCode(name: string) {
-  const base = name.toLowerCase().replace(/[^a-z]/g, "").slice(0, 8) || "nihira";
+  const base =
+    name
+      .toLowerCase()
+      .replace(/[^a-z]/g, "")
+      .slice(0, 8) || "nihira";
   return base + "-" + Math.random().toString(36).slice(2, 6);
 }
 
 /** Create or update the signed-in customer's gift registry. */
-export async function saveMyRegistry(token: string | undefined, input: {
-  title: string; eventType: string; eventDate?: string; message?: string; productIds: string[];
-}) {
+export async function saveMyRegistry(
+  token: string | undefined,
+  input: {
+    title: string;
+    eventType: string;
+    eventDate?: string;
+    message?: string;
+    productIds: string[];
+  },
+) {
   const session = await getSession(token);
   if (!session) return { ok: false as const, error: "Please sign in to create a registry" };
   if (!input.title?.trim()) return { ok: false as const, error: "Give your registry a title" };
@@ -972,8 +1050,11 @@ export async function saveMyRegistry(token: string | undefined, input: {
       reservedBy: existing.items.find((i) => i.productId === pid)?.reservedBy,
     }));
     const updated = await store.updateRegistry(existing.id, {
-      title: input.title.trim(), eventType: input.eventType || "wedding",
-      eventDate: input.eventDate?.trim() || undefined, message: input.message?.trim() || undefined, items,
+      title: input.title.trim(),
+      eventType: input.eventType || "wedding",
+      eventDate: input.eventDate?.trim() || undefined,
+      message: input.message?.trim() || undefined,
+      items,
     });
     return { ok: true as const, registry: updated };
   }
@@ -1012,7 +1093,8 @@ export async function reserveRegistryItem(code: string, productId: string, byNam
   if (!reg) return { ok: false as const, error: "Registry not found" };
   const item = reg.items.find((i) => i.productId === productId);
   if (!item) return { ok: false as const, error: "That piece isn't on this registry" };
-  if (item.reservedBy) return { ok: false as const, error: "Someone has already claimed this piece" };
+  if (item.reservedBy)
+    return { ok: false as const, error: "Someone has already claimed this piece" };
   item.reservedBy = (byName?.trim() || "A guest").slice(0, 60);
   const updated = await store.updateRegistry(reg.id, { items: reg.items });
   return { ok: true as const, registry: updated };

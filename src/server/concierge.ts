@@ -4,8 +4,10 @@
  * key never reaches the browser. Without ANTHROPIC_API_KEY it returns a helpful
  * canned reply, so the widget still works in test mode.
  */
-const ANTHROPIC_KEY = () => (globalThis as any).process?.env?.ANTHROPIC_API_KEY as string | undefined;
-const MODEL = () => (globalThis as any).process?.env?.CONCIERGE_MODEL || "claude-haiku-4-5-20251001";
+const ANTHROPIC_KEY = () =>
+  (globalThis as any).process?.env?.ANTHROPIC_API_KEY as string | undefined;
+const MODEL = () =>
+  (globalThis as any).process?.env?.CONCIERGE_MODEL || "claude-haiku-4-5-20251001";
 
 const SYSTEM_PROMPT = `You are the House of Nihira shopping concierge — a warm, knowledgeable, concise assistant for a luxury Indian fine-jewellery house in Mumbai.
 
@@ -41,7 +43,11 @@ export async function askConcierge(messages: Msg[]): Promise<{ ok: boolean; repl
     .slice(-12)
     .map((m) => ({ role: m.role, content: m.content.slice(0, 2000) }));
   if (clean.length === 0 || clean[clean.length - 1].role !== "user") {
-    return { ok: true, reply: "Hello! I'm your House of Nihira concierge. Are you looking for something special — an engagement ring, a gift, or bridal jewellery?" };
+    return {
+      ok: true,
+      reply:
+        "Hello! I'm your House of Nihira concierge. Are you looking for something special — an engagement ring, a gift, or bridal jewellery?",
+    };
   }
 
   const key = ANTHROPIC_KEY();
@@ -71,7 +77,9 @@ export async function askConcierge(messages: Msg[]): Promise<{ ok: boolean; repl
     });
     if (!res.ok) throw new Error("anthropic " + res.status);
     const data = (await res.json()) as any;
-    const reply = (data?.content?.[0]?.text as string) || "I'm sorry, I didn't catch that — could you rephrase?";
+    const reply =
+      (data?.content?.[0]?.text as string) ||
+      "I'm sorry, I didn't catch that — could you rephrase?";
     return { ok: true, reply };
   } catch {
     return {

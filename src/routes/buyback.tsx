@@ -141,9 +141,12 @@ function BuybackPage() {
         <div className="mx-auto max-w-2xl px-6 lg:px-10">
           <div className="text-center mb-10">
             <TrendingUp className="h-8 w-8 mx-auto text-primary mb-4" />
-            <h2 className="font-display text-3xl lg:text-4xl text-balance">Request a free valuation</h2>
+            <h2 className="font-display text-3xl lg:text-4xl text-balance">
+              Request a free valuation
+            </h2>
             <p className="mt-4 text-muted-foreground text-sm">
-              Tell us about your piece — our team will share an indicative valuation and next steps within 24 hours.
+              Tell us about your piece — our team will share an indicative valuation and next steps
+              within 24 hours.
             </p>
           </div>
           <BuybackForm />
@@ -156,7 +159,16 @@ function BuybackPage() {
 }
 
 function BuybackForm() {
-  const [f, setF] = useState({ name: "", phone: "", email: "", itemType: "gold", weight: "", purity: "22K", intent: "exchange", description: "" });
+  const [f, setF] = useState({
+    name: "",
+    phone: "",
+    email: "",
+    itemType: "gold",
+    weight: "",
+    purity: "22K",
+    intent: "exchange",
+    description: "",
+  });
   const [busy, setBusy] = useState(false);
   const [done, setDone] = useState(false);
   const [err, setErr] = useState("");
@@ -206,38 +218,98 @@ function BuybackForm() {
   return (
     <form onSubmit={submit} className="bg-background border border-border p-6 lg:p-8 space-y-4">
       <div className="grid sm:grid-cols-2 gap-4">
-        <input required value={f.name} onChange={(e) => set("name", e.target.value)} placeholder="Full name" className="bg-background border border-border px-4 py-3 text-sm outline-none focus:border-foreground" />
-        <input required value={f.phone} onChange={(e) => set("phone", e.target.value)} placeholder="Phone" className="bg-background border border-border px-4 py-3 text-sm outline-none focus:border-foreground" />
+        <input
+          required
+          value={f.name}
+          onChange={(e) => set("name", e.target.value)}
+          placeholder="Full name"
+          className="bg-background border border-border px-4 py-3 text-sm outline-none focus:border-foreground"
+        />
+        <input
+          required
+          value={f.phone}
+          onChange={(e) => set("phone", e.target.value)}
+          placeholder="Phone"
+          className="bg-background border border-border px-4 py-3 text-sm outline-none focus:border-foreground"
+        />
       </div>
-      <input type="email" value={f.email} onChange={(e) => set("email", e.target.value)} placeholder="Email (optional)" className="w-full bg-background border border-border px-4 py-3 text-sm outline-none focus:border-foreground" />
+      <input
+        type="email"
+        value={f.email}
+        onChange={(e) => set("email", e.target.value)}
+        placeholder="Email (optional)"
+        className="w-full bg-background border border-border px-4 py-3 text-sm outline-none focus:border-foreground"
+      />
       <div className="grid sm:grid-cols-3 gap-4">
         <div>
-          <label className="block text-[10px] uppercase tracking-[0.2em] text-muted-foreground mb-1.5">Item</label>
-          <select value={f.itemType} onChange={(e) => set("itemType", e.target.value)} className="w-full bg-background border border-border px-3 py-3 text-sm outline-none focus:border-foreground capitalize">
-            {["gold", "diamond", "mixed", "other"].map((t) => <option key={t} value={t}>{t}</option>)}
+          <label className="block text-[10px] uppercase tracking-[0.2em] text-muted-foreground mb-1.5">
+            Item
+          </label>
+          <select
+            value={f.itemType}
+            onChange={(e) => set("itemType", e.target.value)}
+            className="w-full bg-background border border-border px-3 py-3 text-sm outline-none focus:border-foreground capitalize"
+          >
+            {["gold", "diamond", "mixed", "other"].map((t) => (
+              <option key={t} value={t}>
+                {t}
+              </option>
+            ))}
           </select>
         </div>
         <div>
-          <label className="block text-[10px] uppercase tracking-[0.2em] text-muted-foreground mb-1.5">Purity</label>
-          <select value={f.purity} onChange={(e) => set("purity", e.target.value)} className="w-full bg-background border border-border px-3 py-3 text-sm outline-none focus:border-foreground">
-            {["24K", "22K", "18K", "14K", "Not sure"].map((t) => <option key={t} value={t}>{t}</option>)}
+          <label className="block text-[10px] uppercase tracking-[0.2em] text-muted-foreground mb-1.5">
+            Purity
+          </label>
+          <select
+            value={f.purity}
+            onChange={(e) => set("purity", e.target.value)}
+            className="w-full bg-background border border-border px-3 py-3 text-sm outline-none focus:border-foreground"
+          >
+            {["24K", "22K", "18K", "14K", "Not sure"].map((t) => (
+              <option key={t} value={t}>
+                {t}
+              </option>
+            ))}
           </select>
         </div>
         <div>
-          <label className="block text-[10px] uppercase tracking-[0.2em] text-muted-foreground mb-1.5">Weight (g)</label>
-          <input value={f.weight} onChange={(e) => set("weight", e.target.value.replace(/[^0-9.]/g, ""))} placeholder="Approx." className="w-full bg-background border border-border px-3 py-3 text-sm outline-none focus:border-foreground" />
+          <label className="block text-[10px] uppercase tracking-[0.2em] text-muted-foreground mb-1.5">
+            Weight (g)
+          </label>
+          <input
+            value={f.weight}
+            onChange={(e) => set("weight", e.target.value.replace(/[^0-9.]/g, ""))}
+            placeholder="Approx."
+            className="w-full bg-background border border-border px-3 py-3 text-sm outline-none focus:border-foreground"
+          />
         </div>
       </div>
       <div className="flex gap-3">
         {(["exchange", "cash"] as const).map((t) => (
-          <button key={t} type="button" onClick={() => set("intent", t)} className={`flex-1 py-3 text-[11px] uppercase tracking-[0.24em] border-2 transition-colors ${f.intent === t ? "bg-foreground text-background border-foreground" : "border-border hover:border-muted-foreground"}`}>
+          <button
+            key={t}
+            type="button"
+            onClick={() => set("intent", t)}
+            className={`flex-1 py-3 text-[11px] uppercase tracking-[0.24em] border-2 transition-colors ${f.intent === t ? "bg-foreground text-background border-foreground" : "border-border hover:border-muted-foreground"}`}
+          >
             {t === "exchange" ? "Exchange for new" : "Sell for cash"}
           </button>
         ))}
       </div>
-      <textarea rows={3} value={f.description} onChange={(e) => set("description", e.target.value)} placeholder="Describe your piece(s) — optional" className="w-full bg-background border border-border px-4 py-3 text-sm outline-none focus:border-foreground resize-none" />
+      <textarea
+        rows={3}
+        value={f.description}
+        onChange={(e) => set("description", e.target.value)}
+        placeholder="Describe your piece(s) — optional"
+        className="w-full bg-background border border-border px-4 py-3 text-sm outline-none focus:border-foreground resize-none"
+      />
       {err && <p className="text-sm text-destructive">{err}</p>}
-      <button type="submit" disabled={busy} className="w-full bg-primary text-primary-foreground py-4 text-[11px] uppercase tracking-[0.28em] hover:opacity-90 transition-opacity disabled:opacity-50">
+      <button
+        type="submit"
+        disabled={busy}
+        className="w-full bg-primary text-primary-foreground py-4 text-[11px] uppercase tracking-[0.28em] hover:opacity-90 transition-opacity disabled:opacity-50"
+      >
         {busy ? "Sending…" : "Request free valuation"}
       </button>
     </form>

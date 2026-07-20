@@ -51,7 +51,11 @@ function injectAnalytics(raw: { ga4_id?: string; meta_pixel_id?: string }) {
 const isHex = (v?: string) => !!v && /^#[0-9a-fA-F]{3,8}$/.test(v.trim());
 
 /** Apply admin branding overrides (colours + favicon) on the client. */
-function injectBranding(s: { brand_primary?: string; brand_gold?: string; brand_favicon?: string }) {
+function injectBranding(s: {
+  brand_primary?: string;
+  brand_gold?: string;
+  brand_favicon?: string;
+}) {
   if (typeof document === "undefined") return;
   const root = document.documentElement;
   if (isHex(s.brand_primary)) root.style.setProperty("--primary", s.brand_primary!.trim());

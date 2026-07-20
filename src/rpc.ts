@@ -140,7 +140,11 @@ export const adminSetRepairStatusFn = createServerFn({ method: "POST" })
 export const adminSetInquiryStatusFn = createServerFn({ method: "POST" })
   .inputValidator((d: { token?: string; id: string; status: string }) => d)
   .handler(async ({ data }) =>
-    (await import("@/server/commerce")).adminSetInquiryStatus(data.token, data.id, data.status as any),
+    (await import("@/server/commerce")).adminSetInquiryStatus(
+      data.token,
+      data.id,
+      data.status as any,
+    ),
   );
 
 export const adminSetInquiryNoteFn = createServerFn({ method: "POST" })
@@ -175,7 +179,9 @@ export const adminUpsertPageFn = createServerFn({ method: "POST" })
 
 export const adminDeletePageFn = createServerFn({ method: "POST" })
   .inputValidator((d: { token?: string; id: string }) => d)
-  .handler(async ({ data }) => (await import("@/server/commerce")).adminDeletePage(data.token, data.id));
+  .handler(async ({ data }) =>
+    (await import("@/server/commerce")).adminDeletePage(data.token, data.id),
+  );
 
 export const publicPageFn = createServerFn({ method: "GET" })
   .inputValidator((d: { slug: string }) => d)
@@ -485,8 +491,19 @@ export const conciergeFn = createServerFn({ method: "POST" })
 
 // ── Gift registry ──────────────────────────────────────────────────────────────
 export const saveMyRegistryFn = createServerFn({ method: "POST" })
-  .inputValidator((d: { token?: string; title: string; eventType: string; eventDate?: string; message?: string; productIds: string[] }) => d)
-  .handler(async ({ data }) => (await import("@/server/commerce")).saveMyRegistry(data.token, data));
+  .inputValidator(
+    (d: {
+      token?: string;
+      title: string;
+      eventType: string;
+      eventDate?: string;
+      message?: string;
+      productIds: string[];
+    }) => d,
+  )
+  .handler(async ({ data }) =>
+    (await import("@/server/commerce")).saveMyRegistry(data.token, data),
+  );
 
 export const getMyRegistryFn = createServerFn({ method: "POST" })
   .inputValidator((d: { token?: string }) => d)
@@ -498,20 +515,49 @@ export const getRegistryFn = createServerFn({ method: "POST" })
 
 export const reserveRegistryItemFn = createServerFn({ method: "POST" })
   .inputValidator((d: { code: string; productId: string; byName?: string }) => d)
-  .handler(async ({ data }) => (await import("@/server/commerce")).reserveRegistryItem(data.code, data.productId, data.byName));
+  .handler(async ({ data }) =>
+    (await import("@/server/commerce")).reserveRegistryItem(data.code, data.productId, data.byName),
+  );
 
 // ── Buyback / exchange valuation ────────────────────────────────────────────────
 export const submitBuybackFn = createServerFn({ method: "POST" })
-  .inputValidator((d: { name: string; phone: string; email?: string; itemType: string; weightGrams?: number; purity?: string; intent: string; description?: string }) => d)
+  .inputValidator(
+    (d: {
+      name: string;
+      phone: string;
+      email?: string;
+      itemType: string;
+      weightGrams?: number;
+      purity?: string;
+      intent: string;
+      description?: string;
+    }) => d,
+  )
   .handler(async ({ data }) => (await import("@/server/commerce")).submitBuyback(data));
 
 export const adminSetBuybackStatusFn = createServerFn({ method: "POST" })
   .inputValidator((d: { token?: string; id: string; status: string; estimate?: number }) => d)
-  .handler(async ({ data }) => (await import("@/server/commerce")).adminSetBuybackStatus(data.token, data.id, data.status as any, data.estimate));
+  .handler(async ({ data }) =>
+    (await import("@/server/commerce")).adminSetBuybackStatus(
+      data.token,
+      data.id,
+      data.status as any,
+      data.estimate,
+    ),
+  );
 
 // ── Gold Savings Scheme ──────────────────────────────────────────────────────────
 export const enrollSavingsFn = createServerFn({ method: "POST" })
-  .inputValidator((d: { token?: string; name: string; phone: string; email?: string; monthlyAmount: number; tenureMonths?: number }) => d)
+  .inputValidator(
+    (d: {
+      token?: string;
+      name: string;
+      phone: string;
+      email?: string;
+      monthlyAmount: number;
+      tenureMonths?: number;
+    }) => d,
+  )
   .handler(async ({ data }) => (await import("@/server/commerce")).enrollSavings(data.token, data));
 
 export const getMySavingsFn = createServerFn({ method: "POST" })
@@ -520,7 +566,13 @@ export const getMySavingsFn = createServerFn({ method: "POST" })
 
 export const adminSetSavingsStatusFn = createServerFn({ method: "POST" })
   .inputValidator((d: { token?: string; id: string; status: string }) => d)
-  .handler(async ({ data }) => (await import("@/server/commerce")).adminSetSavingsStatus(data.token, data.id, data.status as any));
+  .handler(async ({ data }) =>
+    (await import("@/server/commerce")).adminSetSavingsStatus(
+      data.token,
+      data.id,
+      data.status as any,
+    ),
+  );
 
 // ── Loyalty profile + tiers ──────────────────────────────────────────────────────
 export const getMyProfileFn = createServerFn({ method: "POST" })
@@ -528,23 +580,46 @@ export const getMyProfileFn = createServerFn({ method: "POST" })
   .handler(async ({ data }) => (await import("@/server/auth")).getMyProfile(data.token));
 
 export const updateMyProfileFn = createServerFn({ method: "POST" })
-  .inputValidator((d: { token?: string; name?: string; email?: string; birthday?: string; anniversary?: string }) => d)
+  .inputValidator(
+    (d: {
+      token?: string;
+      name?: string;
+      email?: string;
+      birthday?: string;
+      anniversary?: string;
+    }) => d,
+  )
   .handler(async ({ data }) => (await import("@/server/auth")).updateMyProfile(data.token, data));
 
 // ── Newsletter campaigns ─────────────────────────────────────────────────────────
 export const adminNewsletterAudienceFn = createServerFn({ method: "POST" })
   .inputValidator((d: { token?: string }) => d)
-  .handler(async ({ data }) => (await import("@/server/commerce")).adminNewsletterAudience(data.token));
+  .handler(async ({ data }) =>
+    (await import("@/server/commerce")).adminNewsletterAudience(data.token),
+  );
 
 export const adminSendNewsletterFn = createServerFn({ method: "POST" })
   .inputValidator((d: { token?: string; subject: string; body: string }) => d)
-  .handler(async ({ data }) => (await import("@/server/commerce")).adminSendNewsletter(data.token, data.subject, data.body));
+  .handler(async ({ data }) =>
+    (await import("@/server/commerce")).adminSendNewsletter(data.token, data.subject, data.body),
+  );
 
 // ── Abandoned cart recovery ──────────────────────────────────────────────────────
 export const saveAbandonedCartFn = createServerFn({ method: "POST" })
-  .inputValidator((d: { token?: string; email: string; items: { name: string; qty: number; price: number }[]; total: number }) => d)
-  .handler(async ({ data }) => (await import("@/server/commerce")).saveAbandonedCart(data.token, data));
+  .inputValidator(
+    (d: {
+      token?: string;
+      email: string;
+      items: { name: string; qty: number; price: number }[];
+      total: number;
+    }) => d,
+  )
+  .handler(async ({ data }) =>
+    (await import("@/server/commerce")).saveAbandonedCart(data.token, data),
+  );
 
 export const adminSendCartRecoveryFn = createServerFn({ method: "POST" })
   .inputValidator((d: { token?: string; id: string }) => d)
-  .handler(async ({ data }) => (await import("@/server/commerce")).adminSendCartRecovery(data.token, data.id));
+  .handler(async ({ data }) =>
+    (await import("@/server/commerce")).adminSendCartRecovery(data.token, data.id),
+  );

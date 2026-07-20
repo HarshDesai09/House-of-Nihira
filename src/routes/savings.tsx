@@ -35,14 +35,30 @@ function SavingsPage() {
   const [err, setErr] = useState("");
 
   const enroll = async () => {
-    if (!name.trim() || !phone.trim()) { setErr("Please enter your name and phone"); return; }
-    setBusy(true); setErr("");
+    if (!name.trim() || !phone.trim()) {
+      setErr("Please enter your name and phone");
+      return;
+    }
+    setBusy(true);
+    setErr("");
     try {
-      const res = await enrollSavingsFn({ data: { token: token ?? undefined, name: name.trim(), phone: phone.trim(), email: email.trim() || undefined, monthlyAmount: monthly, tenureMonths: TENURE } });
+      const res = await enrollSavingsFn({
+        data: {
+          token: token ?? undefined,
+          name: name.trim(),
+          phone: phone.trim(),
+          email: email.trim() || undefined,
+          monthlyAmount: monthly,
+          tenureMonths: TENURE,
+        },
+      });
       if (res.ok) setEnrolled(true);
       else setErr(res.error ?? "Could not enrol");
-    } catch { setErr("Something went wrong. Please try again."); }
-    finally { setBusy(false); }
+    } catch {
+      setErr("Something went wrong. Please try again.");
+    } finally {
+      setBusy(false);
+    }
   };
 
   const totalPaid = monthly * TENURE;
@@ -142,12 +158,34 @@ function SavingsPage() {
                   </button>
                 ) : (
                   <div className="mt-8 space-y-3">
-                    <input value={name} onChange={(e) => setName(e.target.value)} placeholder="Full name" className="w-full bg-background border border-border px-4 py-3 text-sm outline-none focus:border-primary" />
-                    <input value={phone} onChange={(e) => setPhone(e.target.value)} placeholder="Phone" className="w-full bg-background border border-border px-4 py-3 text-sm outline-none focus:border-primary" />
-                    <input type="email" value={email} onChange={(e) => setEmail(e.target.value)} placeholder="Email (optional)" className="w-full bg-background border border-border px-4 py-3 text-sm outline-none focus:border-primary" />
+                    <input
+                      value={name}
+                      onChange={(e) => setName(e.target.value)}
+                      placeholder="Full name"
+                      className="w-full bg-background border border-border px-4 py-3 text-sm outline-none focus:border-primary"
+                    />
+                    <input
+                      value={phone}
+                      onChange={(e) => setPhone(e.target.value)}
+                      placeholder="Phone"
+                      className="w-full bg-background border border-border px-4 py-3 text-sm outline-none focus:border-primary"
+                    />
+                    <input
+                      type="email"
+                      value={email}
+                      onChange={(e) => setEmail(e.target.value)}
+                      placeholder="Email (optional)"
+                      className="w-full bg-background border border-border px-4 py-3 text-sm outline-none focus:border-primary"
+                    />
                     {err && <p className="text-xs text-destructive">{err}</p>}
-                    <button onClick={enroll} disabled={busy} className="w-full bg-primary text-primary-foreground py-4 text-[11px] uppercase tracking-[0.28em] hover:opacity-90 transition-opacity disabled:opacity-50">
-                      {busy ? "Enrolling…" : `Confirm ₹${monthly.toLocaleString("en-IN")}/month plan`}
+                    <button
+                      onClick={enroll}
+                      disabled={busy}
+                      className="w-full bg-primary text-primary-foreground py-4 text-[11px] uppercase tracking-[0.28em] hover:opacity-90 transition-opacity disabled:opacity-50"
+                    >
+                      {busy
+                        ? "Enrolling…"
+                        : `Confirm ₹${monthly.toLocaleString("en-IN")}/month plan`}
                     </button>
                   </div>
                 )}

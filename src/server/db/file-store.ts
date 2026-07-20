@@ -233,7 +233,10 @@ export class FileStore implements Store {
     const db = await read();
     return db.pages.find((p) => p.slug === slug) ?? null;
   }
-  async updatePage(id: string, patch: Partial<Omit<Page, "id" | "createdAt">>): Promise<Page | null> {
+  async updatePage(
+    id: string,
+    patch: Partial<Omit<Page, "id" | "createdAt">>,
+  ): Promise<Page | null> {
     const db = await read();
     const found = db.pages.find((p) => p.id === id);
     if (!found) return null;
@@ -569,7 +572,10 @@ export class FileStore implements Store {
     const db = await read();
     return db.registries.find((x) => x.ownerId === ownerId) ?? null;
   }
-  async updateRegistry(id: string, patch: Partial<Pick<Registry, "title" | "eventType" | "eventDate" | "message" | "items">>): Promise<Registry | null> {
+  async updateRegistry(
+    id: string,
+    patch: Partial<Pick<Registry, "title" | "eventType" | "eventDate" | "message" | "items">>,
+  ): Promise<Registry | null> {
     const db = await read();
     const reg = db.registries.find((x) => x.id === id);
     if (!reg) return null;
@@ -578,7 +584,9 @@ export class FileStore implements Store {
     return reg;
   }
 
-  async createBuyback(b: Omit<BuybackRequest, "id" | "createdAt" | "status" | "estimate">): Promise<BuybackRequest> {
+  async createBuyback(
+    b: Omit<BuybackRequest, "id" | "createdAt" | "status" | "estimate">,
+  ): Promise<BuybackRequest> {
     const db = await read();
     const bb: BuybackRequest = { ...b, id: uid(), status: "requested", createdAt: now() };
     db.buybacks.push(bb);
@@ -589,7 +597,10 @@ export class FileStore implements Store {
     const db = await read();
     return [...db.buybacks].reverse();
   }
-  async updateBuyback(id: string, patch: Partial<Pick<BuybackRequest, "status" | "estimate">>): Promise<BuybackRequest | null> {
+  async updateBuyback(
+    id: string,
+    patch: Partial<Pick<BuybackRequest, "status" | "estimate">>,
+  ): Promise<BuybackRequest | null> {
     const db = await read();
     const bb = db.buybacks.find((x) => x.id === id);
     if (!bb) return null;
@@ -598,7 +609,9 @@ export class FileStore implements Store {
     return bb;
   }
 
-  async createSavingsPlan(p: Omit<SavingsPlan, "id" | "createdAt" | "status">): Promise<SavingsPlan> {
+  async createSavingsPlan(
+    p: Omit<SavingsPlan, "id" | "createdAt" | "status">,
+  ): Promise<SavingsPlan> {
     const db = await read();
     const plan: SavingsPlan = { ...p, id: uid(), status: "enrolled", createdAt: now() };
     db.savingsPlans.push(plan);
@@ -622,15 +635,30 @@ export class FileStore implements Store {
     return plan;
   }
 
-  async upsertAbandonedCart(email: string, data: { userId?: string; items: AbandonedCart["items"]; total: number }): Promise<AbandonedCart> {
+  async upsertAbandonedCart(
+    email: string,
+    data: { userId?: string; items: AbandonedCart["items"]; total: number },
+  ): Promise<AbandonedCart> {
     const db = await read();
     const key = email.trim().toLowerCase();
     let c = db.abandonedCarts.find((x) => x.email === key);
     if (c) {
-      c.items = data.items; c.total = data.total; c.userId = data.userId ?? c.userId;
-      c.recovered = false; c.notified = false; c.updatedAt = now();
+      c.items = data.items;
+      c.total = data.total;
+      c.userId = data.userId ?? c.userId;
+      c.recovered = false;
+      c.notified = false;
+      c.updatedAt = now();
     } else {
-      c = { id: uid(), email: key, userId: data.userId, items: data.items, total: data.total, createdAt: now(), updatedAt: now() };
+      c = {
+        id: uid(),
+        email: key,
+        userId: data.userId,
+        items: data.items,
+        total: data.total,
+        createdAt: now(),
+        updatedAt: now(),
+      };
       db.abandonedCarts.push(c);
     }
     await write(db);
@@ -644,15 +672,25 @@ export class FileStore implements Store {
     const db = await read();
     return db.abandonedCarts.find((x) => x.id === id) ?? null;
   }
-  async markAbandonedCart(id: string, patch: Partial<Pick<AbandonedCart, "recovered" | "notified">>): Promise<void> {
+  async markAbandonedCart(
+    id: string,
+    patch: Partial<Pick<AbandonedCart, "recovered" | "notified">>,
+  ): Promise<void> {
     const db = await read();
     const c = db.abandonedCarts.find((x) => x.id === id);
-    if (c) { Object.assign(c, patch, { updatedAt: now() }); await write(db); }
+    if (c) {
+      Object.assign(c, patch, { updatedAt: now() });
+      await write(db);
+    }
   }
   async clearAbandonedCartByEmail(email: string): Promise<void> {
     const db = await read();
     const key = email.trim().toLowerCase();
     const c = db.abandonedCarts.find((x) => x.email === key);
-    if (c) { c.recovered = true; c.updatedAt = now(); await write(db); }
+    if (c) {
+      c.recovered = true;
+      c.updatedAt = now();
+      await write(db);
+    }
   }
 }

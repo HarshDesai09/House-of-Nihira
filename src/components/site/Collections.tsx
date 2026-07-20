@@ -19,7 +19,12 @@ const CATEGORIES: { title: string; subtitle: string; image: string; c: Category 
   { title: "Bangles", subtitle: "Kadhas, diamond & meenakari", image: bracelet, c: "bangles" },
   { title: "Pendants", subtitle: "Om, Ganesha & solitaire", image: pendant, c: "pendants" },
   { title: "Bridal", subtitle: "Complete sets for your big day", image: feature, c: "bridal" },
-  { title: "Mangalsutra", subtitle: "Classic, modern & regional", image: heroRing, c: "mangalsutra" },
+  {
+    title: "Mangalsutra",
+    subtitle: "Classic, modern & regional",
+    image: heroRing,
+    c: "mangalsutra",
+  },
   { title: "Chains", subtitle: "Rope, Byzantine & figaro", image: sapphire, c: "chains" },
   { title: "Bracelets", subtitle: "Tennis, kundan & gold kara", image: hands, c: "bracelets" },
   { title: "Brooches", subtitle: "Peacock, lotus & art deco", image: workshop, c: "brooches" },
@@ -36,8 +41,7 @@ export function Collections() {
           </h2>
           <span className="mt-7 block h-px w-16 bg-gold/50" />
           <p className="mt-6 text-muted-foreground max-w-md text-sm leading-relaxed">
-            From everyday diamonds to heritage bridal sets — every piece handcrafted in our
-            atelier.
+            From everyday diamonds to heritage bridal sets — every piece handcrafted in our atelier.
           </p>
         </div>
 
@@ -62,7 +66,9 @@ export function Collections() {
                   {cat.subtitle}
                 </p>
                 <div className="flex items-end justify-between gap-1.5">
-                  <h3 className="font-display text-xl lg:text-2xl text-ivory leading-tight">{cat.title}</h3>
+                  <h3 className="font-display text-xl lg:text-2xl text-ivory leading-tight">
+                    {cat.title}
+                  </h3>
                   <ArrowUpRight className="h-4 w-4 lg:h-5 lg:w-5 text-gold/70 transition-transform duration-500 group-hover:translate-x-1 group-hover:-translate-y-1 group-hover:text-gold shrink-0" />
                 </div>
               </div>

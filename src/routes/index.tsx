@@ -27,8 +27,7 @@ export const Route = createFileRoute("/")({
   },
   head: ({ loaderData }) => {
     const s = loaderData?.settings ?? {};
-    const title =
-      s.seo_title || "House of Nihira — Timeless Elegance. Crafted for Generations.";
+    const title = s.seo_title || "House of Nihira — Timeless Elegance. Crafted for Generations.";
     const description =
       s.seo_description ||
       "House of Nihira — handcrafted diamond rings, gold necklaces, bridal jewellery, mangalsutra and fine Indian jewellery. BIS Hallmarked. IGI Certified.";

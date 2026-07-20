@@ -89,7 +89,9 @@ function AccountPage() {
       .then((p) => setRealPoints(p as number))
       .catch(() => {});
     getMyProfileFn({ data: { token } })
-      .then((r: any) => { if (r.ok) setProfile(r.profile); })
+      .then((r: any) => {
+        if (r.ok) setProfile(r.profile);
+      })
       .catch(() => {});
   }, [token]);
 
@@ -163,8 +165,8 @@ function AccountPage() {
             <p className="eyebrow-gold">My Account</p>
             <h1 className="mt-4 font-display text-4xl lg:text-5xl">Namaste, {name}</h1>
             <p className="mt-3 text-sm text-muted-foreground">
-              {profile?.tier?.name ?? "Heritage"} Member · {loyaltyPoints.toLocaleString("en-IN")} Maison Points · +91{" "}
-              {user?.phone}
+              {profile?.tier?.name ?? "Heritage"} Member · {loyaltyPoints.toLocaleString("en-IN")}{" "}
+              Maison Points · +91 {user?.phone}
             </p>
           </div>
           <button
@@ -362,9 +364,16 @@ function AccountPage() {
                   ].map((t) => {
                     const active = (profile?.tier?.name ?? "Silver") === t.name;
                     return (
-                      <div key={t.name} className={`border p-4 text-center ${active ? "border-primary bg-primary/5" : "border-border"}`}>
-                        <p className={`font-display text-lg ${active ? "text-primary" : ""}`}>{t.name}</p>
-                        <p className="text-[10px] uppercase tracking-[0.18em] text-muted-foreground mt-1">{t.from}+ pts</p>
+                      <div
+                        key={t.name}
+                        className={`border p-4 text-center ${active ? "border-primary bg-primary/5" : "border-border"}`}
+                      >
+                        <p className={`font-display text-lg ${active ? "text-primary" : ""}`}>
+                          {t.name}
+                        </p>
+                        <p className="text-[10px] uppercase tracking-[0.18em] text-muted-foreground mt-1">
+                          {t.from}+ pts
+                        </p>
                         <p className="text-[11px] text-muted-foreground mt-2">{t.perk}</p>
                       </div>
                     );
@@ -459,7 +468,15 @@ function EmptyState({ text, cta }: { text: string; cta: string }) {
   );
 }
 
-function ImportantDates({ token, profile, onSaved }: { token: string | null; profile: any; onSaved: (p: any) => void }) {
+function ImportantDates({
+  token,
+  profile,
+  onSaved,
+}: {
+  token: string | null;
+  profile: any;
+  onSaved: (p: any) => void;
+}) {
   const [birthday, setBirthday] = useState("");
   const [anniversary, setAnniversary] = useState("");
   const [busy, setBusy] = useState(false);
@@ -472,28 +489,52 @@ function ImportantDates({ token, profile, onSaved }: { token: string | null; pro
 
   const save = async () => {
     if (!token) return;
-    setBusy(true); setMsg("");
+    setBusy(true);
+    setMsg("");
     const res = (await updateMyProfileFn({ data: { token, birthday, anniversary } })) as any;
     setBusy(false);
-    if (res.ok) { onSaved({ ...profile, ...res.profile }); setMsg("Saved — we'll remember to spoil you."); }
+    if (res.ok) {
+      onSaved({ ...profile, ...res.profile });
+      setMsg("Saved — we'll remember to spoil you.");
+    }
   };
 
   return (
     <div className="mt-6 border border-border p-6">
       <h4 className="font-display text-xl">Your special dates</h4>
-      <p className="text-xs text-muted-foreground mt-1">Add your birthday and anniversary — we'll send a little something to celebrate.</p>
+      <p className="text-xs text-muted-foreground mt-1">
+        Add your birthday and anniversary — we'll send a little something to celebrate.
+      </p>
       <div className="mt-4 grid sm:grid-cols-2 gap-4">
         <div>
-          <label className="block text-[10px] uppercase tracking-[0.2em] text-muted-foreground mb-1.5">Birthday</label>
-          <input type="date" value={birthday} onChange={(e) => setBirthday(e.target.value)} className="w-full bg-background border border-border px-3 py-2.5 text-sm outline-none focus:border-primary" />
+          <label className="block text-[10px] uppercase tracking-[0.2em] text-muted-foreground mb-1.5">
+            Birthday
+          </label>
+          <input
+            type="date"
+            value={birthday}
+            onChange={(e) => setBirthday(e.target.value)}
+            className="w-full bg-background border border-border px-3 py-2.5 text-sm outline-none focus:border-primary"
+          />
         </div>
         <div>
-          <label className="block text-[10px] uppercase tracking-[0.2em] text-muted-foreground mb-1.5">Anniversary</label>
-          <input type="date" value={anniversary} onChange={(e) => setAnniversary(e.target.value)} className="w-full bg-background border border-border px-3 py-2.5 text-sm outline-none focus:border-primary" />
+          <label className="block text-[10px] uppercase tracking-[0.2em] text-muted-foreground mb-1.5">
+            Anniversary
+          </label>
+          <input
+            type="date"
+            value={anniversary}
+            onChange={(e) => setAnniversary(e.target.value)}
+            className="w-full bg-background border border-border px-3 py-2.5 text-sm outline-none focus:border-primary"
+          />
         </div>
       </div>
       {msg && <p className="mt-3 text-sm text-primary">{msg}</p>}
-      <button onClick={save} disabled={busy} className="mt-4 bg-foreground text-background px-6 py-3 text-[11px] uppercase tracking-[0.24em] hover:bg-primary transition-colors disabled:opacity-50">
+      <button
+        onClick={save}
+        disabled={busy}
+        className="mt-4 bg-foreground text-background px-6 py-3 text-[11px] uppercase tracking-[0.24em] hover:bg-primary transition-colors disabled:opacity-50"
+      >
         {busy ? "Saving…" : "Save dates"}
       </button>
     </div>

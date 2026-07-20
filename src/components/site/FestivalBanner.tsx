@@ -27,9 +27,13 @@ export function FestivalBanner() {
         <p className="eyebrow-gold inline-flex items-center gap-2 justify-center">
           <Sparkles className="h-3.5 w-3.5" /> Festive Collection
         </p>
-        <h2 className="mt-4 font-display text-3xl sm:text-4xl lg:text-5xl text-balance">{f.festival_title}</h2>
+        <h2 className="mt-4 font-display text-3xl sm:text-4xl lg:text-5xl text-balance">
+          {f.festival_title}
+        </h2>
         {f.festival_subtitle && (
-          <p className="mt-4 text-sm sm:text-base text-ivory/70 max-w-xl mx-auto leading-relaxed">{f.festival_subtitle}</p>
+          <p className="mt-4 text-sm sm:text-base text-ivory/70 max-w-xl mx-auto leading-relaxed">
+            {f.festival_subtitle}
+          </p>
         )}
         {f.festival_coupon && (
           <p className="mt-5 inline-block border border-gold/40 text-gold px-4 py-2 text-[11px] uppercase tracking-[0.24em]">

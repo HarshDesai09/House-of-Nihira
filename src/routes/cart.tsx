@@ -74,7 +74,9 @@ function CartPage() {
                               {l.size ? ` · Size ${l.size}` : ""}
                             </p>
                             {l.engraving && (
-                              <p className="mt-1 text-xs text-primary">Engraving: “{l.engraving}”</p>
+                              <p className="mt-1 text-xs text-primary">
+                                Engraving: “{l.engraving}”
+                              </p>
                             )}
                           </div>
                           <span className="text-base tabular-nums shrink-0">

@@ -45,12 +45,18 @@ export function Concierge() {
     setInput("");
     setBusy(true);
     try {
-      const res = (await conciergeFn({ data: { messages: next.filter((m) => m.content !== WELCOME) } })) as any;
+      const res = (await conciergeFn({
+        data: { messages: next.filter((m) => m.content !== WELCOME) },
+      })) as any;
       setMessages((m) => [...m, { role: "assistant", content: res.reply }]);
     } catch {
       setMessages((m) => [
         ...m,
-        { role: "assistant", content: "I'm having trouble right now — please try again, or WhatsApp us at +91 88855 90577." },
+        {
+          role: "assistant",
+          content:
+            "I'm having trouble right now — please try again, or WhatsApp us at +91 88855 90577.",
+        },
       ]);
     } finally {
       setBusy(false);
@@ -69,7 +75,9 @@ export function Concierge() {
           className="fixed bottom-6 left-6 z-[79] inline-flex items-center gap-2.5 bg-primary text-primary-foreground px-4 py-3 shadow-luxe hover:opacity-90 transition-opacity duration-300"
         >
           <Sparkles className="h-5 w-5" />
-          <span className="text-[11px] uppercase tracking-[0.22em] hidden sm:inline">Concierge</span>
+          <span className="text-[11px] uppercase tracking-[0.22em] hidden sm:inline">
+            Concierge
+          </span>
         </button>
       )}
 
@@ -81,7 +89,9 @@ export function Concierge() {
               <Sparkles className="h-4 w-4 text-gold" />
               <div>
                 <p className="font-display text-base leading-none">Concierge</p>
-                <p className="text-[10px] uppercase tracking-[0.2em] opacity-70 mt-1">House of Nihira</p>
+                <p className="text-[10px] uppercase tracking-[0.2em] opacity-70 mt-1">
+                  House of Nihira
+                </p>
               </div>
             </div>
             <button onClick={() => setOpen(false)} aria-label="Close">
@@ -91,7 +101,10 @@ export function Concierge() {
 
           <div ref={scrollRef} className="flex-1 overflow-y-auto px-4 py-4 space-y-3 no-scrollbar">
             {messages.map((m, i) => (
-              <div key={i} className={`flex ${m.role === "user" ? "justify-end" : "justify-start"}`}>
+              <div
+                key={i}
+                className={`flex ${m.role === "user" ? "justify-end" : "justify-start"}`}
+              >
                 <div
                   className={`max-w-[85%] px-3.5 py-2.5 text-sm leading-relaxed ${
                     m.role === "user"
@@ -113,7 +126,10 @@ export function Concierge() {
                 {QUICK.map((q) => (
                   <button
                     key={q}
-                    onClick={() => { setInput(q); setTimeout(() => send(), 0); }}
+                    onClick={() => {
+                      setInput(q);
+                      setTimeout(() => send(), 0);
+                    }}
                     className="text-[11px] border border-border px-3 py-1.5 hover:border-primary hover:text-primary transition-colors text-muted-foreground"
                   >
                     {q}

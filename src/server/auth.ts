@@ -114,14 +114,22 @@ export async function getMyProfile(token: string | undefined) {
   return {
     ok: true as const,
     profile: {
-      name: user.name, email: user.email, phone: user.phone, points: user.points,
-      birthday: user.birthday, anniversary: user.anniversary, tier: loyaltyTier(user.points),
+      name: user.name,
+      email: user.email,
+      phone: user.phone,
+      points: user.points,
+      birthday: user.birthday,
+      anniversary: user.anniversary,
+      tier: loyaltyTier(user.points),
     },
   };
 }
 
 /** Update the signed-in customer's profile + important dates. */
-export async function updateMyProfile(token: string | undefined, patch: { name?: string; email?: string; birthday?: string; anniversary?: string }) {
+export async function updateMyProfile(
+  token: string | undefined,
+  patch: { name?: string; email?: string; birthday?: string; anniversary?: string },
+) {
   if (!token) return { ok: false as const, error: "Not signed in" };
   const payload = await verifyToken(token);
   if (!payload) return { ok: false as const, error: "Not signed in" };
@@ -132,7 +140,16 @@ export async function updateMyProfile(token: string | undefined, patch: { name?:
   if (patch.anniversary !== undefined) clean.anniversary = patch.anniversary.trim() || undefined;
   const user = await getStore().updateUser(payload.sub, clean);
   if (!user) return { ok: false as const, error: "Could not update" };
-  return { ok: true as const, profile: { name: user.name, email: user.email, birthday: user.birthday, anniversary: user.anniversary, tier: loyaltyTier(user.points) } };
+  return {
+    ok: true as const,
+    profile: {
+      name: user.name,
+      email: user.email,
+      birthday: user.birthday,
+      anniversary: user.anniversary,
+      tier: loyaltyTier(user.points),
+    },
+  };
 }
 
 /** The signed-in customer's referral code (created on demand) + how many joined. */

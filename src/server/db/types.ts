@@ -82,10 +82,10 @@ export interface BuybackRequest {
   name: string;
   phone: string;
   email?: string;
-  itemType: string;       // gold | diamond | mixed | other
+  itemType: string; // gold | diamond | mixed | other
   weightGrams?: number;
-  purity?: string;        // 22K / 24K / 18K …
-  intent: string;         // exchange | cash
+  purity?: string; // 22K / 24K / 18K …
+  intent: string; // exchange | cash
   description?: string;
   status: "requested" | "quoted" | "accepted" | "completed" | "declined";
   estimate?: number;
@@ -95,11 +95,11 @@ export interface BuybackRequest {
 /** A shareable gift registry of products a customer is hoping to receive. */
 export interface Registry {
   id: string;
-  code: string;          // short shareable code used in the URL
+  code: string; // short shareable code used in the URL
   ownerId: string;
   ownerName: string;
   title: string;
-  eventType: string;     // wedding | anniversary | birthday | other
+  eventType: string; // wedding | anniversary | birthday | other
   eventDate?: string;
   message?: string;
   items: { productId: string; reservedBy?: string }[];
@@ -317,7 +317,10 @@ export interface Store {
   // Inquiries (WhatsApp / product enquiries)
   createInquiry(i: Omit<Inquiry, "id" | "createdAt" | "status">): Promise<Inquiry>;
   listInquiries(): Promise<Inquiry[]>;
-  updateInquiry(id: string, patch: Partial<Pick<Inquiry, "status" | "note">>): Promise<Inquiry | null>;
+  updateInquiry(
+    id: string,
+    patch: Partial<Pick<Inquiry, "status" | "note">>,
+  ): Promise<Inquiry | null>;
 
   // Content pages (CMS)
   createPage(p: Omit<Page, "id" | "createdAt" | "updatedAt">): Promise<Page>;
@@ -413,10 +416,16 @@ export interface Store {
   deleteQuestion(id: string): Promise<void>;
 
   // Abandoned carts
-  upsertAbandonedCart(email: string, data: { userId?: string; items: AbandonedCart["items"]; total: number }): Promise<AbandonedCart>;
+  upsertAbandonedCart(
+    email: string,
+    data: { userId?: string; items: AbandonedCart["items"]; total: number },
+  ): Promise<AbandonedCart>;
   listAbandonedCarts(): Promise<AbandonedCart[]>;
   getAbandonedCart(id: string): Promise<AbandonedCart | null>;
-  markAbandonedCart(id: string, patch: Partial<Pick<AbandonedCart, "recovered" | "notified">>): Promise<void>;
+  markAbandonedCart(
+    id: string,
+    patch: Partial<Pick<AbandonedCart, "recovered" | "notified">>,
+  ): Promise<void>;
   clearAbandonedCartByEmail(email: string): Promise<void>;
 
   // Gold Savings Scheme
@@ -426,13 +435,21 @@ export interface Store {
   updateSavingsPlan(id: string, status: SavingsPlan["status"]): Promise<SavingsPlan | null>;
 
   // Buyback / exchange valuations
-  createBuyback(b: Omit<BuybackRequest, "id" | "createdAt" | "status" | "estimate">): Promise<BuybackRequest>;
+  createBuyback(
+    b: Omit<BuybackRequest, "id" | "createdAt" | "status" | "estimate">,
+  ): Promise<BuybackRequest>;
   listBuybacks(): Promise<BuybackRequest[]>;
-  updateBuyback(id: string, patch: Partial<Pick<BuybackRequest, "status" | "estimate">>): Promise<BuybackRequest | null>;
+  updateBuyback(
+    id: string,
+    patch: Partial<Pick<BuybackRequest, "status" | "estimate">>,
+  ): Promise<BuybackRequest | null>;
 
   // Gift registries
   createRegistry(r: Omit<Registry, "id" | "createdAt">): Promise<Registry>;
   getRegistryByCode(code: string): Promise<Registry | null>;
   getRegistryByOwner(ownerId: string): Promise<Registry | null>;
-  updateRegistry(id: string, patch: Partial<Pick<Registry, "title" | "eventType" | "eventDate" | "message" | "items">>): Promise<Registry | null>;
+  updateRegistry(
+    id: string,
+    patch: Partial<Pick<Registry, "title" | "eventType" | "eventDate" | "message" | "items">>,
+  ): Promise<Registry | null>;
 }

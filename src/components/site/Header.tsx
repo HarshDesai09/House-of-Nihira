@@ -1,15 +1,6 @@
 import { useEffect, useRef, useState } from "react";
 import { Link, useRouterState } from "@tanstack/react-router";
-import {
-  Search,
-  Heart,
-  ShoppingBag,
-  Menu,
-  X,
-  ChevronDown,
-  User,
-  GitCompare,
-} from "lucide-react";
+import { Search, Heart, ShoppingBag, Menu, X, ChevronDown, User, GitCompare } from "lucide-react";
 import { BRAND as BRAND_INFO } from "@/data/brand";
 import { useCart, useCartDrawer, useWishlist } from "@/store/cart";
 import { useCurrency } from "@/store/ui";

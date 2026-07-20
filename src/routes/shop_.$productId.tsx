@@ -782,7 +782,11 @@ function InquiryModal({
             <p className="eyebrow">Enquiry</p>
             <h2 className="mt-1 font-display text-2xl">Connect on WhatsApp</h2>
           </div>
-          <button onClick={onClose} aria-label="Close" className="p-2 hover:bg-secondary transition-colors">
+          <button
+            onClick={onClose}
+            aria-label="Close"
+            className="p-2 hover:bg-secondary transition-colors"
+          >
             <X className="h-5 w-5" />
           </button>
         </div>

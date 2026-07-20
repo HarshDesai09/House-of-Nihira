@@ -830,7 +830,11 @@ function OrderDetailModal({
                 <td className="py-2">
                   {i.name}
                   {i.size ? ` · ${i.size}` : ""}
-                  {i.engraving ? <span className="block text-[11px] text-primary">✦ Engraving: “{i.engraving}”</span> : null}
+                  {i.engraving ? (
+                    <span className="block text-[11px] text-primary">
+                      ✦ Engraving: “{i.engraving}”
+                    </span>
+                  ) : null}
                 </td>
                 <td className="text-muted-foreground">{i.sku}</td>
                 <td className="text-center tabular-nums">{i.qty}</td>
@@ -841,7 +845,9 @@ function OrderDetailModal({
         </table>
         {order.giftMessage && (
           <div className="border border-primary/30 bg-primary/5 px-4 py-3 text-sm">
-            <span className="text-[10px] uppercase tracking-[0.2em] text-primary">Gift message</span>
+            <span className="text-[10px] uppercase tracking-[0.2em] text-primary">
+              Gift message
+            </span>
             <p className="mt-1 italic">“{order.giftMessage}”</p>
           </div>
         )}
@@ -1222,12 +1228,10 @@ function Leads({ leads, token }: { leads: any[]; token: string }) {
     <div className="space-y-8">
       <NewsletterComposer token={token} />
       <div>
-        <h3 className="font-display text-xl mb-4">Subscribers <span className="text-sm text-muted-foreground">({leads.length})</span></h3>
-        {leads.length === 0 ? (
-          <Empty text="No leads captured yet." />
-        ) : (
-          <LeadsList leads={leads} />
-        )}
+        <h3 className="font-display text-xl mb-4">
+          Subscribers <span className="text-sm text-muted-foreground">({leads.length})</span>
+        </h3>
+        {leads.length === 0 ? <Empty text="No leads captured yet." /> : <LeadsList leads={leads} />}
       </div>
     </div>
   );
@@ -1241,30 +1245,63 @@ function NewsletterComposer({ token }: { token: string }) {
   const [msg, setMsg] = useState("");
 
   useEffect(() => {
-    adminNewsletterAudienceFn({ data: { token } }).then((r: any) => { if (r.ok) setAudience(r.count); });
+    adminNewsletterAudienceFn({ data: { token } }).then((r: any) => {
+      if (r.ok) setAudience(r.count);
+    });
   }, [token]);
 
   const send = async () => {
-    if (!subject.trim() || !body.trim()) { setMsg("Subject and message are required."); return; }
+    if (!subject.trim() || !body.trim()) {
+      setMsg("Subject and message are required.");
+      return;
+    }
     if (!confirm(`Send this email to ${audience ?? 0} subscriber(s)?`)) return;
-    setBusy(true); setMsg("");
-    const res = (await adminSendNewsletterFn({ data: { token, subject: subject.trim(), body: body.trim() } })) as any;
+    setBusy(true);
+    setMsg("");
+    const res = (await adminSendNewsletterFn({
+      data: { token, subject: subject.trim(), body: body.trim() },
+    })) as any;
     setBusy(false);
-    if (res.ok) { setMsg(`Sent to ${res.sent} subscriber(s).`); setSubject(""); setBody(""); }
-    else setMsg(res.error ?? "Could not send");
+    if (res.ok) {
+      setMsg(`Sent to ${res.sent} subscriber(s).`);
+      setSubject("");
+      setBody("");
+    } else setMsg(res.error ?? "Could not send");
   };
 
   return (
     <div className="border border-border bg-card p-6">
       <div className="flex items-center justify-between mb-1">
-        <h3 className="font-display text-xl inline-flex items-center gap-2"><Mail className="h-4 w-4 text-primary" /> Newsletter campaign</h3>
+        <h3 className="font-display text-xl inline-flex items-center gap-2">
+          <Mail className="h-4 w-4 text-primary" /> Newsletter campaign
+        </h3>
         <span className="text-xs text-muted-foreground">{audience ?? "…"} recipients</span>
       </div>
-      <p className="text-[11px] text-muted-foreground mb-4">Emails every subscriber + customer with an email on file. Requires RESEND_API_KEY to actually deliver (otherwise logged).</p>
-      <input value={subject} onChange={(e) => setSubject(e.target.value)} placeholder="Subject" className="w-full bg-background border border-border px-3 py-2.5 text-sm outline-none focus:border-primary mb-3" />
-      <textarea value={body} onChange={(e) => setBody(e.target.value)} rows={5} placeholder="Write your message… (blank lines start new paragraphs)" className="w-full bg-background border border-border px-3 py-2.5 text-sm outline-none focus:border-primary resize-none" />
+      <p className="text-[11px] text-muted-foreground mb-4">
+        Emails every subscriber + customer with an email on file. Requires RESEND_API_KEY to
+        actually deliver (otherwise logged).
+      </p>
+      <input
+        value={subject}
+        onChange={(e) => setSubject(e.target.value)}
+        placeholder="Subject"
+        className="w-full bg-background border border-border px-3 py-2.5 text-sm outline-none focus:border-primary mb-3"
+      />
+      <textarea
+        value={body}
+        onChange={(e) => setBody(e.target.value)}
+        rows={5}
+        placeholder="Write your message… (blank lines start new paragraphs)"
+        className="w-full bg-background border border-border px-3 py-2.5 text-sm outline-none focus:border-primary resize-none"
+      />
       {msg && <p className="mt-3 text-sm text-primary">{msg}</p>}
-      <button onClick={send} disabled={busy} className="mt-4 bg-primary text-primary-foreground px-6 py-3 text-[11px] uppercase tracking-[0.24em] hover:opacity-90 disabled:opacity-50">{busy ? "Sending…" : "Send campaign"}</button>
+      <button
+        onClick={send}
+        disabled={busy}
+        className="mt-4 bg-primary text-primary-foreground px-6 py-3 text-[11px] uppercase tracking-[0.24em] hover:opacity-90 disabled:opacity-50"
+      >
+        {busy ? "Sending…" : "Send campaign"}
+      </button>
     </div>
   );
 }
@@ -1477,7 +1514,10 @@ function NoteField({ token, inquiry }: { token: string; inquiry: any }) {
       {saved ? (
         <Check className="h-4 w-4 text-primary shrink-0" />
       ) : dirty ? (
-        <button onClick={save} className="text-[10px] uppercase tracking-[0.18em] text-primary shrink-0">
+        <button
+          onClick={save}
+          className="text-[10px] uppercase tracking-[0.18em] text-primary shrink-0"
+        >
           Save
         </button>
       ) : null}
@@ -3460,7 +3500,11 @@ function Settings({
         <p className="text-[11px] text-muted-foreground -mt-2">
           Homepage search title, description and keywords. (Each CMS page has its own SEO fields.)
         </p>
-        <Field k="seo_title" label="Homepage title" placeholder="House of Nihira — Timeless Elegance" />
+        <Field
+          k="seo_title"
+          label="Homepage title"
+          placeholder="House of Nihira — Timeless Elegance"
+        />
         <div>
           <label className="block text-[11px] uppercase tracking-[0.2em] text-muted-foreground mb-1.5">
             Meta description
@@ -3500,13 +3544,25 @@ function Settings({
         <div className="flex items-center justify-between">
           <h3 className="font-display text-xl">Festival campaign</h3>
           <label className="flex items-center gap-2 text-sm cursor-pointer">
-            <input type="checkbox" checked={form.festival_active === "1"} onChange={(e) => set("festival_active", e.target.checked ? "1" : "")} className="accent-primary h-4 w-4" />
+            <input
+              type="checkbox"
+              checked={form.festival_active === "1"}
+              onChange={(e) => set("festival_active", e.target.checked ? "1" : "")}
+              className="accent-primary h-4 w-4"
+            />
             Show on homepage
           </label>
         </div>
-        <p className="text-[11px] text-muted-foreground -mt-2">Tick the box, fill the fields and save to show a festive banner on the homepage (Akshaya Tritiya, Dhanteras, Diwali…).</p>
+        <p className="text-[11px] text-muted-foreground -mt-2">
+          Tick the box, fill the fields and save to show a festive banner on the homepage (Akshaya
+          Tritiya, Dhanteras, Diwali…).
+        </p>
         <Field k="festival_title" label="Headline" placeholder="Dhanteras Collection" />
-        <Field k="festival_subtitle" label="Subtitle" placeholder="Auspicious gold & diamonds for the festival of prosperity." />
+        <Field
+          k="festival_subtitle"
+          label="Subtitle"
+          placeholder="Auspicious gold & diamonds for the festival of prosperity."
+        />
         <div className="grid grid-cols-2 gap-3">
           <Field k="festival_cta_label" label="Button text" placeholder="Shop Dhanteras" />
           <Field k="festival_cta_link" label="Button link" placeholder="/shop?c=bridal" />
@@ -3542,18 +3598,33 @@ function Settings({
 }
 
 // ── Appointments ────────────────────────────────────────────────────────────────
-function AbandonedTab({ carts, token, reload }: { carts: any[]; token: string; reload: () => void }) {
+function AbandonedTab({
+  carts,
+  token,
+  reload,
+}: {
+  carts: any[];
+  token: string;
+  reload: () => void;
+}) {
   const [sending, setSending] = useState<string | null>(null);
-  if (carts.length === 0) return <Empty text="No abandoned carts — every shopper is checking out 🎉" />;
+  if (carts.length === 0)
+    return <Empty text="No abandoned carts — every shopper is checking out 🎉" />;
   const recover = async (id: string) => {
     setSending(id);
     await adminSendCartRecoveryFn({ data: { token, id } });
-    setSending(null); reload();
+    setSending(null);
+    reload();
   };
   return (
     <div>
-      <h3 className="font-display text-xl mb-1">Abandoned carts <span className="text-sm text-muted-foreground">({carts.length})</span></h3>
-      <p className="text-xs text-muted-foreground mb-4">Shoppers who entered their email at checkout but didn't complete. Send a recovery email (needs RESEND_API_KEY to deliver).</p>
+      <h3 className="font-display text-xl mb-1">
+        Abandoned carts <span className="text-sm text-muted-foreground">({carts.length})</span>
+      </h3>
+      <p className="text-xs text-muted-foreground mb-4">
+        Shoppers who entered their email at checkout but didn't complete. Send a recovery email
+        (needs RESEND_API_KEY to deliver).
+      </p>
       <div className="border border-border divide-y divide-border bg-card">
         {carts.map((c) => (
           <div key={c.id} className="p-4 flex flex-wrap items-center gap-4">
@@ -3561,12 +3632,23 @@ function AbandonedTab({ carts, token, reload }: { carts: any[]; token: string; r
               <div className="flex items-center gap-2 flex-wrap">
                 <span className="text-sm font-medium">{c.email}</span>
                 <span className="text-sm tabular-nums text-primary">{inr(c.total)}</span>
-                {c.notified ? <span className="text-[9px] uppercase tracking-[0.16em] text-muted-foreground border border-border px-1.5 py-0.5">Emailed</span> : null}
+                {c.notified ? (
+                  <span className="text-[9px] uppercase tracking-[0.16em] text-muted-foreground border border-border px-1.5 py-0.5">
+                    Emailed
+                  </span>
+                ) : null}
               </div>
-              <p className="text-xs text-muted-foreground mt-1 truncate">{c.items.map((i: any) => `${i.name} ×${i.qty}`).join(", ")} · {fmtDate(c.updatedAt)}</p>
+              <p className="text-xs text-muted-foreground mt-1 truncate">
+                {c.items.map((i: any) => `${i.name} ×${i.qty}`).join(", ")} · {fmtDate(c.updatedAt)}
+              </p>
             </div>
-            <button onClick={() => recover(c.id)} disabled={sending === c.id} className="inline-flex items-center gap-2 text-[11px] uppercase tracking-[0.22em] border border-border px-3 py-2 hover:border-primary disabled:opacity-50">
-              <Mail className="h-3.5 w-3.5" /> {sending === c.id ? "Sending…" : c.notified ? "Resend" : "Send recovery"}
+            <button
+              onClick={() => recover(c.id)}
+              disabled={sending === c.id}
+              className="inline-flex items-center gap-2 text-[11px] uppercase tracking-[0.22em] border border-border px-3 py-2 hover:border-primary disabled:opacity-50"
+            >
+              <Mail className="h-3.5 w-3.5" />{" "}
+              {sending === c.id ? "Sending…" : c.notified ? "Resend" : "Send recovery"}
             </button>
           </div>
         ))}
@@ -3577,10 +3659,15 @@ function AbandonedTab({ carts, token, reload }: { carts: any[]; token: string; r
 
 function SavingsTab({ plans, token, reload }: { plans: any[]; token: string; reload: () => void }) {
   if (plans.length === 0) return <Empty text="No Gold Savings enrolments yet." />;
-  const setStatus = async (id: string, status: string) => { await adminSetSavingsStatusFn({ data: { token, id, status } }); reload(); };
+  const setStatus = async (id: string, status: string) => {
+    await adminSetSavingsStatusFn({ data: { token, id, status } });
+    reload();
+  };
   return (
     <div>
-      <h3 className="font-display text-xl mb-4">Gold Savings Scheme <span className="text-sm text-muted-foreground">({plans.length})</span></h3>
+      <h3 className="font-display text-xl mb-4">
+        Gold Savings Scheme <span className="text-sm text-muted-foreground">({plans.length})</span>
+      </h3>
       <div className="border border-border divide-y divide-border bg-card">
         {plans.map((p) => (
           <div key={p.id} className="p-4 flex flex-wrap items-center gap-4">
@@ -3589,13 +3676,33 @@ function SavingsTab({ plans, token, reload }: { plans: any[]; token: string; rel
                 <span className="text-sm font-medium">{p.name}</span>
                 <StatusPill s={p.status} />
                 <span className="text-sm tabular-nums text-primary">{inr(p.monthlyAmount)}/mo</span>
-                <span className="text-[11px] text-muted-foreground">× {p.tenureMonths} mo → {inr(p.monthlyAmount * (p.tenureMonths + 1))}</span>
+                <span className="text-[11px] text-muted-foreground">
+                  × {p.tenureMonths} mo → {inr(p.monthlyAmount * (p.tenureMonths + 1))}
+                </span>
               </div>
-              <p className="text-xs text-muted-foreground mt-1">+91 {p.phone}{p.email ? ` · ${p.email}` : ""} · {fmtDate(p.createdAt)}</p>
+              <p className="text-xs text-muted-foreground mt-1">
+                +91 {p.phone}
+                {p.email ? ` · ${p.email}` : ""} · {fmtDate(p.createdAt)}
+              </p>
             </div>
-            <a href={`https://wa.me/91${p.phone}`} target="_blank" rel="noopener noreferrer" className="text-[11px] uppercase tracking-[0.2em] text-primary shrink-0">WhatsApp →</a>
-            <select value={p.status} onChange={(e) => setStatus(p.id, e.target.value)} className="text-xs bg-background border border-border px-2 py-1.5 outline-none focus:border-primary capitalize">
-              {SAVINGS_STATUSES.map((s) => <option key={s} value={s}>{s}</option>)}
+            <a
+              href={`https://wa.me/91${p.phone}`}
+              target="_blank"
+              rel="noopener noreferrer"
+              className="text-[11px] uppercase tracking-[0.2em] text-primary shrink-0"
+            >
+              WhatsApp →
+            </a>
+            <select
+              value={p.status}
+              onChange={(e) => setStatus(p.id, e.target.value)}
+              className="text-xs bg-background border border-border px-2 py-1.5 outline-none focus:border-primary capitalize"
+            >
+              {SAVINGS_STATUSES.map((s) => (
+                <option key={s} value={s}>
+                  {s}
+                </option>
+              ))}
             </select>
           </div>
         ))}
@@ -3604,17 +3711,30 @@ function SavingsTab({ plans, token, reload }: { plans: any[]; token: string; rel
   );
 }
 
-function BuybacksTab({ buybacks, token, reload }: { buybacks: any[]; token: string; reload: () => void }) {
+function BuybacksTab({
+  buybacks,
+  token,
+  reload,
+}: {
+  buybacks: any[];
+  token: string;
+  reload: () => void;
+}) {
   const [est, setEst] = useState<Record<string, string>>({});
   if (buybacks.length === 0) return <Empty text="No buyback / exchange requests yet." />;
   const setStatus = async (id: string, status: string) => {
     const e = parseInt(est[id] ?? "");
-    await adminSetBuybackStatusFn({ data: { token, id, status, estimate: isNaN(e) ? undefined : e } });
+    await adminSetBuybackStatusFn({
+      data: { token, id, status, estimate: isNaN(e) ? undefined : e },
+    });
     reload();
   };
   return (
     <div>
-      <h3 className="font-display text-xl mb-4">Buyback & Exchange <span className="text-sm text-muted-foreground">({buybacks.length})</span></h3>
+      <h3 className="font-display text-xl mb-4">
+        Buyback & Exchange{" "}
+        <span className="text-sm text-muted-foreground">({buybacks.length})</span>
+      </h3>
       <div className="border border-border divide-y divide-border bg-card">
         {buybacks.map((b) => (
           <div key={b.id} className="p-4 flex flex-wrap items-center gap-4">
@@ -3622,16 +3742,39 @@ function BuybacksTab({ buybacks, token, reload }: { buybacks: any[]; token: stri
               <div className="flex items-center gap-2 flex-wrap">
                 <span className="text-sm font-medium">{b.name}</span>
                 <StatusPill s={b.status} />
-                <span className="text-[10px] uppercase tracking-[0.18em] text-primary">{b.itemType} · {b.intent}</span>
-                {b.estimate ? <span className="text-[11px] tabular-nums text-muted-foreground">est. {inr(b.estimate)}</span> : null}
+                <span className="text-[10px] uppercase tracking-[0.18em] text-primary">
+                  {b.itemType} · {b.intent}
+                </span>
+                {b.estimate ? (
+                  <span className="text-[11px] tabular-nums text-muted-foreground">
+                    est. {inr(b.estimate)}
+                  </span>
+                ) : null}
               </div>
               <p className="text-xs text-muted-foreground mt-1 truncate">
-                +91 {b.phone}{b.email ? ` · ${b.email}` : ""}{b.purity ? ` · ${b.purity}` : ""}{b.weightGrams ? ` · ${b.weightGrams}g` : ""}{b.description ? ` · ${b.description}` : ""}
+                +91 {b.phone}
+                {b.email ? ` · ${b.email}` : ""}
+                {b.purity ? ` · ${b.purity}` : ""}
+                {b.weightGrams ? ` · ${b.weightGrams}g` : ""}
+                {b.description ? ` · ${b.description}` : ""}
               </p>
             </div>
-            <input value={est[b.id] ?? (b.estimate ? String(b.estimate) : "")} onChange={(e) => setEst((s) => ({ ...s, [b.id]: e.target.value.replace(/\D/g, "") }))} placeholder="₹ estimate" className="w-28 text-sm bg-background border border-border px-2 py-1.5 outline-none focus:border-primary" />
-            <select value={b.status} onChange={(e) => setStatus(b.id, e.target.value)} className="text-xs bg-background border border-border px-2 py-1.5 outline-none focus:border-primary capitalize">
-              {BUYBACK_STATUSES.map((s) => <option key={s} value={s}>{s}</option>)}
+            <input
+              value={est[b.id] ?? (b.estimate ? String(b.estimate) : "")}
+              onChange={(e) => setEst((s) => ({ ...s, [b.id]: e.target.value.replace(/\D/g, "") }))}
+              placeholder="₹ estimate"
+              className="w-28 text-sm bg-background border border-border px-2 py-1.5 outline-none focus:border-primary"
+            />
+            <select
+              value={b.status}
+              onChange={(e) => setStatus(b.id, e.target.value)}
+              className="text-xs bg-background border border-border px-2 py-1.5 outline-none focus:border-primary capitalize"
+            >
+              {BUYBACK_STATUSES.map((s) => (
+                <option key={s} value={s}>
+                  {s}
+                </option>
+              ))}
             </select>
           </div>
         ))}

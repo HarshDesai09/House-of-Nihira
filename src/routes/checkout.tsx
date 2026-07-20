@@ -209,12 +209,19 @@ function CheckoutPage() {
   // When the shopper enters a valid email but hasn't ordered yet, snapshot the
   // cart so the store can follow up if they don't complete checkout.
   const captureAbandonedCart = (e: React.FocusEvent<HTMLFormElement>) => {
-    const email = (e.currentTarget.elements.namedItem("email") as HTMLInputElement | null)?.value?.trim();
+    const email = (
+      e.currentTarget.elements.namedItem("email") as HTMLInputElement | null
+    )?.value?.trim();
     if (!email || !/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(email) || items.length === 0) return;
     const cartItems = items
-      .map((l) => { const p = lineProduct(l); return p ? { name: p.name, qty: l.qty, price: p.price } : null; })
+      .map((l) => {
+        const p = lineProduct(l);
+        return p ? { name: p.name, qty: l.qty, price: p.price } : null;
+      })
       .filter(Boolean) as { name: string; qty: number; price: number }[];
-    saveAbandonedCartFn({ data: { token: token ?? undefined, email, items: cartItems, total: subtotal } }).catch(() => {});
+    saveAbandonedCartFn({
+      data: { token: token ?? undefined, email, items: cartItems, total: subtotal },
+    }).catch(() => {});
   };
 
   const onSubmit = async (e: React.FormEvent<HTMLFormElement>) => {
@@ -336,7 +343,11 @@ function CheckoutPage() {
           </p>
           <h1 className="mt-4 font-display text-4xl lg:text-5xl">Checkout</h1>
 
-          <form onSubmit={onSubmit} onBlur={captureAbandonedCart} className="mt-10 grid lg:grid-cols-12 gap-12">
+          <form
+            onSubmit={onSubmit}
+            onBlur={captureAbandonedCart}
+            className="mt-10 grid lg:grid-cols-12 gap-12"
+          >
             <div className="lg:col-span-7 space-y-12">
               <Section title="Contact">
                 <div className="grid grid-cols-2 gap-4">
@@ -431,7 +442,9 @@ function CheckoutPage() {
                           {l.size ? ` · Size ${l.size}` : ""}
                         </p>
                         {l.engraving && (
-                          <p className="text-[11px] text-primary truncate">Engraving: “{l.engraving}”</p>
+                          <p className="text-[11px] text-primary truncate">
+                            Engraving: “{l.engraving}”
+                          </p>
                         )}
                       </div>
                       <span className="text-sm tabular-nums">{convert(p.price * l.qty)}</span>
