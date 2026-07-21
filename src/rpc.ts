@@ -123,6 +123,16 @@ export const adminLoginFn = createServerFn({ method: "POST" })
   .inputValidator((d: { pin: string }) => d)
   .handler(async ({ data }) => (await import("@/server/commerce")).adminLogin(data.pin));
 
+export const adminRequestOtpFn = createServerFn({ method: "POST" })
+  .inputValidator((d: { email: string }) => d)
+  .handler(async ({ data }) => (await import("@/server/commerce")).requestAdminOtp(data.email));
+
+export const adminVerifyOtpFn = createServerFn({ method: "POST" })
+  .inputValidator((d: { email: string; code: string }) => d)
+  .handler(async ({ data }) =>
+    (await import("@/server/commerce")).verifyAdminOtp(data.email, data.code),
+  );
+
 export const adminDataFn = createServerFn({ method: "POST" })
   .inputValidator((d: { token?: string }) => d)
   .handler(async ({ data }) => (await import("@/server/commerce")).adminData(data.token));

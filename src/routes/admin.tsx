@@ -51,6 +51,8 @@ import {
 } from "recharts";
 import {
   adminLoginFn,
+  adminRequestOtpFn,
+  adminVerifyOtpFn,
   adminDataFn,
   adminSetOrderStatusFn,
   adminSetRepairStatusFn,
@@ -182,6 +184,12 @@ function AdminPage() {
   const [pin, setPin] = useState("");
   const [error, setError] = useState("");
   const [busy, setBusy] = useState(false);
+  // Email OTP login (alternative to the PIN)
+  const [email, setEmail] = useState("");
+  const [code, setCode] = useState("");
+  const [codeSent, setCodeSent] = useState(false);
+  const [emailBusy, setEmailBusy] = useState(false);
+  const [emailMsg, setEmailMsg] = useState("");
   const [data, setData] = useState<AdminData | null>(null);
   const [tab, setTab] = useState<Tab>("overview");
 
@@ -215,6 +223,31 @@ function AdminPage() {
     } else setError(res.error ?? "Login failed");
   };
 
+  const sendCode = async (e: React.FormEvent) => {
+    e.preventDefault();
+    setEmailBusy(true);
+    setError("");
+    setEmailMsg("");
+    const res = await adminRequestOtpFn({ data: { email } });
+    setEmailBusy(false);
+    if (res.ok) {
+      setCodeSent(true);
+      setEmailMsg("We've emailed you a 6-digit code. It expires in 5 minutes.");
+    } else setError(res.error ?? "Could not send code");
+  };
+
+  const verifyCode = async (e: React.FormEvent) => {
+    e.preventDefault();
+    setEmailBusy(true);
+    setError("");
+    const res = await adminVerifyOtpFn({ data: { email, code } });
+    setEmailBusy(false);
+    if (res.ok && res.token) {
+      sessionStorage.setItem(TOKEN_KEY, res.token);
+      setToken(res.token);
+    } else setError(res.error ?? "Invalid code");
+  };
+
   const logout = () => {
     sessionStorage.removeItem(TOKEN_KEY);
     setToken(null);
@@ -241,30 +274,99 @@ function AdminPage() {
   if (!token) {
     return (
       <div className="min-h-screen bg-background text-foreground flex items-center justify-center p-6">
-        <form onSubmit={login} className="w-full max-w-sm text-center">
+        <div className="w-full max-w-sm text-center">
           <div className="h-14 w-14 rounded-full bg-primary/10 flex items-center justify-center mx-auto mb-6">
             <Lock className="h-6 w-6 text-primary" />
           </div>
           <p className="eyebrow-gold">House of Nihira</p>
           <h1 className="mt-3 font-display text-4xl">Admin</h1>
-          <p className="mt-3 text-sm text-muted-foreground">Enter your admin PIN to continue.</p>
-          <input
-            type="password"
-            value={pin}
-            onChange={(e) => setPin(e.target.value)}
-            placeholder="Admin PIN"
-            autoFocus
-            className="mt-6 w-full bg-card border border-border px-4 py-3.5 text-sm text-center outline-none focus:border-primary"
-          />
-          {error && <p className="mt-2 text-xs text-destructive">{error}</p>}
-          <button
-            type="submit"
-            disabled={busy}
-            className="mt-4 w-full bg-primary text-primary-foreground py-3.5 text-[11px] uppercase tracking-[0.28em] hover:opacity-90 transition-opacity disabled:opacity-50"
-          >
-            {busy ? "Verifying…" : "Enter Dashboard"}
-          </button>
-        </form>
+
+          {/* Email one-time code */}
+          <form onSubmit={codeSent ? verifyCode : sendCode} className="mt-6 text-left">
+            <label className="block text-[10px] uppercase tracking-[0.2em] text-muted-foreground mb-1.5">
+              Sign in with email
+            </label>
+            <div className="relative">
+              <Mail className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-muted-foreground" />
+              <input
+                type="email"
+                value={email}
+                onChange={(e) => setEmail(e.target.value)}
+                placeholder="you@example.com"
+                disabled={codeSent}
+                autoFocus
+                className="w-full bg-card border border-border pl-9 pr-4 py-3 text-sm outline-none focus:border-primary disabled:opacity-60"
+              />
+            </div>
+            {!codeSent ? (
+              <button
+                type="submit"
+                disabled={emailBusy || !email.trim()}
+                className="mt-3 w-full bg-primary text-primary-foreground py-3 text-[11px] uppercase tracking-[0.28em] hover:opacity-90 transition-opacity disabled:opacity-50"
+              >
+                {emailBusy ? "Sending…" : "Email me a code"}
+              </button>
+            ) : (
+              <>
+                <input
+                  inputMode="numeric"
+                  value={code}
+                  onChange={(e) => setCode(e.target.value)}
+                  placeholder="6-digit code"
+                  autoFocus
+                  className="mt-3 w-full bg-card border border-border px-4 py-3 text-sm text-center tracking-[0.4em] outline-none focus:border-primary"
+                />
+                <button
+                  type="submit"
+                  disabled={emailBusy || !code.trim()}
+                  className="mt-3 w-full bg-primary text-primary-foreground py-3 text-[11px] uppercase tracking-[0.28em] hover:opacity-90 transition-opacity disabled:opacity-50"
+                >
+                  {emailBusy ? "Verifying…" : "Verify & sign in"}
+                </button>
+                <button
+                  type="button"
+                  onClick={() => {
+                    setCodeSent(false);
+                    setCode("");
+                    setEmailMsg("");
+                    setError("");
+                  }}
+                  className="mt-2 w-full text-[11px] text-muted-foreground hover:text-foreground transition-colors"
+                >
+                  Use a different email
+                </button>
+              </>
+            )}
+            {emailMsg && <p className="mt-2 text-xs text-primary">{emailMsg}</p>}
+          </form>
+
+          <div className="my-6 flex items-center gap-3 text-[10px] uppercase tracking-[0.2em] text-muted-foreground">
+            <span className="h-px flex-1 bg-border" /> or <span className="h-px flex-1 bg-border" />
+          </div>
+
+          {/* Admin PIN */}
+          <form onSubmit={login} className="text-left">
+            <label className="block text-[10px] uppercase tracking-[0.2em] text-muted-foreground mb-1.5">
+              Enter admin PIN
+            </label>
+            <input
+              type="password"
+              value={pin}
+              onChange={(e) => setPin(e.target.value)}
+              placeholder="Admin PIN"
+              className="w-full bg-card border border-border px-4 py-3 text-sm outline-none focus:border-primary"
+            />
+            <button
+              type="submit"
+              disabled={busy}
+              className="mt-3 w-full bg-primary/90 text-primary-foreground py-3 text-[11px] uppercase tracking-[0.28em] hover:opacity-90 transition-opacity disabled:opacity-50"
+            >
+              {busy ? "Verifying…" : "Enter with PIN"}
+            </button>
+          </form>
+
+          {error && <p className="mt-4 text-xs text-destructive">{error}</p>}
+        </div>
       </div>
     );
   }
@@ -3261,6 +3363,7 @@ function Settings({
     festival_cta_label: settings.festival_cta_label ?? "",
     festival_cta_link: settings.festival_cta_link ?? "",
     festival_coupon: settings.festival_coupon ?? "",
+    admin_emails: settings.admin_emails ?? "",
     admin_pin: "",
   });
   const [busy, setBusy] = useState(false);
@@ -3308,6 +3411,7 @@ function Settings({
       festival_cta_label: form.festival_cta_label,
       festival_cta_link: form.festival_cta_link,
       festival_coupon: form.festival_coupon,
+      admin_emails: form.admin_emails,
     };
     if (form.admin_pin.trim()) values.admin_pin = form.admin_pin.trim();
     const res = await adminSetSettingsFn({ data: { token, values } });
@@ -3556,6 +3660,12 @@ function Settings({
 
       <div className="border border-border bg-card p-6 space-y-5">
         <h3 className="font-display text-xl">Security</h3>
+        <Field
+          k="admin_emails"
+          label="Admin login emails"
+          placeholder="admin@aishara.in, owner@aishara.in"
+          hint="Comma-separated. These addresses can sign in with an emailed code. Requires email delivery (Resend) to be configured."
+        />
         <Field
           k="admin_pin"
           label="Change admin PIN"

@@ -92,3 +92,15 @@ export async function notifyStore(subject: string, lines: Record<string, string>
     .join("");
   await send(STORE_EMAIL, subject, `<div style="font-family:Inter,Arial,sans-serif">${body}</div>`);
 }
+
+/** Email a one-time admin login code (6 digits, valid 5 minutes). */
+export async function sendAdminOtp(to: string, code: string): Promise<void> {
+  const html = `
+    <div style="font-family:Inter,Arial,sans-serif;max-width:460px;margin:auto;color:#1a1a1a">
+      <p style="font-family:Georgia,serif;font-size:20px;letter-spacing:2px;text-transform:uppercase;color:#1B4332">House of Nihira</p>
+      <p style="font-size:15px">Your admin sign-in code is:</p>
+      <p style="font-size:34px;letter-spacing:8px;font-weight:600;color:#1B4332;margin:12px 0">${code}</p>
+      <p style="color:#6b6358;font-size:13px">This code expires in 5 minutes. If you didn't request it, you can ignore this email.</p>
+    </div>`;
+  await send(to, `Your House of Nihira admin code: ${code}`, html);
+}

@@ -11,6 +11,7 @@ import {
   sendShippingNotification,
   sendCampaign,
   notifyStore,
+  sendAdminOtp,
 } from "./email";
 
 // ── Coupons (store-backed, editable from admin) ──────────────────────────────
@@ -515,33 +516,110 @@ async function currentAdminPin(): Promise<string> {
   return s.admin_pin || ENV_ADMIN_PIN();
 }
 
-// Simple brute-force throttle for the shared admin PIN. Lock for a cool-off
-// window after too many consecutive failures. Note: state is in-memory and
-// per-isolate (resets on redeploy / differs across Workers isolates), so it's
-// defence-in-depth on top of a strong PIN + SESSION_SECRET, not a hard limit.
+// Brute-force throttle for the shared admin PIN, persisted in the store (D1 in
+// prod, file store in dev) so it survives across Workers isolates and redeploys.
+// State is kept in the otps table under a reserved, non-phone key: `attempts`
+// counts consecutive failures and `expiresAt` bounds the rolling window that
+// both counts failures and, once the limit is hit, acts as the lockout.
 const ADMIN_MAX_ATTEMPTS = 5;
 const ADMIN_LOCK_MS = 15 * 60 * 1000; // 15 minutes
-let adminFailCount = 0;
-let adminLockUntil = 0;
+const ADMIN_THROTTLE_KEY = "admin-login"; // not a valid 10-digit phone → no collision
 
 export async function adminLogin(
   pin: string,
 ): Promise<{ ok: boolean; token?: string; error?: string }> {
+  const store = getStore();
   const now = Date.now();
-  if (now < adminLockUntil) {
-    const mins = Math.ceil((adminLockUntil - now) / 60000);
+  const rec = await store.getOtp(ADMIN_THROTTLE_KEY);
+  // A record past its expiresAt is stale → treat as a fresh start.
+  const active = rec && rec.expiresAt > now ? rec : null;
+
+  if (active && active.attempts >= ADMIN_MAX_ATTEMPTS) {
+    const mins = Math.ceil((active.expiresAt - now) / 60000);
     return { ok: false, error: `Too many attempts. Try again in ${mins} min.` };
   }
+
   if (pin !== (await currentAdminPin())) {
-    adminFailCount++;
-    if (adminFailCount >= ADMIN_MAX_ATTEMPTS) {
-      adminLockUntil = now + ADMIN_LOCK_MS;
-      adminFailCount = 0;
-    }
+    const attempts = (active?.attempts ?? 0) + 1;
+    await store.setOtp({
+      phone: ADMIN_THROTTLE_KEY,
+      code: "",
+      attempts,
+      expiresAt: now + ADMIN_LOCK_MS,
+    });
     return { ok: false, error: "Incorrect PIN" };
   }
-  adminFailCount = 0;
-  adminLockUntil = 0;
+
+  // Success — clear any throttle state and issue the session token.
+  await store.deleteOtp(ADMIN_THROTTLE_KEY);
+  const token = await signToken("admin", "admin");
+  return { ok: true, token };
+}
+
+// ── Admin email login (passwordless OTP) ─────────────────────────────────────
+// Emails allowed to sign in. Priority: Settings `admin_emails` > ADMIN_EMAILS
+// env > default. Comma-separated. Emails aren't secret — the code is delivered
+// to the inbox, so only whoever controls that inbox can complete the login.
+async function adminEmailAllowlist(): Promise<string[]> {
+  const s = await settingsMap();
+  const raw = s.admin_emails || env("ADMIN_EMAILS") || "admin@aishara.in";
+  return raw
+    .split(",")
+    .map((e) => e.trim().toLowerCase())
+    .filter(Boolean);
+}
+
+const ADMIN_OTP_TTL_MS = 5 * 60 * 1000; // 5 minutes
+const ADMIN_OTP_MAX_ATTEMPTS = 5;
+const adminOtpKey = (email: string) => `admin-otp:${email}`; // reserved otps-table key
+
+function genAdminCode(): string {
+  // 6-digit, cryptographically random
+  const n = (globalThis.crypto.getRandomValues(new Uint32Array(1))[0] % 900000) + 100000;
+  return String(n);
+}
+
+/** Email a one-time admin login code to an allow-listed address. */
+export async function requestAdminOtp(email: string): Promise<{ ok: boolean; error?: string }> {
+  const addr = email.trim().toLowerCase();
+  if (!(await adminEmailAllowlist()).includes(addr))
+    return { ok: false, error: "That email is not authorised for admin access." };
+  const code = genAdminCode();
+  await getStore().setOtp({
+    phone: adminOtpKey(addr),
+    code,
+    expiresAt: Date.now() + ADMIN_OTP_TTL_MS,
+    attempts: 0,
+  });
+  await sendAdminOtp(addr, code);
+  return { ok: true };
+}
+
+/** Verify an emailed admin code and, on success, issue an admin session token. */
+export async function verifyAdminOtp(
+  email: string,
+  code: string,
+): Promise<{ ok: boolean; token?: string; error?: string }> {
+  const addr = email.trim().toLowerCase();
+  if (!(await adminEmailAllowlist()).includes(addr))
+    return { ok: false, error: "That email is not authorised for admin access." };
+  const store = getStore();
+  const key = adminOtpKey(addr);
+  const rec = await store.getOtp(key);
+  if (!rec) return { ok: false, error: "No code requested. Please request a new one." };
+  if (rec.expiresAt < Date.now()) {
+    await store.deleteOtp(key);
+    return { ok: false, error: "Code expired. Please request a new one." };
+  }
+  if (rec.attempts >= ADMIN_OTP_MAX_ATTEMPTS) {
+    await store.deleteOtp(key);
+    return { ok: false, error: "Too many attempts. Please request a new code." };
+  }
+  if (rec.code !== code.trim()) {
+    await store.setOtp({ ...rec, attempts: rec.attempts + 1 });
+    return { ok: false, error: "Incorrect code." };
+  }
+  await store.deleteOtp(key);
   const token = await signToken("admin", "admin");
   return { ok: true, token };
 }
@@ -1346,6 +1424,7 @@ const SETTING_KEYS = [
   "store_whatsapp",
   "store_email",
   "admin_pin",
+  "admin_emails",
   "ga4_id",
   "meta_pixel_id",
   "gstin",
