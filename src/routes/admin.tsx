@@ -15,6 +15,7 @@ import {
   Tag,
   Boxes,
   Plus,
+  Copy,
   Trash2,
   Check,
   RotateCcw,
@@ -2169,6 +2170,8 @@ function Products({
   const [bulk, setBulk] = useState(false);
   const [catFilter, setCatFilter] = useState<"all" | Category>("all");
   const [editCustom, setEditCustom] = useState<AdminProduct | null>(null);
+  const [selected, setSelected] = useState<Set<string>>(new Set());
+  const [bulkBusy, setBulkBusy] = useState(false);
 
   const applyOverrides = (rows: Override[]) => {
     const m: Record<string, Override> = {};
@@ -2266,6 +2269,61 @@ function Products({
       data: { token, productId: p.id, patch: { active: next } },
     });
     if (res.ok) applyOverrides(res.overrides);
+  };
+
+  const toggleSel = (id: string) =>
+    setSelected((s) => {
+      const n = new Set(s);
+      if (n.has(id)) n.delete(id);
+      else n.add(id);
+      return n;
+    });
+  const clearSel = () => setSelected(new Set());
+
+  // Apply the same override patch to every selected product, sequentially.
+  const bulkApply = async (patch: { active?: boolean; featured?: boolean }) => {
+    setBulkBusy(true);
+    let latest: Override[] | null = null;
+    for (const id of selected) {
+      const res = await adminSetProductFn({ data: { token, productId: id, patch } });
+      if (res.ok) latest = res.overrides;
+    }
+    if (latest) applyOverrides(latest);
+    clearSel();
+    setBulkBusy(false);
+  };
+
+  // Clone a catalog product into a new editable custom product.
+  const duplicate = async (p: Product) => {
+    const e = eff(p);
+    await adminCreateProductFn({
+      data: {
+        token,
+        name: "Copy of " + e.name,
+        category: p.category,
+        collection: p.collection,
+        price: e.price,
+        images: e.images,
+        description: p.description,
+      },
+    });
+    reload?.();
+  };
+
+  // Clone an existing custom product.
+  const duplicateCustom = async (c: AdminProduct) => {
+    await adminCreateProductFn({
+      data: {
+        token,
+        name: "Copy of " + c.name,
+        category: c.category,
+        collection: c.collection,
+        price: c.price,
+        images: c.images && c.images.length ? c.images : c.image ? [c.image] : [],
+        description: c.description,
+      },
+    });
+    reload?.();
   };
 
   const list = PRODUCTS.filter((p) => {
@@ -2367,6 +2425,13 @@ function Products({
                   <Pencil className="h-4 w-4" />
                 </button>
                 <button
+                  onClick={() => duplicateCustom(c)}
+                  className="p-1.5 text-muted-foreground hover:text-primary hover:bg-secondary"
+                  title="Duplicate as a new product"
+                >
+                  <Copy className="h-4 w-4" />
+                </button>
+                <button
                   onClick={async () => {
                     await adminUpdateProductFn({
                       data: { token, id: c.id, patch: { active: !c.active } },
@@ -2396,6 +2461,59 @@ function Products({
         </div>
       )}
 
+      <div className="flex items-center gap-3 mb-2 flex-wrap">
+        <label className="inline-flex items-center gap-2 text-[11px] uppercase tracking-[0.18em] text-muted-foreground cursor-pointer">
+          <input
+            type="checkbox"
+            checked={list.length > 0 && list.every((p) => selected.has(p.id))}
+            onChange={(e) =>
+              setSelected(e.target.checked ? new Set(list.map((p) => p.id)) : new Set())
+            }
+            className="accent-primary"
+          />
+          Select all ({list.length})
+        </label>
+        {selected.size > 0 && (
+          <div className="flex items-center gap-1.5 flex-wrap">
+            <span className="text-xs text-primary">{selected.size} selected</span>
+            <button
+              disabled={bulkBusy}
+              onClick={() => bulkApply({ active: true })}
+              className="text-[11px] uppercase tracking-[0.18em] border border-border px-2.5 py-1.5 hover:border-primary disabled:opacity-50"
+            >
+              Show
+            </button>
+            <button
+              disabled={bulkBusy}
+              onClick={() => bulkApply({ active: false })}
+              className="text-[11px] uppercase tracking-[0.18em] border border-border px-2.5 py-1.5 hover:border-primary disabled:opacity-50"
+            >
+              Hide
+            </button>
+            <button
+              disabled={bulkBusy}
+              onClick={() => bulkApply({ featured: true })}
+              className="text-[11px] uppercase tracking-[0.18em] border border-border px-2.5 py-1.5 hover:border-primary disabled:opacity-50"
+            >
+              Feature
+            </button>
+            <button
+              disabled={bulkBusy}
+              onClick={() => bulkApply({ featured: false })}
+              className="text-[11px] uppercase tracking-[0.18em] border border-border px-2.5 py-1.5 hover:border-primary disabled:opacity-50"
+            >
+              Unfeature
+            </button>
+            <button
+              onClick={clearSel}
+              className="text-[11px] uppercase tracking-[0.18em] text-muted-foreground px-2 py-1.5 hover:text-foreground"
+            >
+              Clear
+            </button>
+          </div>
+        )}
+      </div>
+
       <div className="border border-border divide-y divide-border bg-card max-h-[70vh] overflow-y-auto no-scrollbar">
         {list.map((p, idx) => {
           const e = eff(p);
@@ -2411,6 +2529,13 @@ function Products({
               )}
               <div className={`p-3 ${!e.active ? "opacity-55" : ""}`}>
                 <div className="flex items-center gap-4">
+                  <input
+                    type="checkbox"
+                    checked={selected.has(p.id)}
+                    onChange={() => toggleSel(p.id)}
+                    className="accent-primary shrink-0"
+                    aria-label={`Select ${e.name}`}
+                  />
                   <div className="w-10 h-10 bg-secondary overflow-hidden shrink-0">
                     <img src={e.image} alt="" className="h-full w-full object-cover" />
                   </div>
@@ -2460,6 +2585,14 @@ function Products({
                       aria-label="Edit product"
                     >
                       {isEditing ? <X className="h-4 w-4" /> : <Pencil className="h-4 w-4" />}
+                    </button>
+                    <button
+                      onClick={() => duplicate(p)}
+                      className="p-1.5 text-muted-foreground hover:text-primary hover:bg-secondary transition-colors"
+                      aria-label="Duplicate product"
+                      title="Duplicate as a new product"
+                    >
+                      <Copy className="h-4 w-4" />
                     </button>
                     <span className="ml-1 text-[10px] uppercase tracking-[0.18em] text-muted-foreground">
                       Stock
