@@ -31,24 +31,20 @@ export const Route = createFileRoute("/about")({
 
 const MILESTONES = [
   {
-    year: "2008",
     title: "The Beginning",
-    body: "House of Nihira opened its first showcase at Secunderabad with a single display case and a commitment to conflict-free diamonds.",
+    body: "House of Nihira began in Secunderabad with a single display case and a commitment to conflict-free diamonds.",
   },
   {
-    year: "2012",
     title: "Custom Design Studio",
     body: "We launched our bespoke design service — allowing clients to work directly with our jewelers to create one-of-a-kind pieces from a sketch.",
   },
   {
-    year: "2017",
-    title: "GIA Partnership",
-    body: "Every diamond above 0.50 ct now ships with a GIA grading report, cementing our commitment to transparency and trust.",
+    title: "Certified Assurance",
+    body: "Every diamond above 0.50 ct ships with an IGI / GIA grading report, cementing our commitment to transparency and trust.",
   },
   {
-    year: "2024",
-    title: "Expanded Atelier",
-    body: "A full renovation of our showroom space — more room for private viewings, custom consultations, and our growing collection.",
+    title: "A Growing Atelier",
+    body: "More room for private viewings, custom consultations, and our growing collection of handcrafted pieces.",
   },
 ];
 
@@ -69,9 +65,7 @@ function AboutPage() {
         />
         <div className="absolute inset-0 bg-gradient-to-b from-black/40 via-black/20 to-black/75" />
         <div className="relative z-10 mx-auto max-w-7xl px-6 lg:px-10 h-full flex flex-col justify-end pb-16 lg:pb-24 text-ivory">
-          <p className="eyebrow text-ivory/80 animate-fade-up delay-100">
-            Secunderabad, Telangana · Since 2008
-          </p>
+          <p className="eyebrow text-ivory/80 animate-fade-up delay-100">Secunderabad, Telangana</p>
           <h1 className="mt-5 font-display text-5xl sm:text-6xl lg:text-8xl text-balance max-w-4xl leading-[0.95] animate-fade-up delay-200">
             Our <em className="text-gold not-italic font-light">Story</em>.
           </h1>
@@ -87,9 +81,9 @@ function AboutPage() {
             <span className="text-muted-foreground"> It is inherited, gifted, earned.</span>
           </p>
           <p className="mt-10 text-base text-muted-foreground max-w-xl mx-auto leading-relaxed">
-            We are a family-run atelier inside Secunderabad, Telangana. Every piece we sell — from a
+            We are a family-run atelier in Secunderabad, Telangana. Every piece we sell — from a
             simple gold chain to a fully custom engagement ring — is handled with the same patience
-            and craft that has defined us since 2008.
+            and craft that defines everything we make.
           </p>
           <p className="mt-5 text-base text-muted-foreground max-w-xl mx-auto leading-relaxed">
             We source only conflict-free diamonds, work directly with our gemstone partners, and
@@ -138,15 +132,12 @@ function AboutPage() {
         <div className="mx-auto max-w-7xl px-6 lg:px-10">
           <div className="text-center mb-16 lg:mb-24">
             <p className="eyebrow">Our Journey</p>
-            <h2 className="mt-5 font-display text-4xl lg:text-5xl">
-              Sixteen years of quiet craft.
-            </h2>
+            <h2 className="mt-5 font-display text-4xl lg:text-5xl">Built on quiet craft.</h2>
           </div>
           <div className="grid md:grid-cols-2 gap-10 lg:gap-14">
             {MILESTONES.map((m) => (
-              <div key={m.year} className="border-t border-border pt-8">
-                <span className="font-display text-3xl text-primary">{m.year}</span>
-                <h3 className="mt-3 font-display text-2xl">{m.title}</h3>
+              <div key={m.title} className="border-t border-border pt-8">
+                <h3 className="font-display text-2xl">{m.title}</h3>
                 <p className="mt-4 text-base text-muted-foreground leading-relaxed">{m.body}</p>
               </div>
             ))}
