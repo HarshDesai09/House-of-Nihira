@@ -16,7 +16,7 @@ export const Route = createFileRoute("/lookbook")({
   component: LookbookPage,
   head: () => ({
     meta: [
-      { title: "Lookbook — Time Machine Kiosk" },
+      { title: "Lookbook — House of Nihira" },
       {
         name: "description",
         content: "Editorial lookbook — fine jewelry worn and styled. Browse the collection.",
@@ -36,7 +36,7 @@ const LOOKS = [
   {
     id: "vellore-emerald-halo",
     title: "Vellore Emerald Halo",
-    caption: "Colombia, set in Hanover.",
+    caption: "Colombia, set in Secunderabad.",
     image: emeraldRing,
     span: "",
   },

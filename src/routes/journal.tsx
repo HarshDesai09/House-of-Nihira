@@ -11,10 +11,10 @@ export const Route = createFileRoute("/journal")({
   component: JournalPage,
   head: () => ({
     meta: [
-      { title: "Journal — Time Machine Kiosk" },
+      { title: "Journal — House of Nihira" },
       {
         name: "description",
-        content: "Stories, guides, and editorial from the Time Machine Kiosk atelier.",
+        content: "Stories, guides, and editorial from the House of Nihira atelier.",
       },
     ],
   }),
@@ -61,7 +61,7 @@ export const POSTS = [
     date: "March 22, 2026",
     read: "5 min read",
     excerpt:
-      "We opened our workshop doors for a rare behind-the-scenes look at how a custom ring travels from a first consultation sketch to a finished piece in our Hanover atelier.",
+      "We opened our workshop doors for a rare behind-the-scenes look at how a custom ring travels from a first consultation sketch to a finished piece in our Secunderabad atelier.",
     image: workshop,
     featured: false,
   },

@@ -14,7 +14,7 @@ export const Route = createFileRoute("/build")({
   component: BuildPage,
   head: () => ({
     meta: [
-      { title: "Ring Builder — Time Machine Kiosk" },
+      { title: "Ring Builder — House of Nihira" },
       {
         name: "description",
         content: "Design your own ring — choose your metal, stone, and size.",

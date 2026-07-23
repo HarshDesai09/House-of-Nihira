@@ -317,7 +317,7 @@ function VisitPage() {
       <section className="relative h-[60vh] min-h-[460px] overflow-hidden">
         <img
           src={workshop}
-          alt="The Time Machine Kiosk atelier"
+          alt="The House of Nihira atelier"
           className="absolute inset-0 h-full w-full object-cover animate-ken-burns"
         />
         <div className="absolute inset-0 bg-gradient-to-b from-black/40 via-black/30 to-black/70" />

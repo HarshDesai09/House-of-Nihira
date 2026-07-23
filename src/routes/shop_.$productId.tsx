@@ -67,7 +67,7 @@ export const Route = createFileRoute("/shop_/$productId")({
   head: ({ loaderData }) => ({
     meta: loaderData
       ? [
-          { title: `${loaderData.product.name} — Time Machine Kiosk` },
+          { title: `${loaderData.product.name} — House of Nihira` },
           { name: "description", content: loaderData.product.description },
           { property: "og:title", content: loaderData.product.name },
           { property: "og:description", content: loaderData.product.description },
@@ -201,7 +201,7 @@ function SizeGuideModal({ onClose }: { onClose: () => void }) {
 
           <p className="mt-6 text-xs text-muted-foreground leading-relaxed">
             If you're between sizes, we recommend sizing up. Fingers swell slightly in heat. Come in
-            to our Arundel Mills atelier for a professional fitting at any time.
+            to our Secunderabad atelier for a professional fitting at any time.
           </p>
 
           <Link

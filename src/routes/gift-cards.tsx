@@ -9,7 +9,7 @@ export const Route = createFileRoute("/gift-cards")({
   component: GiftCardsPage,
   head: () => ({
     meta: [
-      { title: "Gift Cards — Time Machine Kiosk" },
+      { title: "Gift Cards — House of Nihira" },
       {
         name: "description",
         content: "Give the gift of fine jewelry. Digital gift cards from $100 to $1,000.",
@@ -174,8 +174,8 @@ function GiftCardsPage() {
             Give fine jewelry.
           </h1>
           <p className="mt-7 text-base text-muted-foreground leading-relaxed max-w-lg">
-            A Time Machine Kiosk gift card lets your recipient choose exactly what they love — in
-            store or online. Codes never expire.
+            A House of Nihira gift card lets your recipient choose exactly what they love — in store
+            or online. Codes never expire.
           </p>
         </div>
       </section>
@@ -259,7 +259,7 @@ function GiftCardsPage() {
               { title: "Never expires", body: "Gift card codes are valid indefinitely." },
               {
                 title: "In store or online",
-                body: "Redeem at our Arundel Mills atelier or at checkout.",
+                body: "Redeem at our Secunderabad atelier or at checkout.",
               },
               {
                 title: "Any occasion",

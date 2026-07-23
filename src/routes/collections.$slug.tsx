@@ -76,7 +76,7 @@ export const Route = createFileRoute("/collections/$slug")({
   head: ({ loaderData }) => ({
     meta: loaderData
       ? [
-          { title: `${loaderData.meta.name} Collection — Time Machine Kiosk` },
+          { title: `${loaderData.meta.name} Collection — House of Nihira` },
           { name: "description", content: loaderData.meta.description },
         ]
       : [],

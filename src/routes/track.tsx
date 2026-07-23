@@ -9,7 +9,7 @@ export const Route = createFileRoute("/track")({
   component: TrackPage,
   head: () => ({
     meta: [
-      { title: "Track Your Order — Time Machine Kiosk" },
+      { title: "Track Your Order — House of Nihira" },
       { name: "description", content: "Enter your order number to see your delivery status." },
     ],
   }),

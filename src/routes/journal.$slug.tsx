@@ -143,7 +143,7 @@ export const Route = createFileRoute("/journal/$slug")({
   head: ({ loaderData }) => ({
     meta: loaderData
       ? [
-          { title: `${loaderData.post.title} — Time Machine Kiosk Journal` },
+          { title: `${loaderData.post.title} — House of Nihira Journal` },
           { name: "description", content: loaderData.post.excerpt },
         ]
       : [],

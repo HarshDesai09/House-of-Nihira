@@ -17,13 +17,13 @@ export const Route = createFileRoute("/atelier")({
   component: AtelierPage,
   head: () => ({
     meta: [
-      { title: "Custom Design Jewelry — Time Machine Kiosk" },
+      { title: "Custom Design Jewelry — House of Nihira" },
       {
         name: "description",
         content:
-          "Create your own unique piece with our custom design service at Time Machine Kiosk, Arundel Mills, Hanover, MD.",
+          "Create your own unique piece with our custom design service at House of Nihira, Secunderabad, Telangana.",
       },
-      { property: "og:title", content: "Custom Design — Time Machine Kiosk" },
+      { property: "og:title", content: "Custom Design — House of Nihira" },
       {
         property: "og:description",
         content: "From sketch to heirloom — bespoke jewelry, designed with you in store.",
@@ -72,9 +72,7 @@ function AtelierPage() {
         />
         <div className="absolute inset-0 bg-gradient-to-b from-black/40 via-black/10 to-black/70" />
         <div className="relative z-10 mx-auto max-w-7xl px-6 lg:px-10 h-full flex flex-col justify-end pb-16 lg:pb-24 pt-32">
-          <p className="eyebrow text-ivory/80 animate-fade-up delay-100">
-            Arundel Mills · Hanover, MD
-          </p>
+          <p className="eyebrow text-ivory/80 animate-fade-up delay-100">Secunderabad, Telangana</p>
           <h1 className="mt-5 font-display text-5xl sm:text-6xl lg:text-8xl leading-[0.95] text-balance animate-fade-up delay-200 max-w-4xl">
             Custom Design <em className="text-gold not-italic font-light">Jewelry</em>.
           </h1>
@@ -84,7 +82,7 @@ function AtelierPage() {
       {/* Manifesto */}
       <section className="py-24 lg:py-36">
         <div className="mx-auto max-w-4xl px-6 lg:px-10 text-center">
-          <p className="eyebrow">About Time Machine Kiosk</p>
+          <p className="eyebrow">About House of Nihira</p>
           <p className="mt-8 font-display text-3xl sm:text-4xl lg:text-5xl leading-[1.15] text-balance">
             Create your own unique piece
             <span className="text-muted-foreground"> with our custom design service.</span>
@@ -155,7 +153,7 @@ function AtelierPage() {
           <div className="max-w-2xl">
             <p className="eyebrow text-ivory/80">Visit Our Store</p>
             <h2 className="mt-5 font-display text-4xl lg:text-5xl text-balance">
-              7000 Arundel Mills Cir R4, Hanover, MD.
+              Pot Market, Near Monda Market, Old Jail, Secunderabad – 500003, Telangana.
             </h2>
             <p className="mt-5 text-ivory/80 max-w-md">
               Mon–Sat: 10am–7pm · Sun: 12pm–6pm. Walk in or call +1 314-243-5265.

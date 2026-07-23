@@ -9,10 +9,10 @@ export const Route = createFileRoute("/returns")({
   component: ReturnsPage,
   head: () => ({
     meta: [
-      { title: "Returns & Exchanges — Time Machine Kiosk" },
+      { title: "Returns & Exchanges — House of Nihira" },
       {
         name: "description",
-        content: "Start a return or exchange for your Time Machine Kiosk order.",
+        content: "Start a return or exchange for your House of Nihira order.",
       },
     ],
   }),

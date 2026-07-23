@@ -8,7 +8,7 @@ export const Route = createFileRoute("/loyalty")({
   component: LoyaltyPage,
   head: () => ({
     meta: [
-      { title: "Maison Members — Time Machine Kiosk" },
+      { title: "Maison Members — House of Nihira" },
       {
         name: "description",
         content:

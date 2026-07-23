@@ -33,7 +33,7 @@ const MILESTONES = [
   {
     year: "2008",
     title: "The Beginning",
-    body: "Time Machine Kiosk opened its first showcase at Arundel Mills with a single display case and a commitment to conflict-free diamonds.",
+    body: "House of Nihira opened its first showcase at Secunderabad with a single display case and a commitment to conflict-free diamonds.",
   },
   {
     year: "2012",
@@ -63,14 +63,14 @@ function AboutPage() {
       <section className="relative h-[70vh] min-h-[520px] overflow-hidden">
         <img
           src={workshop}
-          alt="Time Machine Kiosk atelier"
+          alt="House of Nihira atelier"
           className="absolute inset-0 h-full w-full object-cover animate-ken-burns"
           fetchPriority="high"
         />
         <div className="absolute inset-0 bg-gradient-to-b from-black/40 via-black/20 to-black/75" />
         <div className="relative z-10 mx-auto max-w-7xl px-6 lg:px-10 h-full flex flex-col justify-end pb-16 lg:pb-24 text-ivory">
           <p className="eyebrow text-ivory/80 animate-fade-up delay-100">
-            Hanover, MD · Since 2008
+            Secunderabad, Telangana · Since 2008
           </p>
           <h1 className="mt-5 font-display text-5xl sm:text-6xl lg:text-8xl text-balance max-w-4xl leading-[0.95] animate-fade-up delay-200">
             Our <em className="text-gold not-italic font-light">Story</em>.
@@ -81,15 +81,15 @@ function AboutPage() {
       {/* Mission */}
       <section className="py-24 lg:py-36">
         <div className="mx-auto max-w-4xl px-6 lg:px-10 text-center">
-          <p className="eyebrow">About Time Machine Kiosk</p>
+          <p className="eyebrow">About House of Nihira</p>
           <p className="mt-8 font-display text-3xl sm:text-4xl lg:text-5xl leading-[1.15] text-balance">
             Fine jewelry is not bought.
             <span className="text-muted-foreground"> It is inherited, gifted, earned.</span>
           </p>
           <p className="mt-10 text-base text-muted-foreground max-w-xl mx-auto leading-relaxed">
-            We are a family-run atelier inside Arundel Mills, Hanover, MD. Every piece we sell —
-            from a simple gold chain to a fully custom engagement ring — is handled with the same
-            patience and craft that has defined us since 2008.
+            We are a family-run atelier inside Secunderabad, Telangana. Every piece we sell — from a
+            simple gold chain to a fully custom engagement ring — is handled with the same patience
+            and craft that has defined us since 2008.
           </p>
           <p className="mt-5 text-base text-muted-foreground max-w-xl mx-auto leading-relaxed">
             We source only conflict-free diamonds, work directly with our gemstone partners, and

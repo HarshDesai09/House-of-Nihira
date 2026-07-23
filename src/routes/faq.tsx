@@ -48,7 +48,7 @@ const FAQS: { q: string; a: string; category: string }[] = [
   {
     category: "Returns & Exchanges",
     q: "Can I exchange a ring for a different size?",
-    a: "Yes — one complimentary size exchange within 30 days of purchase, provided the ring is unaltered and unworn. Bring it in to our Arundel Mills location or ship it back to us.",
+    a: "Yes — one complimentary size exchange within 30 days of purchase, provided the ring is unaltered and unworn. Bring it in to our Secunderabad showroom or ship it back to us.",
   },
   {
     category: "Ring Sizing",
@@ -63,7 +63,7 @@ const FAQS: { q: string; a: string; category: string }[] = [
   {
     category: "Custom Orders",
     q: "How does the custom design process work?",
-    a: "Book a private viewing at our Arundel Mills atelier. You'll meet with our jeweler, discuss your vision, select stones, and approve a sketch before any work begins. Most custom pieces take 4–6 weeks from approval to completion.",
+    a: "Book a private viewing at our Secunderabad atelier. You'll meet with our jeweler, discuss your vision, select stones, and approve a sketch before any work begins. Most custom pieces take 4–6 weeks from approval to completion.",
   },
   {
     category: "Custom Orders",
@@ -170,7 +170,7 @@ function FaqPage() {
             We're in the store, not a call centre.
           </h2>
           <p className="mt-5 text-muted-foreground">
-            Mon–Sat: 10am–7pm · Sun: 12pm–6pm · Arundel Mills, Hanover, MD
+            Mon–Sat: 10am–8pm · Sun: 11am–6pm · Secunderabad, Telangana
           </p>
           <Link
             to="/visit"

@@ -39,11 +39,11 @@ export const Route = createFileRoute("/shop")({
   component: ShopPage,
   head: () => ({
     meta: [
-      { title: "Fine Jewelry — Time Machine Kiosk" },
+      { title: "Fine Jewelry — House of Nihira" },
       {
         name: "description",
         content:
-          "Browse rings, chains, pendants, earrings and bracelets — handcrafted at Time Machine Kiosk, Hanover, MD.",
+          "Browse rings, chains, pendants, earrings and bracelets — handcrafted at House of Nihira, Secunderabad, Telangana.",
       },
     ],
   }),
@@ -226,7 +226,7 @@ function ShopPage() {
             {heading}
           </h1>
           <p className="mt-7 max-w-xl text-base text-muted-foreground leading-relaxed">
-            Each piece is hand-finished in our atelier at Arundel Mills. Browse the full collection
+            Each piece is hand-finished in our atelier at Secunderabad. Browse the full collection
             or refine by category.
           </p>
 
