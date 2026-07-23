@@ -272,6 +272,7 @@ export const adminSetProductFn = createServerFn({ method: "POST" })
         name?: string;
         price?: number;
         image?: string;
+        images?: string[];
         active?: boolean;
         featured?: boolean;
         video?: string;
@@ -408,6 +409,7 @@ export const adminCreateProductFn = createServerFn({ method: "POST" })
       collection?: string;
       price: number;
       image?: string;
+      images?: string[];
       description?: string;
     }) => d,
   )
@@ -426,6 +428,7 @@ export const adminUpdateProductFn = createServerFn({ method: "POST" })
         collection?: string;
         price?: number;
         image?: string;
+        images?: string[];
         description?: string;
         active?: boolean;
       };

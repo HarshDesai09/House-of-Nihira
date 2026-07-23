@@ -470,13 +470,14 @@ export class D1Store implements Store {
     };
     await this.db
       .prepare(
-        "INSERT OR REPLACE INTO product_overrides (product_id, name, price, image, active, featured, video, updated_at) VALUES (?, ?, ?, ?, ?, ?, ?, ?)",
+        "INSERT OR REPLACE INTO product_overrides (product_id, name, price, image, images, active, featured, video, updated_at) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)",
       )
       .bind(
         productId,
         merged.name ?? null,
         merged.price ?? null,
         merged.image ?? null,
+        merged.images && merged.images.length ? JSON.stringify(merged.images) : null,
         merged.active === undefined ? null : merged.active ? 1 : 0,
         merged.featured === undefined ? null : merged.featured ? 1 : 0,
         merged.video ?? null,
@@ -626,7 +627,7 @@ export class D1Store implements Store {
     const cp: CustomProduct = { ...p, createdAt: now() };
     await this.db
       .prepare(
-        "INSERT INTO custom_products (id, sku, name, category, collection, price, image, description, active, created_at) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?)",
+        "INSERT INTO custom_products (id, sku, name, category, collection, price, image, images, description, active, created_at) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)",
       )
       .bind(
         cp.id,
@@ -636,6 +637,7 @@ export class D1Store implements Store {
         cp.collection,
         cp.price,
         cp.image,
+        cp.images && cp.images.length ? JSON.stringify(cp.images) : null,
         cp.description,
         cp.active ? 1 : 0,
         cp.createdAt,
@@ -656,7 +658,7 @@ export class D1Store implements Store {
     const m = { ...cur, ...patch };
     await this.db
       .prepare(
-        "UPDATE custom_products SET sku=?, name=?, category=?, collection=?, price=?, image=?, description=?, active=? WHERE id=?",
+        "UPDATE custom_products SET sku=?, name=?, category=?, collection=?, price=?, image=?, images=?, description=?, active=? WHERE id=?",
       )
       .bind(
         m.sku,
@@ -665,6 +667,7 @@ export class D1Store implements Store {
         m.collection,
         m.price,
         m.image,
+        m.images && m.images.length ? JSON.stringify(m.images) : null,
         m.description,
         m.active ? 1 : 0,
         id,
@@ -1145,6 +1148,17 @@ function mapReview(r: Row): Review {
   };
 }
 
+/** Parse a JSON-encoded image array column; undefined when empty/malformed. */
+function parseImages(v: unknown): string[] | undefined {
+  if (typeof v !== "string" || !v) return undefined;
+  try {
+    const a = JSON.parse(v);
+    return Array.isArray(a) && a.length ? a : undefined;
+  } catch {
+    return undefined;
+  }
+}
+
 function mapCustomProduct(r: Row): CustomProduct {
   return {
     id: r.id,
@@ -1154,6 +1168,7 @@ function mapCustomProduct(r: Row): CustomProduct {
     collection: r.collection,
     price: r.price,
     image: r.image,
+    images: parseImages(r.images),
     description: r.description,
     active: !!r.active,
     createdAt: r.created_at,
@@ -1180,6 +1195,7 @@ function mapOverride(r: Row): ProductOverride {
     name: r.name ?? undefined,
     price: r.price ?? undefined,
     image: r.image ?? undefined,
+    images: parseImages(r.images),
     active: r.active === null || r.active === undefined ? undefined : !!r.active,
     featured: r.featured === null || r.featured === undefined ? undefined : !!r.featured,
     video: r.video ?? undefined,

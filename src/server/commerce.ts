@@ -819,6 +819,20 @@ export async function adminListProducts(token?: string) {
  * Admin: upsert an override for one product. Pass only the fields you want to
  * change; omitted fields keep their current override (or the catalog default).
  */
+const MAX_PRODUCT_IMAGES = 6;
+
+/** Validate a product gallery: trim, drop empties, cap count + per-image size. */
+function sanitizeImages(images: string[]): string[] | string {
+  if (!Array.isArray(images)) return "Invalid images";
+  const cleaned = images.map((s) => (typeof s === "string" ? s.trim() : "")).filter(Boolean);
+  if (cleaned.length > MAX_PRODUCT_IMAGES)
+    return `Please use at most ${MAX_PRODUCT_IMAGES} images per product`;
+  for (const img of cleaned) {
+    if (img.length > 3_000_000) return "One of the images is too large — please use a smaller file";
+  }
+  return cleaned;
+}
+
 export async function adminSetProduct(
   token: string | undefined,
   productId: string,
@@ -826,6 +840,7 @@ export async function adminSetProduct(
     name?: string;
     price?: number;
     image?: string;
+    images?: string[];
     active?: boolean;
     featured?: boolean;
     video?: string;
@@ -837,6 +852,7 @@ export async function adminSetProduct(
     name?: string;
     price?: number;
     image?: string;
+    images?: string[];
     active?: boolean;
     featured?: boolean;
     video?: string;
@@ -857,6 +873,13 @@ export async function adminSetProduct(
     if (img.length > 3_000_000)
       return { ok: false as const, error: "Image is too large — please use a smaller file" };
     clean.image = img;
+  }
+  if (patch.images !== undefined) {
+    const imgs = sanitizeImages(patch.images);
+    if (typeof imgs === "string") return { ok: false as const, error: imgs };
+    clean.images = imgs;
+    // Keep the single image in sync with the gallery's first image.
+    clean.image = imgs[0] ?? "";
   }
   if (patch.active !== undefined) clean.active = !!patch.active;
   if (patch.featured !== undefined) clean.featured = !!patch.featured;
@@ -1326,6 +1349,7 @@ export async function adminCreateProduct(
     collection?: string;
     price: number;
     image?: string;
+    images?: string[];
     description?: string;
   },
 ) {
@@ -1335,8 +1359,16 @@ export async function adminCreateProduct(
   const price = Math.round(input.price);
   if (!Number.isFinite(price) || price < 0)
     return { ok: false as const, error: "Price must be a positive number" };
-  if (input.image && input.image.length > 3_000_000)
+  // Gallery wins if provided; otherwise fall back to the single image.
+  let images: string[] | undefined;
+  if (input.images !== undefined) {
+    const s = sanitizeImages(input.images);
+    if (typeof s === "string") return { ok: false as const, error: s };
+    images = s;
+  }
+  if (!images && input.image && input.image.length > 3_000_000)
     return { ok: false as const, error: "Image is too large" };
+  const primary = images?.[0] ?? input.image?.trim() ?? "";
   const id = "hon-" + slugify(name) + "-" + Math.random().toString(36).slice(2, 6);
   const sku =
     "HON-" +
@@ -1350,7 +1382,8 @@ export async function adminCreateProduct(
     category: input.category || "rings",
     collection: input.collection?.trim() || "Bespoke",
     price,
-    image: input.image?.trim() || "",
+    image: primary,
+    images: images && images.length ? images : undefined,
     description: input.description?.trim() || "",
     active: true,
   });
@@ -1366,6 +1399,7 @@ export async function adminUpdateProduct(
     collection?: string;
     price?: number;
     image?: string;
+    images?: string[];
     description?: string;
     active?: boolean;
   },
@@ -1382,7 +1416,12 @@ export async function adminUpdateProduct(
     if (!Number.isFinite(p) || p < 0) return { ok: false as const, error: "Invalid price" };
     clean.price = p;
   }
-  if (patch.image !== undefined) {
+  if (patch.images !== undefined) {
+    const s = sanitizeImages(patch.images);
+    if (typeof s === "string") return { ok: false as const, error: s };
+    clean.images = s;
+    clean.image = s[0] ?? ""; // keep primary image in sync with the gallery
+  } else if (patch.image !== undefined) {
     if (patch.image.length > 3_000_000) return { ok: false as const, error: "Image too large" };
     clean.image = patch.image.trim();
   }

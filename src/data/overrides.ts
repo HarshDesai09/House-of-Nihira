@@ -18,6 +18,7 @@ export interface RawOverride {
   name?: string | null;
   price?: number | null;
   image?: string | null;
+  images?: string[] | null;
   active?: boolean | null;
   featured?: boolean | null;
   video?: string | null;
@@ -33,7 +34,9 @@ export function applyProductOverrides(overrides: RawOverride[]) {
     if (!p) continue;
     if (o.name != null && o.name !== "") p.name = o.name;
     if (o.price != null) p.price = o.price;
-    if (o.image != null && o.image !== "") p.gallery = [o.image, ...p.gallery.slice(1)];
+    // A full gallery override wins; otherwise a single image replaces the first.
+    if (o.images != null && o.images.length > 0) p.gallery = o.images;
+    else if (o.image != null && o.image !== "") p.gallery = [o.image, ...p.gallery.slice(1)];
     if (o.active != null) p.active = o.active;
     if (o.featured != null) p.featured = o.featured;
     if (o.video != null && o.video !== "") p.video = o.video;
@@ -50,6 +53,7 @@ export interface RawCustomProduct {
   collection: string;
   price: number;
   image: string;
+  images?: string[];
   description: string;
   active?: boolean;
 }
@@ -67,7 +71,7 @@ export function addCustomProducts(items: RawCustomProduct[]) {
       collection: c.collection || "Bespoke",
       meta: "Bespoke creation",
       price: c.price,
-      gallery: c.image ? [c.image] : [],
+      gallery: c.images && c.images.length > 0 ? c.images : c.image ? [c.image] : [],
       description: c.description || "",
       details: [
         "Handcrafted in our Mumbai atelier",

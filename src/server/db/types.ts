@@ -147,6 +147,8 @@ export interface CustomProduct {
   collection: string;
   price: number;
   image: string;
+  /** Additional gallery images. `image` remains the primary/first image. */
+  images?: string[];
   description: string;
   active: boolean;
   createdAt: string;
@@ -283,6 +285,8 @@ export interface ProductOverride {
   name?: string;
   price?: number;
   image?: string;
+  /** Full gallery override. When set, replaces the catalog product's gallery. */
+  images?: string[];
   active?: boolean;
   featured?: boolean;
   video?: string;

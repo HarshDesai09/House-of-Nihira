@@ -1,4 +1,4 @@
-import { useState, useEffect, useCallback } from "react";
+import { useState, useEffect, useCallback, Fragment } from "react";
 import { createFileRoute } from "@tanstack/react-router";
 import {
   Lock,
@@ -1964,6 +1964,7 @@ interface Override {
   name?: string;
   price?: number;
   image?: string;
+  images?: string[];
   active?: boolean;
   featured?: boolean;
   video?: string;
@@ -2002,6 +2003,145 @@ function fileToDataUrl(file: File, maxDim = 1000, quality = 0.82): Promise<strin
   });
 }
 
+/** Manage a product's gallery: upload (multi), add by URL, remove, reorder. */
+function GalleryUploader({
+  images,
+  onChange,
+  max = 6,
+}: {
+  images: string[];
+  onChange: (imgs: string[]) => void;
+  max?: number;
+}) {
+  const [uploading, setUploading] = useState(false);
+  const [urlInput, setUrlInput] = useState("");
+  const [err, setErr] = useState("");
+
+  const addFiles = async (files: FileList | null) => {
+    if (!files || files.length === 0) return;
+    setUploading(true);
+    setErr("");
+    try {
+      const slots = Math.max(0, max - images.length);
+      const picked = Array.from(files)
+        .filter((f) => f.type.startsWith("image/"))
+        .slice(0, slots);
+      const urls: string[] = [];
+      for (const file of picked) urls.push(await fileToDataUrl(file));
+      if (urls.length) onChange([...images, ...urls].slice(0, max));
+    } catch {
+      setErr("Could not process one of the images");
+    } finally {
+      setUploading(false);
+    }
+  };
+
+  const addUrl = () => {
+    const u = urlInput.trim();
+    if (!u) return;
+    onChange([...images, u].slice(0, max));
+    setUrlInput("");
+  };
+
+  const removeAt = (i: number) => onChange(images.filter((_, idx) => idx !== i));
+  const move = (i: number, dir: -1 | 1) => {
+    const j = i + dir;
+    if (j < 0 || j >= images.length) return;
+    const next = [...images];
+    [next[i], next[j]] = [next[j], next[i]];
+    onChange(next);
+  };
+
+  return (
+    <div>
+      <label className="block text-[10px] uppercase tracking-[0.18em] text-muted-foreground mb-1">
+        Images ({images.length}/{max}) — first is the main image
+      </label>
+      {images.length > 0 && (
+        <div className="flex flex-wrap gap-2 mb-2">
+          {images.map((src, i) => (
+            <div
+              key={i}
+              className="relative w-16 h-16 bg-secondary border border-border overflow-hidden group"
+            >
+              <img
+                src={src}
+                alt=""
+                className="h-full w-full object-cover"
+                onError={(ev) => ((ev.target as HTMLImageElement).style.opacity = "0.2")}
+              />
+              {i === 0 && (
+                <span className="absolute top-0 left-0 bg-primary text-primary-foreground text-[8px] px-1 leading-tight">
+                  Main
+                </span>
+              )}
+              <div className="absolute bottom-0 inset-x-0 flex items-center justify-between bg-black/55 opacity-0 group-hover:opacity-100 transition-opacity">
+                <button
+                  type="button"
+                  onClick={() => move(i, -1)}
+                  disabled={i === 0}
+                  className="text-white text-sm px-1 disabled:opacity-30"
+                  aria-label="Move left"
+                >
+                  ‹
+                </button>
+                <button
+                  type="button"
+                  onClick={() => removeAt(i)}
+                  className="text-white px-1"
+                  aria-label="Remove image"
+                >
+                  <X className="h-3 w-3" />
+                </button>
+                <button
+                  type="button"
+                  onClick={() => move(i, 1)}
+                  disabled={i === images.length - 1}
+                  className="text-white text-sm px-1 disabled:opacity-30"
+                  aria-label="Move right"
+                >
+                  ›
+                </button>
+              </div>
+            </div>
+          ))}
+        </div>
+      )}
+      {images.length < max && (
+        <div className="flex items-center gap-2">
+          <label className="inline-flex items-center gap-2 cursor-pointer bg-background border border-border px-3 py-2 text-[11px] uppercase tracking-[0.2em] hover:border-primary transition-colors shrink-0">
+            <Upload className="h-3.5 w-3.5" /> {uploading ? "Processing…" : "Add images"}
+            <input
+              type="file"
+              accept="image/*"
+              multiple
+              className="hidden"
+              disabled={uploading}
+              onChange={(ev) => {
+                addFiles(ev.target.files);
+                ev.target.value = "";
+              }}
+            />
+          </label>
+          <input
+            value={urlInput}
+            onChange={(e) => setUrlInput(e.target.value)}
+            onKeyDown={(e) => {
+              if (e.key === "Enter") {
+                e.preventDefault();
+                addUrl();
+              }
+            }}
+            placeholder="…or paste an image URL + Enter"
+            className="flex-1 min-w-0 bg-background border border-border px-3 py-2 text-sm outline-none focus:border-primary"
+          />
+        </div>
+      )}
+      {err && <p className="text-xs text-destructive mt-1">{err}</p>}
+    </div>
+  );
+}
+
 function Products({
   token,
   customProducts = [],
@@ -2017,30 +2157,17 @@ function Products({
   const [saved, setSaved] = useState<string | null>(null);
   const [q, setQ] = useState("");
   const [editing, setEditing] = useState<string | null>(null);
-  const [form, setForm] = useState({ name: "", price: "", image: "", video: "" });
+  const [form, setForm] = useState<{
+    name: string;
+    price: string;
+    images: string[];
+    video: string;
+  }>({ name: "", price: "", images: [], video: "" });
   const [formErr, setFormErr] = useState("");
   const [busy, setBusy] = useState(false);
-  const [uploading, setUploading] = useState(false);
   const [adding, setAdding] = useState(false);
   const [bulk, setBulk] = useState(false);
-
-  const handleUpload = async (file?: File) => {
-    if (!file) return;
-    if (!file.type.startsWith("image/")) {
-      setFormErr("Please choose an image file");
-      return;
-    }
-    setUploading(true);
-    setFormErr("");
-    try {
-      const dataUrl = await fileToDataUrl(file);
-      setForm((f) => ({ ...f, image: dataUrl }));
-    } catch (e) {
-      setFormErr(e instanceof Error ? e.message : "Could not process that image");
-    } finally {
-      setUploading(false);
-    }
-  };
+  const [catFilter, setCatFilter] = useState<"all" | Category>("all");
 
   const applyOverrides = (rows: Override[]) => {
     const m: Record<string, Override> = {};
@@ -2064,14 +2191,21 @@ function Products({
   // Effective product values (admin override merged over the catalog default)
   const eff = (p: Product) => {
     const o = overrides[p.id] ?? {};
+    const images = o.images && o.images.length ? o.images : p.gallery;
     return {
       name: o.name ?? p.name,
       price: o.price ?? p.price,
-      image: o.image ?? p.gallery[0],
+      image: o.image ?? images[0],
+      images,
       active: o.active ?? true,
       featured: o.featured ?? p.featured ?? false,
       video: o.video ?? p.video ?? "",
-      edited: !!(o.name !== undefined || o.price !== undefined || o.image !== undefined),
+      edited: !!(
+        o.name !== undefined ||
+        o.price !== undefined ||
+        o.image !== undefined ||
+        (o.images && o.images.length)
+      ),
     };
   };
 
@@ -2099,7 +2233,7 @@ function Products({
   const openEdit = (p: Product) => {
     const e = eff(p);
     setEditing(p.id);
-    setForm({ name: e.name, price: String(e.price), image: e.image, video: e.video });
+    setForm({ name: e.name, price: String(e.price), images: [...e.images], video: e.video });
     setFormErr("");
   };
 
@@ -2113,7 +2247,7 @@ function Products({
         patch: {
           name: form.name.trim(),
           price: parseInt(form.price) || 0,
-          image: form.image.trim(),
+          images: form.images,
           video: form.video.trim(),
         },
       },
@@ -2134,10 +2268,11 @@ function Products({
   };
 
   const list = PRODUCTS.filter((p) => {
+    if (catFilter !== "all" && p.category !== catFilter) return false;
     const e = eff(p);
     const needle = q.toLowerCase();
     return !q || e.name.toLowerCase().includes(needle) || p.sku.toLowerCase().includes(needle);
-  });
+  }).sort((a, b) => a.category.localeCompare(b.category) || eff(a).name.localeCompare(eff(b).name));
 
   const lowStock = Object.entries(stockMap).filter(([, v]) => v <= LOW_STOCK);
 
@@ -2157,6 +2292,19 @@ function Products({
             placeholder="Search name or SKU…"
             className="bg-card border border-border px-3 py-2 text-sm outline-none focus:border-primary w-44"
           />
+          <select
+            value={catFilter}
+            onChange={(e) => setCatFilter(e.target.value as "all" | Category)}
+            className="bg-card border border-border px-3 py-2 text-sm outline-none focus:border-primary"
+            title="Filter by catalogue"
+          >
+            <option value="all">All catalogues</option>
+            {(Object.keys(CATEGORY_LABEL) as Category[]).map((c) => (
+              <option key={c} value={c}>
+                {CATEGORY_LABEL[c]}
+              </option>
+            ))}
+          </select>
           <button
             onClick={() => setBulk(true)}
             className="inline-flex items-center gap-2 text-[11px] uppercase tracking-[0.22em] border border-border px-3 py-2 hover:border-primary"
@@ -2241,196 +2389,167 @@ function Products({
       )}
 
       <div className="border border-border divide-y divide-border bg-card max-h-[70vh] overflow-y-auto no-scrollbar">
-        {list.map((p) => {
+        {list.map((p, idx) => {
           const e = eff(p);
           const tracked = p.id in stockMap;
           const isEditing = editing === p.id;
+          const showCat = idx === 0 || list[idx - 1].category !== p.category;
           return (
-            <div key={p.id} className={`p-3 ${!e.active ? "opacity-55" : ""}`}>
-              <div className="flex items-center gap-4">
-                <div className="w-10 h-10 bg-secondary overflow-hidden shrink-0">
-                  <img src={e.image} alt="" className="h-full w-full object-cover" />
-                </div>
-                <div className="flex-1 min-w-0">
-                  <p className="text-sm font-medium truncate flex items-center gap-2">
-                    {e.name}
-                    {e.edited && (
-                      <span className="text-[9px] uppercase tracking-[0.16em] text-primary border border-primary/30 px-1.5 py-0.5">
-                        Edited
-                      </span>
-                    )}
-                    {!e.active && (
-                      <span className="text-[9px] uppercase tracking-[0.16em] text-destructive border border-destructive/40 px-1.5 py-0.5">
-                        Hidden
-                      </span>
-                    )}
-                    {e.featured && (
-                      <span className="text-[9px] uppercase tracking-[0.16em] text-gold border border-gold/40 px-1.5 py-0.5">
-                        Featured
-                      </span>
-                    )}
-                  </p>
-                  <p className="text-[11px] text-muted-foreground">
-                    {p.sku} · {formatPrice(e.price)}
-                  </p>
-                </div>
-                <div className="flex items-center gap-1.5 shrink-0">
-                  <button
-                    onClick={() => toggleFeatured(p)}
-                    className={`p-1.5 hover:bg-secondary transition-colors ${e.featured ? "text-gold" : "text-muted-foreground hover:text-foreground"}`}
-                    aria-label={e.featured ? "Unfeature product" : "Feature product"}
-                    title={e.featured ? "Remove from Featured" : "Mark as Featured"}
-                  >
-                    <Star className={`h-4 w-4 ${e.featured ? "fill-gold" : ""}`} />
-                  </button>
-                  <button
-                    onClick={() => toggleActive(p)}
-                    className="p-1.5 text-muted-foreground hover:text-foreground hover:bg-secondary transition-colors"
-                    aria-label={e.active ? "Hide product" : "Show product"}
-                    title={e.active ? "Hide from storefront" : "Show on storefront"}
-                  >
-                    {e.active ? <Eye className="h-4 w-4" /> : <EyeOff className="h-4 w-4" />}
-                  </button>
-                  <button
-                    onClick={() => (isEditing ? setEditing(null) : openEdit(p))}
-                    className="p-1.5 text-muted-foreground hover:text-primary hover:bg-secondary transition-colors"
-                    aria-label="Edit product"
-                  >
-                    {isEditing ? <X className="h-4 w-4" /> : <Pencil className="h-4 w-4" />}
-                  </button>
-                  <span className="ml-1 text-[10px] uppercase tracking-[0.18em] text-muted-foreground">
-                    Stock
-                  </span>
-                  <input
-                    value={edits[p.id] ?? (tracked ? String(stockMap[p.id]) : "")}
-                    onChange={(ev) =>
-                      setEdits((s) => ({ ...s, [p.id]: ev.target.value.replace(/\D/g, "") }))
-                    }
-                    placeholder="—"
-                    className={`w-14 text-center text-sm bg-background border px-2 py-1.5 outline-none focus:border-primary ${tracked && stockMap[p.id] === 0 ? "border-destructive text-destructive" : "border-border"}`}
-                  />
-                  <button
-                    onClick={() => saveStock(p.id)}
-                    className="p-1.5 text-primary hover:bg-secondary transition-colors"
-                    aria-label="Save stock"
-                  >
-                    <Check className={`h-4 w-4 ${saved === p.id ? "" : "opacity-40"}`} />
-                  </button>
-                  {tracked && stockMap[p.id] <= LOW_STOCK && (
-                    <AlertTriangle
-                      className={`h-3.5 w-3.5 ${stockMap[p.id] === 0 ? "text-destructive" : "text-amber-500"}`}
-                      aria-label="Low stock"
-                    />
-                  )}
-                </div>
-              </div>
-
-              {isEditing && (
-                <div className="mt-3 ml-14 border-l-2 border-primary/40 pl-4 grid sm:grid-cols-[1fr_auto] gap-3 items-start">
-                  <div className="space-y-2.5">
-                    <div>
-                      <label className="block text-[10px] uppercase tracking-[0.18em] text-muted-foreground mb-1">
-                        Name
-                      </label>
-                      <input
-                        value={form.name}
-                        onChange={(ev) => setForm((f) => ({ ...f, name: ev.target.value }))}
-                        className="w-full bg-background border border-border px-3 py-2 text-sm outline-none focus:border-primary"
-                      />
-                    </div>
-                    <div>
-                      <label className="block text-[10px] uppercase tracking-[0.18em] text-muted-foreground mb-1">
-                        Price (₹)
-                      </label>
-                      <input
-                        value={form.price}
-                        onChange={(ev) =>
-                          setForm((f) => ({ ...f, price: ev.target.value.replace(/\D/g, "") }))
-                        }
-                        inputMode="numeric"
-                        className="w-full bg-background border border-border px-3 py-2 text-sm outline-none focus:border-primary tabular-nums"
-                      />
-                    </div>
-                    <div>
-                      <label className="block text-[10px] uppercase tracking-[0.18em] text-muted-foreground mb-1">
-                        Image
-                      </label>
-                      <div className="flex items-center gap-2">
-                        <label className="inline-flex items-center gap-2 cursor-pointer bg-background border border-border px-3 py-2 text-[11px] uppercase tracking-[0.2em] hover:border-primary transition-colors shrink-0">
-                          <Upload className="h-3.5 w-3.5" />
-                          {uploading ? "Processing…" : "Upload"}
-                          <input
-                            type="file"
-                            accept="image/*"
-                            className="hidden"
-                            disabled={uploading}
-                            onChange={(ev) => {
-                              handleUpload(ev.target.files?.[0]);
-                              ev.target.value = "";
-                            }}
-                          />
-                        </label>
-                        {form.image.startsWith("data:") ? (
-                          <span className="flex items-center gap-2 text-xs text-primary min-w-0">
-                            <Check className="h-3.5 w-3.5 shrink-0" /> Uploaded image
-                            <button
-                              type="button"
-                              onClick={() => setForm((f) => ({ ...f, image: "" }))}
-                              className="text-muted-foreground hover:text-destructive"
-                              aria-label="Remove uploaded image"
-                            >
-                              <X className="h-3.5 w-3.5" />
-                            </button>
-                          </span>
-                        ) : (
-                          <input
-                            value={form.image}
-                            onChange={(ev) => setForm((f) => ({ ...f, image: ev.target.value }))}
-                            placeholder="…or paste an image URL"
-                            className="flex-1 min-w-0 bg-background border border-border px-3 py-2 text-sm outline-none focus:border-primary"
-                          />
-                        )}
-                      </div>
-                    </div>
-                    <div>
-                      <label className="block text-[10px] uppercase tracking-[0.2em] text-muted-foreground mb-1">
-                        Video URL (optional)
-                      </label>
-                      <input
-                        value={form.video}
-                        onChange={(ev) => setForm((f) => ({ ...f, video: ev.target.value }))}
-                        placeholder="https://…/clip.mp4 or a YouTube/Vimeo embed URL"
-                        className="w-full bg-background border border-border px-3 py-2 text-sm outline-none focus:border-primary"
-                      />
-                    </div>
-                    {formErr && <p className="text-xs text-destructive">{formErr}</p>}
-                    <div className="flex items-center gap-2 pt-1">
-                      <button
-                        onClick={() => saveEdit(p)}
-                        disabled={busy}
-                        className="bg-primary text-primary-foreground px-5 py-2 text-[11px] uppercase tracking-[0.22em] hover:opacity-90 transition-opacity disabled:opacity-50"
-                      >
-                        {busy ? "Saving…" : "Save Changes"}
-                      </button>
-                      <button
-                        onClick={() => setEditing(null)}
-                        className="px-4 py-2 text-[11px] uppercase tracking-[0.22em] text-muted-foreground hover:text-foreground transition-colors"
-                      >
-                        Cancel
-                      </button>
-                    </div>
-                  </div>
-                  <div className="w-24 h-28 bg-secondary overflow-hidden shrink-0 border border-border">
-                    <img
-                      src={form.image || e.image}
-                      alt=""
-                      className="h-full w-full object-cover"
-                      onError={(ev) => ((ev.target as HTMLImageElement).style.opacity = "0.2")}
-                    />
-                  </div>
+            <Fragment key={p.id}>
+              {showCat && (
+                <div className="px-3 py-1.5 bg-secondary/60 text-[10px] uppercase tracking-[0.2em] text-muted-foreground sticky top-0 z-10">
+                  {CATEGORY_LABEL[p.category]}
                 </div>
               )}
-            </div>
+              <div className={`p-3 ${!e.active ? "opacity-55" : ""}`}>
+                <div className="flex items-center gap-4">
+                  <div className="w-10 h-10 bg-secondary overflow-hidden shrink-0">
+                    <img src={e.image} alt="" className="h-full w-full object-cover" />
+                  </div>
+                  <div className="flex-1 min-w-0">
+                    <p className="text-sm font-medium truncate flex items-center gap-2">
+                      {e.name}
+                      {e.edited && (
+                        <span className="text-[9px] uppercase tracking-[0.16em] text-primary border border-primary/30 px-1.5 py-0.5">
+                          Edited
+                        </span>
+                      )}
+                      {!e.active && (
+                        <span className="text-[9px] uppercase tracking-[0.16em] text-destructive border border-destructive/40 px-1.5 py-0.5">
+                          Hidden
+                        </span>
+                      )}
+                      {e.featured && (
+                        <span className="text-[9px] uppercase tracking-[0.16em] text-gold border border-gold/40 px-1.5 py-0.5">
+                          Featured
+                        </span>
+                      )}
+                    </p>
+                    <p className="text-[11px] text-muted-foreground">
+                      {p.sku} · {formatPrice(e.price)}
+                    </p>
+                  </div>
+                  <div className="flex items-center gap-1.5 shrink-0">
+                    <button
+                      onClick={() => toggleFeatured(p)}
+                      className={`p-1.5 hover:bg-secondary transition-colors ${e.featured ? "text-gold" : "text-muted-foreground hover:text-foreground"}`}
+                      aria-label={e.featured ? "Unfeature product" : "Feature product"}
+                      title={e.featured ? "Remove from Featured" : "Mark as Featured"}
+                    >
+                      <Star className={`h-4 w-4 ${e.featured ? "fill-gold" : ""}`} />
+                    </button>
+                    <button
+                      onClick={() => toggleActive(p)}
+                      className="p-1.5 text-muted-foreground hover:text-foreground hover:bg-secondary transition-colors"
+                      aria-label={e.active ? "Hide product" : "Show product"}
+                      title={e.active ? "Hide from storefront" : "Show on storefront"}
+                    >
+                      {e.active ? <Eye className="h-4 w-4" /> : <EyeOff className="h-4 w-4" />}
+                    </button>
+                    <button
+                      onClick={() => (isEditing ? setEditing(null) : openEdit(p))}
+                      className="p-1.5 text-muted-foreground hover:text-primary hover:bg-secondary transition-colors"
+                      aria-label="Edit product"
+                    >
+                      {isEditing ? <X className="h-4 w-4" /> : <Pencil className="h-4 w-4" />}
+                    </button>
+                    <span className="ml-1 text-[10px] uppercase tracking-[0.18em] text-muted-foreground">
+                      Stock
+                    </span>
+                    <input
+                      value={edits[p.id] ?? (tracked ? String(stockMap[p.id]) : "")}
+                      onChange={(ev) =>
+                        setEdits((s) => ({ ...s, [p.id]: ev.target.value.replace(/\D/g, "") }))
+                      }
+                      placeholder="—"
+                      className={`w-14 text-center text-sm bg-background border px-2 py-1.5 outline-none focus:border-primary ${tracked && stockMap[p.id] === 0 ? "border-destructive text-destructive" : "border-border"}`}
+                    />
+                    <button
+                      onClick={() => saveStock(p.id)}
+                      className="p-1.5 text-primary hover:bg-secondary transition-colors"
+                      aria-label="Save stock"
+                    >
+                      <Check className={`h-4 w-4 ${saved === p.id ? "" : "opacity-40"}`} />
+                    </button>
+                    {tracked && stockMap[p.id] <= LOW_STOCK && (
+                      <AlertTriangle
+                        className={`h-3.5 w-3.5 ${stockMap[p.id] === 0 ? "text-destructive" : "text-amber-500"}`}
+                        aria-label="Low stock"
+                      />
+                    )}
+                  </div>
+                </div>
+
+                {isEditing && (
+                  <div className="mt-3 ml-14 border-l-2 border-primary/40 pl-4 grid sm:grid-cols-[1fr_auto] gap-3 items-start">
+                    <div className="space-y-2.5">
+                      <div>
+                        <label className="block text-[10px] uppercase tracking-[0.18em] text-muted-foreground mb-1">
+                          Name
+                        </label>
+                        <input
+                          value={form.name}
+                          onChange={(ev) => setForm((f) => ({ ...f, name: ev.target.value }))}
+                          className="w-full bg-background border border-border px-3 py-2 text-sm outline-none focus:border-primary"
+                        />
+                      </div>
+                      <div>
+                        <label className="block text-[10px] uppercase tracking-[0.18em] text-muted-foreground mb-1">
+                          Price (₹)
+                        </label>
+                        <input
+                          value={form.price}
+                          onChange={(ev) =>
+                            setForm((f) => ({ ...f, price: ev.target.value.replace(/\D/g, "") }))
+                          }
+                          inputMode="numeric"
+                          className="w-full bg-background border border-border px-3 py-2 text-sm outline-none focus:border-primary tabular-nums"
+                        />
+                      </div>
+                      <GalleryUploader
+                        images={form.images}
+                        onChange={(imgs) => setForm((f) => ({ ...f, images: imgs }))}
+                      />
+                      <div>
+                        <label className="block text-[10px] uppercase tracking-[0.2em] text-muted-foreground mb-1">
+                          Video URL (optional)
+                        </label>
+                        <input
+                          value={form.video}
+                          onChange={(ev) => setForm((f) => ({ ...f, video: ev.target.value }))}
+                          placeholder="https://…/clip.mp4 or a YouTube/Vimeo embed URL"
+                          className="w-full bg-background border border-border px-3 py-2 text-sm outline-none focus:border-primary"
+                        />
+                      </div>
+                      {formErr && <p className="text-xs text-destructive">{formErr}</p>}
+                      <div className="flex items-center gap-2 pt-1">
+                        <button
+                          onClick={() => saveEdit(p)}
+                          disabled={busy}
+                          className="bg-primary text-primary-foreground px-5 py-2 text-[11px] uppercase tracking-[0.22em] hover:opacity-90 transition-opacity disabled:opacity-50"
+                        >
+                          {busy ? "Saving…" : "Save Changes"}
+                        </button>
+                        <button
+                          onClick={() => setEditing(null)}
+                          className="px-4 py-2 text-[11px] uppercase tracking-[0.22em] text-muted-foreground hover:text-foreground transition-colors"
+                        >
+                          Cancel
+                        </button>
+                      </div>
+                    </div>
+                    <div className="w-24 h-28 bg-secondary overflow-hidden shrink-0 border border-border">
+                      <img
+                        src={form.images[0] || e.image}
+                        alt=""
+                        className="h-full w-full object-cover"
+                        onError={(ev) => ((ev.target as HTMLImageElement).style.opacity = "0.2")}
+                      />
+                    </div>
+                  </div>
+                )}
+              </div>
+            </Fragment>
           );
         })}
       </div>
@@ -2475,25 +2594,12 @@ function AddProductModal({
     collection: "",
     price: "",
     description: "",
-    image: "",
+    images: [] as string[],
   });
   const [busy, setBusy] = useState(false);
   const [err, setErr] = useState("");
-  const [uploading, setUploading] = useState(false);
   const set = (k: string, v: string) => setF((s) => ({ ...s, [k]: v }));
 
-  const upload = async (file?: File) => {
-    if (!file) return;
-    setUploading(true);
-    setErr("");
-    try {
-      set("image", await fileToDataUrl(file));
-    } catch {
-      setErr("Could not process image");
-    } finally {
-      setUploading(false);
-    }
-  };
   const submit = async () => {
     if (!f.name.trim()) {
       setErr("Name is required");
@@ -2508,7 +2614,7 @@ function AddProductModal({
         category: f.category,
         collection: f.collection.trim(),
         price: parseInt(f.price) || 0,
-        image: f.image,
+        images: f.images,
         description: f.description.trim(),
       },
     });
@@ -2564,33 +2670,10 @@ function AddProductModal({
           placeholder="Description (optional)"
           className="w-full bg-background border border-border px-3 py-2.5 text-sm outline-none focus:border-primary resize-none"
         />
-        <div className="flex items-center gap-2">
-          <label className="inline-flex items-center gap-2 cursor-pointer bg-background border border-border px-3 py-2 text-[11px] uppercase tracking-[0.2em] hover:border-primary shrink-0">
-            <Upload className="h-3.5 w-3.5" /> {uploading ? "Processing…" : "Upload image"}
-            <input
-              type="file"
-              accept="image/*"
-              className="hidden"
-              disabled={uploading}
-              onChange={(e) => {
-                upload(e.target.files?.[0]);
-                e.target.value = "";
-              }}
-            />
-          </label>
-          {f.image.startsWith("data:") ? (
-            <span className="text-xs text-primary inline-flex items-center gap-1">
-              <Check className="h-3.5 w-3.5" /> Image added
-            </span>
-          ) : (
-            <input
-              value={f.image}
-              onChange={(e) => set("image", e.target.value)}
-              placeholder="…or image URL"
-              className="flex-1 min-w-0 bg-background border border-border px-3 py-2 text-sm outline-none focus:border-primary"
-            />
-          )}
-        </div>
+        <GalleryUploader
+          images={f.images}
+          onChange={(imgs) => setF((s) => ({ ...s, images: imgs }))}
+        />
         {err && <p className="text-xs text-destructive">{err}</p>}
         <button
           onClick={submit}
