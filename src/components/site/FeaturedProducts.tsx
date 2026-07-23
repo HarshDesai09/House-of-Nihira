@@ -1,5 +1,5 @@
 import { Link } from "@tanstack/react-router";
-import { PRODUCTS, formatPrice } from "@/data/products";
+import { PRODUCTS, formatPrice, sellingPrice } from "@/data/products";
 import { isActive, useProductOverrides } from "@/data/overrides";
 
 /**
@@ -48,7 +48,7 @@ export function FeaturedProducts() {
               <div className="mt-4">
                 <h3 className="font-display text-lg leading-tight">{p.name}</h3>
                 <p className="mt-1 text-sm text-muted-foreground tabular-nums">
-                  {formatPrice(p.price)}
+                  {formatPrice(sellingPrice(p))}
                 </p>
               </div>
             </Link>

@@ -20,6 +20,7 @@ import {
 import { Header } from "@/components/site/Header";
 import { Footer } from "@/components/site/Footer";
 import { useCart, lineProduct, useGift, GIFT_WRAP_PRICE } from "@/store/cart";
+import { sellingPrice } from "@/data/products";
 import { useCurrency } from "@/store/ui";
 import { useAuth } from "@/store/auth";
 import {
@@ -201,7 +202,7 @@ function CheckoutPage() {
           qty: l.qty,
           size: l.size,
           engraving: l.engraving,
-          price: p.price,
+          price: sellingPrice(p),
         };
       })
       .filter(Boolean) as {
@@ -239,7 +240,7 @@ function CheckoutPage() {
     const cartItems = items
       .map((l) => {
         const p = lineProduct(l);
-        return p ? { name: p.name, qty: l.qty, price: p.price } : null;
+        return p ? { name: p.name, qty: l.qty, price: sellingPrice(p) } : null;
       })
       .filter(Boolean) as { name: string; qty: number; price: number }[];
     saveAbandonedCartFn({
@@ -470,7 +471,9 @@ function CheckoutPage() {
                           </p>
                         )}
                       </div>
-                      <span className="text-sm tabular-nums">{convert(p.price * l.qty)}</span>
+                      <span className="text-sm tabular-nums">
+                        {convert(sellingPrice(p) * l.qty)}
+                      </span>
                     </li>
                   );
                 })}

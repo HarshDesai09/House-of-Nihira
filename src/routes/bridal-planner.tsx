@@ -3,7 +3,7 @@ import { createFileRoute, Link } from "@tanstack/react-router";
 import { Check, Crown, Wallet, Sparkles } from "lucide-react";
 import { Header } from "@/components/site/Header";
 import { Footer } from "@/components/site/Footer";
-import { PRODUCTS, formatPrice, type Category } from "@/data/products";
+import { PRODUCTS, formatPrice, sellingPrice, type Category } from "@/data/products";
 
 export const Route = createFileRoute("/bridal-planner")({
   component: BridalPlannerPage,
@@ -279,7 +279,7 @@ function BridalPlannerPage() {
                         </Link>
                       </div>
                       <span className="text-sm tabular-nums shrink-0">
-                        {formatPrice(product.price)}
+                        {formatPrice(sellingPrice(product))}
                       </span>
                     </li>
                   ),

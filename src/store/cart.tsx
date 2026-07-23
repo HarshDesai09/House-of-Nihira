@@ -9,7 +9,7 @@
  */
 import { createContext, useCallback, useContext, useEffect, useMemo, useState } from "react";
 import { toast } from "sonner";
-import { PRODUCTS, type Product } from "@/data/products";
+import { PRODUCTS, sellingPrice, type Product } from "@/data/products";
 
 export interface CartLine {
   id: string;
@@ -141,7 +141,7 @@ export function StoreProvider({ children }: { children: React.ReactNode }) {
     let c = 0;
     for (const l of items) {
       const p = PRODUCTS.find((x) => x.id === l.id);
-      if (p) s += p.price * l.qty;
+      if (p) s += sellingPrice(p) * l.qty;
       c += l.qty;
     }
     return { subtotal: s, count: c };

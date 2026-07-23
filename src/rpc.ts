@@ -271,6 +271,7 @@ export const adminSetProductFn = createServerFn({ method: "POST" })
       patch: {
         name?: string;
         price?: number;
+        salePrice?: number;
         image?: string;
         images?: string[];
         description?: string;
@@ -414,6 +415,7 @@ export const adminCreateProductFn = createServerFn({ method: "POST" })
       category: string;
       collection?: string;
       price: number;
+      salePrice?: number;
       image?: string;
       images?: string[];
       description?: string;
@@ -433,6 +435,7 @@ export const adminUpdateProductFn = createServerFn({ method: "POST" })
         category?: string;
         collection?: string;
         price?: number;
+        salePrice?: number;
         image?: string;
         images?: string[];
         description?: string;

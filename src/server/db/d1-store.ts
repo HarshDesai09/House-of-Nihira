@@ -470,12 +470,13 @@ export class D1Store implements Store {
     };
     await this.db
       .prepare(
-        "INSERT OR REPLACE INTO product_overrides (product_id, name, price, image, images, description, collection, certification, sizes, weight_grams, specs, active, featured, video, updated_at) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)",
+        "INSERT OR REPLACE INTO product_overrides (product_id, name, price, sale_price, image, images, description, collection, certification, sizes, weight_grams, specs, active, featured, video, updated_at) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)",
       )
       .bind(
         productId,
         merged.name ?? null,
         merged.price ?? null,
+        merged.salePrice && merged.salePrice > 0 ? merged.salePrice : null,
         merged.image ?? null,
         merged.images && merged.images.length ? JSON.stringify(merged.images) : null,
         merged.description ?? null,
@@ -633,7 +634,7 @@ export class D1Store implements Store {
     const cp: CustomProduct = { ...p, createdAt: now() };
     await this.db
       .prepare(
-        "INSERT INTO custom_products (id, sku, name, category, collection, price, image, images, description, active, created_at) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)",
+        "INSERT INTO custom_products (id, sku, name, category, collection, price, sale_price, image, images, description, active, created_at) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)",
       )
       .bind(
         cp.id,
@@ -642,6 +643,7 @@ export class D1Store implements Store {
         cp.category,
         cp.collection,
         cp.price,
+        cp.salePrice && cp.salePrice > 0 ? cp.salePrice : null,
         cp.image,
         cp.images && cp.images.length ? JSON.stringify(cp.images) : null,
         cp.description,
@@ -664,7 +666,7 @@ export class D1Store implements Store {
     const m = { ...cur, ...patch };
     await this.db
       .prepare(
-        "UPDATE custom_products SET sku=?, name=?, category=?, collection=?, price=?, image=?, images=?, description=?, active=? WHERE id=?",
+        "UPDATE custom_products SET sku=?, name=?, category=?, collection=?, price=?, sale_price=?, image=?, images=?, description=?, active=? WHERE id=?",
       )
       .bind(
         m.sku,
@@ -672,6 +674,7 @@ export class D1Store implements Store {
         m.category,
         m.collection,
         m.price,
+        m.salePrice && m.salePrice > 0 ? m.salePrice : null,
         m.image,
         m.images && m.images.length ? JSON.stringify(m.images) : null,
         m.description,
@@ -1183,6 +1186,7 @@ function mapCustomProduct(r: Row): CustomProduct {
     category: r.category,
     collection: r.collection,
     price: r.price,
+    salePrice: r.sale_price ?? undefined,
     image: r.image,
     images: parseImages(r.images),
     description: r.description,
@@ -1210,6 +1214,7 @@ function mapOverride(r: Row): ProductOverride {
     productId: r.product_id,
     name: r.name ?? undefined,
     price: r.price ?? undefined,
+    salePrice: r.sale_price ?? undefined,
     image: r.image ?? undefined,
     images: parseImages(r.images),
     description: r.description ?? undefined,

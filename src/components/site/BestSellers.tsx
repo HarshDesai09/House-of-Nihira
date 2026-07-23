@@ -1,6 +1,6 @@
 import { Link } from "@tanstack/react-router";
 import { Heart } from "lucide-react";
-import { BESTSELLERS } from "@/data/products";
+import { BESTSELLERS, sellingPrice } from "@/data/products";
 import { useProductOverrides, isActive } from "@/data/overrides";
 import { useWishlist } from "@/store/cart";
 import { useCurrency } from "@/store/ui";
@@ -75,7 +75,7 @@ export function BestSellers() {
                 <h4 className="font-display text-lg text-foreground leading-tight">{p.name}</h4>
                 <p className="mt-1 text-xs text-muted-foreground">{p.meta}</p>
                 <p className="mt-2 text-sm tabular-nums text-gold font-medium">
-                  {convert(p.price)}
+                  {convert(sellingPrice(p))}
                 </p>
               </Link>
             </div>

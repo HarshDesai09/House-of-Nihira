@@ -1964,6 +1964,7 @@ interface Override {
   productId: string;
   name?: string;
   price?: number;
+  salePrice?: number;
   image?: string;
   images?: string[];
   description?: string;
@@ -2167,6 +2168,7 @@ function Products({
   const [form, setForm] = useState<{
     name: string;
     price: string;
+    salePrice: string;
     images: string[];
     video: string;
     description: string;
@@ -2178,6 +2180,7 @@ function Products({
   }>({
     name: "",
     price: "",
+    salePrice: "",
     images: [],
     video: "",
     description: "",
@@ -2264,6 +2267,7 @@ function Products({
     setForm({
       name: e.name,
       price: String(e.price),
+      salePrice: o.salePrice ? String(o.salePrice) : "",
       images: [...e.images],
       video: e.video,
       description: o.description ?? p.description ?? "",
@@ -2286,6 +2290,7 @@ function Products({
         patch: {
           name: form.name.trim(),
           price: parseInt(form.price) || 0,
+          salePrice: parseInt(form.salePrice) || 0,
           images: form.images,
           video: form.video.trim(),
           description: form.description.trim(),
@@ -2686,18 +2691,37 @@ function Products({
                           className="w-full bg-background border border-border px-3 py-2 text-sm outline-none focus:border-primary"
                         />
                       </div>
-                      <div>
-                        <label className="block text-[10px] uppercase tracking-[0.18em] text-muted-foreground mb-1">
-                          Price (₹)
-                        </label>
-                        <input
-                          value={form.price}
-                          onChange={(ev) =>
-                            setForm((f) => ({ ...f, price: ev.target.value.replace(/\D/g, "") }))
-                          }
-                          inputMode="numeric"
-                          className="w-full bg-background border border-border px-3 py-2 text-sm outline-none focus:border-primary tabular-nums"
-                        />
+                      <div className="grid grid-cols-2 gap-2">
+                        <div>
+                          <label className="block text-[10px] uppercase tracking-[0.18em] text-muted-foreground mb-1">
+                            Price (₹)
+                          </label>
+                          <input
+                            value={form.price}
+                            onChange={(ev) =>
+                              setForm((f) => ({ ...f, price: ev.target.value.replace(/\D/g, "") }))
+                            }
+                            inputMode="numeric"
+                            className="w-full bg-background border border-border px-3 py-2 text-sm outline-none focus:border-primary tabular-nums"
+                          />
+                        </div>
+                        <div>
+                          <label className="block text-[10px] uppercase tracking-[0.18em] text-muted-foreground mb-1">
+                            Sale price (₹)
+                          </label>
+                          <input
+                            value={form.salePrice}
+                            onChange={(ev) =>
+                              setForm((f) => ({
+                                ...f,
+                                salePrice: ev.target.value.replace(/\D/g, ""),
+                              }))
+                            }
+                            inputMode="numeric"
+                            placeholder="blank = no sale"
+                            className="w-full bg-background border border-border px-3 py-2 text-sm outline-none focus:border-primary tabular-nums"
+                          />
+                        </div>
                       </div>
                       <GalleryUploader
                         images={form.images}
@@ -2876,6 +2900,7 @@ function AddProductModal({
     category: "rings",
     collection: "",
     price: "",
+    salePrice: "",
     description: "",
     images: [] as string[],
   });
@@ -2897,6 +2922,7 @@ function AddProductModal({
         category: f.category,
         collection: f.collection.trim(),
         price: parseInt(f.price) || 0,
+        salePrice: parseInt(f.salePrice) || 0,
         images: f.images,
         description: f.description.trim(),
       },
@@ -2940,6 +2966,12 @@ function AddProductModal({
             className="bg-background border border-border px-3 py-2.5 text-sm outline-none focus:border-primary tabular-nums"
           />
         </div>
+        <input
+          value={f.salePrice}
+          onChange={(e) => set("salePrice", e.target.value.replace(/\D/g, ""))}
+          placeholder="Sale price (₹) — blank = no sale"
+          className="w-full bg-background border border-border px-3 py-2.5 text-sm outline-none focus:border-primary tabular-nums"
+        />
         <input
           value={f.collection}
           onChange={(e) => set("collection", e.target.value)}
@@ -2986,6 +3018,7 @@ function EditProductModal({
     category: product.category,
     collection: product.collection,
     price: String(product.price),
+    salePrice: product.salePrice ? String(product.salePrice) : "",
     description: product.description,
     images:
       product.images && product.images.length
@@ -3014,6 +3047,7 @@ function EditProductModal({
           category: f.category,
           collection: f.collection.trim(),
           price: parseInt(f.price) || 0,
+          salePrice: parseInt(f.salePrice) || 0,
           images: f.images,
           description: f.description.trim(),
         },
@@ -3058,6 +3092,12 @@ function EditProductModal({
             className="bg-background border border-border px-3 py-2.5 text-sm outline-none focus:border-primary tabular-nums"
           />
         </div>
+        <input
+          value={f.salePrice}
+          onChange={(e) => set("salePrice", e.target.value.replace(/\D/g, ""))}
+          placeholder="Sale price (₹) — blank = no sale"
+          className="w-full bg-background border border-border px-3 py-2.5 text-sm outline-none focus:border-primary tabular-nums"
+        />
         <input
           value={f.collection}
           onChange={(e) => set("collection", e.target.value)}

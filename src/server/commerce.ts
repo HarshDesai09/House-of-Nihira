@@ -839,6 +839,7 @@ export async function adminSetProduct(
   patch: {
     name?: string;
     price?: number;
+    salePrice?: number;
     image?: string;
     images?: string[];
     description?: string;
@@ -857,6 +858,7 @@ export async function adminSetProduct(
   const clean: {
     name?: string;
     price?: number;
+    salePrice?: number;
     image?: string;
     images?: string[];
     description?: string;
@@ -879,6 +881,12 @@ export async function adminSetProduct(
     if (!Number.isFinite(p) || p < 0)
       return { ok: false as const, error: "Price must be a positive number" };
     clean.price = p;
+  }
+  if (patch.salePrice !== undefined) {
+    const sp = Math.round(patch.salePrice);
+    if (!Number.isFinite(sp) || sp < 0)
+      return { ok: false as const, error: "Sale price must be a positive number" };
+    clean.salePrice = sp; // 0 clears the sale
   }
   if (patch.image !== undefined) {
     const img = patch.image.trim();
@@ -1380,6 +1388,7 @@ export async function adminCreateProduct(
     category: string;
     collection?: string;
     price: number;
+    salePrice?: number;
     image?: string;
     images?: string[];
     description?: string;
@@ -1391,6 +1400,8 @@ export async function adminCreateProduct(
   const price = Math.round(input.price);
   if (!Number.isFinite(price) || price < 0)
     return { ok: false as const, error: "Price must be a positive number" };
+  const salePrice =
+    input.salePrice !== undefined ? Math.max(0, Math.round(input.salePrice)) : undefined;
   // Gallery wins if provided; otherwise fall back to the single image.
   let images: string[] | undefined;
   if (input.images !== undefined) {
@@ -1414,6 +1425,7 @@ export async function adminCreateProduct(
     category: input.category || "rings",
     collection: input.collection?.trim() || "Bespoke",
     price,
+    salePrice: salePrice && salePrice > 0 ? salePrice : undefined,
     image: primary,
     images: images && images.length ? images : undefined,
     description: input.description?.trim() || "",
@@ -1430,6 +1442,7 @@ export async function adminUpdateProduct(
     category?: string;
     collection?: string;
     price?: number;
+    salePrice?: number;
     image?: string;
     images?: string[];
     description?: string;
@@ -1447,6 +1460,11 @@ export async function adminUpdateProduct(
     const p = Math.round(patch.price);
     if (!Number.isFinite(p) || p < 0) return { ok: false as const, error: "Invalid price" };
     clean.price = p;
+  }
+  if (patch.salePrice !== undefined) {
+    const sp = Math.round(patch.salePrice);
+    if (!Number.isFinite(sp) || sp < 0) return { ok: false as const, error: "Invalid sale price" };
+    clean.salePrice = sp; // 0 clears
   }
   if (patch.images !== undefined) {
     const s = sanitizeImages(patch.images);

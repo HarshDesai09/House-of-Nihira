@@ -3,7 +3,7 @@ import { createFileRoute, Link, redirect } from "@tanstack/react-router";
 import { Camera, Upload, Move, Maximize2, X, Sparkles, RotateCcw } from "lucide-react";
 import { Header } from "@/components/site/Header";
 import { Footer } from "@/components/site/Footer";
-import { PRODUCTS, formatPrice, type Category } from "@/data/products";
+import { PRODUCTS, formatPrice, sellingPrice, type Category } from "@/data/products";
 
 export const Route = createFileRoute("/try-on")({
   // Feature deactivated — redirect any direct visits to the homepage.
@@ -287,7 +287,7 @@ function TryOnPage() {
               <p className="font-display text-xl">{selected.name}</p>
               <p className="text-xs text-muted-foreground mt-1">{selected.meta}</p>
               <p className="text-sm text-primary mt-2 tabular-nums">
-                {formatPrice(selected.price)}
+                {formatPrice(sellingPrice(selected))}
               </p>
             </div>
 

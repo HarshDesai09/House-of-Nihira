@@ -5,6 +5,7 @@ import { Heart, ChevronDown, X, ShoppingBag } from "lucide-react";
 import {
   PRODUCTS,
   formatPrice,
+  isOnSale,
   CATEGORY_LABEL,
   type Category,
   type Product,
@@ -12,6 +13,7 @@ import {
 import { useProductOverrides, isActive } from "@/data/overrides";
 import { Header } from "@/components/site/Header";
 import { Footer } from "@/components/site/Footer";
+import { PriceTag, SaleBadge } from "@/components/site/PriceTag";
 import { RecentlyViewed } from "@/components/site/RecentlyViewed";
 import { useWishlist, useCart, useCartDrawer } from "@/store/cart";
 
@@ -130,7 +132,9 @@ function QuickViewModal({ product, onClose }: { product: Product; onClose: () =>
           <div className="p-6 flex flex-col">
             <h2 className="font-display text-3xl leading-tight">{product.name}</h2>
             <p className="mt-1 text-sm text-muted-foreground">{product.meta}</p>
-            <p className="mt-4 text-2xl tabular-nums">{formatPrice(product.price)}</p>
+            <p className="mt-4 text-2xl tabular-nums">
+              <PriceTag product={product} />
+            </p>
             <p className="mt-4 text-sm text-muted-foreground leading-relaxed line-clamp-3">
               {product.description}
             </p>
@@ -337,12 +341,16 @@ function ShopPage() {
                         className="h-full w-full object-cover transition-transform duration-[1400ms] ease-out group-hover:scale-105"
                       />
                     </Link>
-                    {p.badge && (
-                      <span
-                        className={`absolute top-3 left-3 px-2.5 py-1 text-[9px] uppercase tracking-[0.22em] pointer-events-none ${p.badge === "new" ? "bg-primary text-primary-foreground" : "bg-foreground text-background"}`}
-                      >
-                        {p.badge === "new" ? "New" : "Best Seller"}
-                      </span>
+                    {isOnSale(p) ? (
+                      <SaleBadge product={p} />
+                    ) : (
+                      p.badge && (
+                        <span
+                          className={`absolute top-3 left-3 px-2.5 py-1 text-[9px] uppercase tracking-[0.22em] pointer-events-none ${p.badge === "new" ? "bg-primary text-primary-foreground" : "bg-foreground text-background"}`}
+                        >
+                          {p.badge === "new" ? "New" : "Best Seller"}
+                        </span>
+                      )
                     )}
                     <button
                       aria-label="Add to wishlist"
@@ -370,7 +378,7 @@ function ShopPage() {
                         <h3 className="font-display text-xl lg:text-2xl leading-tight">{p.name}</h3>
                         <p className="mt-1 text-xs text-muted-foreground">{p.meta}</p>
                       </div>
-                      <span className="text-sm tabular-nums">{formatPrice(p.price)}</span>
+                      <PriceTag product={p} className="text-sm tabular-nums shrink-0" />
                     </div>
                   </Link>
                 </div>

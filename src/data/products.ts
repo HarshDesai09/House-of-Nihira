@@ -51,6 +51,8 @@ export interface Product {
   featured?: boolean;
   /** Admin override: optional product video URL (mp4 or YouTube/Vimeo embed). */
   video?: string;
+  /** Admin override: discounted price. When set below `price`, it's what's charged. */
+  salePrice?: number;
 }
 
 const indianSizes = ["4", "5", "6", "7", "8", "9", "10", "11", "12", "13", "14", "15"];
@@ -2340,6 +2342,14 @@ export const formatPrice = (n: number, currency = "INR") => {
   }
   return n.toLocaleString("en-US", { style: "currency", currency, maximumFractionDigits: 0 });
 };
+
+/** A product is on sale when it has a positive salePrice below its regular price. */
+export const isOnSale = (p: Pick<Product, "price" | "salePrice">) =>
+  p.salePrice != null && p.salePrice > 0 && p.salePrice < p.price;
+
+/** The price actually charged: the sale price when on sale, else the regular price. */
+export const sellingPrice = (p: Pick<Product, "price" | "salePrice">) =>
+  isOnSale(p) ? (p.salePrice as number) : p.price;
 
 export const getProduct = (id: string) => PRODUCTS.find((p) => p.id === id);
 export const getByCategory = (c: Category) => PRODUCTS.filter((p) => p.category === c);

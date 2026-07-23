@@ -3,7 +3,7 @@ import { createFileRoute, Link } from "@tanstack/react-router";
 import { Sparkles, ArrowRight, RotateCcw, Heart } from "lucide-react";
 import { Header } from "@/components/site/Header";
 import { Footer } from "@/components/site/Footer";
-import { PRODUCTS, formatPrice, type Category } from "@/data/products";
+import { PRODUCTS, formatPrice, sellingPrice, type Category } from "@/data/products";
 import { useWishlist } from "@/store/cart";
 
 export const Route = createFileRoute("/stylist")({
@@ -235,7 +235,7 @@ function StylistPage() {
                     </div>
                     <Link to="/shop/$productId" params={{ productId: p.id }} className="block mt-3">
                       <p className="font-display text-base leading-tight">{p.name}</p>
-                      <p className="text-xs text-primary mt-1">{formatPrice(p.price)}</p>
+                      <p className="text-xs text-primary mt-1">{formatPrice(sellingPrice(p))}</p>
                     </Link>
                   </div>
                 ))}

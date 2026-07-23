@@ -22,7 +22,7 @@ import {
   Maximize2,
   GitCompare,
 } from "lucide-react";
-import { getProduct, PRODUCTS, type Product } from "@/data/products";
+import { getProduct, PRODUCTS, sellingPrice, type Product } from "@/data/products";
 import { STORE } from "@/data/brand";
 import { Header } from "@/components/site/Header";
 import { Footer } from "@/components/site/Footer";
@@ -653,7 +653,7 @@ function BundleSection({ product }: { product: Product }) {
             </div>
             <div className="flex-1 min-w-0">
               <p className="text-sm font-display leading-tight truncate">{p.name}</p>
-              <p className="text-xs text-muted-foreground mt-0.5">{convert(p.price)}</p>
+              <p className="text-xs text-muted-foreground mt-0.5">{convert(sellingPrice(p))}</p>
             </div>
             <button
               onClick={() => add(p.id, { qty: 1 })}

@@ -3,7 +3,7 @@ import { Minus, Plus, Trash2, ArrowRight, Gift } from "lucide-react";
 import { Header } from "@/components/site/Header";
 import { Footer } from "@/components/site/Footer";
 import { useCart, lineProduct, useGift, GIFT_WRAP_PRICE } from "@/store/cart";
-import { formatPrice } from "@/data/products";
+import { formatPrice, sellingPrice } from "@/data/products";
 
 export const Route = createFileRoute("/cart")({
   component: CartPage,
@@ -80,7 +80,7 @@ function CartPage() {
                             )}
                           </div>
                           <span className="text-base tabular-nums shrink-0">
-                            {formatPrice(p.price * l.qty)}
+                            {formatPrice(sellingPrice(p) * l.qty)}
                           </span>
                         </div>
                         <div className="mt-auto pt-6 flex items-center justify-between">

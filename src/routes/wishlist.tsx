@@ -4,7 +4,7 @@ import { Heart, X, Share2, Check } from "lucide-react";
 import { Header } from "@/components/site/Header";
 import { Footer } from "@/components/site/Footer";
 import { useWishlist, useCart } from "@/store/cart";
-import { PRODUCTS } from "@/data/products";
+import { PRODUCTS, sellingPrice } from "@/data/products";
 import { useCurrency } from "@/store/ui";
 
 export const Route = createFileRoute("/wishlist")({
@@ -112,7 +112,7 @@ function WishlistPage() {
                           <h3 className="font-display text-xl leading-tight">{p.name}</h3>
                           <p className="mt-1 text-xs text-muted-foreground">{p.meta}</p>
                         </div>
-                        <span className="text-sm tabular-nums">{convert(p.price)}</span>
+                        <span className="text-sm tabular-nums">{convert(sellingPrice(p))}</span>
                       </div>
                       <button
                         onClick={() => add(p.id)}

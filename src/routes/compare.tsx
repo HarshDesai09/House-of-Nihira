@@ -2,7 +2,7 @@ import { createFileRoute, Link } from "@tanstack/react-router";
 import { X, GitCompare, ShoppingBag, Check } from "lucide-react";
 import { Header } from "@/components/site/Header";
 import { Footer } from "@/components/site/Footer";
-import { PRODUCTS, type Product } from "@/data/products";
+import { PRODUCTS, sellingPrice, type Product } from "@/data/products";
 import { useCompare } from "@/store/compare";
 import { useCart } from "@/store/cart";
 import { useCurrency } from "@/store/ui";
@@ -144,7 +144,7 @@ function ComparePage() {
                 {items.map((p) => (
                   <td key={p.id} className="p-3 align-top border-t border-border">
                     <span className="text-primary font-medium tabular-nums">
-                      {convert(p.price)}
+                      {convert(sellingPrice(p))}
                     </span>
                   </td>
                 ))}

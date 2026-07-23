@@ -17,6 +17,7 @@ export interface RawOverride {
   productId: string;
   name?: string | null;
   price?: number | null;
+  salePrice?: number | null;
   image?: string | null;
   images?: string[] | null;
   description?: string | null;
@@ -40,6 +41,7 @@ export function applyProductOverrides(overrides: RawOverride[]) {
     if (!p) continue;
     if (o.name != null && o.name !== "") p.name = o.name;
     if (o.price != null) p.price = o.price;
+    if (o.salePrice != null) p.salePrice = o.salePrice > 0 ? o.salePrice : undefined;
     // A full gallery override wins; otherwise a single image replaces the first.
     if (o.images != null && o.images.length > 0) p.gallery = o.images;
     else if (o.image != null && o.image !== "") p.gallery = [o.image, ...p.gallery.slice(1)];
@@ -64,6 +66,7 @@ export interface RawCustomProduct {
   category: string;
   collection: string;
   price: number;
+  salePrice?: number;
   image: string;
   images?: string[];
   description: string;
@@ -83,6 +86,7 @@ export function addCustomProducts(items: RawCustomProduct[]) {
       collection: c.collection || "Bespoke",
       meta: "Bespoke creation",
       price: c.price,
+      salePrice: c.salePrice && c.salePrice > 0 ? c.salePrice : undefined,
       gallery: c.images && c.images.length > 0 ? c.images : c.image ? [c.image] : [],
       description: c.description || "",
       details: [

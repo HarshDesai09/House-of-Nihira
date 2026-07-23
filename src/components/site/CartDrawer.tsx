@@ -6,7 +6,7 @@ import { Link } from "@tanstack/react-router";
 import { X, Minus, Plus, Trash2, ShoppingBag } from "lucide-react";
 import { useEffect } from "react";
 import { useCart, useCartDrawer, lineProduct } from "@/store/cart";
-import { formatPrice } from "@/data/products";
+import { formatPrice, sellingPrice } from "@/data/products";
 
 export function CartDrawer() {
   const { open, setOpen } = useCartDrawer();
@@ -94,7 +94,7 @@ export function CartDrawer() {
                           )}
                         </div>
                         <span className="text-sm tabular-nums shrink-0">
-                          {formatPrice(p.price * l.qty)}
+                          {formatPrice(sellingPrice(p) * l.qty)}
                         </span>
                       </div>
                       <div className="mt-3 flex items-center justify-between">
