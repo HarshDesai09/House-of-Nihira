@@ -43,6 +43,20 @@ function computeRates(): GoldRates {
   };
 }
 
+// Deterministic seed for SSR + the first client render so the two match exactly
+// (computeRates() uses `new Date()`, which differs between the UTC server and a
+// local-timezone browser → hydration mismatch). Real rates load after mount.
+const INITIAL_RATES: GoldRates = {
+  k24: BASE_RATES.k24,
+  k22: BASE_RATES.k22,
+  k18: BASE_RATES.k18,
+  silver: BASE_RATES.silver,
+  updatedAt: "",
+  trend: "up",
+  changePct: 0,
+  source: "simulated",
+};
+
 interface GoldCtx {
   rates: GoldRates;
 }
@@ -51,12 +65,17 @@ const GoldContext = createContext<GoldCtx | null>(null);
 
 // ── Provider ──────────────────────────────────────────────────────────────────
 export function UIProvider({ children }: { children: React.ReactNode }) {
-  const [rates, setRates] = useState<GoldRates>(() => computeRates());
+  // Start from a deterministic value (matches SSR); compute the live simulated
+  // value only after mount, then fetch real rates — both are post-hydration.
+  const [rates, setRates] = useState<GoldRates>(INITIAL_RATES);
 
   useEffect(() => {
     // Lock the storefront to the default (Ivory Maison) theme, light mode.
     document.documentElement.classList.remove("dark");
     applyTheme(DEFAULT_THEME, false);
+
+    // Show a plausible simulated rate immediately (client-only), then refine.
+    setRates(computeRates());
 
     // Pull real gold rates from the backend (goldapi.io, server-side cached).
     const refresh = () => {
