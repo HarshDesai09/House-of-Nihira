@@ -40,7 +40,7 @@ export function WhyNihira() {
         <div className="text-center mb-16 lg:mb-24">
           <p className="eyebrow-gold">The House of Nihira Promise</p>
           <h2 className="mt-5 font-display text-4xl sm:text-5xl lg:text-[3.25rem] text-foreground text-balance max-w-2xl mx-auto">
-            Six reasons to choose <em className="text-gradient-gold not-italic">Nihira</em>
+            Six reasons to choose <em className="text-gold not-italic">Nihira</em>
           </h2>
           <span className="mt-6 block h-px w-16 bg-gold/50 mx-auto" />
         </div>

@@ -161,7 +161,7 @@ function BirthstonePage() {
           <Star className="h-10 w-10 mx-auto text-primary mb-6" />
           <p className="eyebrow-gold">Astrology Meets Jewellery</p>
           <h1 className="mt-5 font-display text-5xl sm:text-6xl text-balance">
-            Find Your Lucky <em className="text-gradient-gold not-italic">Gemstone</em>
+            Find Your Lucky <em className="text-gold not-italic">Gemstone</em>
           </h1>
           <p className="mt-7 text-base text-muted-foreground leading-relaxed">
             In Vedic tradition, each zodiac sign (rashi) has an auspicious gemstone that brings
@@ -215,7 +215,7 @@ function BirthstonePage() {
                   {selected.sign} · {selected.hindi}
                 </p>
                 <h2 className="mt-4 font-display text-4xl lg:text-5xl">
-                  Your stone is <em className="text-gradient-gold not-italic">{selected.stone}</em>
+                  Your stone is <em className="text-gold not-italic">{selected.stone}</em>
                 </h2>
                 <p className="mt-2 text-lg text-muted-foreground">({selected.hindiStone})</p>
                 <p className="mt-6 text-base text-muted-foreground leading-relaxed max-w-md">

@@ -253,7 +253,7 @@ function ToolsPage() {
           <Calculator className="h-10 w-10 mx-auto text-primary mb-6" />
           <p className="eyebrow-gold">Transparent Pricing</p>
           <h1 className="mt-5 font-display text-5xl sm:text-6xl text-balance">
-            Jewellery <em className="text-gradient-gold not-italic">Calculators</em>
+            Jewellery <em className="text-gold not-italic">Calculators</em>
           </h1>
           <p className="mt-7 text-base text-muted-foreground leading-relaxed">
             No hidden costs, ever. Estimate gold and diamond prices yourself with our live

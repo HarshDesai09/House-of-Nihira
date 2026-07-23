@@ -41,7 +41,7 @@ function ConsultationPage() {
         <div className="mx-auto max-w-3xl px-6 lg:px-10 text-center">
           <p className="eyebrow-gold">Personal Service</p>
           <h1 className="mt-5 font-display text-5xl sm:text-6xl text-balance">
-            Shop with an <em className="text-gradient-gold not-italic">expert</em>
+            Shop with an <em className="text-gold not-italic">expert</em>
           </h1>
           <p className="mt-7 text-base text-muted-foreground leading-relaxed">
             Can't visit our Mumbai atelier? Browse our finest pieces over a private video call, or

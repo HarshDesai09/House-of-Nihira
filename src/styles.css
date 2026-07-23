@@ -184,13 +184,6 @@
     transform-origin: left;
   }
 
-  .text-gradient-gold {
-    background: linear-gradient(135deg, #B8960C 0%, #D4AF37 40%, #9A7B0A 100%);
-    -webkit-background-clip: text;
-    -webkit-text-fill-color: transparent;
-    background-clip: text;
-  }
-
   .shimmer {
     background: linear-gradient(110deg, transparent 30%, rgba(184,150,12,0.10) 50%, transparent 70%);
     background-size: 200% 100%;

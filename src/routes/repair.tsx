@@ -71,7 +71,7 @@ function RepairPage() {
           <Wrench className="h-10 w-10 mx-auto text-primary mb-6" />
           <p className="eyebrow-gold">Care & Craftsmanship</p>
           <h1 className="mt-5 font-display text-5xl sm:text-6xl text-balance">
-            Repair & <em className="text-gradient-gold not-italic">Restoration</em>
+            Repair & <em className="text-gold not-italic">Restoration</em>
           </h1>
           <p className="mt-7 text-base text-muted-foreground leading-relaxed">
             Bring your treasured pieces back to life. Our master craftsmen restore, repair, and

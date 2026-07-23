@@ -37,7 +37,7 @@ export function Collections() {
         <div className="flex flex-col items-center text-center mb-14 lg:mb-20">
           <p className="eyebrow-gold">Our Collections</p>
           <h2 className="mt-5 font-display font-normal text-4xl sm:text-5xl lg:text-[3.5rem] leading-[1.05] text-balance max-w-2xl text-foreground">
-            Ten categories. One <em className="text-gradient-gold not-italic">House</em>.
+            Ten categories. One <em className="text-gold not-italic">House</em>.
           </h2>
           <span className="mt-7 block h-px w-16 bg-gold/50" />
           <p className="mt-6 text-muted-foreground max-w-md text-sm leading-relaxed">

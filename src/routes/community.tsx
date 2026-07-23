@@ -89,7 +89,7 @@ function CommunityPage() {
         <div className="relative z-10 mx-auto max-w-7xl px-6 lg:px-10 h-full flex flex-col justify-end pb-14">
           <p className="eyebrow-gold animate-fade-up delay-100">Real Stories</p>
           <h1 className="mt-4 font-display text-5xl sm:text-6xl lg:text-7xl text-[#F0EDE8] text-balance animate-fade-up delay-200">
-            The <span className="text-gradient-gold">#MyNihira</span> Family
+            The <span className="text-gold">#MyNihira</span> Family
           </h1>
           <p className="mt-5 text-[#F0EDE8]/70 max-w-lg animate-fade-up delay-300">
             Brides, mothers, daughters and collectors — the people who make our jewellery come

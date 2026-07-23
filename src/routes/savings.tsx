@@ -75,7 +75,7 @@ function SavingsPage() {
           <Sparkles className="h-10 w-10 mx-auto text-primary mb-6" />
           <p className="eyebrow-gold">Golden Future Plan</p>
           <h1 className="mt-5 font-display text-5xl sm:text-6xl text-balance">
-            Save monthly. <em className="text-gradient-gold not-italic">Own gold.</em>
+            Save monthly. <em className="text-gold not-italic">Own gold.</em>
           </h1>
           <p className="mt-7 text-base text-muted-foreground leading-relaxed">
             Deposit a fixed amount every month for 11 months. We add the 12th month free — then

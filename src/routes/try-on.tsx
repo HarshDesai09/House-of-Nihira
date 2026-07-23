@@ -117,7 +117,7 @@ function TryOnPage() {
           <Camera className="h-10 w-10 mx-auto text-primary mb-6" />
           <p className="eyebrow-gold">See It On You</p>
           <h1 className="mt-5 font-display text-5xl sm:text-6xl text-balance">
-            Virtual <em className="text-gradient-gold not-italic">Try-On</em>
+            Virtual <em className="text-gold not-italic">Try-On</em>
           </h1>
           <p className="mt-6 text-base text-muted-foreground leading-relaxed">
             Use your camera or upload a photo, then drag and resize any piece to see how it looks on

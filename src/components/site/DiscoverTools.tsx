@@ -41,7 +41,7 @@ export function DiscoverTools() {
         <div className="text-center mb-14">
           <p className="eyebrow-gold">Tools & Discovery</p>
           <h2 className="mt-4 font-display text-4xl lg:text-5xl text-balance">
-            Find your perfect piece, <em className="text-gradient-gold not-italic">your way</em>
+            Find your perfect piece, <em className="text-gold not-italic">your way</em>
           </h2>
           <span className="mt-6 block h-px w-16 bg-gold/50 mx-auto" />
         </div>

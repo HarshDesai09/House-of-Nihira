@@ -27,7 +27,7 @@ export function BridalBanner() {
           <h2 className="font-display text-5xl sm:text-6xl lg:text-7xl text-[#F0EDE8] leading-[0.95] text-balance animate-fade-up delay-200">
             The Bridal
             <br />
-            <em className="text-gradient-gold not-italic font-normal">Edit</em>
+            <em className="text-gold not-italic font-normal">Edit</em>
           </h2>
           <p className="mt-6 text-[#F0EDE8]/65 leading-relaxed max-w-sm animate-fade-up delay-300">
             Jewellery designed for unforgettable wedding moments. From the sacred mangalsutra to the

@@ -26,7 +26,7 @@ export function VisitStore() {
             {STORE.city}
           </p>
           <h2 className="font-display text-4xl sm:text-5xl lg:text-6xl leading-[1.05] text-balance text-[#F0EDE8]">
-            Visit Our <em className="not-italic font-normal text-gradient-gold">Atelier</em>
+            Visit Our <em className="not-italic font-normal text-gold">Atelier</em>
           </h2>
           <p className="mt-5 text-[#F0EDE8]/55 leading-relaxed max-w-md">
             Experience our jewellery in person. Touch the stones, feel the weight, wear the pieces —

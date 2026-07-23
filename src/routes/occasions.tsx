@@ -108,7 +108,7 @@ function OccasionsPage() {
         <div className="relative z-10 mx-auto max-w-7xl px-6 lg:px-10 h-full flex flex-col justify-center">
           <p className="eyebrow-gold animate-fade-up delay-100">Curated Edits</p>
           <h1 className="mt-5 font-display text-5xl sm:text-6xl lg:text-7xl text-[#F0EDE8] text-balance max-w-2xl animate-fade-up delay-200">
-            Shop by <em className="text-gradient-gold not-italic">Occasion</em>
+            Shop by <em className="text-gold not-italic">Occasion</em>
           </h1>
           <p className="mt-5 text-[#F0EDE8]/65 max-w-md animate-fade-up delay-300">
             The right jewel for every moment that matters — from weddings to festivals to first
