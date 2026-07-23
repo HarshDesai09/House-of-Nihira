@@ -248,6 +248,33 @@
   to { transform: translateX(-50%); }
 }
 
+/* Hero scroll cue — a gold glint travelling down the track, then repeating. */
+.animate-scroll-cue {
+  animation: scroll-cue 2.4s cubic-bezier(0.22, 1, 0.36, 1) infinite;
+}
+@keyframes scroll-cue {
+  0% { transform: translateY(-100%); opacity: 0; }
+  35% { opacity: 1; }
+  100% { transform: translateY(400%); opacity: 0; }
+}
+
+/* Accessibility: honour reduced-motion. Entrance animations resolve to their
+   visible end-state instantly, and ambient loops stop, so nothing is left
+   hidden (the entrance classes start at opacity:0). */
+@media (prefers-reduced-motion: reduce) {
+  .animate-fade-up,
+  .animate-fade-in {
+    opacity: 1 !important;
+    transform: none !important;
+    animation: none !important;
+  }
+  .animate-ken-burns,
+  .animate-scroll-cue,
+  .shimmer {
+    animation: none !important;
+  }
+}
+
 @media print {
   .no-print { display: none !important; }
 }
