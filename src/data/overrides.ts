@@ -19,6 +19,12 @@ export interface RawOverride {
   price?: number | null;
   image?: string | null;
   images?: string[] | null;
+  description?: string | null;
+  collection?: string | null;
+  certification?: string | null;
+  sizes?: string[] | null;
+  weightGrams?: number | null;
+  specs?: { label: string; value: string }[] | null;
   active?: boolean | null;
   featured?: boolean | null;
   video?: string | null;
@@ -37,6 +43,12 @@ export function applyProductOverrides(overrides: RawOverride[]) {
     // A full gallery override wins; otherwise a single image replaces the first.
     if (o.images != null && o.images.length > 0) p.gallery = o.images;
     else if (o.image != null && o.image !== "") p.gallery = [o.image, ...p.gallery.slice(1)];
+    if (o.description != null && o.description !== "") p.description = o.description;
+    if (o.collection != null && o.collection !== "") p.collection = o.collection;
+    if (o.certification != null && o.certification !== "") p.certification = o.certification;
+    if (o.sizes != null && o.sizes.length > 0) p.sizes = o.sizes;
+    if (o.weightGrams != null) p.weightGrams = o.weightGrams;
+    if (o.specs != null && o.specs.length > 0) p.specs = o.specs;
     if (o.active != null) p.active = o.active;
     if (o.featured != null) p.featured = o.featured;
     if (o.video != null && o.video !== "") p.video = o.video;

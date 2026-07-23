@@ -841,6 +841,12 @@ export async function adminSetProduct(
     price?: number;
     image?: string;
     images?: string[];
+    description?: string;
+    collection?: string;
+    certification?: string;
+    sizes?: string[];
+    weightGrams?: number;
+    specs?: { label: string; value: string }[];
     active?: boolean;
     featured?: boolean;
     video?: string;
@@ -853,6 +859,12 @@ export async function adminSetProduct(
     price?: number;
     image?: string;
     images?: string[];
+    description?: string;
+    collection?: string;
+    certification?: string;
+    sizes?: string[];
+    weightGrams?: number;
+    specs?: { label: string; value: string }[];
     active?: boolean;
     featured?: boolean;
     video?: string;
@@ -881,6 +893,26 @@ export async function adminSetProduct(
     // Keep the single image in sync with the gallery's first image.
     clean.image = imgs[0] ?? "";
   }
+  if (patch.description !== undefined) clean.description = patch.description.trim().slice(0, 4000);
+  if (patch.collection !== undefined) clean.collection = patch.collection.trim().slice(0, 120);
+  if (patch.certification !== undefined)
+    clean.certification = patch.certification.trim().slice(0, 200);
+  if (patch.sizes !== undefined)
+    clean.sizes = patch.sizes
+      .map((s) => String(s).trim())
+      .filter(Boolean)
+      .slice(0, 30);
+  if (patch.weightGrams !== undefined) {
+    const w = Number(patch.weightGrams);
+    if (!Number.isFinite(w) || w < 0)
+      return { ok: false as const, error: "Weight must be a positive number" };
+    clean.weightGrams = w;
+  }
+  if (patch.specs !== undefined)
+    clean.specs = patch.specs
+      .map((s) => ({ label: String(s.label ?? "").trim(), value: String(s.value ?? "").trim() }))
+      .filter((s) => s.label || s.value)
+      .slice(0, 30);
   if (patch.active !== undefined) clean.active = !!patch.active;
   if (patch.featured !== undefined) clean.featured = !!patch.featured;
   if (patch.video !== undefined) {

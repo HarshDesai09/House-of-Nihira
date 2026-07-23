@@ -470,7 +470,7 @@ export class D1Store implements Store {
     };
     await this.db
       .prepare(
-        "INSERT OR REPLACE INTO product_overrides (product_id, name, price, image, images, active, featured, video, updated_at) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)",
+        "INSERT OR REPLACE INTO product_overrides (product_id, name, price, image, images, description, collection, certification, sizes, weight_grams, specs, active, featured, video, updated_at) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)",
       )
       .bind(
         productId,
@@ -478,6 +478,12 @@ export class D1Store implements Store {
         merged.price ?? null,
         merged.image ?? null,
         merged.images && merged.images.length ? JSON.stringify(merged.images) : null,
+        merged.description ?? null,
+        merged.collection ?? null,
+        merged.certification ?? null,
+        merged.sizes && merged.sizes.length ? JSON.stringify(merged.sizes) : null,
+        merged.weightGrams ?? null,
+        merged.specs && merged.specs.length ? JSON.stringify(merged.specs) : null,
         merged.active === undefined ? null : merged.active ? 1 : 0,
         merged.featured === undefined ? null : merged.featured ? 1 : 0,
         merged.video ?? null,
@@ -1148,12 +1154,22 @@ function mapReview(r: Row): Review {
   };
 }
 
-/** Parse a JSON-encoded image array column; undefined when empty/malformed. */
+/** Parse a JSON-encoded string array column; undefined when empty/malformed. */
 function parseImages(v: unknown): string[] | undefined {
   if (typeof v !== "string" || !v) return undefined;
   try {
     const a = JSON.parse(v);
     return Array.isArray(a) && a.length ? a : undefined;
+  } catch {
+    return undefined;
+  }
+}
+
+/** Parse a JSON column into a typed value; undefined when empty/malformed. */
+function safeJson<T>(v: unknown): T | undefined {
+  if (typeof v !== "string" || !v) return undefined;
+  try {
+    return JSON.parse(v) as T;
   } catch {
     return undefined;
   }
@@ -1196,6 +1212,12 @@ function mapOverride(r: Row): ProductOverride {
     price: r.price ?? undefined,
     image: r.image ?? undefined,
     images: parseImages(r.images),
+    description: r.description ?? undefined,
+    collection: r.collection ?? undefined,
+    certification: r.certification ?? undefined,
+    sizes: parseImages(r.sizes),
+    weightGrams: r.weight_grams ?? undefined,
+    specs: safeJson<{ label: string; value: string }[]>(r.specs),
     active: r.active === null || r.active === undefined ? undefined : !!r.active,
     featured: r.featured === null || r.featured === undefined ? undefined : !!r.featured,
     video: r.video ?? undefined,

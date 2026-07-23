@@ -1966,6 +1966,12 @@ interface Override {
   price?: number;
   image?: string;
   images?: string[];
+  description?: string;
+  collection?: string;
+  certification?: string;
+  sizes?: string[];
+  weightGrams?: number;
+  specs?: { label: string; value: string }[];
   active?: boolean;
   featured?: boolean;
   video?: string;
@@ -2163,7 +2169,24 @@ function Products({
     price: string;
     images: string[];
     video: string;
-  }>({ name: "", price: "", images: [], video: "" });
+    description: string;
+    collection: string;
+    certification: string;
+    sizes: string;
+    weight: string;
+    specs: string;
+  }>({
+    name: "",
+    price: "",
+    images: [],
+    video: "",
+    description: "",
+    collection: "",
+    certification: "",
+    sizes: "",
+    weight: "",
+    specs: "",
+  });
   const [formErr, setFormErr] = useState("");
   const [busy, setBusy] = useState(false);
   const [adding, setAdding] = useState(false);
@@ -2236,8 +2259,20 @@ function Products({
 
   const openEdit = (p: Product) => {
     const e = eff(p);
+    const o = overrides[p.id] ?? {};
     setEditing(p.id);
-    setForm({ name: e.name, price: String(e.price), images: [...e.images], video: e.video });
+    setForm({
+      name: e.name,
+      price: String(e.price),
+      images: [...e.images],
+      video: e.video,
+      description: o.description ?? p.description ?? "",
+      collection: o.collection ?? p.collection ?? "",
+      certification: o.certification ?? p.certification ?? "",
+      sizes: (o.sizes ?? p.sizes ?? []).join(", "),
+      weight: String(o.weightGrams ?? p.weightGrams ?? ""),
+      specs: (o.specs ?? p.specs ?? []).map((s) => `${s.label}: ${s.value}`).join("\n"),
+    });
     setFormErr("");
   };
 
@@ -2253,6 +2288,23 @@ function Products({
           price: parseInt(form.price) || 0,
           images: form.images,
           video: form.video.trim(),
+          description: form.description.trim(),
+          collection: form.collection.trim(),
+          certification: form.certification.trim(),
+          sizes: form.sizes
+            .split(",")
+            .map((s) => s.trim())
+            .filter(Boolean),
+          weightGrams: parseFloat(form.weight) || 0,
+          specs: form.specs
+            .split("\n")
+            .map((line) => {
+              const i = line.indexOf(":");
+              return i >= 0
+                ? { label: line.slice(0, i).trim(), value: line.slice(i + 1).trim() }
+                : { label: line.trim(), value: "" };
+            })
+            .filter((s) => s.label || s.value),
         },
       },
     });
@@ -2660,6 +2712,85 @@ function Products({
                           onChange={(ev) => setForm((f) => ({ ...f, video: ev.target.value }))}
                           placeholder="https://…/clip.mp4 or a YouTube/Vimeo embed URL"
                           className="w-full bg-background border border-border px-3 py-2 text-sm outline-none focus:border-primary"
+                        />
+                      </div>
+                      <div className="grid grid-cols-2 gap-2">
+                        <div>
+                          <label className="block text-[10px] uppercase tracking-[0.18em] text-muted-foreground mb-1">
+                            Collection
+                          </label>
+                          <input
+                            value={form.collection}
+                            onChange={(ev) =>
+                              setForm((f) => ({ ...f, collection: ev.target.value }))
+                            }
+                            className="w-full bg-background border border-border px-3 py-2 text-sm outline-none focus:border-primary"
+                          />
+                        </div>
+                        <div>
+                          <label className="block text-[10px] uppercase tracking-[0.18em] text-muted-foreground mb-1">
+                            Weight (g)
+                          </label>
+                          <input
+                            value={form.weight}
+                            onChange={(ev) =>
+                              setForm((f) => ({
+                                ...f,
+                                weight: ev.target.value.replace(/[^0-9.]/g, ""),
+                              }))
+                            }
+                            inputMode="decimal"
+                            className="w-full bg-background border border-border px-3 py-2 text-sm outline-none focus:border-primary tabular-nums"
+                          />
+                        </div>
+                      </div>
+                      <div>
+                        <label className="block text-[10px] uppercase tracking-[0.18em] text-muted-foreground mb-1">
+                          Certification
+                        </label>
+                        <input
+                          value={form.certification}
+                          onChange={(ev) =>
+                            setForm((f) => ({ ...f, certification: ev.target.value }))
+                          }
+                          placeholder="e.g. IGI / GIA certified"
+                          className="w-full bg-background border border-border px-3 py-2 text-sm outline-none focus:border-primary"
+                        />
+                      </div>
+                      <div>
+                        <label className="block text-[10px] uppercase tracking-[0.18em] text-muted-foreground mb-1">
+                          Sizes (comma-separated)
+                        </label>
+                        <input
+                          value={form.sizes}
+                          onChange={(ev) => setForm((f) => ({ ...f, sizes: ev.target.value }))}
+                          placeholder="e.g. 12, 14, 16, 18"
+                          className="w-full bg-background border border-border px-3 py-2 text-sm outline-none focus:border-primary"
+                        />
+                      </div>
+                      <div>
+                        <label className="block text-[10px] uppercase tracking-[0.18em] text-muted-foreground mb-1">
+                          Description
+                        </label>
+                        <textarea
+                          value={form.description}
+                          onChange={(ev) =>
+                            setForm((f) => ({ ...f, description: ev.target.value }))
+                          }
+                          rows={3}
+                          className="w-full bg-background border border-border px-3 py-2 text-sm outline-none focus:border-primary resize-none"
+                        />
+                      </div>
+                      <div>
+                        <label className="block text-[10px] uppercase tracking-[0.18em] text-muted-foreground mb-1">
+                          Specs — one “Label: Value” per line
+                        </label>
+                        <textarea
+                          value={form.specs}
+                          onChange={(ev) => setForm((f) => ({ ...f, specs: ev.target.value }))}
+                          rows={3}
+                          placeholder={"Metal: 22K Gold\nDiamond: 0.5ct VS"}
+                          className="w-full bg-background border border-border px-3 py-2 text-sm outline-none focus:border-primary resize-none font-mono text-xs"
                         />
                       </div>
                       {formErr && <p className="text-xs text-destructive">{formErr}</p>}

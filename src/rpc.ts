@@ -273,6 +273,12 @@ export const adminSetProductFn = createServerFn({ method: "POST" })
         price?: number;
         image?: string;
         images?: string[];
+        description?: string;
+        collection?: string;
+        certification?: string;
+        sizes?: string[];
+        weightGrams?: number;
+        specs?: { label: string; value: string }[];
         active?: boolean;
         featured?: boolean;
         video?: string;

@@ -287,6 +287,12 @@ export interface ProductOverride {
   image?: string;
   /** Full gallery override. When set, replaces the catalog product's gallery. */
   images?: string[];
+  description?: string;
+  collection?: string;
+  certification?: string;
+  sizes?: string[];
+  weightGrams?: number;
+  specs?: { label: string; value: string }[];
   active?: boolean;
   featured?: boolean;
   video?: string;
