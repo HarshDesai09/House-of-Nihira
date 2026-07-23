@@ -2168,6 +2168,7 @@ function Products({
   const [adding, setAdding] = useState(false);
   const [bulk, setBulk] = useState(false);
   const [catFilter, setCatFilter] = useState<"all" | Category>("all");
+  const [editCustom, setEditCustom] = useState<AdminProduct | null>(null);
 
   const applyOverrides = (rows: Override[]) => {
     const m: Record<string, Override> = {};
@@ -2358,6 +2359,13 @@ function Products({
                     {c.sku} · {formatPrice(c.price)} · {c.category}
                   </p>
                 </div>
+                <button
+                  onClick={() => setEditCustom(c)}
+                  className="p-1.5 text-muted-foreground hover:text-primary hover:bg-secondary"
+                  title="Edit"
+                >
+                  <Pencil className="h-4 w-4" />
+                </button>
                 <button
                   onClick={async () => {
                     await adminUpdateProductFn({
@@ -2563,6 +2571,17 @@ function Products({
           }}
         />
       )}
+      {editCustom && (
+        <EditProductModal
+          token={token}
+          product={editCustom}
+          onClose={() => setEditCustom(null)}
+          onDone={() => {
+            setEditCustom(null);
+            reload?.();
+          }}
+        />
+      )}
       {bulk && (
         <BulkModal
           token={token}
@@ -2681,6 +2700,124 @@ function AddProductModal({
           className="w-full bg-primary text-primary-foreground py-3 text-[11px] uppercase tracking-[0.24em] hover:opacity-90 disabled:opacity-50"
         >
           {busy ? "Creating…" : "Create product"}
+        </button>
+      </div>
+    </Modal>
+  );
+}
+
+function EditProductModal({
+  token,
+  product,
+  onClose,
+  onDone,
+}: {
+  token: string;
+  product: AdminProduct;
+  onClose: () => void;
+  onDone: () => void;
+}) {
+  const [f, setF] = useState({
+    name: product.name,
+    category: product.category,
+    collection: product.collection,
+    price: String(product.price),
+    description: product.description,
+    images:
+      product.images && product.images.length
+        ? [...product.images]
+        : product.image
+          ? [product.image]
+          : [],
+  });
+  const [busy, setBusy] = useState(false);
+  const [err, setErr] = useState("");
+  const set = (k: string, v: string) => setF((s) => ({ ...s, [k]: v }));
+
+  const submit = async () => {
+    if (!f.name.trim()) {
+      setErr("Name is required");
+      return;
+    }
+    setBusy(true);
+    setErr("");
+    const res = await adminUpdateProductFn({
+      data: {
+        token,
+        id: product.id,
+        patch: {
+          name: f.name.trim(),
+          category: f.category,
+          collection: f.collection.trim(),
+          price: parseInt(f.price) || 0,
+          images: f.images,
+          description: f.description.trim(),
+        },
+      },
+    });
+    setBusy(false);
+    if (res.ok) onDone();
+    else setErr(res.error ?? "Could not save changes");
+  };
+
+  return (
+    <Modal onClose={onClose}>
+      <div className="flex items-center justify-between p-5 border-b border-border">
+        <h3 className="font-display text-xl">Edit product</h3>
+        <button onClick={onClose} aria-label="Close">
+          <X className="h-5 w-5 text-muted-foreground hover:text-foreground" />
+        </button>
+      </div>
+      <div className="p-6 space-y-4">
+        <input
+          value={f.name}
+          onChange={(e) => set("name", e.target.value)}
+          placeholder="Product name"
+          className="w-full bg-background border border-border px-3 py-2.5 text-sm outline-none focus:border-primary"
+        />
+        <div className="grid grid-cols-2 gap-3">
+          <select
+            value={f.category}
+            onChange={(e) => set("category", e.target.value)}
+            className="bg-background border border-border px-3 py-2.5 text-sm outline-none focus:border-primary"
+          >
+            {(Object.keys(CATEGORY_LABEL) as Category[]).map((c) => (
+              <option key={c} value={c}>
+                {CATEGORY_LABEL[c]}
+              </option>
+            ))}
+          </select>
+          <input
+            value={f.price}
+            onChange={(e) => set("price", e.target.value.replace(/\D/g, ""))}
+            placeholder="Price (₹)"
+            className="bg-background border border-border px-3 py-2.5 text-sm outline-none focus:border-primary tabular-nums"
+          />
+        </div>
+        <input
+          value={f.collection}
+          onChange={(e) => set("collection", e.target.value)}
+          placeholder="Collection (optional)"
+          className="w-full bg-background border border-border px-3 py-2.5 text-sm outline-none focus:border-primary"
+        />
+        <textarea
+          value={f.description}
+          onChange={(e) => set("description", e.target.value)}
+          rows={2}
+          placeholder="Description (optional)"
+          className="w-full bg-background border border-border px-3 py-2.5 text-sm outline-none focus:border-primary resize-none"
+        />
+        <GalleryUploader
+          images={f.images}
+          onChange={(imgs) => setF((s) => ({ ...s, images: imgs }))}
+        />
+        {err && <p className="text-xs text-destructive">{err}</p>}
+        <button
+          onClick={submit}
+          disabled={busy}
+          className="w-full bg-primary text-primary-foreground py-3 text-[11px] uppercase tracking-[0.24em] hover:opacity-90 disabled:opacity-50"
+        >
+          {busy ? "Saving…" : "Save changes"}
         </button>
       </div>
     </Modal>
