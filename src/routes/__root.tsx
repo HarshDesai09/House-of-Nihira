@@ -12,7 +12,6 @@ import { CookieConsent } from "@/components/site/CookieConsent";
 import { WhatsAppButton } from "@/components/site/WhatsAppButton";
 import { BackToTop } from "@/components/site/BackToTop";
 import { CompareBar } from "@/components/site/CompareBar";
-import { SpinToWin } from "@/components/site/SpinToWin";
 import { PwaRegister } from "@/components/site/PwaRegister";
 import { Header } from "@/components/site/Header";
 import { Footer } from "@/components/site/Footer";
@@ -239,7 +238,6 @@ function RootComponent() {
               <CompareBar />
               <WhatsAppButton />
               <BackToTop />
-              <SpinToWin />
               <PwaRegister />
               <CookieConsent />
               <Toaster
