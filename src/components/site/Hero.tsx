@@ -25,45 +25,48 @@ export function Hero() {
           <source src="/hero-ring.mp4" type="video/mp4" />
         </video>
 
-        {/* Cinematic scrims — vertical weighting for the scroll cue, plus a soft
-            radial behind the centered text so it stays legible over any frame. */}
-        <div className="absolute inset-0 bg-gradient-to-t from-[#0A120D] via-transparent to-[#0A120D]/55" />
-        <div className="absolute inset-0 bg-[radial-gradient(ellipse_58%_52%_at_center,rgba(10,18,13,0.5)_0%,transparent_62%)]" />
+        {/* Cinematic scrims — weighted left (behind the text) and along the
+            bottom (for the scroll cue), leaving the video to breathe on the right. */}
+        <div className="absolute inset-0 bg-gradient-to-r from-[#0A120D]/90 via-[#0A120D]/45 to-transparent" />
+        <div className="absolute inset-0 bg-gradient-to-t from-[#0A120D]/70 via-transparent to-[#0A120D]/35" />
       </div>
 
-      {/* Editorial overlay */}
-      <div className="relative z-10 flex min-h-[100svh] flex-col items-center justify-center px-6 text-center">
-        {/* Eyebrow flanked by gold hairlines — a quiet luxury motif */}
-        <div className="flex items-center gap-4 animate-fade-up delay-100">
-          <span className="h-px w-8 sm:w-12 bg-gradient-to-r from-transparent to-gold/55" />
-          <span className="eyebrow-gold">Fine Jewellery · Secunderabad</span>
-          <span className="h-px w-8 sm:w-12 bg-gradient-to-l from-transparent to-gold/55" />
-        </div>
+      {/* Editorial overlay — left-anchored within the site content column */}
+      <div className="relative z-10 flex min-h-[100svh] items-center">
+        <div className="mx-auto w-full max-w-7xl px-6 lg:px-10">
+          <div className="max-w-xl">
+            {/* Eyebrow with a trailing gold hairline */}
+            <div className="flex items-center gap-4 animate-fade-up delay-100">
+              <span className="eyebrow-gold">Fine Jewellery · Secunderabad</span>
+              <span className="h-px w-10 sm:w-16 bg-gradient-to-r from-gold/55 to-transparent" />
+            </div>
 
-        {/* Tagline — the heirloom promise, in the display serif */}
-        <h1 className="mt-7 max-w-[16ch] font-display font-light text-balance leading-[1.02] tracking-[-0.02em] text-[clamp(2.75rem,7vw,5rem)] animate-fade-up delay-200">
-          Made to be <span className="text-gold">inherited</span>.
-        </h1>
+            {/* Tagline — the heirloom promise, in the display serif */}
+            <h1 className="mt-7 font-display font-light text-balance leading-[1.02] tracking-[-0.02em] text-[clamp(2.75rem,7vw,5rem)] animate-fade-up delay-200">
+              Made to be <span className="text-gold">inherited</span>.
+            </h1>
 
-        <p className="mt-6 max-w-md text-sm sm:text-base leading-relaxed text-ivory/75 animate-fade-up delay-300">
-          Handcrafted diamond, gold and bridal jewellery, made in our Secunderabad atelier.
-        </p>
+            <p className="mt-6 max-w-md text-sm sm:text-base leading-relaxed text-ivory/75 animate-fade-up delay-300">
+              Handcrafted diamond, gold and bridal jewellery, made in our Secunderabad atelier.
+            </p>
 
-        {/* Actions — one solid, one quiet */}
-        <div className="mt-9 flex flex-col items-center gap-4 sm:flex-row sm:gap-6 animate-fade-up delay-400">
-          <Link
-            to="/shop"
-            className="group inline-flex items-center gap-2.5 bg-ivory px-8 py-4 text-[11px] uppercase tracking-[0.28em] text-ink transition-colors duration-500 hover:bg-gold"
-          >
-            Explore the Collection
-            <ArrowRight className="h-3.5 w-3.5 transition-transform duration-500 group-hover:translate-x-1" />
-          </Link>
-          <Link
-            to="/visit"
-            className="link-underline text-[11px] uppercase tracking-[0.28em] text-ivory/85 transition-colors hover:text-ivory"
-          >
-            Visit the Atelier
-          </Link>
+            {/* Actions — one solid, one quiet */}
+            <div className="mt-9 flex flex-col items-start gap-4 sm:flex-row sm:items-center sm:gap-6 animate-fade-up delay-400">
+              <Link
+                to="/shop"
+                className="group inline-flex items-center gap-2.5 bg-ivory px-8 py-4 text-[11px] uppercase tracking-[0.28em] text-ink transition-colors duration-500 hover:bg-gold"
+              >
+                Explore the Collection
+                <ArrowRight className="h-3.5 w-3.5 transition-transform duration-500 group-hover:translate-x-1" />
+              </Link>
+              <Link
+                to="/visit"
+                className="link-underline text-[11px] uppercase tracking-[0.28em] text-ivory/85 transition-colors hover:text-ivory"
+              >
+                Visit the Atelier
+              </Link>
+            </div>
+          </div>
         </div>
       </div>
 
