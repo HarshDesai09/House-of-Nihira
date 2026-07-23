@@ -12,20 +12,39 @@ const STORE_EMAIL = env("STORE_EMAIL") || "hello@houseofnihira.com";
 
 const inr = (n: number) => "₹" + n.toLocaleString("en-IN");
 
-async function send(to: string, subject: string, html: string): Promise<void> {
+/**
+ * Result of an email send attempt.
+ *  - ok: delivered to Resend successfully
+ *  - reason "not_configured": no RESEND_API_KEY, so nothing was sent (dev logs to console)
+ *  - reason "failed": a send was attempted but Resend rejected it or the network failed
+ */
+export type SendResult =
+  | { ok: true }
+  | { ok: false; reason: "not_configured" | "failed"; error?: string };
+
+async function send(to: string, subject: string, html: string): Promise<SendResult> {
   const key = RESEND_KEY();
-  if (key) {
-    try {
-      await fetch("https://api.resend.com/emails", {
-        method: "POST",
-        headers: { "Content-Type": "application/json", Authorization: `Bearer ${key}` },
-        body: JSON.stringify({ from: FROM, to, subject, html }),
-      });
-    } catch (e) {
-      console.error("[email] send failed", e);
-    }
-  } else {
+  if (!key) {
+    // No provider configured — log so the code is visible in dev; report it wasn't sent.
     console.log(`[EMAIL → ${to}] ${subject}`);
+    return { ok: false, reason: "not_configured" };
+  }
+  try {
+    const res = await fetch("https://api.resend.com/emails", {
+      method: "POST",
+      headers: { "Content-Type": "application/json", Authorization: `Bearer ${key}` },
+      body: JSON.stringify({ from: FROM, to, subject, html }),
+    });
+    if (!res.ok) {
+      // fetch does NOT throw on 4xx/5xx — inspect the status so rejects surface.
+      const body = await res.text().catch(() => "");
+      console.error("[email] send rejected", res.status, body);
+      return { ok: false, reason: "failed", error: `Resend ${res.status}: ${body.slice(0, 180)}` };
+    }
+    return { ok: true };
+  } catch (e) {
+    console.error("[email] send failed", e);
+    return { ok: false, reason: "failed", error: e instanceof Error ? e.message : String(e) };
   }
 }
 
@@ -94,7 +113,7 @@ export async function notifyStore(subject: string, lines: Record<string, string>
 }
 
 /** Email a one-time admin login code (6 digits, valid 5 minutes). */
-export async function sendAdminOtp(to: string, code: string): Promise<void> {
+export async function sendAdminOtp(to: string, code: string): Promise<SendResult> {
   const html = `
     <div style="font-family:Inter,Arial,sans-serif;max-width:460px;margin:auto;color:#1a1a1a">
       <p style="font-family:Georgia,serif;font-size:20px;letter-spacing:2px;text-transform:uppercase;color:#1B4332">House of Nihira</p>
@@ -102,5 +121,5 @@ export async function sendAdminOtp(to: string, code: string): Promise<void> {
       <p style="font-size:34px;letter-spacing:8px;font-weight:600;color:#1B4332;margin:12px 0">${code}</p>
       <p style="color:#6b6358;font-size:13px">This code expires in 5 minutes. If you didn't request it, you can ignore this email.</p>
     </div>`;
-  await send(to, `Your House of Nihira admin code: ${code}`, html);
+  return send(to, `Your House of Nihira admin code: ${code}`, html);
 }

@@ -591,7 +591,25 @@ export async function requestAdminOtp(email: string): Promise<{ ok: boolean; err
     expiresAt: Date.now() + ADMIN_OTP_TTL_MS,
     attempts: 0,
   });
-  await sendAdminOtp(addr, code);
+
+  const sent = await sendAdminOtp(addr, code);
+  if (!sent.ok) {
+    const isProd = env("NODE_ENV") === "production";
+    if (sent.reason === "not_configured") {
+      // In dev the code is printed to the server console, so let the flow proceed.
+      // In production this is a real misconfiguration the admin needs to fix.
+      if (!isProd) return { ok: true };
+      return {
+        ok: false,
+        error: "Email delivery isn't configured (missing RESEND_API_KEY). Use the PIN to sign in.",
+      };
+    }
+    // A send was attempted but rejected/failed — surface why (e.g. unverified sender).
+    return {
+      ok: false,
+      error: `Couldn't send the email${sent.error ? ` (${sent.error})` : ""}. Check RESEND_API_KEY / EMAIL_FROM, then try again.`,
+    };
+  }
   return { ok: true };
 }
 
