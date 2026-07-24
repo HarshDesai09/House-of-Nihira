@@ -25,7 +25,7 @@ export function GoldRateTicker() {
             <span
               className={`h-1.5 w-1.5 rounded-full animate-pulse ${rates.source === "live" ? "bg-emerald-400" : "bg-amber-400"}`}
             />
-            <span className="text-[9px] uppercase tracking-[0.28em] text-ivory/50 hidden lg:inline">
+            <span className="text-[9px] uppercase tracking-[0.28em] text-ivory/70 hidden lg:inline">
               Today's Rates
             </span>
           </span>
@@ -34,7 +34,7 @@ export function GoldRateTicker() {
         <div className="flex items-center gap-5 lg:gap-8 overflow-x-auto no-scrollbar">
           {items.map((item) => (
             <div key={item.label} className="flex items-center gap-2 shrink-0">
-              <span className="text-[9px] lg:text-[10px] uppercase tracking-[0.18em] text-ivory/45">
+              <span className="text-[9px] lg:text-[10px] uppercase tracking-[0.18em] text-ivory/65">
                 {item.label}
               </span>
               <span className="text-[10px] lg:text-[11px] tabular-nums text-[#D4AF37] font-medium">
@@ -49,7 +49,7 @@ export function GoldRateTicker() {
           <span className={`text-[10px] tabular-nums ${trendColor}`}>
             {rates.changePct.toFixed(2)}%
           </span>
-          <span className="text-[9px] text-ivory/35 hidden lg:inline ml-1">{rates.updatedAt}</span>
+          <span className="text-[9px] text-ivory/60 hidden lg:inline ml-1">{rates.updatedAt}</span>
         </div>
       </div>
     </div>

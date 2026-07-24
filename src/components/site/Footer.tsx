@@ -35,7 +35,7 @@ export function Footer() {
                 Fine Jewellery
               </p>
             </div>
-            <p className="text-sm text-primary-foreground/55 leading-relaxed max-w-xs">
+            <p className="text-sm text-primary-foreground/80 leading-relaxed max-w-xs">
               {s.footer_about ||
                 "Handcrafted jewellery that celebrates love, heritage, and life's most precious moments. BIS Hallmarked. IGI & GIA Certified."}
             </p>
@@ -47,7 +47,7 @@ export function Footer() {
                   target="_blank"
                   rel="noopener noreferrer"
                   aria-label={label}
-                  className="text-primary-foreground/50 hover:text-[#B8960C] transition-colors"
+                  className="text-primary-foreground/80 hover:text-[#B8960C] transition-colors"
                 >
                   <Icon className="h-4 w-4" />
                 </a>
@@ -67,7 +67,9 @@ export function Footer() {
 
           {/* Collections */}
           <div className="lg:col-span-3">
-            <h4 className="eyebrow text-ivory/50 mb-5">Collections</h4>
+            <h4 className="text-[0.65rem] font-medium uppercase tracking-[0.38em] text-ivory/75 mb-5">
+              Collections
+            </h4>
             <ul className="space-y-2.5">
               {[
                 { label: "Rings", c: "rings" },
@@ -85,7 +87,7 @@ export function Footer() {
                   <Link
                     to="/shop"
                     search={{ c: item.c as never }}
-                    className="text-sm text-primary-foreground/60 hover:text-[#B8960C] transition-colors"
+                    className="text-sm text-primary-foreground/80 hover:text-[#B8960C] transition-colors"
                   >
                     {item.label}
                   </Link>
@@ -96,7 +98,9 @@ export function Footer() {
 
           {/* Company */}
           <div className="lg:col-span-2">
-            <h4 className="eyebrow text-ivory/50 mb-5">Company</h4>
+            <h4 className="text-[0.65rem] font-medium uppercase tracking-[0.38em] text-ivory/75 mb-5">
+              Company
+            </h4>
             <ul className="space-y-2.5">
               {[
                 { label: "Our Story", to: "/about" },
@@ -115,7 +119,7 @@ export function Footer() {
                 <li key={item.label}>
                   <Link
                     to={item.to as never}
-                    className="text-sm text-primary-foreground/60 hover:text-[#B8960C] transition-colors"
+                    className="text-sm text-primary-foreground/80 hover:text-[#B8960C] transition-colors"
                   >
                     {item.label}
                   </Link>
@@ -126,7 +130,9 @@ export function Footer() {
 
           {/* Help + Contact */}
           <div className="lg:col-span-3">
-            <h4 className="eyebrow text-ivory/50 mb-5">Help</h4>
+            <h4 className="text-[0.65rem] font-medium uppercase tracking-[0.38em] text-ivory/75 mb-5">
+              Help
+            </h4>
             <ul className="space-y-2.5 mb-8">
               {[
                 { label: "My Account", to: "/account" },
@@ -143,7 +149,7 @@ export function Footer() {
                 <li key={item.label}>
                   <Link
                     to={item.to as never}
-                    className="text-sm text-primary-foreground/60 hover:text-[#B8960C] transition-colors"
+                    className="text-sm text-primary-foreground/80 hover:text-[#B8960C] transition-colors"
                   >
                     {item.label}
                   </Link>
@@ -151,11 +157,13 @@ export function Footer() {
               ))}
             </ul>
 
-            <h4 className="eyebrow text-ivory/50 mb-4">Contact</h4>
+            <h4 className="text-[0.65rem] font-medium uppercase tracking-[0.38em] text-ivory/75 mb-4">
+              Contact
+            </h4>
             <div className="space-y-2 text-sm">
               <a
                 href={STORE.phoneHref}
-                className="block text-primary-foreground/60 hover:text-[#B8960C] transition-colors"
+                className="block text-primary-foreground/80 hover:text-[#B8960C] transition-colors"
               >
                 {STORE.phone}
               </a>
@@ -163,13 +171,13 @@ export function Footer() {
                 href={`https://wa.me/${STORE.whatsapp}`}
                 target="_blank"
                 rel="noopener noreferrer"
-                className="block text-primary-foreground/60 hover:text-[#B8960C] transition-colors"
+                className="block text-primary-foreground/80 hover:text-[#B8960C] transition-colors"
               >
                 WhatsApp Us
               </a>
               <a
                 href={`mailto:${STORE.email}`}
-                className="block text-primary-foreground/60 hover:text-[#B8960C] transition-colors break-all"
+                className="block text-primary-foreground/80 hover:text-[#B8960C] transition-colors break-all"
               >
                 {STORE.email}
               </a>
@@ -180,7 +188,7 @@ export function Footer() {
 
       {/* Bottom bar */}
       <div className="border-t border-primary-foreground/10">
-        <div className="mx-auto max-w-7xl px-6 lg:px-10 py-5 flex flex-col sm:flex-row items-center justify-between gap-3 text-xs text-primary-foreground/35">
+        <div className="mx-auto max-w-7xl px-6 lg:px-10 py-5 flex flex-col sm:flex-row items-center justify-between gap-3 text-xs text-primary-foreground/75">
           <p>
             © {year} {BRAND.name}. All rights reserved.
           </p>

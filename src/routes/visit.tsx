@@ -134,6 +134,7 @@ function AppointmentForm() {
                   return d;
                 })
               }
+              aria-label="Previous month"
               className="p-1 hover:text-primary transition-colors"
             >
               <ChevronLeft className="h-4 w-4" />
@@ -149,6 +150,7 @@ function AppointmentForm() {
                   return d;
                 })
               }
+              aria-label="Next month"
               className="p-1 hover:text-primary transition-colors"
             >
               <ChevronRight className="h-4 w-4" />

@@ -1101,6 +1101,8 @@ function ProductPage() {
                   <button
                     key={src + i}
                     onClick={() => setActive(i)}
+                    aria-label={`View image ${i + 1} of ${product.name}`}
+                    aria-pressed={i === active}
                     className={`aspect-square overflow-hidden bg-secondary/40 border transition-colors ${
                       i === active ? "border-foreground" : "border-transparent hover:border-border"
                     }`}
