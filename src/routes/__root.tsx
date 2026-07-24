@@ -187,6 +187,9 @@ export const Route = createRootRoute({
       { property: "og:type", content: "website" },
       { property: "og:site_name", content: "House of Nihira" },
       { property: "og:image", content: "https://houseofnihira.com/og-image.jpg" },
+      { property: "og:image:width", content: "1200" },
+      { property: "og:image:height", content: "630" },
+      { property: "og:image:alt", content: "House of Nihira, Fine Jewellery" },
       { name: "twitter:card", content: "summary_large_image" },
       { name: "twitter:image", content: "https://houseofnihira.com/og-image.jpg" },
       // PWA
@@ -199,7 +202,7 @@ export const Route = createRootRoute({
       { rel: "stylesheet", href: appCss },
       { rel: "manifest", href: "/manifest.webmanifest" },
       { rel: "icon", type: "image/svg+xml", href: "/icon.svg" },
-      { rel: "apple-touch-icon", href: "/icon.svg" },
+      { rel: "apple-touch-icon", sizes: "180x180", href: "/apple-touch-icon.png" },
       { rel: "canonical", href: "https://houseofnihira.com/" },
     ],
   }),
