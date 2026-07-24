@@ -36,28 +36,31 @@ const PILLARS = [
 export function WhyNihira() {
   return (
     <section className="py-24 lg:py-36 bg-primary text-ivory">
-      <div className="mx-auto max-w-7xl px-6 lg:px-10">
-        <div className="text-center mb-16 lg:mb-24">
+      <div className="mx-auto max-w-7xl px-6 lg:px-10 grid lg:grid-cols-[0.82fr_1.18fr] gap-12 lg:gap-24">
+        {/* Left: the statement */}
+        <div className="lg:sticky lg:top-32 self-start">
           <p className="eyebrow-gold">The House of Nihira Promise</p>
-          <h2 className="mt-5 font-display text-4xl sm:text-5xl lg:text-[3.25rem] text-ivory text-balance max-w-2xl mx-auto">
+          <h2 className="mt-6 font-display text-4xl sm:text-5xl lg:text-[3.25rem] leading-[1.04] tracking-[-0.02em] text-balance">
             Six reasons to choose <em className="text-gold not-italic">Nihira</em>
           </h2>
-          <span className="mt-6 block h-px w-16 bg-gold/50 mx-auto" />
+          <p className="mt-7 max-w-sm text-ivory/70 leading-relaxed">
+            Certified diamonds, hallmarked gold, and a lifetime of care come standard on every piece
+            we make.
+          </p>
+          <span className="mt-9 block h-px w-16 bg-gold/50" />
         </div>
 
-        <div className="grid sm:grid-cols-2 lg:grid-cols-3 gap-8 lg:gap-10">
+        {/* Right: the promises as an editorial list */}
+        <div className="divide-y divide-ivory/10 border-t border-ivory/10">
           {PILLARS.map((p) => (
-            <div
-              key={p.title}
-              className="group border border-ivory/15 hover:border-gold/50 p-8 transition-colors duration-500"
-            >
-              <div className="flex items-center gap-4 mb-5">
-                <div className="h-12 w-12 border border-gold/40 flex items-center justify-center group-hover:border-gold/70 transition-colors">
-                  <p.icon className="h-5 w-5 text-gold" />
-                </div>
-                <h3 className="font-display text-xl text-ivory leading-tight">{p.title}</h3>
+            <div key={p.title} className="group flex gap-5 py-7">
+              <div className="mt-1 h-10 w-10 shrink-0 border border-gold/40 flex items-center justify-center group-hover:border-gold/70 transition-colors">
+                <p.icon className="h-4 w-4 text-gold" />
               </div>
-              <p className="text-sm text-ivory/70 leading-relaxed">{p.body}</p>
+              <div>
+                <h3 className="font-display text-xl text-ivory leading-tight">{p.title}</h3>
+                <p className="mt-2 text-sm text-ivory/70 leading-relaxed">{p.body}</p>
+              </div>
             </div>
           ))}
         </div>

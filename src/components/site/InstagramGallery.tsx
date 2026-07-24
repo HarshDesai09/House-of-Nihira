@@ -28,7 +28,6 @@ export function InstagramGallery() {
       <div className="mx-auto max-w-7xl px-6 lg:px-10">
         <div className="flex flex-col sm:flex-row items-center justify-between mb-10 gap-4">
           <div>
-            <p className="eyebrow-gold">Follow Our World</p>
             <h2 className="mt-3 font-display text-3xl lg:text-4xl text-foreground">
               @house.of.nihira
             </h2>

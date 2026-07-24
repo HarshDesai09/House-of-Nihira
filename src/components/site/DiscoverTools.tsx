@@ -39,7 +39,6 @@ export function DiscoverTools() {
     <section className="py-20 lg:py-28 bg-background">
       <div className="mx-auto max-w-7xl px-6 lg:px-10">
         <div className="text-center mb-14">
-          <p className="eyebrow-gold">Tools & Discovery</p>
           <h2 className="mt-4 font-display text-4xl lg:text-5xl text-balance">
             Find your perfect piece, <em className="text-gold not-italic">your way</em>
           </h2>

@@ -35,7 +35,6 @@ export function Collections() {
     <section id="collections" className="bg-background py-20 sm:py-24 lg:py-36">
       <div className="mx-auto max-w-7xl px-6 lg:px-10">
         <div className="flex flex-col items-center text-center mb-14 lg:mb-20">
-          <p className="eyebrow-gold">Our Collections</p>
           <h2 className="mt-5 font-display font-normal text-4xl sm:text-5xl lg:text-[3.5rem] leading-[1.05] text-balance max-w-2xl text-foreground">
             Ten categories. One <em className="text-gold not-italic">House</em>.
           </h2>

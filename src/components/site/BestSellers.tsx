@@ -16,7 +16,6 @@ export function BestSellers() {
       <div className="mx-auto max-w-7xl px-6 lg:px-10">
         <div className="flex items-end justify-between mb-12 lg:mb-16">
           <div>
-            <p className="eyebrow-gold">Most Loved</p>
             <h2 className="mt-4 font-display text-4xl sm:text-5xl text-foreground">Best Sellers</h2>
           </div>
           <Link
