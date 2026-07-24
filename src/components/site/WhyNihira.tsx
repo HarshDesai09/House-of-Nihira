@@ -35,11 +35,11 @@ const PILLARS = [
 
 export function WhyNihira() {
   return (
-    <section className="py-24 lg:py-36 bg-secondary/40 border-y border-border">
+    <section className="py-24 lg:py-36 bg-primary text-ivory">
       <div className="mx-auto max-w-7xl px-6 lg:px-10">
         <div className="text-center mb-16 lg:mb-24">
           <p className="eyebrow-gold">The House of Nihira Promise</p>
-          <h2 className="mt-5 font-display text-4xl sm:text-5xl lg:text-[3.25rem] text-foreground text-balance max-w-2xl mx-auto">
+          <h2 className="mt-5 font-display text-4xl sm:text-5xl lg:text-[3.25rem] text-ivory text-balance max-w-2xl mx-auto">
             Six reasons to choose <em className="text-gold not-italic">Nihira</em>
           </h2>
           <span className="mt-6 block h-px w-16 bg-gold/50 mx-auto" />
@@ -49,15 +49,15 @@ export function WhyNihira() {
           {PILLARS.map((p) => (
             <div
               key={p.title}
-              className="group border border-border hover:border-gold/40 p-8 transition-colors duration-500"
+              className="group border border-ivory/15 hover:border-gold/50 p-8 transition-colors duration-500"
             >
               <div className="flex items-center gap-4 mb-5">
-                <div className="h-12 w-12 border border-gold/30 flex items-center justify-center group-hover:border-gold/60 transition-colors">
+                <div className="h-12 w-12 border border-gold/40 flex items-center justify-center group-hover:border-gold/70 transition-colors">
                   <p.icon className="h-5 w-5 text-gold" />
                 </div>
-                <h3 className="font-display text-xl text-foreground leading-tight">{p.title}</h3>
+                <h3 className="font-display text-xl text-ivory leading-tight">{p.title}</h3>
               </div>
-              <p className="text-sm text-muted-foreground leading-relaxed">{p.body}</p>
+              <p className="text-sm text-ivory/70 leading-relaxed">{p.body}</p>
             </div>
           ))}
         </div>
