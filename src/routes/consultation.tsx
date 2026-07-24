@@ -9,7 +9,7 @@ export const Route = createFileRoute("/consultation")({
   component: ConsultationPage,
   head: () => ({
     meta: [
-      { title: "Book a Consultation — House of Nihira" },
+      { title: "Book a Consultation, House of Nihira" },
       {
         name: "description",
         content:
@@ -204,7 +204,7 @@ function ConsultationPage() {
             {
               icon: Sparkles,
               title: "No Obligation",
-              body: "Browse, ask, try — zero pressure to buy.",
+              body: "Browse, ask, try, zero pressure to buy.",
             },
             {
               icon: Video,

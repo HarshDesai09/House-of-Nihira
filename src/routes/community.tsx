@@ -18,7 +18,7 @@ export const Route = createFileRoute("/community")({
   component: CommunityPage,
   head: () => ({
     meta: [
-      { title: "#MyNihira Community — House of Nihira" },
+      { title: "#MyNihira Community, House of Nihira" },
       {
         name: "description",
         content:
@@ -35,7 +35,7 @@ const BRIDES = [
     image: feature,
     piece: "Maharani Bridal Set",
     quote:
-      "I felt like royalty. Every guest stopped to admire the kundan work — it was the heirloom I'll pass to my daughter.",
+      "I felt like royalty. Every guest stopped to admire the kundan work, it was the heirloom I'll pass to my daughter.",
   },
   {
     name: "Riya Kapoor",
@@ -92,8 +92,7 @@ function CommunityPage() {
             The <span className="text-gold">#MyNihira</span> Family
           </h1>
           <p className="mt-5 text-[#F0EDE8]/70 max-w-lg animate-fade-up delay-300">
-            Brides, mothers, daughters and collectors — the people who make our jewellery come
-            alive.
+            Brides, mothers, daughters and collectors, the people who make our jewellery come alive.
           </p>
         </div>
       </section>
@@ -194,7 +193,7 @@ function CommunityPage() {
           <p className="eyebrow-gold">Got a Story?</p>
           <h2 className="mt-3 font-display text-4xl text-balance">We'd love to feature you</h2>
           <p className="mt-4 text-muted-foreground">
-            Tag <strong className="text-foreground">#MyNihira</strong> or message us your moment —
+            Tag <strong className="text-foreground">#MyNihira</strong> or message us your moment,
             wedding, milestone, or everyday sparkle.
           </p>
           <div className="mt-8 flex flex-wrap justify-center gap-4">

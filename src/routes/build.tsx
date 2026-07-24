@@ -14,10 +14,10 @@ export const Route = createFileRoute("/build")({
   component: BuildPage,
   head: () => ({
     meta: [
-      { title: "Ring Builder — House of Nihira" },
+      { title: "Ring Builder, House of Nihira" },
       {
         name: "description",
-        content: "Design your own ring — choose your metal, stone, and size.",
+        content: "Design your own ring, choose your metal, stone, and size.",
       },
     ],
   }),
@@ -316,7 +316,7 @@ function BuildPage() {
                       onClick={handleAdd}
                       className="mt-8 w-full bg-foreground text-background py-4 text-[11px] uppercase tracking-[0.28em] hover:bg-primary transition-colors duration-500"
                     >
-                      Add Custom Ring to Bag — {formatPrice(price)}
+                      Add Custom Ring to Bag, {formatPrice(price)}
                     </button>
                   )}
                 </div>

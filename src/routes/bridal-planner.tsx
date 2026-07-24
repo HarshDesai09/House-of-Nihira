@@ -9,11 +9,11 @@ export const Route = createFileRoute("/bridal-planner")({
   component: BridalPlannerPage,
   head: () => ({
     meta: [
-      { title: "Bridal Jewellery Planner — House of Nihira" },
+      { title: "Bridal Jewellery Planner, House of Nihira" },
       {
         name: "description",
         content:
-          "Plan your complete bridal jewellery — interactive checklist and wedding budget planner.",
+          "Plan your complete bridal jewellery, interactive checklist and wedding budget planner.",
       },
     ],
   }),
@@ -125,7 +125,7 @@ function BridalPlannerPage() {
   const essentialCount = CHECKLIST.filter((c) => c.essential).length;
   const essentialDone = CHECKLIST.filter((c) => c.essential && checked[c.id]).length;
 
-  // Budget allocation — suggest one piece per essential category within budget
+  // Budget allocation, suggest one piece per essential category within budget
   const perCategory = budget / essentialCount;
   const suggestions = CHECKLIST.filter((c) => c.essential).map((item) => {
     const inCategory = PRODUCTS.filter((p) => p.category === item.category);
@@ -150,7 +150,7 @@ function BridalPlannerPage() {
           </h1>
           <p className="mt-7 text-base text-muted-foreground leading-relaxed">
             Plan every piece for your big day. Tick off your checklist and let us build a budget
-            that covers it all — beautifully.
+            that covers it all, beautifully.
           </p>
         </div>
       </section>
@@ -224,7 +224,7 @@ function BridalPlannerPage() {
             <p className="eyebrow-gold">Budget Planner</p>
             <h2 className="mt-3 font-display text-4xl">Plan your spend</h2>
             <p className="mt-3 text-muted-foreground">
-              Set a total budget — we'll suggest pieces that fit beautifully.
+              Set a total budget, we'll suggest pieces that fit beautifully.
             </p>
           </div>
 
@@ -308,7 +308,7 @@ function BridalPlannerPage() {
           <div className="mt-8 text-center">
             <Sparkles className="h-5 w-5 mx-auto text-primary mb-3" />
             <p className="text-sm text-muted-foreground max-w-md mx-auto">
-              Want help planning in person? Book a free bridal consultation — we'll curate your
+              Want help planning in person? Book a free bridal consultation, we'll curate your
               entire trousseau within budget.
             </p>
             <Link

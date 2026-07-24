@@ -8,11 +8,11 @@ export const Route = createFileRoute("/loyalty")({
   component: LoyaltyPage,
   head: () => ({
     meta: [
-      { title: "Maison Members — House of Nihira" },
+      { title: "Maison Members, House of Nihira" },
       {
         name: "description",
         content:
-          "Join the Maison Members loyalty programme — earn points, unlock exclusive benefits.",
+          "Join the Maison Members loyalty programme, earn points, unlock exclusive benefits.",
       },
     ],
   }),
@@ -110,7 +110,7 @@ function LoyaltyPage() {
       <div className="bg-primary/10 border-y border-primary/20 py-5 text-center">
         <p className="text-sm text-primary font-medium tracking-wide">
           <Sparkles className="inline h-4 w-4 mr-2" />
-          Maison Members launches Summer 2025 — register your interest below.
+          Maison Members launches Summer 2025, register your interest below.
         </p>
       </div>
 
@@ -172,7 +172,7 @@ function LoyaltyPage() {
           <p className="eyebrow">Early Access</p>
           <h2 className="mt-5 font-display text-4xl lg:text-5xl">Be first to join.</h2>
           <p className="mt-5 text-muted-foreground leading-relaxed">
-            Register your email and we'll notify you the moment Maison Members launches — with a
+            Register your email and we'll notify you the moment Maison Members launches, with a
             bonus 500 points on your first qualifying purchase.
           </p>
           <form

@@ -12,7 +12,7 @@ export const Route = createFileRoute("/confirmation")({
   component: ConfirmPage,
   head: () => ({
     meta: [
-      { title: "Order Confirmed — House of Nihira" },
+      { title: "Order Confirmed, House of Nihira" },
       { name: "description", content: "Thank you for your order." },
     ],
   }),
@@ -93,7 +93,7 @@ function ConfirmPage() {
             ))}
           </div>
 
-          {/* Receipt / invoice — real order data from the backend */}
+          {/* Receipt / invoice, real order data from the backend */}
           <div className="mt-12 border border-border p-8 text-left print:border-0" id="receipt">
             <div className="flex items-start justify-between mb-6">
               <div>
@@ -161,7 +161,7 @@ function ConfirmPage() {
                   </div>
                   <div className="flex justify-between">
                     <span className="text-muted-foreground">Warranty</span>
-                    <span>Lifetime — {STORE.email}</span>
+                    <span>Lifetime, {STORE.email}</span>
                   </div>
                 </div>
               </>
@@ -181,7 +181,7 @@ function ConfirmPage() {
                 </div>
                 <div className="flex justify-between">
                   <span className="text-muted-foreground">Warranty</span>
-                  <span>Lifetime — {STORE.email}</span>
+                  <span>Lifetime, {STORE.email}</span>
                 </div>
               </div>
             )}

@@ -2,7 +2,7 @@ import { TrendingUp, TrendingDown } from "lucide-react";
 import { useGoldRates } from "@/store/ui";
 
 /**
- * Live gold rate ticker — a uniquely Indian trust signal.
+ * Live gold rate ticker, a uniquely Indian trust signal.
  * Shows today's 22K / 24K / 18K gold rate per gram with intraday trend.
  */
 export function GoldRateTicker() {

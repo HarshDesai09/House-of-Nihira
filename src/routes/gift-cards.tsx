@@ -9,7 +9,7 @@ export const Route = createFileRoute("/gift-cards")({
   component: GiftCardsPage,
   head: () => ({
     meta: [
-      { title: "Gift Cards — House of Nihira" },
+      { title: "Gift Cards, House of Nihira" },
       {
         name: "description",
         content: "Give the gift of fine jewelry. Digital gift cards from $100 to $1,000.",
@@ -135,7 +135,7 @@ function GiftCardsPage() {
               </div>
             )}
             <p className="mt-6 text-xs text-muted-foreground">
-              Share this code with your recipient — they can use it at checkout or in store.
+              Share this code with your recipient, they can use it at checkout or in store.
             </p>
             <div className="mt-8 flex flex-wrap justify-center gap-4">
               <button
@@ -174,7 +174,7 @@ function GiftCardsPage() {
             Give fine jewelry.
           </h1>
           <p className="mt-7 text-base text-muted-foreground leading-relaxed max-w-lg">
-            A House of Nihira gift card lets your recipient choose exactly what they love — in store
+            A House of Nihira gift card lets your recipient choose exactly what they love, in store
             or online. Codes never expire.
           </p>
         </div>
@@ -263,7 +263,7 @@ function GiftCardsPage() {
               },
               {
                 title: "Any occasion",
-                body: "Birthdays, anniversaries, milestones — a gift that fits perfectly.",
+                body: "Birthdays, anniversaries, milestones, a gift that fits perfectly.",
               },
             ].map((f) => (
               <div key={f.title} className="border-t border-border pt-6">

@@ -9,7 +9,7 @@ export const Route = createFileRoute("/appointment")({
   component: AppointmentPage,
   head: () => ({
     meta: [
-      { title: "Book a Consultation — House of Nihira" },
+      { title: "Book a Consultation, House of Nihira" },
       {
         name: "description",
         content:
@@ -65,7 +65,7 @@ function AppointmentPage() {
             Book an appointment.
           </h1>
           <p className="mt-7 text-base text-muted-foreground leading-relaxed max-w-lg">
-            Spend an unhurried hour with one of our consultants — explore the collection, discuss a
+            Spend an unhurried hour with one of our consultants, explore the collection, discuss a
             bespoke commission, or find the perfect piece for a milestone. Virtually or at our
             Mumbai atelier.
           </p>
@@ -81,7 +81,7 @@ function AppointmentPage() {
                 {
                   Icon: Video,
                   title: "Virtual consultation",
-                  body: "A private video call to view pieces up close and ask anything — from anywhere in the world.",
+                  body: "A private video call to view pieces up close and ask anything, from anywhere in the world.",
                 },
                 {
                   Icon: Store,

@@ -13,7 +13,7 @@ export const Route = createFileRoute("/registry")({
   component: RegistryPage,
   head: () => ({
     meta: [
-      { title: "Gift Registry — House of Nihira" },
+      { title: "Gift Registry, House of Nihira" },
       {
         name: "description",
         content: "Create a House of Nihira gift registry and share it with loved ones.",
@@ -112,7 +112,7 @@ function RegistryPage() {
           <p className="eyebrow-gold">Share the Joy</p>
           <h1 className="mt-4 font-display text-5xl sm:text-6xl">Gift Registry.</h1>
           <p className="mt-6 text-base text-muted-foreground leading-relaxed">
-            Curate the House of Nihira pieces you're hoping for, then share a single link — loved
+            Curate the House of Nihira pieces you're hoping for, then share a single link, loved
             ones can gift you exactly what you'll treasure.
           </p>
         </div>

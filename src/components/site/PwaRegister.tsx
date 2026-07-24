@@ -6,7 +6,7 @@ export function PwaRegister() {
     if (!("serviceWorker" in navigator)) return;
 
     // In development the SW caches stale JS modules, which makes Vite HMR
-    // force constant full-page reloads. Never register in dev — and tear down
+    // force constant full-page reloads. Never register in dev, and tear down
     // any SW + caches left over from a previous dev session so the loop stops.
     if (import.meta.env.DEV) {
       navigator.serviceWorker.getRegistrations().then((regs) => {

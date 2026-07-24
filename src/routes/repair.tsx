@@ -9,7 +9,7 @@ export const Route = createFileRoute("/repair")({
   component: RepairPage,
   head: () => ({
     meta: [
-      { title: "Repair & Restoration — House of Nihira" },
+      { title: "Repair & Restoration, House of Nihira" },
       {
         name: "description",
         content:
@@ -75,7 +75,7 @@ function RepairPage() {
           </h1>
           <p className="mt-7 text-base text-muted-foreground leading-relaxed">
             Bring your treasured pieces back to life. Our master craftsmen restore, repair, and
-            redesign jewellery — whether it's ours or a cherished heirloom.
+            redesign jewellery, whether it's ours or a cherished heirloom.
           </p>
         </div>
       </section>

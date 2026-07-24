@@ -9,11 +9,11 @@ export const Route = createFileRoute("/verify")({
   component: VerifyPage,
   head: () => ({
     meta: [
-      { title: "Verify Certificate — House of Nihira" },
+      { title: "Verify Certificate, House of Nihira" },
       {
         name: "description",
         content:
-          "Verify the authenticity of your House of Nihira jewellery certificate — IGI, GIA, BIS Hallmark.",
+          "Verify the authenticity of your House of Nihira jewellery certificate, IGI, GIA, BIS Hallmark.",
       },
     ],
   }),
@@ -176,7 +176,7 @@ function VerifyPage() {
               {
                 icon: Gem,
                 title: "Diamond Grading",
-                body: "Every diamond above 0.30ct is graded by IGI or GIA — cut, colour, clarity, and carat, with a unique report number.",
+                body: "Every diamond above 0.30ct is graded by IGI or GIA, cut, colour, clarity, and carat, with a unique report number.",
               },
               {
                 icon: BadgeCheck,
@@ -186,7 +186,7 @@ function VerifyPage() {
               {
                 icon: ShieldCheck,
                 title: "Lifetime Authenticity",
-                body: "Your certificate is stored in our system permanently — verifiable any time, anywhere, for life.",
+                body: "Your certificate is stored in our system permanently, verifiable any time, anywhere, for life.",
               },
             ].map((c) => (
               <div key={c.title} className="text-center">

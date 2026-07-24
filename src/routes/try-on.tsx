@@ -6,14 +6,14 @@ import { Footer } from "@/components/site/Footer";
 import { PRODUCTS, formatPrice, sellingPrice, type Category } from "@/data/products";
 
 export const Route = createFileRoute("/try-on")({
-  // Feature deactivated — redirect any direct visits to the homepage.
+  // Feature deactivated, redirect any direct visits to the homepage.
   beforeLoad: () => {
     throw redirect({ to: "/" });
   },
   component: TryOnPage,
   head: () => ({
     meta: [
-      { title: "Virtual Try-On — House of Nihira" },
+      { title: "Virtual Try-On, House of Nihira" },
       {
         name: "description",
         content:

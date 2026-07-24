@@ -63,7 +63,7 @@ function SearchOverlay({ onClose }: { onClose: () => void }) {
               ref={inputRef}
               value={query}
               onChange={(e) => setQuery(e.target.value)}
-              placeholder="Search jewellery — rings, bridal, mangalsutra…"
+              placeholder="Search jewellery, rings, bridal, mangalsutra…"
               className="flex-1 bg-transparent text-lg outline-none placeholder:text-muted-foreground text-foreground"
             />
             <button
@@ -245,7 +245,7 @@ export function Header() {
               <Menu className="h-5 w-5" />
             </button>
 
-            {/* Center — wordmark */}
+            {/* Center, wordmark */}
             <Link
               to="/"
               className="flex flex-col items-center px-4 lg:px-8 hover:opacity-80 transition-opacity duration-500"
@@ -312,7 +312,7 @@ export function Header() {
                 )}
               </Link>
 
-              {/* Account — auth aware */}
+              {/* Account, auth aware */}
               <Link
                 to={isLoggedIn ? "/account" : "/login"}
                 aria-label="My account"

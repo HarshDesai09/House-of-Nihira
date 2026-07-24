@@ -9,7 +9,7 @@ export const Route = createFileRoute("/occasions")({
   component: OccasionsPage,
   head: () => ({
     meta: [
-      { title: "Shop by Occasion — House of Nihira" },
+      { title: "Shop by Occasion, House of Nihira" },
       {
         name: "description",
         content:
@@ -79,7 +79,7 @@ const OCCASIONS: Occasion[] = [
   },
 ];
 
-// Upcoming auspicious dates (muhurat) — sorted for the reminder strip
+// Upcoming auspicious dates (muhurat), sorted for the reminder strip
 const MUHURAT_DATES = [
   { name: "Akshaya Tritiya", date: "29 April 2026", note: "Most auspicious gold-buying day" },
   { name: "Karva Chauth", date: "8 October 2026", note: "Gifts for your beloved" },
@@ -111,7 +111,7 @@ function OccasionsPage() {
             Shop by <em className="text-gold not-italic">Occasion</em>
           </h1>
           <p className="mt-5 text-[#F0EDE8]/65 max-w-md animate-fade-up delay-300">
-            The right jewel for every moment that matters — from weddings to festivals to first
+            The right jewel for every moment that matters, from weddings to festivals to first
             milestones.
           </p>
         </div>
@@ -197,7 +197,7 @@ function OccasionsPage() {
             Let our Gifting Concierge help
           </h2>
           <p className="mt-5 text-muted-foreground leading-relaxed max-w-lg mx-auto">
-            Tell us the occasion, budget, and who it's for — our jewellery experts will personally
+            Tell us the occasion, budget, and who it's for, our jewellery experts will personally
             curate a selection just for you, over WhatsApp or a video call.
           </p>
           <div className="mt-8 flex flex-wrap justify-center gap-4">

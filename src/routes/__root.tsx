@@ -171,18 +171,18 @@ export const Route = createRootRoute({
     meta: [
       { charSet: "utf-8" },
       { name: "viewport", content: "width=device-width, initial-scale=1" },
-      { title: "House of Nihira — Timeless Elegance. Crafted for Generations." },
+      { title: "House of Nihira, Timeless Elegance. Crafted for Generations." },
       {
         name: "description",
         content:
-          "House of Nihira — handcrafted diamond, gold & bridal jewellery. BIS Hallmarked, IGI & GIA certified. Rings, necklaces, mangalsutra, bangles & more.",
+          "House of Nihira, handcrafted diamond, gold & bridal jewellery. BIS Hallmarked, IGI & GIA certified. Rings, necklaces, mangalsutra, bangles & more.",
       },
       { name: "author", content: "House of Nihira" },
-      { property: "og:title", content: "House of Nihira — Luxury Indian Jewellery" },
+      { property: "og:title", content: "House of Nihira, Luxury Indian Jewellery" },
       {
         property: "og:description",
         content:
-          "Timeless Elegance. Crafted for Generations. Fine Indian jewellery — diamonds, gold, bridal sets, mangalsutra & more.",
+          "Timeless Elegance. Crafted for Generations. Fine Indian jewellery, diamonds, gold, bridal sets, mangalsutra & more.",
       },
       { property: "og:type", content: "website" },
       { property: "og:site_name", content: "House of Nihira" },

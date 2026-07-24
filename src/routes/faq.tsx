@@ -15,11 +15,11 @@ export const Route = createFileRoute("/faq")({
   head: ({ loaderData }) => ({
     meta: loaderData?.cms
       ? [
-          { title: `${loaderData.cms.seoTitle || loaderData.cms.title} — House of Nihira` },
+          { title: `${loaderData.cms.seoTitle || loaderData.cms.title}, House of Nihira` },
           { name: "description", content: loaderData.cms.seoDescription || loaderData.cms.title },
         ]
       : [
-          { title: "FAQ — House of Nihira" },
+          { title: "FAQ, House of Nihira" },
           {
             name: "description",
             content:
@@ -33,7 +33,7 @@ const FAQS: { q: string; a: string; category: string }[] = [
   {
     category: "Shipping & Delivery",
     q: "How long does delivery take?",
-    a: "All orders ship via insured, signature-required courier and arrive within 3–5 business days in the continental US. Expedited options are available upon request — contact us before placing your order.",
+    a: "All orders ship via insured, signature-required courier and arrive within 3–5 business days in the continental US. Expedited options are available upon request, contact us before placing your order.",
   },
   {
     category: "Shipping & Delivery",
@@ -48,7 +48,7 @@ const FAQS: { q: string; a: string; category: string }[] = [
   {
     category: "Returns & Exchanges",
     q: "Can I exchange a ring for a different size?",
-    a: "Yes — one complimentary size exchange within 30 days of purchase, provided the ring is unaltered and unworn. Bring it in to our Secunderabad showroom or ship it back to us.",
+    a: "Yes, one complimentary size exchange within 30 days of purchase, provided the ring is unaltered and unworn. Bring it in to our Secunderabad showroom or ship it back to us.",
   },
   {
     category: "Ring Sizing",
@@ -83,7 +83,7 @@ const FAQS: { q: string; a: string; category: string }[] = [
   {
     category: "Care & Warranty",
     q: "What does the lifetime warranty cover?",
-    a: "Our lifetime warranty covers manufacturing defects — prong issues, clasp failure, setting problems. It does not cover accidental damage, loss, or normal wear. Bring your piece in annually for a complimentary inspection.",
+    a: "Our lifetime warranty covers manufacturing defects, prong issues, clasp failure, setting problems. It does not cover accidental damage, loss, or normal wear. Bring your piece in annually for a complimentary inspection.",
   },
   {
     category: "Care & Warranty",

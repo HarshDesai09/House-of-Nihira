@@ -20,21 +20,21 @@ const COLLECTION_META: Record<string, CollectionMeta> = {
     name: "Maison Signature",
     headline: "The signature of the house.",
     description:
-      "Our most refined pieces — each one a quiet statement of craft and restraint. The Maison Signature collection represents the highest expression of our atelier.",
+      "Our most refined pieces, each one a quiet statement of craft and restraint. The Maison Signature collection represents the highest expression of our atelier.",
     image: heroRing,
   },
   heritage: {
     name: "Heritage",
     headline: "Built to outlive the moment.",
     description:
-      "Inspired by centuries of goldsmithing tradition. Heritage pieces draw from Byzantine, Mughal, and Art Deco references — filtered through our modern atelier.",
+      "Inspired by centuries of goldsmithing tradition. Heritage pieces draw from Byzantine, Mughal, and Art Deco references, filtered through our modern atelier.",
     image: workshop,
   },
   celestial: {
     name: "Celestial",
     headline: "Light caught in stone.",
     description:
-      "Moonstones, opals, and sapphires — the Celestial collection works with stones that seem to hold their own inner light.",
+      "Moonstones, opals, and sapphires, the Celestial collection works with stones that seem to hold their own inner light.",
     image: feature,
   },
   "noir-royale": {
@@ -48,7 +48,7 @@ const COLLECTION_META: Record<string, CollectionMeta> = {
     name: "Eternity",
     headline: "The symbol, perfected.",
     description:
-      "Continuous diamond settings, worn alone or stacked. The Eternity collection is our most enduring category — bands that never age.",
+      "Continuous diamond settings, worn alone or stacked. The Eternity collection is our most enduring category, bands that never age.",
     image: heroRing,
   },
 };
@@ -76,7 +76,7 @@ export const Route = createFileRoute("/collections/$slug")({
   head: ({ loaderData }) => ({
     meta: loaderData
       ? [
-          { title: `${loaderData.meta.name} Collection — House of Nihira` },
+          { title: `${loaderData.meta.name} Collection, House of Nihira` },
           { name: "description", content: loaderData.meta.description },
         ]
       : [],

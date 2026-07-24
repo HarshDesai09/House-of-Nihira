@@ -9,7 +9,7 @@ export const Route = createFileRoute("/buyback")({
   component: BuybackPage,
   head: () => ({
     meta: [
-      { title: "Lifetime Buyback & Exchange — House of Nihira" },
+      { title: "Lifetime Buyback & Exchange, House of Nihira" },
       {
         name: "description",
         content:
@@ -33,7 +33,7 @@ function BuybackPage() {
           </h1>
           <p className="mt-7 text-base text-muted-foreground leading-relaxed">
             Your gold is always worth its weight. Exchange any House of Nihira piece at 100% of its
-            gold value, or sell it back to us — transparently, anytime, for life.
+            gold value, or sell it back to us, transparently, anytime, for life.
           </p>
         </div>
       </section>
@@ -79,7 +79,7 @@ function BuybackPage() {
               {
                 n: "04",
                 title: "Done",
-                body: "Walk away with something new — or the value of your gold, instantly.",
+                body: "Walk away with something new, or the value of your gold, instantly.",
               },
             ].map((s) => (
               <div key={s.n} className="border-t-2 border-primary pt-5">
@@ -145,7 +145,7 @@ function BuybackPage() {
               Request a free valuation
             </h2>
             <p className="mt-4 text-muted-foreground text-sm">
-              Tell us about your piece — our team will share an indicative valuation and next steps
+              Tell us about your piece, our team will share an indicative valuation and next steps
               within 24 hours.
             </p>
           </div>
@@ -301,7 +301,7 @@ function BuybackForm() {
         rows={3}
         value={f.description}
         onChange={(e) => set("description", e.target.value)}
-        placeholder="Describe your piece(s) — optional"
+        placeholder="Describe your piece(s), optional"
         className="w-full bg-background border border-border px-4 py-3 text-sm outline-none focus:border-foreground resize-none"
       />
       {err && <p className="text-sm text-destructive">{err}</p>}

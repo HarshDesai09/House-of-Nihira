@@ -39,11 +39,11 @@ export const Route = createFileRoute("/shop")({
   component: ShopPage,
   head: () => ({
     meta: [
-      { title: "Fine Jewelry — House of Nihira" },
+      { title: "Fine Jewelry, House of Nihira" },
       {
         name: "description",
         content:
-          "Browse rings, chains, pendants, earrings and bracelets — handcrafted at House of Nihira, Secunderabad, Telangana.",
+          "Browse rings, chains, pendants, earrings and bracelets, handcrafted at House of Nihira, Secunderabad, Telangana.",
       },
     ],
   }),

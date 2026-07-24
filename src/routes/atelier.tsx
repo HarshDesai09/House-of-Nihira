@@ -1,5 +1,5 @@
 /**
- * /atelier — brand heritage / craft story page.
+ * /atelier, brand heritage / craft story page.
  * Editorial long-scroll: hero, mission statement, image essay, values grid.
  */
 import { createFileRoute, Link, redirect } from "@tanstack/react-router";
@@ -10,23 +10,23 @@ import { Header } from "@/components/site/Header";
 import { Footer } from "@/components/site/Footer";
 
 export const Route = createFileRoute("/atelier")({
-  // Custom Design deactivated — redirect any direct visits to the homepage.
+  // Custom Design deactivated, redirect any direct visits to the homepage.
   beforeLoad: () => {
     throw redirect({ to: "/" });
   },
   component: AtelierPage,
   head: () => ({
     meta: [
-      { title: "Custom Design Jewelry — House of Nihira" },
+      { title: "Custom Design Jewelry, House of Nihira" },
       {
         name: "description",
         content:
           "Create your own unique piece with our custom design service at House of Nihira, Secunderabad, Telangana.",
       },
-      { property: "og:title", content: "Custom Design — House of Nihira" },
+      { property: "og:title", content: "Custom Design, House of Nihira" },
       {
         property: "og:description",
-        content: "From sketch to heirloom — bespoke jewelry, designed with you in store.",
+        content: "From sketch to heirloom, bespoke jewelry, designed with you in store.",
       },
       { property: "og:image", content: workshop },
       { name: "twitter:image", content: workshop },
@@ -43,7 +43,7 @@ const VALUES = [
   {
     n: "02",
     title: "Hand-Craft",
-    body: "Each Lumière piece is set by a single master jeweler from start to finish — averaging 84 hours from rough sketch to final polish.",
+    body: "Each Lumière piece is set by a single master jeweler from start to finish, averaging 84 hours from rough sketch to final polish.",
   },
   {
     n: "03",
@@ -53,7 +53,7 @@ const VALUES = [
   {
     n: "04",
     title: "Guarantee",
-    body: "Every Lumière creation is accompanied by a lifetime warranty and complimentary servicing — for as long as the piece exists.",
+    body: "Every Lumière creation is accompanied by a lifetime warranty and complimentary servicing, for as long as the piece exists.",
   },
 ];
 
@@ -88,13 +88,13 @@ function AtelierPage() {
             <span className="text-muted-foreground"> with our custom design service.</span>
           </p>
           <p className="mt-10 text-base text-muted-foreground max-w-xl mx-auto leading-relaxed">
-            From a single sketch to a finished heirloom — work directly with our jewelers to design
+            From a single sketch to a finished heirloom, work directly with our jewelers to design
             rings, pendants, chains and more, made just for you.
           </p>
         </div>
       </section>
 
-      {/* Image essay — split */}
+      {/* Image essay, split */}
       <section className="bg-secondary/40 py-24 lg:py-32">
         <div className="mx-auto max-w-7xl px-6 lg:px-10 grid lg:grid-cols-12 gap-10 lg:gap-16 items-center">
           <div className="lg:col-span-6 order-2 lg:order-1">

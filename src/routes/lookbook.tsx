@@ -16,10 +16,10 @@ export const Route = createFileRoute("/lookbook")({
   component: LookbookPage,
   head: () => ({
     meta: [
-      { title: "Lookbook — House of Nihira" },
+      { title: "Lookbook, House of Nihira" },
       {
         name: "description",
-        content: "Editorial lookbook — fine jewelry worn and styled. Browse the collection.",
+        content: "Editorial lookbook, fine jewelry worn and styled. Browse the collection.",
       },
     ],
   }),
@@ -81,7 +81,7 @@ const EDITORIALS = [
   {
     image: workshop,
     title: "The Atelier",
-    caption: "Where every piece begins — a quiet room of brass, velvet, and natural light.",
+    caption: "Where every piece begins, a quiet room of brass, velvet, and natural light.",
     tag: "Behind the scenes",
   },
   {
@@ -116,7 +116,7 @@ function LookbookPage() {
         </div>
       </section>
 
-      {/* Product grid — editorial layout */}
+      {/* Product grid, editorial layout */}
       <section className="py-14 lg:py-20">
         <div className="mx-auto max-w-7xl px-6 lg:px-10">
           <div className="grid grid-cols-2 lg:grid-cols-4 gap-4 lg:gap-6 auto-rows-[320px]">

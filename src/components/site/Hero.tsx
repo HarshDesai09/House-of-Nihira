@@ -20,18 +20,18 @@ export function Hero() {
           loop
           playsInline
           preload="auto"
-          aria-label="House of Nihira — Luxury Indian Jewellery"
+          aria-label="House of Nihira, Luxury Indian Jewellery"
         >
           <source src="/hero-ring.mp4" type="video/mp4" />
         </video>
 
-        {/* Cinematic scrims — weighted left (behind the text) and along the
+        {/* Cinematic scrims, weighted left (behind the text) and along the
             bottom (for the scroll cue), leaving the video to breathe on the right. */}
         <div className="absolute inset-0 bg-gradient-to-r from-[#0A120D]/90 via-[#0A120D]/45 to-transparent" />
         <div className="absolute inset-0 bg-gradient-to-t from-[#0A120D]/70 via-transparent to-[#0A120D]/35" />
       </div>
 
-      {/* Editorial overlay — left-anchored within the site content column */}
+      {/* Editorial overlay, left-anchored within the site content column */}
       <div className="relative z-10 flex min-h-[100svh] items-center">
         <div className="mx-auto w-full max-w-7xl px-6 lg:px-10">
           <div className="max-w-xl">
@@ -41,7 +41,7 @@ export function Hero() {
               <span className="h-px w-10 sm:w-16 bg-gradient-to-r from-gold/55 to-transparent" />
             </div>
 
-            {/* Tagline — the heirloom promise, in the display serif */}
+            {/* Tagline, the heirloom promise, in the display serif */}
             <h1 className="mt-7 font-display font-light text-balance leading-[1.02] tracking-[-0.02em] text-[clamp(2.75rem,7vw,5rem)] animate-fade-up delay-200">
               Made to be <span className="text-gold">inherited</span>.
             </h1>
@@ -50,7 +50,7 @@ export function Hero() {
               Handcrafted diamond, gold and bridal jewellery, made in our Secunderabad atelier.
             </p>
 
-            {/* Actions — one solid, one quiet */}
+            {/* Actions, one solid, one quiet */}
             <div className="mt-9 flex flex-col items-start gap-4 sm:flex-row sm:items-center sm:gap-6 animate-fade-up delay-400">
               <Link
                 to="/shop"

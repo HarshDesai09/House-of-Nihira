@@ -1,5 +1,5 @@
 /**
- * /visit — store locations + contact page.
+ * /visit, store locations + contact page.
  */
 import { useState } from "react";
 import { createFileRoute } from "@tanstack/react-router";
@@ -300,7 +300,7 @@ export const Route = createFileRoute("/visit")({
   component: VisitPage,
   head: () => ({
     meta: [
-      { title: `Visit Our Store — ${BRAND.name}` },
+      { title: `Visit Our Store, ${BRAND.name}` },
       {
         name: "description",
         content: `Visit ${BRAND.name} at ${STORE.addressLine1}, ${STORE.addressLine2}.`,
@@ -338,7 +338,7 @@ function VisitPage() {
             <p className="eyebrow">{BRAND.name}</p>
             <h2 className="mt-4 font-display text-4xl lg:text-5xl">Secunderabad</h2>
             <p className="mt-5 text-muted-foreground leading-relaxed max-w-md">
-              Visit our showroom at Pot Market, near Monda Market — where every piece is sized, set
+              Visit our showroom at Pot Market, near Monda Market, where every piece is sized, set
               and wrapped by hand. Walk-ins welcome, or book a private appointment below.
             </p>
 
@@ -398,7 +398,7 @@ function VisitPage() {
         <div className="mx-auto max-w-7xl px-6 lg:px-10">
           <div className="aspect-[16/9] sm:aspect-[21/9] w-full overflow-hidden border border-border bg-secondary/40">
             <iframe
-              title={`${BRAND.name} — ${STORE.city}`}
+              title={`${BRAND.name}, ${STORE.city}`}
               src={`https://maps.google.com/maps?q=${encodeURIComponent(STORE.mapQuery)}&output=embed`}
               className="h-full w-full"
               loading="lazy"

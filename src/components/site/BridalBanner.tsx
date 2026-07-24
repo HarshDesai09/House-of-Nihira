@@ -6,7 +6,7 @@ export function BridalBanner() {
     <section className="relative h-[70vh] min-h-[520px] overflow-hidden">
       <img
         src={feature}
-        alt="The Bridal Edit — House of Nihira"
+        alt="The Bridal Edit, House of Nihira"
         className="absolute inset-0 h-full w-full object-cover animate-ken-burns"
         loading="lazy"
       />
@@ -31,7 +31,7 @@ export function BridalBanner() {
           </h2>
           <p className="mt-6 text-[#F0EDE8]/65 leading-relaxed max-w-sm animate-fade-up delay-300">
             Jewellery designed for unforgettable wedding moments. From the sacred mangalsutra to the
-            grandest kundan set — your most precious day deserves the finest pieces.
+            grandest kundan set, your most precious day deserves the finest pieces.
           </p>
           <div className="mt-10 flex flex-wrap gap-4 animate-fade-up delay-400">
             <Link

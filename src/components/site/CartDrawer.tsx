@@ -1,5 +1,5 @@
 /**
- * CartDrawer — slide-in cart panel.
+ * CartDrawer, slide-in cart panel.
  * Triggered by the bag icon in the Header or the `add` action in product pages.
  */
 import { Link } from "@tanstack/react-router";

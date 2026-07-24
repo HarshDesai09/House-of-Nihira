@@ -16,12 +16,12 @@ export function PressSection() {
     {
       outlet: "Femina",
       quote:
-        "For brides who want heirloom pieces with a modern soul — House of Nihira is the answer.",
+        "For brides who want heirloom pieces with a modern soul, House of Nihira is the answer.",
     },
-    { outlet: "GQ India", quote: "Best Jewellery Brand Award 2024 — House of Nihira." },
+    { outlet: "GQ India", quote: "Best Jewellery Brand Award 2024, House of Nihira." },
     {
       outlet: "Wedding Vows",
-      quote: "India's #1 Bridal Jewellery Brand — Readers' Choice Award 2024.",
+      quote: "India's #1 Bridal Jewellery Brand, Readers' Choice Award 2024.",
     },
   ];
 

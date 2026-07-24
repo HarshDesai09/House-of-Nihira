@@ -10,10 +10,10 @@ export const Route = createFileRoute("/refer")({
   component: ReferPage,
   head: () => ({
     meta: [
-      { title: "Refer a Friend — House of Nihira" },
+      { title: "Refer a Friend, House of Nihira" },
       {
         name: "description",
-        content: "Refer a friend to House of Nihira — you both earn Maison Points.",
+        content: "Refer a friend to House of Nihira, you both earn Maison Points.",
       },
     ],
   }),
@@ -52,7 +52,7 @@ function ReferPage() {
     {
       icon: Star,
       title: `They earn ${reward.toLocaleString("en-IN")} points too`,
-      body: "Your friend is welcomed with the same reward — points they can redeem at checkout straight away.",
+      body: "Your friend is welcomed with the same reward, points they can redeem at checkout straight away.",
     },
     {
       icon: Users,

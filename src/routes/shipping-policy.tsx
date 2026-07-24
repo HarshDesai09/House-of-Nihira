@@ -5,7 +5,7 @@ export const Route = createFileRoute("/shipping-policy")({
   component: ShippingPolicyPage,
   head: () => ({
     meta: [
-      { title: "Shipping & Refund Policy — House of Nihira" },
+      { title: "Shipping & Refund Policy, House of Nihira" },
       {
         name: "description",
         content:
@@ -27,7 +27,7 @@ function ShippingPolicyPage() {
           body: [
             "Complimentary, fully-insured delivery on all orders across India. Your piece is signature-required on delivery.",
             "Dispatch within 1–2 business days for in-stock items; 4–6 weeks for custom and made-to-order pieces. Standard delivery arrives in 3–5 business days.",
-            "International shipping is available on request — contact us for a quote and timeline.",
+            "International shipping is available on request, contact us for a quote and timeline.",
           ],
         },
         {
@@ -48,7 +48,7 @@ function ShippingPolicyPage() {
           heading: "Refunds",
           body: [
             "Once we receive and inspect your returned item, refunds are processed within 5–7 business days to your original payment method.",
-            "Making charges are non-refundable on buyback. Shipping for eligible returns is free — we provide a prepaid, insured label.",
+            "Making charges are non-refundable on buyback. Shipping for eligible returns is free, we provide a prepaid, insured label.",
           ],
         },
         {

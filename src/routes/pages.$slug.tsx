@@ -11,7 +11,7 @@ export const Route = createFileRoute("/pages/$slug")({
   head: ({ loaderData }) => ({
     meta: loaderData
       ? [
-          { title: `${loaderData.page.seoTitle || loaderData.page.title} — House of Nihira` },
+          { title: `${loaderData.page.seoTitle || loaderData.page.title}, House of Nihira` },
           {
             name: "description",
             content: loaderData.page.seoDescription || loaderData.page.title,

@@ -13,7 +13,7 @@ export const Route = createFileRoute("/sitemap")({
   },
   head: () => ({
     meta: [
-      { title: "Sitemap — House of Nihira" },
+      { title: "Sitemap, House of Nihira" },
       { name: "description", content: "All pages on the House of Nihira website." },
     ],
   }),

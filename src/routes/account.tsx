@@ -27,11 +27,11 @@ export const Route = createFileRoute("/account")({
   component: AccountPage,
   head: () => ({
     meta: [
-      { title: "My Account — House of Nihira" },
+      { title: "My Account, House of Nihira" },
       {
         name: "description",
         content:
-          "Your House of Nihira account — orders, wishlist, certificates, loyalty points & saved addresses.",
+          "Your House of Nihira account, orders, wishlist, certificates, loyalty points & saved addresses.",
       },
     ],
   }),
@@ -498,7 +498,7 @@ function ImportantDates({
     setBusy(false);
     if (res.ok && profile) {
       onSaved({ ...profile, ...res.profile });
-      setMsg("Saved — we'll remember to spoil you.");
+      setMsg("Saved, we'll remember to spoil you.");
     }
   };
 
@@ -506,7 +506,7 @@ function ImportantDates({
     <div className="mt-6 border border-border p-6">
       <h4 className="font-display text-xl">Your special dates</h4>
       <p className="text-xs text-muted-foreground mt-1">
-        Add your birthday and anniversary — we'll send a little something to celebrate.
+        Add your birthday and anniversary, we'll send a little something to celebrate.
       </p>
       <div className="mt-4 grid sm:grid-cols-2 gap-4">
         <div>

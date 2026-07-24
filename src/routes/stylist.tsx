@@ -10,7 +10,7 @@ export const Route = createFileRoute("/stylist")({
   component: StylistPage,
   head: () => ({
     meta: [
-      { title: "Find Your Style — House of Nihira" },
+      { title: "Find Your Style, House of Nihira" },
       {
         name: "description",
         content:

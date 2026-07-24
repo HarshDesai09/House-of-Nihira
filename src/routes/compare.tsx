@@ -11,11 +11,11 @@ export const Route = createFileRoute("/compare")({
   component: ComparePage,
   head: () => ({
     meta: [
-      { title: "Compare Jewellery — House of Nihira" },
+      { title: "Compare Jewellery, House of Nihira" },
       {
         name: "description",
         content:
-          "Compare House of Nihira pieces side by side — price, metal, stones, certification & more.",
+          "Compare House of Nihira pieces side by side, price, metal, stones, certification & more.",
       },
     ],
   }),

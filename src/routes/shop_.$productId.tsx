@@ -68,7 +68,7 @@ export const Route = createFileRoute("/shop_/$productId")({
   head: ({ loaderData }) => ({
     meta: loaderData
       ? [
-          { title: `${loaderData.product.name} — House of Nihira` },
+          { title: `${loaderData.product.name}, House of Nihira` },
           { name: "description", content: loaderData.product.description },
           { property: "og:title", content: loaderData.product.name },
           { property: "og:description", content: loaderData.product.description },
@@ -170,7 +170,7 @@ function SizeGuideModal({ onClose }: { onClose: () => void }) {
         <div className="p-6">
           <p className="text-sm text-muted-foreground leading-relaxed mb-6">
             Wrap a thin strip of paper around the base of your finger. Mark where it overlaps, then
-            measure the length in mm. That is your circumference — find it in the table below.
+            measure the length in mm. That is your circumference, find it in the table below.
           </p>
 
           <div className="border border-border overflow-hidden">
@@ -320,7 +320,7 @@ function ReviewsSection({ productId }: { productId: string }) {
 
         {submitted && (
           <div className="mb-8 bg-primary/10 border border-primary/20 px-6 py-4 text-sm text-primary">
-            Thank you — your review has been posted.
+            Thank you, your review has been posted.
           </div>
         )}
 
@@ -441,7 +441,7 @@ function QASection({ productId }: { productId: string }) {
 
         {sent && (
           <div className="mb-8 bg-primary/10 border border-primary/20 px-6 py-4 text-sm text-primary">
-            Thank you — we'll answer your question shortly.
+            Thank you, we'll answer your question shortly.
           </div>
         )}
 
@@ -476,7 +476,7 @@ function QASection({ productId }: { productId: string }) {
             {questions.map((q) => (
               <div key={q.id} className="border-b border-border pb-6">
                 <p className="text-sm font-medium">Q. {q.question}</p>
-                <p className="text-[11px] text-muted-foreground mt-1">— {q.name}</p>
+                <p className="text-[11px] text-muted-foreground mt-1">Asked by {q.name}</p>
                 {q.answer && (
                   <p className="mt-3 text-sm text-muted-foreground leading-relaxed pl-4 border-l-2 border-primary/30">
                     <span className="text-primary font-medium">A.</span> {q.answer}
@@ -486,7 +486,7 @@ function QASection({ productId }: { productId: string }) {
             ))}
           </div>
         ) : (
-          <p className="text-muted-foreground text-sm">No questions yet — be the first to ask.</p>
+          <p className="text-muted-foreground text-sm">No questions yet, be the first to ask.</p>
         )}
       </div>
     </section>
@@ -514,7 +514,7 @@ function NotifyMe({ productId }: { productId: string }) {
     return (
       <div className="flex items-center gap-2 text-sm text-primary">
         <Bell className="h-4 w-4" />
-        You're on the waitlist — we'll notify you.
+        You're on the waitlist, we'll notify you.
       </div>
     );
   }
@@ -680,7 +680,7 @@ function WhatsAppIcon({ className }: { className?: string }) {
   );
 }
 
-// Sticky WhatsApp bar — primary mobile lead-capture CTA, thumb-reachable
+// Sticky WhatsApp bar, primary mobile lead-capture CTA, thumb-reachable
 function StickyWhatsAppBar({
   product,
   onConnect,
@@ -730,7 +730,7 @@ function StickyWhatsAppBar({
   );
 }
 
-// Inquiry capture — collects a lead (name + phone), then hands off to WhatsApp.
+// Inquiry capture, collects a lead (name + phone), then hands off to WhatsApp.
 function InquiryModal({
   product,
   waHref,
@@ -1001,7 +1001,7 @@ function ProductPage() {
     product.category === "pendants" ||
     product.category === "bangles";
 
-  // Pre-filled WhatsApp inquiry — the single primary call-to-action.
+  // Pre-filled WhatsApp inquiry, the single primary call-to-action.
   const inquiryText =
     `Hello House of Nihira! I'm interested in the *${product.name}* (${product.sku}).` +
     (size ? ` Size: ${size}.` : "") +
@@ -1173,7 +1173,7 @@ function ProductPage() {
               onChange={setEngraving}
             />
 
-            {/* Primary CTA — WhatsApp only (lead generation, no online checkout) */}
+            {/* Primary CTA, WhatsApp only (lead generation, no online checkout) */}
             <div ref={buyBtnRef} className="mt-8">
               <button
                 onClick={() => setInquiryOpen(true)}
@@ -1184,7 +1184,7 @@ function ProductPage() {
               </button>
               <p className="mt-3 text-center text-xs text-muted-foreground leading-relaxed">
                 Loved this piece? Message us on WhatsApp for pricing, availability and a personal
-                consultation — our atelier will help you make it yours.
+                consultation, our atelier will help you make it yours.
               </p>
 
               {/* Secondary, non-purchase actions */}

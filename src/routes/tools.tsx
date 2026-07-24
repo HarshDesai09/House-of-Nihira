@@ -9,7 +9,7 @@ export const Route = createFileRoute("/tools")({
   component: ToolsPage,
   head: () => ({
     meta: [
-      { title: "Jewellery Calculators — House of Nihira" },
+      { title: "Jewellery Calculators, House of Nihira" },
       {
         name: "description",
         content:
@@ -257,7 +257,7 @@ function ToolsPage() {
           </h1>
           <p className="mt-7 text-base text-muted-foreground leading-relaxed">
             No hidden costs, ever. Estimate gold and diamond prices yourself with our live
-            calculators — the same logic we use in store.
+            calculators, the same logic we use in store.
           </p>
         </div>
       </section>

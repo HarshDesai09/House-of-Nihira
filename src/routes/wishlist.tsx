@@ -11,7 +11,7 @@ export const Route = createFileRoute("/wishlist")({
   component: WishlistPage,
   head: () => ({
     meta: [
-      { title: "Wishlist — House of Nihira" },
+      { title: "Wishlist, House of Nihira" },
       { name: "description", content: "Pieces you've saved for later." },
     ],
   }),

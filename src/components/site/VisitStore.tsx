@@ -29,7 +29,7 @@ export function VisitStore() {
             Visit Our <em className="not-italic font-normal text-gold">Atelier</em>
           </h2>
           <p className="mt-5 text-[#F0EDE8]/55 leading-relaxed max-w-md">
-            Experience our jewellery in person. Touch the stones, feel the weight, wear the pieces —
+            Experience our jewellery in person. Touch the stones, feel the weight, wear the pieces,
             our team will guide you to the jewel that speaks to you.
           </p>
           <div className="mt-8 flex flex-wrap gap-4">

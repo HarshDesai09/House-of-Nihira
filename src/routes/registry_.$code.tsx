@@ -11,7 +11,7 @@ export const Route = createFileRoute("/registry_/$code")({
   component: PublicRegistry,
   head: () => ({
     meta: [
-      { title: "A Gift Registry — House of Nihira" },
+      { title: "A Gift Registry, House of Nihira" },
       { name: "description", content: "View and gift from this House of Nihira registry." },
     ],
   }),
@@ -148,7 +148,7 @@ function PublicRegistry() {
                 })}
               </div>
               <p className="mt-10 text-center text-xs text-muted-foreground max-w-md mx-auto">
-                Tip: tap “Shop this gift” to purchase the piece — add a gift message at checkout —
+                Tip: tap “Shop this gift” to purchase the piece, add a gift message at checkout,
                 then “Mark as gifted” so others know it's taken.
               </p>
             </div>

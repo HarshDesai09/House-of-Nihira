@@ -16,14 +16,14 @@ export const Route = createFileRoute("/about")({
   head: ({ loaderData }) => ({
     meta: loaderData?.cms
       ? [
-          { title: `${loaderData.cms.seoTitle || loaderData.cms.title} — House of Nihira` },
+          { title: `${loaderData.cms.seoTitle || loaderData.cms.title}, House of Nihira` },
           { name: "description", content: loaderData.cms.seoDescription || loaderData.cms.title },
         ]
       : [
-          { title: "Our Story — House of Nihira" },
+          { title: "Our Story, House of Nihira" },
           {
             name: "description",
-            content: "The story behind House of Nihira — a family-run fine jewellery atelier.",
+            content: "The story behind House of Nihira, a family-run fine jewellery atelier.",
           },
         ],
   }),
@@ -36,7 +36,7 @@ const MILESTONES = [
   },
   {
     title: "Custom Design Studio",
-    body: "We launched our bespoke design service — allowing clients to work directly with our jewelers to create one-of-a-kind pieces from a sketch.",
+    body: "We launched our bespoke design service, allowing clients to work directly with our jewelers to create one-of-a-kind pieces from a sketch.",
   },
   {
     title: "Certified Assurance",
@@ -81,8 +81,8 @@ function AboutPage() {
             <span className="text-muted-foreground"> It is inherited, gifted, earned.</span>
           </p>
           <p className="mt-10 text-base text-muted-foreground max-w-xl mx-auto leading-relaxed">
-            We are a family-run atelier in Secunderabad, Telangana. Every piece we sell — from a
-            simple gold chain to a fully custom engagement ring — is handled with the same patience
+            We are a family-run atelier in Secunderabad, Telangana. Every piece we sell, from a
+            simple gold chain to a fully custom engagement ring, is handled with the same patience
             and craft that defines everything we make.
           </p>
           <p className="mt-5 text-base text-muted-foreground max-w-xl mx-auto leading-relaxed">
@@ -111,7 +111,7 @@ function AboutPage() {
             </h2>
             <p className="mt-7 text-base text-muted-foreground leading-relaxed">
               Our master jeweler averages 84 hours between a sketch and a finished piece. We do not
-              rush. The work must outlast the occasion — an heirloom, not a trend.
+              rush. The work must outlast the occasion, an heirloom, not a trend.
             </p>
             <p className="mt-5 text-base text-muted-foreground leading-relaxed">
               We offer complimentary lifetime cleaning and inspection for every piece purchased from

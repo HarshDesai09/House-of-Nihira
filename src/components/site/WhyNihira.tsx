@@ -4,12 +4,12 @@ const PILLARS = [
   {
     icon: Gem,
     title: "IGI & GIA Certified Diamonds",
-    body: "Every diamond we sell carries an international grading report — IGI or GIA — so you know exactly what you're getting. No surprises.",
+    body: "Every diamond we sell carries an international grading report, IGI or GIA, so you know exactly what you're getting. No surprises.",
   },
   {
     icon: Award,
     title: "BIS Hallmarked Gold",
-    body: "All our gold pieces carry the Bureau of Indian Standards hallmark, guaranteeing purity at every karat — 22K, 18K, or 14K.",
+    body: "All our gold pieces carry the Bureau of Indian Standards hallmark, guaranteeing purity at every karat, 22K, 18K, or 14K.",
   },
   {
     icon: ShieldCheck,
@@ -19,7 +19,7 @@ const PILLARS = [
   {
     icon: HeartHandshake,
     title: "Lifetime Support",
-    body: "Every House of Nihira piece comes with lifetime complimentary cleaning, inspection, and a one-time resize — because a jewel is for life.",
+    body: "Every House of Nihira piece comes with lifetime complimentary cleaning, inspection, and a one-time resize, because a jewel is for life.",
   },
   {
     icon: Truck,
@@ -29,7 +29,7 @@ const PILLARS = [
   {
     icon: Gift,
     title: "Signature Luxury Packaging",
-    body: "Presented in our signature black and gold keepsake box, wrapped in gold ribbon — an unboxing experience worthy of the jewel inside.",
+    body: "Presented in our signature black and gold keepsake box, wrapped in gold ribbon, an unboxing experience worthy of the jewel inside.",
   },
 ];
 

@@ -8,7 +8,7 @@ interface Msg {
 }
 
 const WELCOME =
-  "Namaste! I'm your House of Nihira concierge ✨ Tell me the occasion and budget — an engagement ring, a gift, bridal sets — and I'll guide you to the perfect piece.";
+  "Namaste! I'm your House of Nihira concierge ✨ Tell me the occasion and budget, an engagement ring, a gift, bridal sets, and I'll guide you to the perfect piece.";
 
 // Turn relative paths in a reply (/shop?c=rings, /appointment) into links.
 function renderReply(text: string) {
@@ -55,7 +55,7 @@ export function Concierge() {
         {
           role: "assistant",
           content:
-            "I'm having trouble right now — please try again, or WhatsApp us at +91 88855 90577.",
+            "I'm having trouble right now, please try again, or WhatsApp us at +91 88855 90577.",
         },
       ]);
     } finally {

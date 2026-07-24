@@ -11,7 +11,7 @@ export const Route = createFileRoute("/journal")({
   component: JournalPage,
   head: () => ({
     meta: [
-      { title: "Journal — House of Nihira" },
+      { title: "Journal, House of Nihira" },
       {
         name: "description",
         content: "Stories, guides, and editorial from the House of Nihira atelier.",
@@ -28,7 +28,7 @@ export const POSTS = [
     date: "May 12, 2026",
     read: "8 min read",
     excerpt:
-      "The four Cs are just the beginning. We walk you through everything — from understanding cut quality to choosing a setting that suits her style — with advice from our master jeweler.",
+      "The four Cs are just the beginning. We walk you through everything, from understanding cut quality to choosing a setting that suits her style, with advice from our master jeweler.",
     image: heroRing,
     featured: true,
   },
@@ -50,7 +50,7 @@ export const POSTS = [
     date: "April 10, 2026",
     read: "4 min read",
     excerpt:
-      "Gold is durable, but not indestructible. A few simple habits — and one or two things to avoid — will keep your pieces looking freshly polished for decades.",
+      "Gold is durable, but not indestructible. A few simple habits, and one or two things to avoid, will keep your pieces looking freshly polished for decades.",
     image: hands,
     featured: false,
   },

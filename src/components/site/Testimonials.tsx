@@ -11,7 +11,7 @@ const QUOTES = [
   },
   {
     quote:
-      "I've bought jewellery from the finest stores in India and abroad. House of Nihira stands above them all — in quality, service, and that indescribable feeling when you open the box.",
+      "I've bought jewellery from the finest stores in India and abroad. House of Nihira stands above them all, in quality, service, and that indescribable feeling when you open the box.",
     author: "Anita Mehta",
     location: "India",
     rating: 5,

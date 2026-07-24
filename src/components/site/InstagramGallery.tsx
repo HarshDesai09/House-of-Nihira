@@ -55,7 +55,7 @@ export function InstagramGallery() {
             >
               <img
                 src={photo}
-                alt={`House of Nihira — Instagram`}
+                alt={`House of Nihira, Instagram`}
                 loading="lazy"
                 className="absolute inset-0 h-full w-full object-cover transition-transform duration-[1200ms] group-hover:scale-110 opacity-75 group-hover:opacity-100"
               />

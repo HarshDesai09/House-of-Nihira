@@ -12,11 +12,11 @@ export const Route = createFileRoute("/terms")({
   head: ({ loaderData }) => ({
     meta: loaderData?.cms
       ? [
-          { title: `${loaderData.cms.seoTitle || loaderData.cms.title} — House of Nihira` },
+          { title: `${loaderData.cms.seoTitle || loaderData.cms.title}, House of Nihira` },
           { name: "description", content: loaderData.cms.seoDescription || loaderData.cms.title },
         ]
       : [
-          { title: "Terms of Service — House of Nihira" },
+          { title: "Terms of Service, House of Nihira" },
           {
             name: "description",
             content:

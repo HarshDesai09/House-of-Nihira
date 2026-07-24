@@ -1,5 +1,5 @@
 /**
- * /checkout — real backend-wired checkout.
+ * /checkout, real backend-wired checkout.
  * Validates address, creates the order server-side (subtotal + coupon + 3% GST),
  * creates a Razorpay order, runs payment (Razorpay widget in prod / simulated in
  * dev), confirms it on the server, then routes to /confirmation with the real id.
@@ -38,7 +38,7 @@ export const Route = createFileRoute("/checkout")({
   component: CheckoutPage,
   head: () => ({
     meta: [
-      { title: "Secure Checkout — House of Nihira" },
+      { title: "Secure Checkout, House of Nihira" },
       {
         name: "description",
         content: "Complete your order securely with Razorpay, UPI, or Cash on Delivery.",
@@ -298,7 +298,7 @@ function CheckoutPage() {
       }
       const { order, razorpay } = res;
 
-      // Cash on Delivery — no online payment
+      // Cash on Delivery, no online payment
       if (payMethod === "cod") {
         finishOrder(order.id);
         return;
@@ -509,7 +509,7 @@ function CheckoutPage() {
                 </div>
                 {coupon && (
                   <p className="mt-2 text-xs text-primary inline-flex items-center gap-1">
-                    <Check className="h-3.5 w-3.5" /> {coupon.code} — {coupon.label}
+                    <Check className="h-3.5 w-3.5" /> {coupon.code}, {coupon.label}
                   </p>
                 )}
                 {couponMsg && <p className="mt-2 text-xs text-destructive">{couponMsg}</p>}
@@ -533,7 +533,7 @@ function CheckoutPage() {
                 </div>
                 {giftCard && (
                   <p className="mt-2 text-xs text-primary inline-flex items-center gap-1">
-                    <Gift2 className="h-3.5 w-3.5" /> {giftCard.code} — {convert(giftCard.balance)}{" "}
+                    <Gift2 className="h-3.5 w-3.5" /> {giftCard.code}, {convert(giftCard.balance)}{" "}
                     available
                   </p>
                 )}
@@ -584,7 +584,7 @@ function CheckoutPage() {
                 {submitting
                   ? "Processing…"
                   : payMethod === "cod"
-                    ? `Place Order — ${convert(total)}`
+                    ? `Place Order, ${convert(total)}`
                     : `Pay ${convert(total)}`}
               </button>
 

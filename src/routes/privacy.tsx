@@ -12,11 +12,11 @@ export const Route = createFileRoute("/privacy")({
   head: ({ loaderData }) => ({
     meta: loaderData?.cms
       ? [
-          { title: `${loaderData.cms.seoTitle || loaderData.cms.title} — House of Nihira` },
+          { title: `${loaderData.cms.seoTitle || loaderData.cms.title}, House of Nihira` },
           { name: "description", content: loaderData.cms.seoDescription || loaderData.cms.title },
         ]
       : [
-          { title: "Privacy Policy — House of Nihira" },
+          { title: "Privacy Policy, House of Nihira" },
           {
             name: "description",
             content: "How House of Nihira collects, uses, and protects your personal information.",
@@ -38,7 +38,7 @@ function PrivacyPage() {
           heading: "Information We Collect",
           body: [
             "Account & contact details: your name, mobile number, email, and shipping address when you create an account or place an order.",
-            "Order information: items purchased, payment status, and delivery details. We do not store full card numbers — payments are processed securely by Razorpay.",
+            "Order information: items purchased, payment status, and delivery details. We do not store full card numbers, payments are processed securely by Razorpay.",
             "Usage data: pages viewed, wishlist and cart contents (stored in your browser), and device information used to improve the site.",
           ],
         },
@@ -46,14 +46,14 @@ function PrivacyPage() {
           heading: "How We Use Your Information",
           body: [
             "To process and deliver your orders, send order confirmations, and provide customer support.",
-            "To send you transactional messages (OTP, order updates) and — only with your consent — marketing about new collections and offers.",
+            "To send you transactional messages (OTP, order updates) and, only with your consent, marketing about new collections and offers.",
             "To prevent fraud, comply with legal obligations, and improve our products and service.",
           ],
         },
         {
           heading: "Sharing Your Information",
           body: [
-            "We share data only with trusted partners who help us operate: payment gateways (Razorpay), SMS/email providers, and logistics partners — strictly to fulfil your order.",
+            "We share data only with trusted partners who help us operate: payment gateways (Razorpay), SMS/email providers, and logistics partners, strictly to fulfil your order.",
             "We never sell your personal data. We may disclose information if required by law.",
           ],
         },

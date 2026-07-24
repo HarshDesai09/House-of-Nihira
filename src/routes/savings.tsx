@@ -10,7 +10,7 @@ export const Route = createFileRoute("/savings")({
   component: SavingsPage,
   head: () => ({
     meta: [
-      { title: "Gold Savings Plan — House of Nihira" },
+      { title: "Gold Savings Plan, House of Nihira" },
       {
         name: "description",
         content:
@@ -78,7 +78,7 @@ function SavingsPage() {
             Save monthly. <em className="text-gold not-italic">Own gold.</em>
           </h1>
           <p className="mt-7 text-base text-muted-foreground leading-relaxed">
-            Deposit a fixed amount every month for 11 months. We add the 12th month free — then
+            Deposit a fixed amount every month for 11 months. We add the 12th month free, then
             redeem the full value against any jewellery in our collection.
           </p>
         </div>
@@ -233,7 +233,7 @@ function SavingsPage() {
               {
                 icon: Gift,
                 title: "12th Month Free",
-                body: "Pay 11 instalments and we add the final month entirely on us — instant value.",
+                body: "Pay 11 instalments and we add the final month entirely on us, instant value.",
               },
               {
                 icon: TrendingUp,

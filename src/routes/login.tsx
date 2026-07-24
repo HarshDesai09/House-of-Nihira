@@ -9,7 +9,7 @@ export const Route = createFileRoute("/login")({
   component: LoginPage,
   head: () => ({
     meta: [
-      { title: "Login — House of Nihira" },
+      { title: "Login, House of Nihira" },
       {
         name: "description",
         content: "Login or create your House of Nihira account with your mobile number.",
@@ -108,7 +108,7 @@ function LoginPage() {
             </h1>
             <p className="mt-3 text-sm text-muted-foreground">
               {step === "phone"
-                ? "Use your mobile number — we'll send you a one-time password."
+                ? "Use your mobile number, we'll send you a one-time password."
                 : `We've sent a 4-digit code to +91 ${phone}`}
             </p>
           </div>
@@ -144,7 +144,7 @@ function LoginPage() {
             </form>
           ) : (
             <div className="space-y-5">
-              {/* Demo OTP hint — shown only in dev (backend returns devOtp outside production) */}
+              {/* Demo OTP hint, shown only in dev (backend returns devOtp outside production) */}
               {devOtp && (
                 <div className="flex items-center gap-2 justify-center bg-secondary px-4 py-2.5 text-xs text-muted-foreground">
                   <Sparkles className="h-3.5 w-3.5 text-primary" />

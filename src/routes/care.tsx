@@ -8,7 +8,7 @@ export const Route = createFileRoute("/care")({
   component: CarePage,
   head: () => ({
     meta: [
-      { title: "Jewelry Care Guide — House of Nihira" },
+      { title: "Jewelry Care Guide, House of Nihira" },
       {
         name: "description",
         content:
@@ -26,10 +26,10 @@ const GUIDES = [
       "Soak in warm (not hot) water with one drop of mild dish soap for 10 minutes.",
       "Gently brush the setting and stone with a soft toothbrush.",
       "Rinse thoroughly under warm running water.",
-      "Pat dry with a lint-free or microfibre cloth — never paper towel.",
-      "For emeralds, opals, and turquoise: skip the soak — wipe with a damp cloth only.",
+      "Pat dry with a lint-free or microfibre cloth, never paper towel.",
+      "For emeralds, opals, and turquoise: skip the soak, wipe with a damp cloth only.",
     ],
-    avoid: "Avoid bleach, chlorine, and ammonia — they damage metal and can loosen prongs.",
+    avoid: "Avoid bleach, chlorine, and ammonia, they damage metal and can loosen prongs.",
   },
   {
     icon: Droplets,
@@ -37,17 +37,17 @@ const GUIDES = [
     steps: [
       "Warm soapy water with a soft brush is safe for all karat gold and platinum.",
       "Polish with a jeweler's cloth to restore shine after cleaning.",
-      "Rhodium-plated white gold may show a slight yellow tint over time — we re-plate for free at your annual inspection.",
+      "Rhodium-plated white gold may show a slight yellow tint over time, we re-plate for free at your annual inspection.",
       "Store chains flat or hung to prevent kinking.",
     ],
-    avoid: "Avoid wearing in pools or hot tubs — chlorine pits gold over time.",
+    avoid: "Avoid wearing in pools or hot tubs, chlorine pits gold over time.",
   },
   {
     icon: Sun,
     title: "Pearls",
     steps: [
       "Wipe pearls after every wear with a damp, clean cloth to remove body oils and perfume.",
-      "Never soak pearls — water weakens the silk thread and damages the nacre.",
+      "Never soak pearls, water weakens the silk thread and damages the nacre.",
       "Store flat (not hung) in a soft pouch, away from other jewelry that can scratch them.",
       "Have pearl strands re-strung every 2–3 years if worn frequently.",
     ],
@@ -58,11 +58,11 @@ const GUIDES = [
     title: "Storage",
     steps: [
       "Store each piece separately in its pouch or a lined box to prevent scratching.",
-      "Keep jewelry away from direct sunlight and humidity — both cause discoloration.",
+      "Keep jewelry away from direct sunlight and humidity, both cause discoloration.",
       "Remove jewelry before exercise, swimming, sleeping, and household cleaning.",
       "Use anti-tarnish strips in your jewelry box if storing silver pieces.",
     ],
-    avoid: "Never store jewelry in a bathroom — steam and humidity accelerate tarnish.",
+    avoid: "Never store jewelry in a bathroom, steam and humidity accelerate tarnish.",
   },
 ];
 
@@ -123,12 +123,12 @@ function CarePage() {
         <div className="mx-auto max-w-4xl px-6 lg:px-10 text-center">
           <p className="eyebrow">Complimentary Service</p>
           <h2 className="mt-5 font-display text-4xl lg:text-5xl text-balance">
-            Annual inspection — always free.
+            Annual inspection, always free.
           </h2>
           <p className="mt-7 text-base text-muted-foreground leading-relaxed max-w-xl mx-auto">
             Bring any piece purchased from us to our Secunderabad atelier once a year. We'll inspect
             prongs, clasps, and settings, professionally clean the piece, and re-rhodium plate white
-            gold — all at no charge.
+            gold, all at no charge.
           </p>
           <div className="mt-10 flex flex-wrap justify-center gap-4">
             <Link

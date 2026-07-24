@@ -9,7 +9,7 @@ export const Route = createFileRoute("/birthstone")({
   component: BirthstonePage,
   head: () => ({
     meta: [
-      { title: "Birthstone & Rashi Finder — House of Nihira" },
+      { title: "Birthstone & Rashi Finder, House of Nihira" },
       {
         name: "description",
         content:
