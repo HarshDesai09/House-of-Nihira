@@ -23,6 +23,7 @@ import {
   X,
   Eye,
   EyeOff,
+  ExternalLink,
   Upload,
   BarChart3,
   Star,
@@ -2024,6 +2025,7 @@ function GalleryUploader({
   const [uploading, setUploading] = useState(false);
   const [urlInput, setUrlInput] = useState("");
   const [err, setErr] = useState("");
+  const [dragOver, setDragOver] = useState(false);
 
   const addFiles = async (files: FileList | null) => {
     if (!files || files.length === 0) return;
@@ -2059,11 +2061,32 @@ function GalleryUploader({
     [next[i], next[j]] = [next[j], next[i]];
     onChange(next);
   };
+  const makeMain = (i: number) => {
+    if (i === 0) return;
+    const next = [...images];
+    const [x] = next.splice(i, 1);
+    next.unshift(x);
+    onChange(next);
+  };
 
   return (
-    <div>
+    <div
+      onDragOver={(ev) => {
+        ev.preventDefault();
+        if (images.length < max) setDragOver(true);
+      }}
+      onDragLeave={() => setDragOver(false)}
+      onDrop={(ev) => {
+        ev.preventDefault();
+        setDragOver(false);
+        addFiles(ev.dataTransfer.files);
+      }}
+      className={
+        dragOver ? "rounded-sm ring-2 ring-primary ring-offset-2 ring-offset-background" : ""
+      }
+    >
       <label className="block text-[10px] uppercase tracking-[0.18em] text-muted-foreground mb-1">
-        Images ({images.length}/{max}) — first is the main image
+        Images ({images.length}/{max}) — first is the main image, drag files here to add
       </label>
       {images.length > 0 && (
         <div className="flex flex-wrap gap-2 mb-2">
@@ -2078,10 +2101,20 @@ function GalleryUploader({
                 className="h-full w-full object-cover"
                 onError={(ev) => ((ev.target as HTMLImageElement).style.opacity = "0.2")}
               />
-              {i === 0 && (
+              {i === 0 ? (
                 <span className="absolute top-0 left-0 bg-primary text-primary-foreground text-[8px] px-1 leading-tight">
                   Main
                 </span>
+              ) : (
+                <button
+                  type="button"
+                  onClick={() => makeMain(i)}
+                  className="absolute top-0 right-0 bg-black/55 text-white p-0.5 opacity-0 group-hover:opacity-100 transition-opacity"
+                  aria-label="Make main image"
+                  title="Make main image"
+                >
+                  <Star className="h-3 w-3" />
+                </button>
               )}
               <div className="absolute bottom-0 inset-x-0 flex items-center justify-between bg-black/55 opacity-0 group-hover:opacity-100 transition-opacity">
                 <button
@@ -2195,6 +2228,12 @@ function Products({
   const [adding, setAdding] = useState(false);
   const [bulk, setBulk] = useState(false);
   const [catFilter, setCatFilter] = useState<"all" | Category>("all");
+  const [statusFilter, setStatusFilter] = useState<
+    "all" | "sale" | "low" | "hidden" | "featured"
+  >("all");
+  const [sortBy, setSortBy] = useState<"cat" | "name" | "price-desc" | "price-asc" | "stock">(
+    "cat",
+  );
   const [editCustom, setEditCustom] = useState<AdminProduct | null>(null);
   const [selected, setSelected] = useState<Set<string>>(new Set());
   const [bulkBusy, setBulkBusy] = useState(false);
@@ -2383,12 +2422,38 @@ function Products({
     reload?.();
   };
 
+  // On sale = effective sale price (override or catalog) beats the effective price.
+  const onSale = (p: Product) => {
+    const s = overrides[p.id]?.salePrice ?? p.salePrice ?? 0;
+    return s > 0 && s < eff(p).price;
+  };
+  const isLow = (p: Product) => p.id in stockMap && stockMap[p.id] <= LOW_STOCK;
+
   const list = PRODUCTS.filter((p) => {
     if (catFilter !== "all" && p.category !== catFilter) return false;
     const e = eff(p);
+    if (statusFilter === "sale" && !onSale(p)) return false;
+    if (statusFilter === "low" && !isLow(p)) return false;
+    if (statusFilter === "hidden" && e.active) return false;
+    if (statusFilter === "featured" && !e.featured) return false;
     const needle = q.toLowerCase();
     return !q || e.name.toLowerCase().includes(needle) || p.sku.toLowerCase().includes(needle);
-  }).sort((a, b) => a.category.localeCompare(b.category) || eff(a).name.localeCompare(eff(b).name));
+  }).sort((a, b) => {
+    switch (sortBy) {
+      case "name":
+        return eff(a).name.localeCompare(eff(b).name);
+      case "price-desc":
+        return eff(b).price - eff(a).price;
+      case "price-asc":
+        return eff(a).price - eff(b).price;
+      case "stock":
+        return (stockMap[a.id] ?? Infinity) - (stockMap[b.id] ?? Infinity);
+      default:
+        return a.category.localeCompare(b.category) || eff(a).name.localeCompare(eff(b).name);
+    }
+  });
+  // Category dividers only make sense while grouped by catalogue.
+  const groupByCat = sortBy === "cat";
 
   const lowStock = Object.entries(stockMap).filter(([, v]) => v <= LOW_STOCK);
 
@@ -2421,6 +2486,18 @@ function Products({
               </option>
             ))}
           </select>
+          <select
+            value={sortBy}
+            onChange={(e) => setSortBy(e.target.value as typeof sortBy)}
+            className="bg-card border border-border px-3 py-2 text-sm outline-none focus:border-primary"
+            title="Sort products"
+          >
+            <option value="cat">Sort: Catalogue</option>
+            <option value="name">Sort: Name A–Z</option>
+            <option value="price-desc">Sort: Price high to low</option>
+            <option value="price-asc">Sort: Price low to high</option>
+            <option value="stock">Sort: Stock low to high</option>
+          </select>
           <button
             onClick={() => setBulk(true)}
             className="inline-flex items-center gap-2 text-[11px] uppercase tracking-[0.22em] border border-border px-3 py-2 hover:border-primary"
@@ -2439,6 +2516,33 @@ function Products({
         Edit a product's name, price, or image with the pencil. Toggle the eye to show/hide it on
         the storefront. Set a stock number to enforce it at checkout (blank = unlimited).
       </p>
+
+      <div className="flex items-center gap-1.5 flex-wrap mb-4">
+        {(
+          [
+            ["all", "All"],
+            ["sale", "On sale"],
+            ["low", "Low stock"],
+            ["hidden", "Hidden"],
+            ["featured", "Featured"],
+          ] as const
+        ).map(([val, label]) => (
+          <button
+            key={val}
+            onClick={() => setStatusFilter(val)}
+            className={`text-[11px] uppercase tracking-[0.16em] px-2.5 py-1.5 border transition-colors ${
+              statusFilter === val
+                ? "bg-primary text-primary-foreground border-primary"
+                : "border-border text-muted-foreground hover:border-primary hover:text-foreground"
+            }`}
+          >
+            {label}
+          </button>
+        ))}
+        <span className="ml-auto text-[11px] text-muted-foreground tabular-nums">
+          {list.length} shown
+        </span>
+      </div>
 
       {lowStock.length > 0 && (
         <div className="mb-4 flex items-center gap-2 text-xs border border-amber-500/30 text-amber-600 bg-amber-500/5 px-3 py-2">
@@ -2576,7 +2680,7 @@ function Products({
           const e = eff(p);
           const tracked = p.id in stockMap;
           const isEditing = editing === p.id;
-          const showCat = idx === 0 || list[idx - 1].category !== p.category;
+          const showCat = groupByCat && (idx === 0 || list[idx - 1].category !== p.category);
           return (
             <Fragment key={p.id}>
               {showCat && (
@@ -2651,6 +2755,16 @@ function Products({
                     >
                       <Copy className="h-4 w-4" />
                     </button>
+                    <a
+                      href={`/shop/${p.id}`}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      className="p-1.5 text-muted-foreground hover:text-primary hover:bg-secondary transition-colors"
+                      aria-label="View on storefront"
+                      title="View on storefront"
+                    >
+                      <ExternalLink className="h-4 w-4" />
+                    </a>
                     <span className="ml-1 text-[10px] uppercase tracking-[0.18em] text-muted-foreground">
                       Stock
                     </span>
