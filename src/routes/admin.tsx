@@ -2666,6 +2666,13 @@ function Products({
               Unfeature
             </button>
             <button
+              disabled={bulkBusy}
+              onClick={() => setBulk(true)}
+              className="text-[11px] uppercase tracking-[0.18em] border border-border px-2.5 py-1.5 hover:border-primary disabled:opacity-50"
+            >
+              Reprice ±%
+            </button>
+            <button
               onClick={clearSel}
               className="text-[11px] uppercase tracking-[0.18em] text-muted-foreground px-2 py-1.5 hover:text-foreground"
             >
@@ -2987,13 +2994,15 @@ function Products({
       {bulk && (
         <BulkModal
           token={token}
-          stockMap={stockMap}
           overrides={overrides}
-          onClose={() => setBulk(false)}
-          onDone={() => {
-            setBulk(false);
-            reload?.();
+          selected={selected}
+          onOverrides={applyOverrides}
+          onStock={(rows) => {
+            const m: Record<string, number> = {};
+            rows.forEach((s) => (m[s.productId] = s.stock));
+            setStockMap(m);
           }}
+          onClose={() => setBulk(false)}
         />
       )}
     </div>
@@ -3244,45 +3253,71 @@ function EditProductModal({
 
 function BulkModal({
   token,
-  stockMap,
   overrides,
+  selected,
+  onOverrides,
+  onStock,
   onClose,
-  onDone,
 }: {
   token: string;
-  stockMap: Record<string, number>;
   overrides: Record<string, Override>;
+  selected: Set<string>;
+  onOverrides: (rows: Override[]) => void;
+  onStock: (rows: { productId: string; stock: number }[]) => void;
   onClose: () => void;
-  onDone: () => void;
 }) {
+  const [scope, setScope] = useState<string>(selected.size > 0 ? "selected" : "all");
   const [pct, setPct] = useState("");
+  const [roundHundred, setRoundHundred] = useState(true);
   const [stock, setStock] = useState("");
   const [busy, setBusy] = useState(false);
   const [msg, setMsg] = useState("");
 
+  const basePrice = (pr: Product) => overrides[pr.id]?.price ?? pr.price;
+  const targets = PRODUCTS.filter((pr) => {
+    if (scope === "all") return true;
+    if (scope === "selected") return selected.has(pr.id);
+    return pr.category === scope;
+  });
+  const n = targets.length;
+
+  const pctNum = parseFloat(pct);
+  const step = roundHundred ? 100 : 1;
+  const priceValid = !isNaN(pctNum) && pctNum !== 0 && n > 0;
+  // A worked example on the first target so the effect is visible before applying.
+  const preview = priceValid
+    ? (() => {
+        const base = basePrice(targets[0]);
+        return { base, next: Math.max(0, Math.round((base * (1 + pctNum / 100)) / step) * step) };
+      })()
+    : null;
+
   const applyPrice = async () => {
-    const p = parseFloat(pct);
-    if (isNaN(p) || p === 0) return;
+    if (!priceValid) return;
     setBusy(true);
     setMsg("");
-    const items = PRODUCTS.map((pr) => ({
-      productId: pr.id,
-      basePrice: overrides[pr.id]?.price ?? pr.price,
-    }));
-    await adminBulkPriceFn({ data: { token, items, percent: p } });
+    const items = targets.map((pr) => ({ productId: pr.id, basePrice: basePrice(pr) }));
+    const res = await adminBulkPriceFn({ data: { token, items, percent: pctNum, roundTo: step } });
     setBusy(false);
-    setMsg(`Prices adjusted by ${p > 0 ? "+" : ""}${p}%.`);
-    onDone();
+    if (res.ok) {
+      onOverrides(res.overrides);
+      setMsg(`Repriced ${n} product${n > 1 ? "s" : ""} by ${pctNum > 0 ? "+" : ""}${pctNum}%.`);
+    } else setMsg(res.error ?? "Could not reprice");
   };
+
   const applyStock = async () => {
     const s = parseInt(stock);
-    if (isNaN(s)) return;
+    if (isNaN(s) || n === 0) return;
     setBusy(true);
     setMsg("");
-    await adminBulkStockFn({ data: { token, productIds: PRODUCTS.map((p) => p.id), stock: s } });
+    const res = await adminBulkStockFn({
+      data: { token, productIds: targets.map((p) => p.id), stock: s },
+    });
     setBusy(false);
-    setMsg(`Stock set to ${s} for all products.`);
-    onDone();
+    if (res.ok) {
+      onStock(res.stock);
+      setMsg(`Stock set to ${s} for ${n} product${n > 1 ? "s" : ""}.`);
+    } else setMsg("Could not set stock");
   };
 
   return (
@@ -3294,44 +3329,87 @@ function BulkModal({
         </button>
       </div>
       <div className="p-6 space-y-6">
+        {/* Scope: what the actions below apply to */}
         <div>
+          <label className="block text-[11px] uppercase tracking-[0.2em] text-muted-foreground mb-2">
+            Apply to
+          </label>
+          <select
+            value={scope}
+            onChange={(e) => setScope(e.target.value)}
+            className="w-full bg-background border border-border px-3 py-2 text-sm outline-none focus:border-primary"
+          >
+            {selected.size > 0 && <option value="selected">Selected ({selected.size})</option>}
+            <option value="all">All products ({PRODUCTS.length})</option>
+            {(Object.keys(CATEGORY_LABEL) as Category[]).map((c) => (
+              <option key={c} value={c}>
+                {CATEGORY_LABEL[c]}
+              </option>
+            ))}
+          </select>
+          <p className="mt-1.5 text-xs text-muted-foreground">
+            {n} product{n === 1 ? "" : "s"} will be affected.
+          </p>
+        </div>
+
+        <div className="border-t border-border pt-5">
           <p className="text-[11px] uppercase tracking-[0.2em] text-muted-foreground mb-2">
-            Reprice all products
+            Reprice by percentage
           </p>
           <p className="text-xs text-muted-foreground mb-3">
-            Raise or lower every product's price by a percentage — handy when the gold rate moves.
-            Use a negative number to reduce.
+            Raise or lower each price by a percentage, handy when the gold rate moves. Use a negative
+            number to reduce.
           </p>
           <div className="flex gap-2">
             <input
               value={pct}
               onChange={(e) => setPct(e.target.value.replace(/[^-0-9.]/g, ""))}
               placeholder="e.g. 5 or -3"
-              className="flex-1 bg-background border border-border px-3 py-2 text-sm outline-none focus:border-primary"
+              inputMode="decimal"
+              className="flex-1 bg-background border border-border px-3 py-2 text-sm outline-none focus:border-primary tabular-nums"
             />
             <button
               onClick={applyPrice}
-              disabled={busy}
+              disabled={busy || !priceValid}
               className="bg-primary text-primary-foreground px-5 py-2 text-[11px] uppercase tracking-[0.22em] hover:opacity-90 disabled:opacity-50"
             >
               Apply %
             </button>
           </div>
+          <label className="mt-3 flex items-center gap-2 text-xs text-muted-foreground cursor-pointer">
+            <input
+              type="checkbox"
+              checked={roundHundred}
+              onChange={(e) => setRoundHundred(e.target.checked)}
+              className="accent-primary"
+            />
+            Round to the nearest ₹100
+          </label>
+          {preview && (
+            <p className="mt-3 text-sm text-foreground inline-flex items-center gap-2 tabular-nums">
+              <span className="text-muted-foreground">e.g.</span>
+              {formatPrice(preview.base)}
+              <span className="text-muted-foreground">→</span>
+              <span className="text-primary font-medium">{formatPrice(preview.next)}</span>
+            </p>
+          )}
         </div>
+
         <div className="border-t border-border pt-5">
           <p className="text-[11px] uppercase tracking-[0.2em] text-muted-foreground mb-2">
-            Set stock for all products
+            Set stock
           </p>
           <div className="flex gap-2">
             <input
               value={stock}
               onChange={(e) => setStock(e.target.value.replace(/\D/g, ""))}
               placeholder="Stock count"
-              className="flex-1 bg-background border border-border px-3 py-2 text-sm outline-none focus:border-primary"
+              inputMode="numeric"
+              className="flex-1 bg-background border border-border px-3 py-2 text-sm outline-none focus:border-primary tabular-nums"
             />
             <button
               onClick={applyStock}
-              disabled={busy}
+              disabled={busy || stock === "" || n === 0}
               className="border border-border px-5 py-2 text-[11px] uppercase tracking-[0.22em] hover:border-primary disabled:opacity-50"
             >
               Set stock

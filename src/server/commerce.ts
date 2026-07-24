@@ -1494,13 +1494,15 @@ export async function adminBulkPrice(
   token: string | undefined,
   items: { productId: string; basePrice: number }[],
   percent: number,
+  roundTo?: number,
 ) {
   if (!(await requireAdmin(token))) return { ok: false as const, error: "Unauthorized" };
   const factor = 1 + percent / 100;
   if (!Number.isFinite(factor)) return { ok: false as const, error: "Invalid percentage" };
+  const step = Math.max(1, Math.floor(roundTo ?? 1));
   const store = getStore();
   for (const it of items) {
-    const next = Math.max(0, Math.round(it.basePrice * factor));
+    const next = Math.max(0, Math.round((it.basePrice * factor) / step) * step);
     await store.setProductOverride(it.productId, { price: next });
   }
   return { ok: true as const, overrides: await store.listProductOverrides() };

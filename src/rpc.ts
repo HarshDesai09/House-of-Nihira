@@ -455,11 +455,20 @@ export const adminDeleteProductFn = createServerFn({ method: "POST" })
 
 export const adminBulkPriceFn = createServerFn({ method: "POST" })
   .inputValidator(
-    (d: { token?: string; items: { productId: string; basePrice: number }[]; percent: number }) =>
-      d,
+    (d: {
+      token?: string;
+      items: { productId: string; basePrice: number }[];
+      percent: number;
+      roundTo?: number;
+    }) => d,
   )
   .handler(async ({ data }) =>
-    (await import("@/server/commerce")).adminBulkPrice(data.token, data.items, data.percent),
+    (await import("@/server/commerce")).adminBulkPrice(
+      data.token,
+      data.items,
+      data.percent,
+      data.roundTo,
+    ),
   );
 
 export const adminBulkStockFn = createServerFn({ method: "POST" })
