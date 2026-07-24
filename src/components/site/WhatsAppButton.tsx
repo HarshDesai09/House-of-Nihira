@@ -13,7 +13,7 @@ export function WhatsAppButton() {
       target="_blank"
       rel="noopener noreferrer"
       aria-label="Chat with House of Nihira on WhatsApp"
-      className="fixed bottom-6 right-6 z-[79] flex items-center gap-2.5 bg-[#25D366] text-white px-4 py-3 shadow-luxe hover:bg-[#20bd5c] transition-colors duration-300 group"
+      className="fixed bottom-6 right-6 z-[79] flex items-center gap-2.5 bg-[#0A120D] text-gold px-4 py-3 shadow-luxe ring-1 ring-gold/25 hover:bg-[#152018] transition-colors duration-300 group"
     >
       <MessageCircle className="h-5 w-5 shrink-0" />
       <span className="text-[10px] uppercase tracking-[0.2em] font-medium hidden sm:block">

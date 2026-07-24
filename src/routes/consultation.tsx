@@ -77,7 +77,7 @@ function ConsultationPage() {
                 href={`https://wa.me/${STORE.whatsapp}`}
                 target="_blank"
                 rel="noopener noreferrer"
-                className="mt-8 inline-flex items-center gap-2 bg-[#25D366] text-white px-7 py-3.5 text-[11px] uppercase tracking-[0.24em] hover:bg-[#20bd5c] transition-colors"
+                className="mt-8 inline-flex items-center gap-2 bg-[#0A120D] text-gold px-7 py-3.5 text-[11px] uppercase tracking-[0.24em] hover:bg-[#152018] transition-colors"
               >
                 <MessageCircle className="h-4 w-4" /> Chat on WhatsApp
               </a>
