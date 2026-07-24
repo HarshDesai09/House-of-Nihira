@@ -23,6 +23,7 @@ import {
   GitCompare,
 } from "lucide-react";
 import { getProduct, PRODUCTS, sellingPrice, type Product } from "@/data/products";
+import { PriceTag } from "@/components/site/PriceTag";
 import { STORE } from "@/data/brand";
 import { Header } from "@/components/site/Header";
 import { Footer } from "@/components/site/Footer";
@@ -719,7 +720,7 @@ function StickyWhatsAppBar({
         </div>
         <button
           onClick={onConnect}
-          className="flex-1 sm:flex-none flex items-center justify-center gap-2.5 bg-[#25D366] text-black px-6 py-4 min-h-[3.25rem] text-[11px] uppercase tracking-[0.24em] font-medium hover:opacity-90 transition-opacity"
+          className="flex-1 sm:flex-none flex items-center justify-center gap-2.5 bg-[#0A120D] text-gold px-6 py-4 min-h-[3.25rem] text-[11px] uppercase tracking-[0.24em] font-medium hover:opacity-90 transition-opacity"
         >
           <WhatsAppIcon className="h-4 w-4 fill-current" />
           Connect on WhatsApp
@@ -833,7 +834,7 @@ function InquiryModal({
             }}
             className={`flex items-center justify-center gap-2.5 w-full px-8 py-4 min-h-[3.5rem] text-[11px] uppercase tracking-[0.24em] font-medium transition-all ${
               valid
-                ? "bg-[#25D366] text-black hover:opacity-90"
+                ? "bg-[#0A120D] text-gold hover:opacity-90"
                 : "bg-secondary text-muted-foreground cursor-not-allowed"
             }`}
           >
@@ -1120,6 +1121,13 @@ function ProductPage() {
             </h1>
             <p className="mt-3 text-sm text-muted-foreground">{product.meta}</p>
 
+            <p className="mt-5 font-display text-3xl tabular-nums text-foreground">
+              <PriceTag product={product} />
+            </p>
+            <p className="mt-1.5 text-[11px] uppercase tracking-[0.18em] text-muted-foreground">
+              Inclusive of taxes · Free insured delivery
+            </p>
+
             <p className="mt-6 text-base text-muted-foreground leading-relaxed">
               {product.description}
             </p>
@@ -1167,7 +1175,7 @@ function ProductPage() {
             <div ref={buyBtnRef} className="mt-8">
               <button
                 onClick={() => setInquiryOpen(true)}
-                className="flex items-center justify-center gap-3 w-full bg-[#25D366] text-black px-8 py-5 min-h-[3.5rem] text-xs uppercase tracking-[0.24em] font-medium shadow-luxe hover:opacity-90 active:scale-[0.99] transition-all duration-300"
+                className="flex items-center justify-center gap-3 w-full bg-[#0A120D] text-gold px-8 py-5 min-h-[3.5rem] text-xs uppercase tracking-[0.24em] font-medium shadow-luxe hover:opacity-90 active:scale-[0.99] transition-all duration-300"
               >
                 <WhatsAppIcon className="h-5 w-5 fill-current" />
                 Connect on WhatsApp
