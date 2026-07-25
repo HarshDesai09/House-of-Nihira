@@ -1042,11 +1042,51 @@ export async function adminRecomputeDynamicPrices(token: string | undefined) {
       count++;
     }
   }
+  // Stamp the day so the lazy auto-recompute doesn't run again today.
+  await store.setSetting("dynamic_recomputed_on", istDateKey());
   return { ok: true as const, count, rate: rates.k24, overrides: await store.listProductOverrides() };
+}
+
+/** Today's date in IST (YYYY-MM-DD), the once-per-day key for the auto-recompute. */
+function istDateKey() {
+  return new Date().toLocaleDateString("en-CA", { timeZone: "Asia/Kolkata" });
+}
+
+/**
+ * Recompute every dynamically-priced product from the live gold rate at most
+ * once per IST day, triggered lazily by the first storefront request of the day.
+ * On every other call it's a single settings read. Never throws: a price refresh
+ * must never break a page load.
+ */
+export async function maybeDailyRecompute() {
+  try {
+    const store = getStore();
+    const today = istDateKey();
+    const last = (await store.listSettings()).find(
+      (s) => s.key === "dynamic_recomputed_on",
+    )?.value;
+    if (last === today) return;
+    // Claim the day up front so concurrent first-requests don't double-run.
+    await store.setSetting("dynamic_recomputed_on", today);
+    const overrides = await store.listProductOverrides();
+    if (!overrides.some((o) => o.dynamicPricing)) return;
+    const rates = await getGoldRates();
+    for (const o of overrides) {
+      if (!o.dynamicPricing) continue;
+      const price = computeDynamicPrice(o, rates);
+      if (price != null && price !== o.price) {
+        await store.setProductOverride(o.productId, { price });
+      }
+    }
+  } catch {
+    /* ignore: a pricing refresh must never break a page load */
+  }
 }
 
 /** Public: all product overrides, applied to the static catalog on the client. */
 export async function getProductOverrides() {
+  // Piggyback the daily price refresh on the first visitor of the day.
+  await maybeDailyRecompute();
   return getStore().listProductOverrides();
 }
 

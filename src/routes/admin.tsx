@@ -3636,9 +3636,9 @@ function BulkModal({
           </p>
           <p className="text-xs text-muted-foreground mb-3">
             Enabling configures every product to keep its current price today, then its price
-            floats with the live gold rate. Run “Recompute” whenever the rate moves (or after
-            editing a product’s weight/making). {dynCount} product{dynCount === 1 ? "" : "s"}{" "}
-            currently gold-linked
+            floats with the live gold rate. Prices auto-refresh once a day (on the first visit);
+            use “Recompute” to update them immediately. {dynCount} product
+            {dynCount === 1 ? "" : "s"} currently gold-linked
             {rate24 != null && `, live rate ₹${rate24.toLocaleString("en-IN")}/g (24K)`}.
           </p>
           <div className="flex gap-2 flex-wrap">
