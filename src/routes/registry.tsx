@@ -6,6 +6,7 @@ import { Footer } from "@/components/site/Footer";
 import { useAuth } from "@/store/auth";
 import { useWishlist } from "@/store/cart";
 import { PRODUCTS, formatPrice, sellingPrice } from "@/data/products";
+import { PriceText } from "@/components/site/PriceTag";
 import { getMyRegistryFn, saveMyRegistryFn } from "@/rpc";
 import type { Registry } from "@/server/db";
 
@@ -254,7 +255,7 @@ function RegistryPage() {
                           </div>
                           <p className="mt-2 text-xs font-medium truncate">{p.name}</p>
                           <p className="text-[11px] text-muted-foreground">
-                            {formatPrice(sellingPrice(p))}
+                            <PriceText amount={sellingPrice(p)} />
                           </p>
                         </button>
                       );

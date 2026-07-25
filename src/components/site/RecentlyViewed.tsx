@@ -1,7 +1,8 @@
 import { useEffect, useState } from "react";
 import { Link } from "@tanstack/react-router";
 import { getRecentlyViewed } from "@/store/cart";
-import { PRODUCTS, formatPrice, sellingPrice } from "@/data/products";
+import { PRODUCTS, sellingPrice } from "@/data/products";
+import { PriceText } from "@/components/site/PriceTag";
 
 export function RecentlyViewed({ excludeId }: { excludeId?: string }) {
   const [ids, setIds] = useState<string[]>([]);
@@ -38,9 +39,10 @@ export function RecentlyViewed({ excludeId }: { excludeId?: string }) {
               </div>
               <div className="mt-3">
                 <h4 className="font-display text-base leading-tight">{p.name}</h4>
-                <p className="mt-1 text-xs text-muted-foreground tabular-nums">
-                  {formatPrice(sellingPrice(p))}
-                </p>
+                <PriceText
+                  amount={sellingPrice(p)}
+                  className="mt-1 block text-xs text-muted-foreground tabular-nums"
+                />
               </div>
             </Link>
           ))}

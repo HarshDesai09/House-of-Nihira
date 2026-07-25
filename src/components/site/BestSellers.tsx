@@ -4,6 +4,7 @@ import { BESTSELLERS, sellingPrice } from "@/data/products";
 import { useProductOverrides, isActive } from "@/data/overrides";
 import { useWishlist } from "@/store/cart";
 import { useCurrency } from "@/store/ui";
+import { PriceText } from "@/components/site/PriceTag";
 
 export function BestSellers() {
   const { has, toggle } = useWishlist();
@@ -73,9 +74,11 @@ export function BestSellers() {
                 </p>
                 <h4 className="font-display text-lg text-foreground leading-tight">{p.name}</h4>
                 <p className="mt-1 text-xs text-muted-foreground">{p.meta}</p>
-                <p className="mt-2 text-sm tabular-nums text-gold font-medium">
-                  {convert(sellingPrice(p))}
-                </p>
+                <PriceText
+                  amount={sellingPrice(p)}
+                  format={convert}
+                  className="mt-2 block text-sm tabular-nums text-gold font-medium"
+                />
               </Link>
             </div>
           ))}

@@ -1,6 +1,7 @@
 import { Link } from "@tanstack/react-router";
-import { PRODUCTS, formatPrice, sellingPrice } from "@/data/products";
+import { PRODUCTS, sellingPrice } from "@/data/products";
 import { isActive, useProductOverrides } from "@/data/overrides";
+import { PriceText } from "@/components/site/PriceTag";
 
 /**
  * Homepage strip of admin-picked Featured products. Re-renders when catalog
@@ -47,9 +48,10 @@ export function FeaturedProducts() {
               </div>
               <div className="mt-4">
                 <h3 className="font-display text-lg leading-tight">{p.name}</h3>
-                <p className="mt-1 text-sm text-muted-foreground tabular-nums">
-                  {formatPrice(sellingPrice(p))}
-                </p>
+                <PriceText
+                  amount={sellingPrice(p)}
+                  className="mt-1 block text-sm text-muted-foreground tabular-nums"
+                />
               </div>
             </Link>
           ))}

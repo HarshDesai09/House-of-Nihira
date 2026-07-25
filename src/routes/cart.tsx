@@ -4,6 +4,8 @@ import { Header } from "@/components/site/Header";
 import { Footer } from "@/components/site/Footer";
 import { useCart, lineProduct, useGift, GIFT_WRAP_PRICE } from "@/store/cart";
 import { formatPrice, sellingPrice } from "@/data/products";
+import { usePriceOnRequest } from "@/data/priceMode";
+import { EnquiryOnlyNotice } from "@/components/site/EnquiryOnlyNotice";
 
 export const Route = createFileRoute("/cart")({
   component: CartPage,
@@ -18,8 +20,11 @@ export const Route = createFileRoute("/cart")({
 function CartPage() {
   const { items, setQty, remove, subtotal, count } = useCart();
   const { giftWrap, setGiftWrap, giftNote, setGiftNote } = useGift();
+  const poa = usePriceOnRequest();
 
   const total = subtotal + (giftWrap ? GIFT_WRAP_PRICE : 0);
+
+  if (poa) return <EnquiryOnlyNotice />;
 
   return (
     <main className="min-h-screen bg-background text-foreground">

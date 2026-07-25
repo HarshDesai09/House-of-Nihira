@@ -8,6 +8,7 @@ import { useAuth } from "@/store/auth";
 import { useCompare } from "@/store/compare";
 import { PRODUCTS, formatPrice, type Category } from "@/data/products";
 import { publicSettingsFn } from "@/rpc";
+import { usePriceOnRequest } from "@/data/priceMode";
 
 const BRAND = BRAND_INFO.name;
 
@@ -149,6 +150,7 @@ export function Header() {
   const { setOpen: setCartOpen } = useCartDrawer();
   const { isLoggedIn } = useAuth();
   const { count: compareCount } = useCompare();
+  const poa = usePriceOnRequest();
 
   const onHome = location.pathname === "/";
 
@@ -335,19 +337,21 @@ export function Header() {
                 )}
               </Link>
 
-              {/* Cart */}
-              <button
-                aria-label="Bag"
-                onClick={() => setCartOpen(true)}
-                className="relative hover:text-gold transition-colors"
-              >
-                <ShoppingBag className="h-[18px] w-[18px]" />
-                {count > 0 && (
-                  <span className="absolute -top-1.5 -right-2 text-[9px] font-medium tabular-nums text-gold">
-                    {count}
-                  </span>
-                )}
-              </button>
+              {/* Cart (hidden in Price-on-request mode) */}
+              {!poa && (
+                <button
+                  aria-label="Bag"
+                  onClick={() => setCartOpen(true)}
+                  className="relative hover:text-gold transition-colors"
+                >
+                  <ShoppingBag className="h-[18px] w-[18px]" />
+                  {count > 0 && (
+                    <span className="absolute -top-1.5 -right-2 text-[9px] font-medium tabular-nums text-gold">
+                      {count}
+                    </span>
+                  )}
+                </button>
+              )}
             </div>
           </div>
         </div>

@@ -11,6 +11,7 @@ import {
   type Product,
 } from "@/data/products";
 import { useProductOverrides, isActive } from "@/data/overrides";
+import { usePriceOnRequest } from "@/data/priceMode";
 import { Header } from "@/components/site/Header";
 import { Footer } from "@/components/site/Footer";
 import { PriceTag, SaleBadge } from "@/components/site/PriceTag";
@@ -101,6 +102,7 @@ function QuickViewModal({ product, onClose }: { product: Product; onClose: () =>
     };
   }, [onClose]);
 
+  const poa = usePriceOnRequest();
   const handleAdd = () => {
     add(product.id, { qty: 1, size });
     onClose();
@@ -163,13 +165,24 @@ function QuickViewModal({ product, onClose }: { product: Product; onClose: () =>
             )}
 
             <div className="mt-auto pt-5 flex flex-col gap-2">
-              <button
-                onClick={handleAdd}
-                className="flex items-center justify-center gap-2 bg-foreground text-background py-3.5 text-[11px] uppercase tracking-[0.28em] hover:bg-primary transition-colors duration-500"
-              >
-                <ShoppingBag className="h-3.5 w-3.5" />
-                Add to Bag
-              </button>
+              {poa ? (
+                <Link
+                  to="/shop/$productId"
+                  params={{ productId: product.id }}
+                  onClick={onClose}
+                  className="flex items-center justify-center gap-2 bg-foreground text-background py-3.5 text-[11px] uppercase tracking-[0.28em] hover:bg-primary transition-colors duration-500"
+                >
+                  View &amp; Enquire
+                </Link>
+              ) : (
+                <button
+                  onClick={handleAdd}
+                  className="flex items-center justify-center gap-2 bg-foreground text-background py-3.5 text-[11px] uppercase tracking-[0.28em] hover:bg-primary transition-colors duration-500"
+                >
+                  <ShoppingBag className="h-3.5 w-3.5" />
+                  Add to Bag
+                </button>
+              )}
               <button
                 onClick={() => toggle(product.id)}
                 className="flex items-center justify-center gap-2 border border-border py-3.5 text-[11px] uppercase tracking-[0.28em] hover:border-foreground transition-colors"
@@ -203,6 +216,7 @@ function ShopPage() {
   const [quickView, setQuickView] = useState<Product | null>(null);
   const [minPrice, setMinPrice] = useState("");
   const [maxPrice, setMaxPrice] = useState("");
+  const poa = usePriceOnRequest();
   useProductOverrides(); // re-render once admin overrides load
 
   const filtered = (c ? PRODUCTS.filter((p) => p.category === c) : PRODUCTS).filter((p) => {
@@ -253,36 +267,38 @@ function ShopPage() {
             </div>
 
             <div className="flex items-center gap-3 flex-wrap">
-              {/* Price range */}
-              <div className="flex items-center gap-2 text-[11px] uppercase tracking-[0.2em]">
-                <span className="text-muted-foreground">$</span>
-                <input
-                  type="number"
-                  value={minPrice}
-                  onChange={(e) => setMinPrice(e.target.value)}
-                  placeholder="Min"
-                  className="w-20 border border-border px-2 py-2 text-sm outline-none focus:border-foreground bg-background"
-                />
-                <span className="text-muted-foreground">–</span>
-                <input
-                  type="number"
-                  value={maxPrice}
-                  onChange={(e) => setMaxPrice(e.target.value)}
-                  placeholder="Max"
-                  className="w-20 border border-border px-2 py-2 text-sm outline-none focus:border-foreground bg-background"
-                />
-                {(minPrice || maxPrice) && (
-                  <button
-                    onClick={() => {
-                      setMinPrice("");
-                      setMaxPrice("");
-                    }}
-                    className="text-muted-foreground hover:text-foreground transition-colors"
-                  >
-                    <X className="h-3.5 w-3.5" />
-                  </button>
-                )}
-              </div>
+              {/* Price range (hidden in Price-on-request mode) */}
+              {!poa && (
+                <div className="flex items-center gap-2 text-[11px] uppercase tracking-[0.2em]">
+                  <span className="text-muted-foreground">$</span>
+                  <input
+                    type="number"
+                    value={minPrice}
+                    onChange={(e) => setMinPrice(e.target.value)}
+                    placeholder="Min"
+                    className="w-20 border border-border px-2 py-2 text-sm outline-none focus:border-foreground bg-background"
+                  />
+                  <span className="text-muted-foreground">–</span>
+                  <input
+                    type="number"
+                    value={maxPrice}
+                    onChange={(e) => setMaxPrice(e.target.value)}
+                    placeholder="Max"
+                    className="w-20 border border-border px-2 py-2 text-sm outline-none focus:border-foreground bg-background"
+                  />
+                  {(minPrice || maxPrice) && (
+                    <button
+                      onClick={() => {
+                        setMinPrice("");
+                        setMaxPrice("");
+                      }}
+                      className="text-muted-foreground hover:text-foreground transition-colors"
+                    >
+                      <X className="h-3.5 w-3.5" />
+                    </button>
+                  )}
+                </div>
+              )}
 
               {/* Sort */}
               <div className="relative">

@@ -4297,6 +4297,7 @@ function Settings({
     gst_rate: settings.gst_rate ?? "3",
     gold_rate_override: settings.gold_rate_override ?? "",
     gstin: settings.gstin ?? "",
+    price_on_request: settings.price_on_request ?? "",
     store_hours: settings.store_hours ?? "",
     store_address: settings.store_address ?? "",
     store_phone: settings.store_phone ?? "",
@@ -4342,6 +4343,7 @@ function Settings({
       gst_rate: form.gst_rate,
       gold_rate_override: form.gold_rate_override,
       gstin: form.gstin,
+      price_on_request: form.price_on_request,
       store_hours: form.store_hours,
       store_address: form.store_address,
       store_phone: form.store_phone,
@@ -4424,6 +4426,21 @@ function Settings({
           hint="Forces the gold-rate ticker & calculators to this; 22k/18k are derived automatically."
         />
         <Field k="gstin" label="GSTIN" placeholder="22AAAAA0000A1Z5" hint="Shown on invoices." />
+        <label className="flex items-start gap-3 text-sm cursor-pointer pt-1">
+          <input
+            type="checkbox"
+            checked={form.price_on_request === "1"}
+            onChange={(e) => set("price_on_request", e.target.checked ? "1" : "")}
+            className="accent-primary h-4 w-4 mt-0.5"
+          />
+          <span>
+            <span className="font-medium">Price on request</span>
+            <span className="block text-[11px] text-muted-foreground">
+              Hide all prices on the storefront (shown as “Price on request”) and route buying to a
+              WhatsApp enquiry. The cart and checkout are disabled while this is on.
+            </span>
+          </span>
+        </label>
       </div>
 
       <div className="border border-border bg-card p-6 space-y-5">

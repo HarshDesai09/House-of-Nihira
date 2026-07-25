@@ -4,6 +4,7 @@ import { Gem, Star, Sparkles } from "lucide-react";
 import { Header } from "@/components/site/Header";
 import { Footer } from "@/components/site/Footer";
 import { PRODUCTS, formatPrice, sellingPrice } from "@/data/products";
+import { PriceText } from "@/components/site/PriceTag";
 
 export const Route = createFileRoute("/birthstone")({
   component: BirthstonePage,
@@ -281,7 +282,7 @@ function BirthstonePage() {
                         />
                       </div>
                       <p className="mt-3 font-display text-base leading-tight">{p.name}</p>
-                      <p className="text-xs text-primary mt-1">{formatPrice(sellingPrice(p))}</p>
+                      <p className="text-xs text-primary mt-1"><PriceText amount={sellingPrice(p)} /></p>
                     </Link>
                   ))}
                 </div>

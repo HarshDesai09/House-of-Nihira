@@ -5,6 +5,8 @@ import { Header } from "@/components/site/Header";
 import { Footer } from "@/components/site/Footer";
 import { useWishlist, useCart } from "@/store/cart";
 import { PRODUCTS, sellingPrice } from "@/data/products";
+import { PriceText } from "@/components/site/PriceTag";
+import { usePriceOnRequest } from "@/data/priceMode";
 import { useCurrency } from "@/store/ui";
 
 export const Route = createFileRoute("/wishlist")({
@@ -21,6 +23,7 @@ function WishlistPage() {
   const { ids, toggle } = useWishlist();
   const { add } = useCart();
   const { convert } = useCurrency();
+  const poa = usePriceOnRequest();
   const [copied, setCopied] = useState(false);
   const items = PRODUCTS.filter((p) => ids.includes(p.id));
 
@@ -112,14 +115,24 @@ function WishlistPage() {
                           <h3 className="font-display text-xl leading-tight">{p.name}</h3>
                           <p className="mt-1 text-xs text-muted-foreground">{p.meta}</p>
                         </div>
-                        <span className="text-sm tabular-nums">{convert(sellingPrice(p))}</span>
+                        <span className="text-sm tabular-nums"><PriceText amount={sellingPrice(p)} format={convert} /></span>
                       </div>
-                      <button
-                        onClick={() => add(p.id)}
-                        className="mt-4 w-full border border-border py-3 text-[11px] uppercase tracking-[0.24em] hover:bg-foreground hover:text-background hover:border-foreground transition-colors"
-                      >
-                        Add to Bag
-                      </button>
+                      {poa ? (
+                        <Link
+                          to="/shop/$productId"
+                          params={{ productId: p.id }}
+                          className="mt-4 block w-full text-center border border-border py-3 text-[11px] uppercase tracking-[0.24em] hover:bg-foreground hover:text-background hover:border-foreground transition-colors"
+                        >
+                          View &amp; Enquire
+                        </Link>
+                      ) : (
+                        <button
+                          onClick={() => add(p.id)}
+                          className="mt-4 w-full border border-border py-3 text-[11px] uppercase tracking-[0.24em] hover:bg-foreground hover:text-background hover:border-foreground transition-colors"
+                        >
+                          Add to Bag
+                        </button>
+                      )}
                     </div>
                   </div>
                 ))}

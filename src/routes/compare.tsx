@@ -3,6 +3,8 @@ import { X, GitCompare, ShoppingBag, Check } from "lucide-react";
 import { Header } from "@/components/site/Header";
 import { Footer } from "@/components/site/Footer";
 import { PRODUCTS, sellingPrice, type Product } from "@/data/products";
+import { PriceText } from "@/components/site/PriceTag";
+import { usePriceOnRequest } from "@/data/priceMode";
 import { useCompare } from "@/store/compare";
 import { useCart } from "@/store/cart";
 import { useCurrency } from "@/store/ui";
@@ -38,6 +40,7 @@ function ComparePage() {
   const { ids, remove, clear } = useCompare();
   const { add } = useCart();
   const { convert } = useCurrency();
+  const poa = usePriceOnRequest();
 
   const items = ids.map((id) => PRODUCTS.find((p) => p.id === id)).filter(Boolean) as Product[];
 
@@ -144,7 +147,7 @@ function ComparePage() {
                 {items.map((p) => (
                   <td key={p.id} className="p-3 align-top border-t border-border">
                     <span className="text-primary font-medium tabular-nums">
-                      {convert(sellingPrice(p))}
+                      <PriceText amount={sellingPrice(p)} format={convert} />
                     </span>
                   </td>
                 ))}
@@ -198,12 +201,22 @@ function ComparePage() {
                 <td className="p-3" />
                 {items.map((p) => (
                   <td key={p.id} className="p-3 align-top border-t border-border">
-                    <button
-                      onClick={() => add(p.id, { qty: 1 })}
-                      className="w-full flex items-center justify-center gap-2 bg-primary text-primary-foreground py-3 text-[10px] uppercase tracking-[0.2em] hover:opacity-90 transition-opacity"
-                    >
-                      <ShoppingBag className="h-3.5 w-3.5" /> Add to Bag
-                    </button>
+                    {poa ? (
+                      <Link
+                        to="/shop/$productId"
+                        params={{ productId: p.id }}
+                        className="w-full flex items-center justify-center gap-2 bg-primary text-primary-foreground py-3 text-[10px] uppercase tracking-[0.2em] hover:opacity-90 transition-opacity"
+                      >
+                        View &amp; Enquire
+                      </Link>
+                    ) : (
+                      <button
+                        onClick={() => add(p.id, { qty: 1 })}
+                        className="w-full flex items-center justify-center gap-2 bg-primary text-primary-foreground py-3 text-[10px] uppercase tracking-[0.2em] hover:opacity-90 transition-opacity"
+                      >
+                        <ShoppingBag className="h-3.5 w-3.5" /> Add to Bag
+                      </button>
+                    )}
                   </td>
                 ))}
               </tr>

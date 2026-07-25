@@ -21,6 +21,8 @@ import { Header } from "@/components/site/Header";
 import { Footer } from "@/components/site/Footer";
 import { useCart, lineProduct, useGift, GIFT_WRAP_PRICE } from "@/store/cart";
 import { sellingPrice } from "@/data/products";
+import { usePriceOnRequest } from "@/data/priceMode";
+import { EnquiryOnlyNotice } from "@/components/site/EnquiryOnlyNotice";
 import { useCurrency } from "@/store/ui";
 import { useAuth } from "@/store/auth";
 import {
@@ -109,6 +111,7 @@ function CheckoutPage() {
   const { convert } = useCurrency();
   const { token } = useAuth();
   const navigate = useNavigate();
+  const poa = usePriceOnRequest();
 
   const [submitting, setSubmitting] = useState(false);
   const [errors, setErrors] = useState<Errors>({});
@@ -140,6 +143,8 @@ function CheckoutPage() {
   const pointsApplied = usePoints ? Math.min(points, afterTax) : 0;
   const giftApplied = giftCard ? Math.min(giftCard.balance, afterTax - pointsApplied) : 0;
   const total = afterTax - pointsApplied - giftApplied;
+
+  if (poa) return <EnquiryOnlyNotice />;
 
   if (items.length === 0) {
     return (

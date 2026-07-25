@@ -1,6 +1,7 @@
 import { createFileRoute, Link, notFound } from "@tanstack/react-router";
 import { Heart } from "lucide-react";
 import { PRODUCTS, formatPrice, sellingPrice, type Product } from "@/data/products";
+import { PriceText } from "@/components/site/PriceTag";
 import { Header } from "@/components/site/Header";
 import { Footer } from "@/components/site/Footer";
 import { useWishlist } from "@/store/cart";
@@ -179,7 +180,7 @@ function CollectionPage() {
                         <h3 className="font-display text-xl lg:text-2xl leading-tight">{p.name}</h3>
                         <p className="mt-1 text-xs text-muted-foreground">{p.meta}</p>
                       </div>
-                      <span className="text-sm tabular-nums">{formatPrice(sellingPrice(p))}</span>
+                      <span className="text-sm tabular-nums"><PriceText amount={sellingPrice(p)} /></span>
                     </div>
                   </Link>
                 </div>

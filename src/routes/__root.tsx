@@ -16,8 +16,10 @@ import { PwaRegister } from "@/components/site/PwaRegister";
 import { Header } from "@/components/site/Header";
 import { Footer } from "@/components/site/Footer";
 import { PRODUCTS, formatPrice } from "@/data/products";
+import { PriceText } from "@/components/site/PriceTag";
 import { applyProductOverrides, addCustomProducts } from "@/data/overrides";
 import { productOverridesFn, customProductsFn, publicSettingsFn } from "@/rpc";
+import { setPriceOnRequest } from "@/data/priceMode";
 import { useEffect } from "react";
 
 // Analytics IDs are admin-set but still injected into inline scripts, so strip
@@ -96,6 +98,7 @@ function ProductOverridesLoader() {
       .then((s) => {
         injectAnalytics(s);
         injectBranding(s);
+        setPriceOnRequest((s as { price_on_request?: string }).price_on_request === "1");
       })
       .catch(() => {});
   }, []);
@@ -151,7 +154,7 @@ function NotFoundComponent() {
                     <div className="mt-4">
                       <h3 className="font-display text-lg leading-tight">{p.name}</h3>
                       <p className="mt-1 text-sm text-muted-foreground tabular-nums">
-                        {formatPrice(p.price)}
+                        <PriceText amount={p.price} />
                       </p>
                     </div>
                   </Link>

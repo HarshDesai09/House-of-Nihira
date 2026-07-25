@@ -4,6 +4,7 @@ import { Gift, Check, ShoppingBag } from "lucide-react";
 import { Header } from "@/components/site/Header";
 import { Footer } from "@/components/site/Footer";
 import { PRODUCTS, formatPrice, sellingPrice } from "@/data/products";
+import { PriceText } from "@/components/site/PriceTag";
 import { getRegistryFn, reserveRegistryItemFn } from "@/rpc";
 import type { Registry } from "@/server/db";
 
@@ -118,7 +119,7 @@ function PublicRegistry() {
                       <div className="p-4">
                         <h3 className="font-display text-lg leading-tight truncate">{p.name}</h3>
                         <p className="mt-1 text-sm text-muted-foreground tabular-nums">
-                          {formatPrice(sellingPrice(p))}
+                          <PriceText amount={sellingPrice(p)} />
                         </p>
                         {reserved ? (
                           <p className="mt-3 text-[11px] text-muted-foreground">
