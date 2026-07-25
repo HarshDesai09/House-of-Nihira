@@ -2,6 +2,7 @@
  * Commerce domain logic — coupons, orders, payments (Razorpay), leads, repair.
  */
 import { getStore, type Order, type OrderItem, type Coupon, type BuybackRequest } from "./db";
+import { getGoldRates } from "./gold";
 import { env } from "./env";
 import { HOME_SETTING_KEYS } from "@/data/homepage";
 import { BRAND_SETTING_KEYS } from "@/data/branding";
@@ -851,6 +852,10 @@ export async function adminSetProduct(
     active?: boolean;
     featured?: boolean;
     video?: string;
+    dynamicPricing?: boolean;
+    karat?: number;
+    makingPct?: number;
+    stoneValue?: number;
   },
 ) {
   if (!(await requireAdmin(token))) return { ok: false as const, error: "Unauthorized" };
@@ -870,6 +875,10 @@ export async function adminSetProduct(
     active?: boolean;
     featured?: boolean;
     video?: string;
+    dynamicPricing?: boolean;
+    karat?: number;
+    makingPct?: number;
+    stoneValue?: number;
   } = {};
   if (patch.name !== undefined) {
     const n = patch.name.trim();
@@ -928,8 +937,112 @@ export async function adminSetProduct(
     if (v.length > 2000) return { ok: false as const, error: "Video URL is too long" };
     clean.video = v;
   }
+  if (patch.dynamicPricing !== undefined) clean.dynamicPricing = !!patch.dynamicPricing;
+  if (patch.karat !== undefined) {
+    const k = Math.round(Number(patch.karat));
+    if (![14, 18, 22, 24].includes(k))
+      return { ok: false as const, error: "Karat must be 14, 18, 22 or 24" };
+    clean.karat = k;
+  }
+  if (patch.makingPct !== undefined) {
+    const m = Number(patch.makingPct);
+    // Negative is allowed: it back-solves a price that sits below gold value.
+    if (!Number.isFinite(m) || m < -100 || m > 1000)
+      return { ok: false as const, error: "Making charge is out of range" };
+    clean.makingPct = Math.round(m * 100) / 100;
+  }
+  if (patch.stoneValue !== undefined) {
+    const sv = Math.round(Number(patch.stoneValue));
+    if (!Number.isFinite(sv) || sv < 0)
+      return { ok: false as const, error: "Stone value must be a positive number" };
+    clean.stoneValue = sv;
+  }
   await getStore().setProductOverride(productId, clean);
+  // If this product is (or is becoming) dynamically priced, recompute its price
+  // now from the current config + live gold rate so display and charge stay in sync.
+  const merged = (await getStore().listProductOverrides()).find((o) => o.productId === productId);
+  if (merged?.dynamicPricing) {
+    const rates = await getGoldRates();
+    const price = computeDynamicPrice(merged, rates);
+    if (price != null && price !== merged.price) {
+      await getStore().setProductOverride(productId, { price });
+    }
+  }
   return { ok: true as const, overrides: await getStore().listProductOverrides() };
+}
+
+/** Per-gram INR rate for a given karat, derived from the 24K rate by purity. */
+function karatRate(rates: { k24: number }, karat: number) {
+  return rates.k24 * (karat / 24);
+}
+
+/**
+ * Compute a dynamically-priced product's price from its stored config and the
+ * current gold rate: weight × karatRate × (1 + making%) + stone value.
+ * Returns null when the config is incomplete (no weight/karat).
+ */
+export function computeDynamicPrice(
+  cfg: { weightGrams?: number; karat?: number; makingPct?: number; stoneValue?: number },
+  rates: { k24: number },
+): number | null {
+  const weight = cfg.weightGrams ?? 0;
+  const karat = cfg.karat ?? 0;
+  if (weight <= 0 || karat <= 0) return null;
+  const gold = weight * karatRate(rates, karat);
+  const withMaking = gold * (1 + (cfg.makingPct ?? 0) / 100);
+  return Math.max(0, Math.round(withMaking + (cfg.stoneValue ?? 0)));
+}
+
+/**
+ * Admin: enable gold-linked pricing on many products at once. The client sends
+ * per-product config (already back-solved to preserve the current price at the
+ * live rate), which we validate and store, then compute + write each price.
+ */
+export async function adminEnableDynamicAll(
+  token: string | undefined,
+  items: {
+    productId: string;
+    weightGrams: number;
+    karat: number;
+    makingPct: number;
+    stoneValue: number;
+  }[],
+) {
+  if (!(await requireAdmin(token))) return { ok: false as const, error: "Unauthorized" };
+  const rates = await getGoldRates();
+  const store = getStore();
+  let count = 0;
+  for (const it of items) {
+    const karat = [14, 18, 22, 24].includes(Math.round(it.karat)) ? Math.round(it.karat) : 22;
+    const cfg = {
+      dynamicPricing: true,
+      weightGrams: Math.max(0, Number(it.weightGrams) || 0),
+      karat,
+      makingPct: Math.min(1000, Math.max(-100, Number(it.makingPct) || 0)),
+      stoneValue: Math.max(0, Math.round(Number(it.stoneValue) || 0)),
+    };
+    const price = computeDynamicPrice(cfg, rates);
+    await store.setProductOverride(it.productId, price != null ? { ...cfg, price } : cfg);
+    count++;
+  }
+  return { ok: true as const, count, rate: rates.k24, overrides: await store.listProductOverrides() };
+}
+
+/** Admin: recompute prices for every dynamically-priced product from the live rate. */
+export async function adminRecomputeDynamicPrices(token: string | undefined) {
+  if (!(await requireAdmin(token))) return { ok: false as const, error: "Unauthorized" };
+  const store = getStore();
+  const rates = await getGoldRates();
+  let count = 0;
+  for (const o of await store.listProductOverrides()) {
+    if (!o.dynamicPricing) continue;
+    const price = computeDynamicPrice(o, rates);
+    if (price != null && price !== o.price) {
+      await store.setProductOverride(o.productId, { price });
+      count++;
+    }
+  }
+  return { ok: true as const, count, rate: rates.k24, overrides: await store.listProductOverrides() };
 }
 
 /** Public: all product overrides, applied to the static catalog on the client. */

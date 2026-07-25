@@ -53,6 +53,14 @@ export interface Product {
   video?: string;
   /** Admin override: discounted price. When set below `price`, it's what's charged. */
   salePrice?: number;
+  /** Admin override: gold-linked pricing is enabled (price tracks the live gold rate). */
+  dynamicPricing?: boolean;
+  /** Admin override: metal purity for the gold portion (24/22/18/14). */
+  karat?: number;
+  /** Admin override: making charge, percent of gold value. */
+  makingPct?: number;
+  /** Admin override: fixed stone/other value added on top of the gold portion, in ₹. */
+  stoneValue?: number;
 }
 
 const indianSizes = ["4", "5", "6", "7", "8", "9", "10", "11", "12", "13", "14", "15"];

@@ -77,6 +77,9 @@ import {
   adminDeleteProductFn,
   adminBulkPriceFn,
   adminBulkStockFn,
+  adminEnableDynamicAllFn,
+  adminRecomputeDynamicFn,
+  goldRatesFn,
   adminSetSettingsFn,
   adminSetInquiryStatusFn,
   adminSetInquiryNoteFn,
@@ -1977,6 +1980,10 @@ interface Override {
   active?: boolean;
   featured?: boolean;
   video?: string;
+  dynamicPricing?: boolean;
+  karat?: number;
+  makingPct?: number;
+  stoneValue?: number;
 }
 
 /**
@@ -2183,6 +2190,49 @@ function GalleryUploader({
   );
 }
 
+// ── Gold-linked pricing (client mirror of the server formula) ─────────────────
+const KARATS = [24, 22, 18, 14] as const;
+const karatRateOf = (k24: number, karat: number) => k24 * (karat / 24);
+
+/** price = weight × karat rate × (1 + making%) + stone value. Null if no weight/karat. */
+function computeDynamicOf(
+  cfg: { weightGrams?: number; karat?: number; makingPct?: number; stoneValue?: number },
+  k24: number,
+): number | null {
+  const w = cfg.weightGrams ?? 0;
+  const k = cfg.karat ?? 0;
+  if (w <= 0 || k <= 0) return null;
+  const gold = w * karatRateOf(k24, k);
+  return Math.max(0, Math.round(gold * (1 + (cfg.makingPct ?? 0) / 100) + (cfg.stoneValue ?? 0)));
+}
+
+/** Infer karat from a product's metal spec / meta text; default 22K. */
+function inferKarat(p: Product): number {
+  const hay = `${p.meta ?? ""} ${(p.specs ?? []).map((s) => `${s.label} ${s.value}`).join(" ")}`;
+  const m = hay.match(/(\d{2})\s*k/i);
+  const k = m ? parseInt(m[1]) : 22;
+  return (KARATS as readonly number[]).includes(k) ? k : 22;
+}
+
+/**
+ * Back-solve config so the computed price equals the current price at today's rate,
+ * then it floats with gold. Making defaults to 12%; the stone value absorbs the
+ * non-gold remainder (or making is reduced when gold alone already exceeds price).
+ */
+function autoConfigOf(price: number, weightGrams: number, karat: number, k24: number) {
+  const goldRaw = weightGrams * karatRateOf(k24, karat);
+  if (goldRaw <= 0) return { weightGrams, karat, makingPct: 0, stoneValue: price };
+  let makingPct = 12;
+  let stoneValue = Math.round(price - goldRaw * 1.12);
+  // When the listed price sits below gold value (light/demo pricing), a positive
+  // making can't preserve it, so back-solve making instead (may go negative).
+  if (stoneValue < 0) {
+    stoneValue = 0;
+    makingPct = Math.round((price / goldRaw - 1) * 10000) / 100;
+  }
+  return { weightGrams, karat, makingPct, stoneValue };
+}
+
 function Products({
   token,
   customProducts = [],
@@ -2210,6 +2260,10 @@ function Products({
     sizes: string;
     weight: string;
     specs: string;
+    dynamic: boolean;
+    karat: string;
+    making: string;
+    stone: string;
   }>({
     name: "",
     price: "",
@@ -2222,6 +2276,10 @@ function Products({
     sizes: "",
     weight: "",
     specs: "",
+    dynamic: false,
+    karat: "22",
+    making: "12",
+    stone: "0",
   });
   const [formErr, setFormErr] = useState("");
   const [busy, setBusy] = useState(false);
@@ -2237,6 +2295,7 @@ function Products({
   const [editCustom, setEditCustom] = useState<AdminProduct | null>(null);
   const [selected, setSelected] = useState<Set<string>>(new Set());
   const [bulkBusy, setBulkBusy] = useState(false);
+  const [rate24, setRate24] = useState<number | null>(null);
 
   const applyOverrides = (rows: Override[]) => {
     const m: Record<string, Override> = {};
@@ -2245,6 +2304,9 @@ function Products({
   };
 
   useEffect(() => {
+    goldRatesFn()
+      .then((r) => setRate24(r.k24))
+      .catch(() => {});
     adminInventoryFn({ data: { token } }).then((r) => {
       if (r.ok) {
         const m: Record<string, number> = {};
@@ -2315,6 +2377,10 @@ function Products({
       sizes: (o.sizes ?? p.sizes ?? []).join(", "),
       weight: String(o.weightGrams ?? p.weightGrams ?? ""),
       specs: (o.specs ?? p.specs ?? []).map((s) => `${s.label}: ${s.value}`).join("\n"),
+      dynamic: !!o.dynamicPricing,
+      karat: String(o.karat ?? inferKarat(p)),
+      making: String(o.makingPct ?? 12),
+      stone: String(o.stoneValue ?? 0),
     });
     setFormErr("");
   };
@@ -2349,6 +2415,10 @@ function Products({
                 : { label: line.trim(), value: "" };
             })
             .filter((s) => s.label || s.value),
+          dynamicPricing: form.dynamic,
+          karat: parseInt(form.karat) || 22,
+          makingPct: parseFloat(form.making) || 0,
+          stoneValue: parseInt(form.stone) || 0,
         },
       },
     });
@@ -2844,6 +2914,110 @@ function Products({
                           />
                         </div>
                       </div>
+
+                      {/* Gold-linked pricing */}
+                      <div className="border border-border bg-secondary/30 p-3">
+                        <label className="flex items-center gap-2 text-sm cursor-pointer">
+                          <input
+                            type="checkbox"
+                            checked={form.dynamic}
+                            onChange={(ev) =>
+                              setForm((f) => ({ ...f, dynamic: ev.target.checked }))
+                            }
+                            className="accent-primary"
+                          />
+                          Gold-linked pricing (price tracks the live rate)
+                        </label>
+                        {form.dynamic && (
+                          <div className="mt-3 space-y-2.5">
+                            <div className="grid grid-cols-3 gap-2">
+                              <div>
+                                <label className="block text-[10px] uppercase tracking-[0.16em] text-muted-foreground mb-1">
+                                  Karat
+                                </label>
+                                <select
+                                  value={form.karat}
+                                  onChange={(ev) =>
+                                    setForm((f) => ({ ...f, karat: ev.target.value }))
+                                  }
+                                  className="w-full bg-background border border-border px-2 py-2 text-sm outline-none focus:border-primary"
+                                >
+                                  {KARATS.map((k) => (
+                                    <option key={k} value={k}>
+                                      {k}K
+                                    </option>
+                                  ))}
+                                </select>
+                              </div>
+                              <div>
+                                <label className="block text-[10px] uppercase tracking-[0.16em] text-muted-foreground mb-1">
+                                  Making %
+                                </label>
+                                <input
+                                  value={form.making}
+                                  onChange={(ev) =>
+                                    setForm((f) => ({
+                                      ...f,
+                                      making: ev.target.value.replace(/[^0-9.-]/g, ""),
+                                    }))
+                                  }
+                                  inputMode="decimal"
+                                  className="w-full bg-background border border-border px-2 py-2 text-sm outline-none focus:border-primary tabular-nums"
+                                />
+                              </div>
+                              <div>
+                                <label className="block text-[10px] uppercase tracking-[0.16em] text-muted-foreground mb-1">
+                                  Stone ₹
+                                </label>
+                                <input
+                                  value={form.stone}
+                                  onChange={(ev) =>
+                                    setForm((f) => ({
+                                      ...f,
+                                      stone: ev.target.value.replace(/\D/g, ""),
+                                    }))
+                                  }
+                                  inputMode="numeric"
+                                  className="w-full bg-background border border-border px-2 py-2 text-sm outline-none focus:border-primary tabular-nums"
+                                />
+                              </div>
+                            </div>
+                            {(() => {
+                              if (rate24 == null)
+                                return (
+                                  <p className="text-xs text-muted-foreground">Loading gold rate…</p>
+                                );
+                              const computed = computeDynamicOf(
+                                {
+                                  weightGrams: parseFloat(form.weight) || 0,
+                                  karat: parseInt(form.karat) || 22,
+                                  makingPct: parseFloat(form.making) || 0,
+                                  stoneValue: parseInt(form.stone) || 0,
+                                },
+                                rate24,
+                              );
+                              return computed == null ? (
+                                <p className="text-xs text-amber-600">
+                                  Set a weight above to compute a price.
+                                </p>
+                              ) : (
+                                <p className="text-sm tabular-nums">
+                                  <span className="text-muted-foreground">Computed price at </span>
+                                  ₹{rate24.toLocaleString("en-IN")}/g (24K):{" "}
+                                  <span className="text-primary font-medium">
+                                    {formatPrice(computed)}
+                                  </span>
+                                </p>
+                              );
+                            })()}
+                            <p className="text-[11px] text-muted-foreground">
+                              The manual price above is ignored while this is on, the price is
+                              recomputed from weight, karat, making % and stone value.
+                            </p>
+                          </div>
+                        )}
+                      </div>
+
                       <GalleryUploader
                         images={form.images}
                         onChange={(imgs) => setForm((f) => ({ ...f, images: imgs }))}
@@ -2996,6 +3170,7 @@ function Products({
           token={token}
           overrides={overrides}
           selected={selected}
+          rate24={rate24}
           onOverrides={applyOverrides}
           onStock={(rows) => {
             const m: Record<string, number> = {};
@@ -3255,6 +3430,7 @@ function BulkModal({
   token,
   overrides,
   selected,
+  rate24,
   onOverrides,
   onStock,
   onClose,
@@ -3262,6 +3438,7 @@ function BulkModal({
   token: string;
   overrides: Record<string, Override>;
   selected: Set<string>;
+  rate24: number | null;
   onOverrides: (rows: Override[]) => void;
   onStock: (rows: { productId: string; stock: number }[]) => void;
   onClose: () => void;
@@ -3272,6 +3449,42 @@ function BulkModal({
   const [stock, setStock] = useState("");
   const [busy, setBusy] = useState(false);
   const [msg, setMsg] = useState("");
+
+  const dynCount = Object.values(overrides).filter((o) => o.dynamicPricing).length;
+
+  // Enable gold-linked pricing on every product, auto-configured to preserve the
+  // current price at today's rate (then it floats with gold).
+  const enableAll = async () => {
+    if (rate24 == null) return;
+    setBusy(true);
+    setMsg("");
+    const items = PRODUCTS.map((p) => {
+      const price = overrides[p.id]?.price ?? p.price;
+      const weight = overrides[p.id]?.weightGrams ?? p.weightGrams ?? 0;
+      const karat = overrides[p.id]?.karat ?? inferKarat(p);
+      const cfg = autoConfigOf(price, weight, karat, rate24);
+      return { productId: p.id, ...cfg };
+    });
+    const res = await adminEnableDynamicAllFn({ data: { token, items } });
+    setBusy(false);
+    if (res.ok) {
+      onOverrides(res.overrides);
+      setMsg(`Gold-linked pricing enabled on ${res.count} products.`);
+    } else setMsg(res.error ?? "Could not enable");
+  };
+
+  const recompute = async () => {
+    setBusy(true);
+    setMsg("");
+    const res = await adminRecomputeDynamicFn({ data: { token } });
+    setBusy(false);
+    if (res.ok) {
+      onOverrides(res.overrides);
+      setMsg(
+        `Recomputed ${res.count} price${res.count === 1 ? "" : "s"} at ₹${res.rate.toLocaleString("en-IN")}/g (24K).`,
+      );
+    } else setMsg(res.error ?? "Could not recompute");
+  };
 
   const basePrice = (pr: Product) => overrides[pr.id]?.price ?? pr.price;
   const targets = PRODUCTS.filter((pr) => {
@@ -3416,6 +3629,36 @@ function BulkModal({
             </button>
           </div>
         </div>
+
+        <div className="border-t border-border pt-5">
+          <p className="text-[11px] uppercase tracking-[0.2em] text-muted-foreground mb-2">
+            Gold-linked pricing
+          </p>
+          <p className="text-xs text-muted-foreground mb-3">
+            Enabling configures every product to keep its current price today, then its price
+            floats with the live gold rate. Run “Recompute” whenever the rate moves (or after
+            editing a product’s weight/making). {dynCount} product{dynCount === 1 ? "" : "s"}{" "}
+            currently gold-linked
+            {rate24 != null && `, live rate ₹${rate24.toLocaleString("en-IN")}/g (24K)`}.
+          </p>
+          <div className="flex gap-2 flex-wrap">
+            <button
+              onClick={enableAll}
+              disabled={busy || rate24 == null}
+              className="bg-primary text-primary-foreground px-5 py-2 text-[11px] uppercase tracking-[0.22em] hover:opacity-90 disabled:opacity-50"
+            >
+              Enable on all products
+            </button>
+            <button
+              onClick={recompute}
+              disabled={busy || dynCount === 0}
+              className="border border-border px-5 py-2 text-[11px] uppercase tracking-[0.22em] hover:border-primary disabled:opacity-50"
+            >
+              Recompute prices now
+            </button>
+          </div>
+        </div>
+
         {msg && (
           <p className="text-sm text-primary inline-flex items-center gap-2">
             <Check className="h-4 w-4" /> {msg}

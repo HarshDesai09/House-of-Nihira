@@ -470,7 +470,7 @@ export class D1Store implements Store {
     };
     await this.db
       .prepare(
-        "INSERT OR REPLACE INTO product_overrides (product_id, name, price, sale_price, image, images, description, collection, certification, sizes, weight_grams, specs, active, featured, video, updated_at) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)",
+        "INSERT OR REPLACE INTO product_overrides (product_id, name, price, sale_price, image, images, description, collection, certification, sizes, weight_grams, specs, active, featured, video, dynamic_pricing, karat, making_pct, stone_value, updated_at) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)",
       )
       .bind(
         productId,
@@ -488,6 +488,10 @@ export class D1Store implements Store {
         merged.active === undefined ? null : merged.active ? 1 : 0,
         merged.featured === undefined ? null : merged.featured ? 1 : 0,
         merged.video ?? null,
+        merged.dynamicPricing === undefined ? null : merged.dynamicPricing ? 1 : 0,
+        merged.karat ?? null,
+        merged.makingPct ?? null,
+        merged.stoneValue ?? null,
         merged.updatedAt,
       )
       .run();
@@ -1226,6 +1230,11 @@ function mapOverride(r: Row): ProductOverride {
     active: r.active === null || r.active === undefined ? undefined : !!r.active,
     featured: r.featured === null || r.featured === undefined ? undefined : !!r.featured,
     video: r.video ?? undefined,
+    dynamicPricing:
+      r.dynamic_pricing === null || r.dynamic_pricing === undefined ? undefined : !!r.dynamic_pricing,
+    karat: r.karat ?? undefined,
+    makingPct: r.making_pct ?? undefined,
+    stoneValue: r.stone_value ?? undefined,
     updatedAt: r.updated_at,
   };
 }

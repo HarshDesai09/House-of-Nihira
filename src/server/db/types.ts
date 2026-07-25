@@ -298,6 +298,14 @@ export interface ProductOverride {
   active?: boolean;
   featured?: boolean;
   video?: string;
+  /** Gold-linked pricing: when true, `price` is recomputed from the live gold rate. */
+  dynamicPricing?: boolean;
+  /** Metal purity used for the gold portion (24/22/18/14). */
+  karat?: number;
+  /** Making charge, percent of gold value. */
+  makingPct?: number;
+  /** Fixed value (diamonds/gemstones/labour) added on top of the gold portion, in ₹. */
+  stoneValue?: number;
   updatedAt: string;
 }
 

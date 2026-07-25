@@ -29,6 +29,10 @@ export interface RawOverride {
   active?: boolean | null;
   featured?: boolean | null;
   video?: string | null;
+  dynamicPricing?: boolean | null;
+  karat?: number | null;
+  makingPct?: number | null;
+  stoneValue?: number | null;
 }
 
 let version = 0;
@@ -54,6 +58,10 @@ export function applyProductOverrides(overrides: RawOverride[]) {
     if (o.active != null) p.active = o.active;
     if (o.featured != null) p.featured = o.featured;
     if (o.video != null && o.video !== "") p.video = o.video;
+    if (o.dynamicPricing != null) p.dynamicPricing = o.dynamicPricing;
+    if (o.karat != null) p.karat = o.karat;
+    if (o.makingPct != null) p.makingPct = o.makingPct;
+    if (o.stoneValue != null) p.stoneValue = o.stoneValue;
   }
   version++;
   listeners.forEach((l) => l());

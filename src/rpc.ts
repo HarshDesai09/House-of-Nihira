@@ -283,11 +283,38 @@ export const adminSetProductFn = createServerFn({ method: "POST" })
         active?: boolean;
         featured?: boolean;
         video?: string;
+        dynamicPricing?: boolean;
+        karat?: number;
+        makingPct?: number;
+        stoneValue?: number;
       };
     }) => d,
   )
   .handler(async ({ data }) =>
     (await import("@/server/commerce")).adminSetProduct(data.token, data.productId, data.patch),
+  );
+
+export const adminEnableDynamicAllFn = createServerFn({ method: "POST" })
+  .inputValidator(
+    (d: {
+      token?: string;
+      items: {
+        productId: string;
+        weightGrams: number;
+        karat: number;
+        makingPct: number;
+        stoneValue: number;
+      }[];
+    }) => d,
+  )
+  .handler(async ({ data }) =>
+    (await import("@/server/commerce")).adminEnableDynamicAll(data.token, data.items),
+  );
+
+export const adminRecomputeDynamicFn = createServerFn({ method: "POST" })
+  .inputValidator((d: { token?: string }) => d)
+  .handler(async ({ data }) =>
+    (await import("@/server/commerce")).adminRecomputeDynamicPrices(data.token),
   );
 
 export const productOverridesFn = createServerFn({ method: "GET" }).handler(async () =>
