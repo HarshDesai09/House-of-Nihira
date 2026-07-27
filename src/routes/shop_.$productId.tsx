@@ -854,14 +854,47 @@ function InquiryModal({
 function ShareButton({ product }: { product: Product }) {
   const [copied, setCopied] = useState(false);
 
+  const showCopied = () => {
+    setCopied(true);
+    setTimeout(() => setCopied(false), 2000);
+  };
+
+  const copyToClipboard = async (url: string) => {
+    try {
+      if (navigator.clipboard?.writeText) {
+        await navigator.clipboard.writeText(url);
+      } else {
+        // Fallback for non-HTTPS / older browsers where the Clipboard API is unavailable
+        const ta = document.createElement("textarea");
+        ta.value = url;
+        ta.style.position = "fixed";
+        ta.style.opacity = "0";
+        document.body.appendChild(ta);
+        ta.select();
+        document.execCommand("copy");
+        document.body.removeChild(ta);
+      }
+      showCopied();
+    } catch {
+      // Last resort: show the link so the user can copy it manually
+      window.prompt("Copy this link", url);
+    }
+  };
+
   const share = async () => {
     const url = window.location.href;
     if (navigator.share) {
-      await navigator.share({ title: product.name, text: product.description, url });
+      try {
+        await navigator.share({ title: product.name, text: product.description, url });
+      } catch (err) {
+        // User cancelling the share sheet throws AbortError — ignore it.
+        // For any other failure, fall back to copying the link.
+        if ((err as Error)?.name !== "AbortError") {
+          await copyToClipboard(url);
+        }
+      }
     } else {
-      await navigator.clipboard.writeText(url);
-      setCopied(true);
-      setTimeout(() => setCopied(false), 2000);
+      await copyToClipboard(url);
     }
   };
 
