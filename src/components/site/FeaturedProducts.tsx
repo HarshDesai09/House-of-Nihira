@@ -13,9 +13,9 @@ export function FeaturedProducts() {
   if (featured.length === 0) return null;
 
   return (
-    <section className="py-20 lg:py-28 border-t border-border">
+    <section className="section-y border-t border-border">
       <div className="mx-auto max-w-7xl px-6 lg:px-10">
-        <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-6 mb-12">
+        <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-6 mb-14 lg:mb-16">
           <div>
             <p className="eyebrow-gold">Handpicked</p>
             <h2 className="mt-4 font-display text-3xl lg:text-5xl">Featured pieces</h2>
@@ -27,7 +27,7 @@ export function FeaturedProducts() {
             View all
           </Link>
         </div>
-        <div className="grid grid-cols-2 lg:grid-cols-4 gap-6 lg:gap-8">
+        <div className="grid grid-cols-2 lg:grid-cols-4 gap-6 lg:gap-10">
           {featured.map((p) => (
             <Link
               key={p.id}
@@ -35,22 +35,31 @@ export function FeaturedProducts() {
               params={{ productId: p.id }}
               className="group block"
             >
-              <div className="relative overflow-hidden bg-secondary/40 aspect-[4/5]">
+              <div className="relative overflow-hidden bg-secondary/40 aspect-[4/5] transition-shadow duration-700 group-hover:shadow-luxe">
                 <img
                   src={p.gallery[0]}
                   alt={p.name}
                   loading="lazy"
-                  className="absolute inset-0 h-full w-full object-cover transition-transform duration-[1400ms] ease-out group-hover:scale-105"
+                  className="absolute inset-0 h-full w-full object-cover transition-transform duration-[1600ms] ease-out group-hover:scale-105"
                 />
-                <span className="absolute top-3 left-3 px-2.5 py-1 text-[9px] uppercase tracking-[0.22em] bg-gold text-black">
+                {p.gallery[1] && (
+                  <img
+                    src={p.gallery[1]}
+                    alt=""
+                    aria-hidden="true"
+                    loading="lazy"
+                    className="absolute inset-0 h-full w-full object-cover opacity-0 transition-opacity duration-700 ease-out group-hover:opacity-100"
+                  />
+                )}
+                <span className="absolute top-3 left-3 px-3 py-1 text-[9px] uppercase tracking-[0.24em] text-gold bg-background/80 backdrop-blur-sm border border-gold/30">
                   Featured
                 </span>
               </div>
-              <div className="mt-4">
-                <h3 className="font-display text-lg leading-tight">{p.name}</h3>
+              <div className="mt-5">
+                <h3 className="font-display text-lg leading-tight underline-gold">{p.name}</h3>
                 <PriceText
                   amount={sellingPrice(p)}
-                  className="mt-1 block text-sm text-muted-foreground tabular-nums"
+                  className="mt-1.5 block text-sm text-muted-foreground tabular-nums"
                 />
               </div>
             </Link>

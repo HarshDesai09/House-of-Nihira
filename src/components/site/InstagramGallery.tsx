@@ -24,7 +24,7 @@ const PHOTOS = [
 
 export function InstagramGallery() {
   return (
-    <section className="py-20 lg:py-28 bg-background border-t border-border">
+    <section className="section-y bg-background border-t border-border">
       <div className="mx-auto max-w-7xl px-6 lg:px-10">
         <div className="flex flex-col sm:flex-row items-center justify-between mb-10 gap-4">
           <div>

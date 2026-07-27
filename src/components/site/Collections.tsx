@@ -32,7 +32,7 @@ const CATEGORIES: { title: string; subtitle: string; image: string; c: Category 
 
 export function Collections() {
   return (
-    <section id="collections" className="bg-background py-20 sm:py-24 lg:py-36">
+    <section id="collections" className="bg-background section-y-lg">
       <div className="mx-auto max-w-7xl px-6 lg:px-10">
         <div className="flex flex-col items-center text-center mb-14 lg:mb-20">
           <h2 className="mt-5 font-display font-normal text-4xl sm:text-5xl lg:text-[3.5rem] leading-[1.05] text-balance max-w-2xl text-foreground">

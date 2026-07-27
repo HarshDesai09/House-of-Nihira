@@ -13,7 +13,7 @@ export function BestSellers() {
   const items = BESTSELLERS.filter(isActive);
 
   return (
-    <section className="py-24 lg:py-36 bg-background">
+    <section className="section-y-lg bg-background">
       <div className="mx-auto max-w-7xl px-6 lg:px-10">
         <div className="flex items-end justify-between mb-12 lg:mb-16">
           <div>
@@ -30,7 +30,7 @@ export function BestSellers() {
         <div className="grid grid-cols-2 lg:grid-cols-4 gap-5 lg:gap-8">
           {items.map((p) => (
             <div key={p.id} className="group">
-              <div className="relative overflow-hidden bg-secondary aspect-[3/4]">
+              <div className="relative overflow-hidden bg-secondary aspect-[3/4] transition-shadow duration-700 group-hover:shadow-luxe">
                 <Link
                   to="/shop/$productId"
                   params={{ productId: p.id }}
@@ -40,8 +40,17 @@ export function BestSellers() {
                     src={p.gallery[0]}
                     alt={p.name}
                     loading="lazy"
-                    className="h-full w-full object-cover transition-transform duration-[1400ms] ease-out group-hover:scale-108 opacity-80 group-hover:opacity-100"
+                    className="absolute inset-0 h-full w-full object-cover transition-transform duration-[1600ms] ease-out group-hover:scale-105"
                   />
+                  {p.gallery[1] && (
+                    <img
+                      src={p.gallery[1]}
+                      alt=""
+                      aria-hidden="true"
+                      loading="lazy"
+                      className="absolute inset-0 h-full w-full object-cover opacity-0 transition-opacity duration-700 ease-out group-hover:opacity-100"
+                    />
+                  )}
                 </Link>
                 {/* Best Seller badge */}
                 <span className="absolute top-3 left-3 bg-primary text-primary-foreground px-2.5 py-1 text-[8px] uppercase tracking-[0.26em] font-medium">
@@ -72,7 +81,9 @@ export function BestSellers() {
                 <p className="text-[9px] uppercase tracking-[0.26em] text-gold/70 mb-1">
                   {p.collection}
                 </p>
-                <h4 className="font-display text-lg text-foreground leading-tight">{p.name}</h4>
+                <h4 className="font-display text-lg text-foreground leading-tight underline-gold">
+                  {p.name}
+                </h4>
                 <p className="mt-1 text-xs text-muted-foreground">{p.meta}</p>
                 <PriceText
                   amount={sellingPrice(p)}

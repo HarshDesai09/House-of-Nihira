@@ -344,7 +344,7 @@ function ShopPage() {
             <div className="grid grid-cols-2 lg:grid-cols-3 gap-6 lg:gap-10">
               {items.map((p) => (
                 <div key={p.id} className="group">
-                  <div className="relative overflow-hidden bg-secondary/40 aspect-[4/5]">
+                  <div className="relative overflow-hidden bg-secondary/40 aspect-[4/5] transition-shadow duration-700 group-hover:shadow-luxe">
                     <Link
                       to="/shop/$productId"
                       params={{ productId: p.id }}
@@ -354,8 +354,17 @@ function ShopPage() {
                         src={p.gallery[0]}
                         alt={p.name}
                         loading="lazy"
-                        className="h-full w-full object-cover transition-transform duration-[1400ms] ease-out group-hover:scale-105"
+                        className="absolute inset-0 h-full w-full object-cover transition-transform duration-[1600ms] ease-out group-hover:scale-105"
                       />
+                      {p.gallery[1] && (
+                        <img
+                          src={p.gallery[1]}
+                          alt=""
+                          aria-hidden="true"
+                          loading="lazy"
+                          className="absolute inset-0 h-full w-full object-cover opacity-0 transition-opacity duration-700 ease-out group-hover:opacity-100"
+                        />
+                      )}
                     </Link>
                     {isOnSale(p) ? (
                       <SaleBadge product={p} />
@@ -391,7 +400,9 @@ function ShopPage() {
                     </p>
                     <div className="mt-1 flex items-start justify-between gap-3">
                       <div>
-                        <h3 className="font-display text-xl lg:text-2xl leading-tight">{p.name}</h3>
+                        <h3 className="font-display text-xl lg:text-2xl leading-tight underline-gold">
+                          {p.name}
+                        </h3>
                         <p className="mt-1 text-xs text-muted-foreground">{p.meta}</p>
                       </div>
                       <PriceTag product={p} className="text-sm tabular-nums shrink-0" />
