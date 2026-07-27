@@ -29,9 +29,10 @@ const QUOTES = [
 
 export function Testimonials() {
   return (
-    <section className="bg-secondary py-24 lg:py-36 border-y border-border">
+    <section className="bg-secondary section-y-lg border-y border-border">
       <div className="mx-auto max-w-7xl px-6 lg:px-10">
         <div className="flex flex-col items-center text-center mb-16 lg:mb-20">
+          <p className="eyebrow-gold">Client Stories</p>
           <h2 className="mt-5 font-display text-4xl sm:text-5xl lg:text-[3.25rem] text-balance max-w-2xl text-foreground">
             Cherished by families <em className="text-gold not-italic">across India</em>.
           </h2>
@@ -42,7 +43,7 @@ export function Testimonials() {
           {QUOTES.map((q) => (
             <figure
               key={q.author}
-              className="bg-background border border-border hover:border-gold/30 transition-colors duration-500 p-8 lg:p-10 flex flex-col"
+              className="bg-background border border-border hover:border-gold/40 hover:shadow-soft transition-all duration-500 p-8 lg:p-10 flex flex-col"
             >
               <div className="flex gap-0.5 mb-5">
                 {Array.from({ length: q.rating }).map((_, i) => (

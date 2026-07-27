@@ -26,8 +26,9 @@ export function InstagramGallery() {
   return (
     <section className="section-y bg-background border-t border-border">
       <div className="mx-auto max-w-7xl px-6 lg:px-10">
-        <div className="flex flex-col sm:flex-row items-center justify-between mb-10 gap-4">
+        <div className="flex flex-col sm:flex-row items-center justify-between mb-12 lg:mb-14 gap-4">
           <div>
+            <p className="eyebrow-gold">#MyNihira</p>
             <h2 className="mt-3 font-display text-3xl lg:text-4xl text-foreground">
               @house.of.nihira
             </h2>
@@ -56,11 +57,13 @@ export function InstagramGallery() {
                 src={photo}
                 alt={`House of Nihira, Instagram`}
                 loading="lazy"
-                className="absolute inset-0 h-full w-full object-cover transition-transform duration-[1200ms] group-hover:scale-110 opacity-75 group-hover:opacity-100"
+                className="absolute inset-0 h-full w-full object-cover transition-transform duration-[1400ms] ease-out group-hover:scale-110 opacity-90 group-hover:opacity-100"
               />
-              <div className="absolute inset-0 bg-black/40 opacity-0 group-hover:opacity-100 transition-opacity flex items-center justify-center">
+              <div className="absolute inset-0 bg-black/40 opacity-0 group-hover:opacity-100 transition-opacity duration-500 flex items-center justify-center">
                 <Instagram className="h-5 w-5 text-white" />
               </div>
+              {/* Luxury inner gold border on hover */}
+              <div className="pointer-events-none absolute inset-0 ring-1 ring-inset ring-gold/0 group-hover:ring-gold/50 transition-[box-shadow] duration-500" />
             </a>
           ))}
         </div>
