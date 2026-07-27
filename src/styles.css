@@ -288,6 +288,11 @@
     transform-origin: top center;
   }
 
+  /* Full-screen mobile menu — quick settle so it never looks see-through. */
+  .animate-menu-in {
+    animation: menu-in 0.3s cubic-bezier(0.22, 1, 0.36, 1);
+  }
+
   .border-gold { border-color: var(--color-gold); }
 
   .bg-gold-pattern {
@@ -319,6 +324,10 @@
   from { opacity: 0; transform: translateY(-8px); }
   to { opacity: 1; transform: translateY(0); }
 }
+@keyframes menu-in {
+  from { opacity: 0; transform: translateY(-10px); }
+  to { opacity: 1; transform: translateY(0); }
+}
 
 /* Hero scroll cue — a gold glint travelling down the track, then repeating. */
 .animate-scroll-cue {
@@ -343,6 +352,7 @@
   .animate-ken-burns,
   .animate-scroll-cue,
   .animate-dropdown,
+  .animate-menu-in,
   .shimmer {
     animation: none !important;
   }

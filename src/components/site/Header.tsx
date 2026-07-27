@@ -181,7 +181,7 @@ export function Header() {
       {searchOpen && <SearchOverlay onClose={() => setSearchOpen(false)} />}
 
       <header
-        className={`fixed inset-x-0 top-9 z-50 transition-all duration-700 ${
+        className={`fixed inset-x-0 top-9 z-[56] transition-all duration-700 ${
           solid
             ? "bg-background/95 backdrop-blur-xl border-b border-border text-foreground"
             : "bg-transparent text-ivory"
@@ -359,7 +359,7 @@ export function Header() {
 
         {/* Mobile drawer */}
         {open && (
-          <div className="lg:hidden fixed inset-0 z-50 bg-background text-foreground animate-fade-in overflow-y-auto">
+          <div className="lg:hidden fixed inset-0 z-[60] bg-background text-foreground animate-menu-in overflow-y-auto">
             <div className="flex items-center justify-between h-20 px-6 border-b border-border">
               <div>
                 <span className="font-display text-xl tracking-[0.22em] uppercase text-foreground">
