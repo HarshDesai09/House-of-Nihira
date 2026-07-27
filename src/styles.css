@@ -280,6 +280,12 @@
 
   .animate-marquee { animation: marquee 40s linear infinite; }
 
+  /* Smooth dropdown reveal — subtle fade + settle, no bounce. */
+  .animate-dropdown {
+    animation: dropdown 0.45s cubic-bezier(0.22, 1, 0.36, 1);
+    transform-origin: top center;
+  }
+
   .border-gold { border-color: var(--color-gold); }
 
   .bg-gold-pattern {
@@ -307,6 +313,10 @@
   from { transform: translateX(0); }
   to { transform: translateX(-50%); }
 }
+@keyframes dropdown {
+  from { opacity: 0; transform: translateY(-8px); }
+  to { opacity: 1; transform: translateY(0); }
+}
 
 /* Hero scroll cue — a gold glint travelling down the track, then repeating. */
 .animate-scroll-cue {
@@ -330,6 +340,7 @@
   }
   .animate-ken-burns,
   .animate-scroll-cue,
+  .animate-dropdown,
   .shimmer {
     animation: none !important;
   }

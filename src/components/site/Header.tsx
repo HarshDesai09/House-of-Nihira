@@ -213,8 +213,9 @@ export function Header() {
                 {shopOpen && (
                   // pt-2 is a transparent bridge so moving the cursor onto the
                   // menu doesn't cross a dead zone and close it.
-                  <div className="absolute top-full left-0 pt-2 z-50">
+                  <div className="absolute top-full left-0 pt-2 z-50 animate-dropdown">
                     <div className="w-56 bg-background border border-border shadow-luxe py-3">
+                      <div className="hairline-gold mx-5 mb-2" />
                       {NAV_SHOP.map((item) => (
                         <Link
                           key={item.c}
@@ -250,7 +251,7 @@ export function Header() {
             {/* Center, wordmark */}
             <Link
               to="/"
-              className="flex flex-col items-center px-4 lg:px-8 hover:opacity-80 transition-opacity duration-500"
+              className="flex flex-col items-center px-6 lg:px-12 hover:opacity-80 transition-opacity duration-500"
             >
               {logo ? (
                 <img
@@ -261,12 +262,12 @@ export function Header() {
               ) : (
                 <>
                   <span
-                    className={`font-display font-normal tracking-[0.22em] uppercase whitespace-nowrap transition-all duration-300 ${solid ? "text-[13px] lg:text-[15px] text-foreground" : "text-[15px] lg:text-[17px] text-ivory"}`}
+                    className={`font-display font-normal tracking-[0.3em] uppercase whitespace-nowrap transition-all duration-300 ${solid ? "text-[13px] lg:text-[15px] text-foreground" : "text-[15px] lg:text-[17px] text-ivory"}`}
                   >
                     {BRAND}
                   </span>
                   <span
-                    className={`mt-0.5 text-[8px] tracking-[0.42em] uppercase text-gold/80 ${solid ? "" : "text-gold/70"}`}
+                    className={`mt-1 text-[8px] tracking-[0.46em] uppercase text-gold/80 ${solid ? "" : "text-gold/70"}`}
                   >
                     Fine Jewellery
                   </span>
