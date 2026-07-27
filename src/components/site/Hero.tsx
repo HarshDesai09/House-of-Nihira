@@ -1,9 +1,9 @@
 import { Link } from "@tanstack/react-router";
 import { ArrowRight } from "lucide-react";
-const DEFAULT_POSTER = "/img/hero-ring-still.jpg";
-const DEFAULT_VIDEO = "/hero-ring.mp4";
+const DEFAULT_POSTER = "/img/hero-necklace-still.jpg";
+const DEFAULT_VIDEO = "/hero-necklace.mp4";
 
-const INK = "#0A120D";
+const INK = "#0A0A0A";
 
 export function Hero({ poster, videoSrc }: { poster?: string; videoSrc?: string } = {}) {
   const heroPoster = poster?.trim() ? poster : DEFAULT_POSTER;
@@ -30,8 +30,8 @@ export function Hero({ poster, videoSrc }: { poster?: string; videoSrc?: string 
 
         {/* Cinematic scrims, weighted left (behind the text) and along the
             bottom (for the scroll cue), leaving the video to breathe on the right. */}
-        <div className="absolute inset-0 bg-gradient-to-r from-[#0A120D]/90 via-[#0A120D]/45 to-transparent" />
-        <div className="absolute inset-0 bg-gradient-to-t from-[#0A120D]/70 via-transparent to-[#0A120D]/35" />
+        <div className="absolute inset-0 bg-gradient-to-r from-[#0A0A0A]/90 via-[#0A0A0A]/45 to-transparent" />
+        <div className="absolute inset-0 bg-gradient-to-t from-[#0A0A0A]/70 via-transparent to-[#0A0A0A]/35" />
       </div>
 
       {/* Editorial overlay, left-anchored within the site content column */}
