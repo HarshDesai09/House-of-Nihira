@@ -10,6 +10,7 @@
 import { createContext, useCallback, useContext, useEffect, useMemo, useState } from "react";
 import { toast } from "sonner";
 import { PRODUCTS, sellingPrice, type Product } from "@/data/products";
+import { useProductOverrides } from "@/data/overrides";
 
 export interface CartLine {
   id: string;
@@ -136,6 +137,9 @@ export function StoreProvider({ children }: { children: React.ReactNode }) {
 
   const clear = useCallback(() => setItems([]), []);
 
+  // Re-run when catalog prices change (admin overrides / daily gold recompute
+  // mutate PRODUCTS in place), so the subtotal stays in sync with line items.
+  const priceVersion = useProductOverrides();
   const { subtotal, count } = useMemo(() => {
     let s = 0;
     let c = 0;
@@ -145,7 +149,7 @@ export function StoreProvider({ children }: { children: React.ReactNode }) {
       c += l.qty;
     }
     return { subtotal: s, count: c };
-  }, [items]);
+  }, [items, priceVersion]);
 
   const toggle = useCallback((id: string) => {
     setIds((prev) => {
