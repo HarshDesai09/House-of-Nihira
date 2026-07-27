@@ -3,7 +3,7 @@ import { Calendar, Gift, Heart, Sparkles, Baby, Crown } from "lucide-react";
 import { Header } from "@/components/site/Header";
 import { Footer } from "@/components/site/Footer";
 import { PRODUCTS, formatPrice, type Category } from "@/data/products";
-import feature from "@/assets/collection-feature.jpg";
+const feature = "/img/collection-feature.jpg";
 
 export const Route = createFileRoute("/occasions")({
   component: OccasionsPage,

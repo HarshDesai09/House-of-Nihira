@@ -2,7 +2,7 @@ import { createFileRoute, Link } from "@tanstack/react-router";
 import { Gem, Droplets, Sun, Shield, AlertTriangle } from "lucide-react";
 import { Header } from "@/components/site/Header";
 import { Footer } from "@/components/site/Footer";
-import hands from "@/assets/atelier-hands.jpg";
+const hands = "/img/atelier-hands.jpg";
 
 export const Route = createFileRoute("/care")({
   component: CarePage,

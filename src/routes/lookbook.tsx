@@ -1,16 +1,16 @@
 import { createFileRoute, Link } from "@tanstack/react-router";
 import { Header } from "@/components/site/Header";
 import { Footer } from "@/components/site/Footer";
-import heroRing from "@/assets/hero-ring-still.jpg";
-import workshop from "@/assets/atelier-workshop.jpg";
-import hands from "@/assets/atelier-hands.jpg";
-import emeraldRing from "@/assets/p-ring-emerald.jpg";
-import sapphireRing from "@/assets/p-ring-sapphire.jpg";
-import necklace from "@/assets/p-necklace-1.jpg";
-import earrings from "@/assets/p-earrings-1.jpg";
-import bracelet from "@/assets/p-bracelet-1.jpg";
-import pearlEarrings from "@/assets/p-earrings-pearl.jpg";
-import feature from "@/assets/collection-feature.jpg";
+const heroRing = "/img/hero-ring-still.jpg";
+const workshop = "/img/atelier-workshop.jpg";
+const hands = "/img/atelier-hands.jpg";
+const emeraldRing = "/img/p-ring-emerald.jpg";
+const sapphireRing = "/img/p-ring-sapphire.jpg";
+const necklace = "/img/p-necklace-1.jpg";
+const earrings = "/img/p-earrings-1.jpg";
+const bracelet = "/img/p-bracelet-1.jpg";
+const pearlEarrings = "/img/p-earrings-pearl.jpg";
+const feature = "/img/collection-feature.jpg";
 
 export const Route = createFileRoute("/lookbook")({
   component: LookbookPage,

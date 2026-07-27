@@ -5,9 +5,9 @@ import { PriceText } from "@/components/site/PriceTag";
 import { Header } from "@/components/site/Header";
 import { Footer } from "@/components/site/Footer";
 import { useWishlist } from "@/store/cart";
-import workshop from "@/assets/atelier-workshop.jpg";
-import feature from "@/assets/collection-feature.jpg";
-import heroRing from "@/assets/hero-ring-still.jpg";
+const workshop = "/img/atelier-workshop.jpg";
+const feature = "/img/collection-feature.jpg";
+const heroRing = "/img/hero-ring-still.jpg";
 
 interface CollectionMeta {
   name: string;

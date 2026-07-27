@@ -7,7 +7,7 @@ import { MapPin, Phone, Mail, Clock, ChevronLeft, ChevronRight, Check } from "lu
 import { Header } from "@/components/site/Header";
 import { Footer } from "@/components/site/Footer";
 import { BRAND, STORE } from "@/data/brand";
-import workshop from "@/assets/atelier-workshop.jpg";
+const workshop = "/img/atelier-workshop.jpg";
 
 const TIME_SLOTS = [
   "10:00 AM",

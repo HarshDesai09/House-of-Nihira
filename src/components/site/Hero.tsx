@@ -1,6 +1,6 @@
 import { Link } from "@tanstack/react-router";
 import { ArrowRight } from "lucide-react";
-import heroPoster from "@/assets/hero-ring-still.jpg";
+const heroPoster = "/img/hero-ring-still.jpg";
 
 const INK = "#0A120D";
 

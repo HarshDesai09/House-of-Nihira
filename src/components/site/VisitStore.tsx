@@ -1,7 +1,7 @@
 import { MapPin, Phone, Mail, Clock, MessageCircle } from "lucide-react";
 import { Link } from "@tanstack/react-router";
 import { BRAND, STORE } from "@/data/brand";
-import workshop from "@/assets/atelier-workshop.jpg";
+const workshop = "/img/atelier-workshop.jpg";
 
 export function VisitStore() {
   return (

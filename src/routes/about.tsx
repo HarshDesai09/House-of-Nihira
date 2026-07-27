@@ -3,9 +3,9 @@ import { Header } from "@/components/site/Header";
 import { Footer } from "@/components/site/Footer";
 import { CmsPage } from "@/components/site/CmsPage";
 import { publicPageFn } from "@/rpc";
-import workshop from "@/assets/atelier-workshop.jpg";
-import hands from "@/assets/atelier-hands.jpg";
-import feature from "@/assets/collection-feature.jpg";
+const workshop = "/img/atelier-workshop.jpg";
+const hands = "/img/atelier-hands.jpg";
+const feature = "/img/collection-feature.jpg";
 
 export const Route = createFileRoute("/about")({
   component: AboutPage,

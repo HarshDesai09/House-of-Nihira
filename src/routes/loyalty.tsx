@@ -2,7 +2,7 @@ import { createFileRoute, Link } from "@tanstack/react-router";
 import { Star, Gift, Crown, Sparkles } from "lucide-react";
 import { Header } from "@/components/site/Header";
 import { Footer } from "@/components/site/Footer";
-import feature from "@/assets/collection-feature.jpg";
+const feature = "/img/collection-feature.jpg";
 
 export const Route = createFileRoute("/loyalty")({
   component: LoyaltyPage,

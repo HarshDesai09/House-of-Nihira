@@ -3,9 +3,9 @@
  * Editorial long-scroll: hero, mission statement, image essay, values grid.
  */
 import { createFileRoute, Link, redirect } from "@tanstack/react-router";
-import workshop from "@/assets/atelier-workshop.jpg";
-import hands from "@/assets/atelier-hands.jpg";
-import feature from "@/assets/p-ring-emerald.jpg";
+const workshop = "/img/atelier-workshop.jpg";
+const hands = "/img/atelier-hands.jpg";
+const feature = "/img/p-ring-emerald.jpg";
 import { Header } from "@/components/site/Header";
 import { Footer } from "@/components/site/Footer";
 

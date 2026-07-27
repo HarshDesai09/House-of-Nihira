@@ -1,5 +1,5 @@
 import { Link } from "@tanstack/react-router";
-import feature from "@/assets/collection-feature.jpg";
+const feature = "/img/collection-feature.jpg";
 
 export function BridalBanner() {
   return (

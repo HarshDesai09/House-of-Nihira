@@ -1,15 +1,15 @@
 import { Link } from "@tanstack/react-router";
 import { ArrowUpRight } from "lucide-react";
-import necklace from "@/assets/p-necklace-1.jpg";
-import earrings from "@/assets/p-earrings-1.jpg";
-import ring from "@/assets/p-ring-emerald.jpg";
-import pendant from "@/assets/product-necklace.jpg";
-import bracelet from "@/assets/p-bracelet-1.jpg";
-import sapphire from "@/assets/p-ring-sapphire.jpg";
-import heroRing from "@/assets/hero-ring-still.jpg";
-import feature from "@/assets/collection-feature.jpg";
-import workshop from "@/assets/atelier-workshop.jpg";
-import hands from "@/assets/atelier-hands.jpg";
+const necklace = "/img/p-necklace-1.jpg";
+const earrings = "/img/p-earrings-1.jpg";
+const ring = "/img/p-ring-emerald.jpg";
+const pendant = "/img/product-necklace.jpg";
+const bracelet = "/img/p-bracelet-1.jpg";
+const sapphire = "/img/p-ring-sapphire.jpg";
+const heroRing = "/img/hero-ring-still.jpg";
+const feature = "/img/collection-feature.jpg";
+const workshop = "/img/atelier-workshop.jpg";
+const hands = "/img/atelier-hands.jpg";
 import type { Category } from "@/data/products";
 
 const CATEGORIES: { title: string; subtitle: string; image: string; c: Category }[] = [

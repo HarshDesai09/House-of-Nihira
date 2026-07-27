@@ -1,11 +1,11 @@
 import { createFileRoute, Link } from "@tanstack/react-router";
 import { Header } from "@/components/site/Header";
 import { Footer } from "@/components/site/Footer";
-import heroRing from "@/assets/hero-ring-still.jpg";
-import hands from "@/assets/atelier-hands.jpg";
-import emeraldRing from "@/assets/p-ring-emerald.jpg";
-import workshop from "@/assets/atelier-workshop.jpg";
-import feature from "@/assets/collection-feature.jpg";
+const heroRing = "/img/hero-ring-still.jpg";
+const hands = "/img/atelier-hands.jpg";
+const emeraldRing = "/img/p-ring-emerald.jpg";
+const workshop = "/img/atelier-workshop.jpg";
+const feature = "/img/collection-feature.jpg";
 
 export const Route = createFileRoute("/journal")({
   component: JournalPage,

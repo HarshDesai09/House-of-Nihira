@@ -5,10 +5,10 @@ import { Header } from "@/components/site/Header";
 import { Footer } from "@/components/site/Footer";
 import { formatPrice } from "@/data/products";
 import { useCart } from "@/store/cart";
-import heroRing from "@/assets/hero-ring-still.jpg";
-import emeraldRing from "@/assets/p-ring-emerald.jpg";
-import sapphireRing from "@/assets/p-ring-sapphire.jpg";
-import productRing from "@/assets/product-ring.jpg";
+const heroRing = "/img/hero-ring-still.jpg";
+const emeraldRing = "/img/p-ring-emerald.jpg";
+const sapphireRing = "/img/p-ring-sapphire.jpg";
+const productRing = "/img/product-ring.jpg";
 
 export const Route = createFileRoute("/build")({
   component: BuildPage,
