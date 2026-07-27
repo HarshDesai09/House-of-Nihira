@@ -377,7 +377,7 @@ function CheckoutPage() {
             onBlur={captureAbandonedCart}
             className="mt-10 grid lg:grid-cols-12 gap-12"
           >
-            <div className="lg:col-span-7 space-y-12">
+            <div className="min-w-0 lg:col-span-7 space-y-12">
               <Section title="Contact">
                 <div className="grid grid-cols-2 gap-4">
                   <Field name="firstName" label="First name" error={errors.firstName} />
@@ -446,7 +446,7 @@ function CheckoutPage() {
             </div>
 
             {/* Order summary */}
-            <aside className="lg:col-span-5 lg:sticky lg:top-32 self-start bg-secondary/50 p-8">
+            <aside className="min-w-0 lg:col-span-5 lg:sticky lg:top-32 self-start bg-secondary/50 p-8">
               <p className="eyebrow-gold">Order Summary</p>
               <ul className="mt-6 divide-y divide-border">
                 {items.map((l) => {
