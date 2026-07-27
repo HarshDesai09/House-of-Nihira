@@ -92,7 +92,7 @@ function VerifyPage() {
               value={code}
               onChange={(e) => setCode(e.target.value)}
               placeholder="e.g. HON-RNG-001"
-              className="flex-1 bg-card border border-border px-5 py-4 text-sm outline-none focus:border-primary"
+              className="flex-1 min-w-0 bg-card border border-border px-5 py-4 text-sm outline-none focus:border-primary"
             />
             <button
               type="submit"

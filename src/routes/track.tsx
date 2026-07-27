@@ -133,7 +133,7 @@ function TrackPage() {
               value={input}
               onChange={(e) => setInput(e.target.value)}
               placeholder="e.g. TMK-2024-00123"
-              className="flex-1 bg-background border border-border px-5 py-4 text-sm outline-none focus:border-foreground"
+              className="flex-1 min-w-0 bg-background border border-border px-5 py-4 text-sm outline-none focus:border-foreground"
             />
             <button
               type="submit"

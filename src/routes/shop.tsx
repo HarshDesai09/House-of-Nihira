@@ -399,7 +399,7 @@ function ShopPage() {
                       {p.collection}
                     </p>
                     <div className="mt-1 flex items-start justify-between gap-3">
-                      <div>
+                      <div className="min-w-0">
                         <h3 className="font-display text-xl lg:text-2xl leading-tight underline-gold">
                           {p.name}
                         </h3>

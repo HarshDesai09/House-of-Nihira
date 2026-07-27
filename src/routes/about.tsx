@@ -97,7 +97,7 @@ function AboutPage() {
       <section className="bg-secondary/40 py-24 lg:py-32">
         <div className="mx-auto max-w-7xl px-6 lg:px-10 grid lg:grid-cols-2 gap-14 lg:gap-20 items-center">
           <div className="relative">
-            <div className="absolute -inset-4 bg-gold-soft -z-10 translate-x-4 translate-y-4" />
+            <div className="absolute -inset-4 bg-gold-soft -z-10 lg:translate-x-4 lg:translate-y-4" />
             <img
               src={hands}
               alt="Master jeweler at work"
