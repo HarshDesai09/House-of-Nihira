@@ -184,7 +184,7 @@ function AccountPage() {
       <section className="py-12 lg:py-16">
         <div className="mx-auto max-w-7xl px-6 lg:px-10 grid lg:grid-cols-12 gap-10">
           {/* Sidebar */}
-          <aside className="lg:col-span-3">
+          <aside className="min-w-0 lg:col-span-3">
             <nav className="space-y-1">
               {TABS.map((t) => (
                 <button
@@ -204,7 +204,7 @@ function AccountPage() {
           </aside>
 
           {/* Content */}
-          <div className="lg:col-span-9">
+          <div className="min-w-0 lg:col-span-9">
             {tab === "overview" && (
               <div className="space-y-8">
                 <div className="grid sm:grid-cols-3 gap-5">
