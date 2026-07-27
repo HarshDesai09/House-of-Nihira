@@ -721,7 +721,7 @@ function StickyWhatsAppBar({
         </div>
         <button
           onClick={onConnect}
-          className="flex-1 sm:flex-none flex items-center justify-center gap-2.5 bg-[#0A120D] text-gold px-6 py-4 min-h-[3.25rem] text-[11px] uppercase tracking-[0.24em] font-medium hover:opacity-90 transition-opacity"
+          className="flex-1 sm:flex-none flex items-center justify-center gap-2.5 bg-foreground text-gold px-6 py-4 min-h-[3.25rem] text-[11px] uppercase tracking-[0.24em] font-medium hover:opacity-90 transition-opacity"
         >
           <WhatsAppIcon className="h-4 w-4 fill-current" />
           Connect on WhatsApp
@@ -835,7 +835,7 @@ function InquiryModal({
             }}
             className={`flex items-center justify-center gap-2.5 w-full px-8 py-4 min-h-[3.5rem] text-[11px] uppercase tracking-[0.24em] font-medium transition-all ${
               valid
-                ? "bg-[#0A120D] text-gold hover:opacity-90"
+                ? "bg-foreground text-gold hover:opacity-90"
                 : "bg-secondary text-muted-foreground cursor-not-allowed"
             }`}
           >
@@ -985,6 +985,7 @@ function ProductPage() {
   const [engraving, setEngraving] = useState("");
   const [waNumber, setWaNumber] = useState(STORE.whatsapp);
   const buyBtnRef = useRef<HTMLDivElement>(null);
+  const mobileGalleryRef = useRef<HTMLDivElement>(null);
 
   // Track recently viewed
   useEffect(() => {
@@ -1068,8 +1069,62 @@ function ProductPage() {
         <div className="mx-auto max-w-7xl px-6 lg:px-10 mt-10 grid lg:grid-cols-12 gap-10 lg:gap-16">
           {/* Gallery */}
           <div className="lg:col-span-7">
+            {/* Mobile: swipeable snap carousel */}
+            <div className="lg:hidden">
+              <div
+                ref={mobileGalleryRef}
+                onScroll={(e) => {
+                  const el = e.currentTarget;
+                  const idx = Math.round(el.scrollLeft / el.clientWidth);
+                  if (idx !== active) setActive(idx);
+                }}
+                className="flex overflow-x-auto snap-x snap-mandatory no-scrollbar"
+              >
+                {product.gallery.map((src, i) => (
+                  <button
+                    key={src + i}
+                    onClick={() => setLightboxOpen(true)}
+                    aria-label={`View image ${i + 1} of ${product.name} full screen`}
+                    className="relative shrink-0 w-full snap-start aspect-[4/5] bg-secondary/40 overflow-hidden"
+                  >
+                    <img
+                      src={src}
+                      alt={i === 0 ? product.name : ""}
+                      className="absolute inset-0 h-full w-full object-cover"
+                      fetchPriority={i === 0 ? "high" : undefined}
+                    />
+                    {i === 0 && product.badge && (
+                      <span
+                        className={`absolute top-4 left-4 px-3 py-1.5 text-[10px] uppercase tracking-[0.22em] ${product.badge === "new" ? "bg-primary text-primary-foreground" : "bg-foreground text-background"}`}
+                      >
+                        {product.badge === "new" ? "New Arrival" : "Best Seller"}
+                      </span>
+                    )}
+                  </button>
+                ))}
+              </div>
+              {product.gallery.length > 1 && (
+                <div className="mt-4 flex justify-center gap-2">
+                  {product.gallery.map((_, i) => (
+                    <button
+                      key={i}
+                      onClick={() =>
+                        mobileGalleryRef.current?.scrollTo({
+                          left: i * mobileGalleryRef.current.clientWidth,
+                          behavior: "smooth",
+                        })
+                      }
+                      aria-label={`Go to image ${i + 1}`}
+                      className={`h-1.5 rounded-full transition-all duration-300 ${i === active ? "w-6 bg-gold" : "w-1.5 bg-border"}`}
+                    />
+                  ))}
+                </div>
+              )}
+            </div>
+
+            {/* Desktop: hover-zoom single image */}
             <div
-              className="bg-secondary/40 aspect-[4/5] relative overflow-hidden cursor-zoom-in group/gallery"
+              className="hidden lg:block bg-secondary/40 aspect-[4/5] relative overflow-hidden cursor-zoom-in group/gallery"
               onMouseMove={(e) => {
                 const rect = e.currentTarget.getBoundingClientRect();
                 setZoom({
@@ -1109,7 +1164,7 @@ function ProductPage() {
               </button>
             </div>
             {product.gallery.length > 1 && (
-              <div className="mt-4 grid grid-cols-4 gap-3">
+              <div className="mt-4 hidden lg:grid grid-cols-4 gap-3">
                 {product.gallery.map((src, i) => (
                   <button
                     key={src + i}
@@ -1192,7 +1247,7 @@ function ProductPage() {
             <div ref={buyBtnRef} className="mt-8">
               <button
                 onClick={() => setInquiryOpen(true)}
-                className="flex items-center justify-center gap-3 w-full bg-[#0A120D] text-gold px-8 py-5 min-h-[3.5rem] text-xs uppercase tracking-[0.24em] font-medium shadow-luxe hover:opacity-90 active:scale-[0.99] transition-all duration-300"
+                className="flex items-center justify-center gap-3 w-full bg-foreground text-gold px-8 py-5 min-h-[3.5rem] text-xs uppercase tracking-[0.24em] font-medium shadow-luxe hover:opacity-90 active:scale-[0.99] transition-all duration-300"
               >
                 <WhatsAppIcon className="h-5 w-5 fill-current" />
                 Connect on WhatsApp
