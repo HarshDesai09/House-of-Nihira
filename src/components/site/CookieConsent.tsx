@@ -23,7 +23,7 @@ export function CookieConsent() {
   if (!visible) return null;
 
   return (
-    <div className="fixed bottom-0 inset-x-0 z-[80] bg-ink text-ivory border-t border-ivory/10 shadow-luxe">
+    <div className="fixed bottom-0 inset-x-0 z-[45] bg-ink text-ivory border-t border-ivory/10 shadow-luxe">
       <div className="mx-auto max-w-7xl px-6 lg:px-10 py-5 flex flex-col sm:flex-row items-start sm:items-center gap-5 justify-between">
         <p className="text-sm text-ivory/80 leading-relaxed max-w-xl">
           We use cookies to remember your bag, wishlist, and preferences. We don't sell your data.{" "}
