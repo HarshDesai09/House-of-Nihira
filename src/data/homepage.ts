@@ -14,4 +14,12 @@ export const HOME_SECTIONS: { key: string; label: string }[] = [
   { key: "visit", label: "Visit store" },
 ];
 
-export const HOME_SETTING_KEYS = [...HOME_SECTIONS.map((s) => `home_hide_${s.key}`)];
+// Hero banner media, editable from the admin Homepage panel.
+//   home_hero_poster — base64 data-URI (or URL) shown before the video loads.
+//   home_hero_video  — URL to a background .mp4 (blank = default /hero-ring.mp4).
+export const HOME_HERO_KEYS = ["home_hero_poster", "home_hero_video"] as const;
+
+export const HOME_SETTING_KEYS = [
+  ...HOME_SECTIONS.map((s) => `home_hide_${s.key}`),
+  ...HOME_HERO_KEYS,
+];

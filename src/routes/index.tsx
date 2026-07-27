@@ -54,7 +54,7 @@ function Index() {
       <JsonLd data={organizationSchema()} />
       <JsonLd data={websiteSchema()} />
       <Header />
-      <Hero />
+      <Hero poster={settings.home_hero_poster} videoSrc={settings.home_hero_video} />
       <TrustRibbon />
       <FestivalBanner />
       {show("featuredproducts") && <FeaturedProducts />}

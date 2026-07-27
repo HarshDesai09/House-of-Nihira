@@ -4317,6 +4317,7 @@ function Settings({
     seo_keywords: settings.seo_keywords ?? "",
     ga4_id: settings.ga4_id ?? "",
     meta_pixel_id: settings.meta_pixel_id ?? "",
+    home_hero_video: settings.home_hero_video ?? "",
     festival_active: settings.festival_active ?? "",
     festival_title: settings.festival_title ?? "",
     festival_subtitle: settings.festival_subtitle ?? "",
@@ -4334,6 +4335,8 @@ function Settings({
   const [visible, setVisible] = useState<Record<string, boolean>>(() =>
     Object.fromEntries(HOME_SECTIONS.map((s) => [s.key, settings[`home_hide_${s.key}`] !== "1"])),
   );
+  // Hero poster image (base64 data-URI or URL). Stored as home_hero_poster.
+  const [heroPoster, setHeroPoster] = useState(settings.home_hero_poster ?? "");
 
   const save = async () => {
     setBusy(true);
@@ -4352,6 +4355,8 @@ function Settings({
       ...Object.fromEntries(
         HOME_SECTIONS.map((s) => [`home_hide_${s.key}`, visible[s.key] ? "" : "1"]),
       ),
+      home_hero_poster: heroPoster,
+      home_hero_video: form.home_hero_video.trim(),
       brand_primary: form.brand_primary,
       brand_gold: form.brand_gold,
       brand_logo: form.brand_logo,
@@ -4479,6 +4484,35 @@ function Settings({
               </label>
             ))}
           </div>
+        </div>
+
+        <div className="border-t border-border pt-5">
+          <p className="text-[11px] uppercase tracking-[0.2em] text-muted-foreground mb-1.5">
+            Hero banner
+          </p>
+          <p className="text-[11px] text-muted-foreground mb-3">
+            The full-screen banner at the top of the homepage. Upload a poster image (shown
+            before the video loads and as the fallback), and optionally set a background video.
+            Leave the video blank to use the built-in default.
+          </p>
+          <GalleryUploader
+            images={heroPoster ? [heroPoster] : []}
+            onChange={(imgs) => setHeroPoster(imgs[0] ?? "")}
+            max={1}
+          />
+          <label className="mt-4 block text-[11px] uppercase tracking-[0.2em] text-muted-foreground mb-1.5">
+            Background video URL (mp4)
+          </label>
+          <input
+            value={form.home_hero_video}
+            onChange={(e) => set("home_hero_video", e.target.value)}
+            placeholder="/hero-ring.mp4 or https://…/hero.mp4"
+            className="w-full bg-background border border-border px-3 py-2 text-sm outline-none focus:border-primary"
+          />
+          <p className="mt-1.5 text-[11px] text-muted-foreground">
+            Blank uses the default /hero-ring.mp4. The video is muted and looped — keep it short
+            and compressed for fast loading.
+          </p>
         </div>
       </div>
 

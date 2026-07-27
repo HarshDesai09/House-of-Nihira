@@ -1,10 +1,13 @@
 import { Link } from "@tanstack/react-router";
 import { ArrowRight } from "lucide-react";
-const heroPoster = "/img/hero-ring-still.jpg";
+const DEFAULT_POSTER = "/img/hero-ring-still.jpg";
+const DEFAULT_VIDEO = "/hero-ring.mp4";
 
 const INK = "#0A120D";
 
-export function Hero() {
+export function Hero({ poster, videoSrc }: { poster?: string; videoSrc?: string } = {}) {
+  const heroPoster = poster?.trim() ? poster : DEFAULT_POSTER;
+  const heroVideo = videoSrc?.trim() ? videoSrc : DEFAULT_VIDEO;
   return (
     <section
       className="relative min-h-[100svh] w-full overflow-hidden text-ivory"
@@ -22,7 +25,7 @@ export function Hero() {
           preload="auto"
           aria-label="House of Nihira, Luxury Indian Jewellery"
         >
-          <source src="/hero-ring.mp4" type="video/mp4" />
+          <source src={heroVideo} type="video/mp4" />
         </video>
 
         {/* Cinematic scrims, weighted left (behind the text) and along the
