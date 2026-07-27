@@ -22,6 +22,7 @@ import {
   Maximize2,
   GitCompare,
 } from "lucide-react";
+import { copyToClipboard } from "@/lib/clipboard";
 import { getProduct, PRODUCTS, sellingPrice, type Product } from "@/data/products";
 import { PriceTag } from "@/components/site/PriceTag";
 import { STORE } from "@/data/brand";
@@ -854,31 +855,10 @@ function InquiryModal({
 function ShareButton({ product }: { product: Product }) {
   const [copied, setCopied] = useState(false);
 
-  const showCopied = () => {
+  const copyLink = async (url: string) => {
+    await copyToClipboard(url);
     setCopied(true);
     setTimeout(() => setCopied(false), 2000);
-  };
-
-  const copyToClipboard = async (url: string) => {
-    try {
-      if (navigator.clipboard?.writeText) {
-        await navigator.clipboard.writeText(url);
-      } else {
-        // Fallback for non-HTTPS / older browsers where the Clipboard API is unavailable
-        const ta = document.createElement("textarea");
-        ta.value = url;
-        ta.style.position = "fixed";
-        ta.style.opacity = "0";
-        document.body.appendChild(ta);
-        ta.select();
-        document.execCommand("copy");
-        document.body.removeChild(ta);
-      }
-      showCopied();
-    } catch {
-      // Last resort: show the link so the user can copy it manually
-      window.prompt("Copy this link", url);
-    }
   };
 
   const share = async () => {
@@ -890,11 +870,11 @@ function ShareButton({ product }: { product: Product }) {
         // User cancelling the share sheet throws AbortError — ignore it.
         // For any other failure, fall back to copying the link.
         if ((err as Error)?.name !== "AbortError") {
-          await copyToClipboard(url);
+          await copyLink(url);
         }
       }
     } else {
-      await copyToClipboard(url);
+      await copyLink(url);
     }
   };
 

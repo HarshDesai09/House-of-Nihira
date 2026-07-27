@@ -4,6 +4,7 @@ import { Gift, Copy, Check } from "lucide-react";
 import { Header } from "@/components/site/Header";
 import { Footer } from "@/components/site/Footer";
 import { issueGiftCardFn } from "@/rpc";
+import { copyToClipboard } from "@/lib/clipboard";
 
 export const Route = createFileRoute("/gift-cards")({
   component: GiftCardsPage,
@@ -50,7 +51,7 @@ function saveGiftCard(gc: GiftCard) {
 function CopyCode({ code }: { code: string }) {
   const [copied, setCopied] = useState(false);
   const copy = async () => {
-    await navigator.clipboard.writeText(code);
+    await copyToClipboard(code);
     setCopied(true);
     setTimeout(() => setCopied(false), 2000);
   };

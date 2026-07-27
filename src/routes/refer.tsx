@@ -5,6 +5,7 @@ import { Header } from "@/components/site/Header";
 import { Footer } from "@/components/site/Footer";
 import { useAuth } from "@/store/auth";
 import { myReferralFn } from "@/rpc";
+import { copyToClipboard } from "@/lib/clipboard";
 
 export const Route = createFileRoute("/refer")({
   component: ReferPage,
@@ -38,7 +39,7 @@ function ReferPage() {
     ? `${typeof window !== "undefined" ? window.location.origin : ""}/?ref=${data.code}`
     : "";
   const copy = async (what: "code" | "link") => {
-    await navigator.clipboard.writeText(what === "code" ? data!.code : link);
+    await copyToClipboard(what === "code" ? data!.code : link);
     setCopied(what);
     setTimeout(() => setCopied(null), 2000);
   };

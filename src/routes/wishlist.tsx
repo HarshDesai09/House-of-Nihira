@@ -4,6 +4,7 @@ import { Heart, X, Share2, Check } from "lucide-react";
 import { Header } from "@/components/site/Header";
 import { Footer } from "@/components/site/Footer";
 import { useWishlist, useCart } from "@/store/cart";
+import { copyToClipboard } from "@/lib/clipboard";
 import { PRODUCTS, sellingPrice } from "@/data/products";
 import { PriceText } from "@/components/site/PriceTag";
 import { usePriceOnRequest } from "@/data/priceMode";
@@ -29,29 +30,9 @@ function WishlistPage() {
 
   const shareWishlist = async () => {
     const url = `${window.location.origin}/wishlist?shared=${encodeURIComponent(ids.join(","))}`;
-    const showCopied = () => {
-      setCopied(true);
-      setTimeout(() => setCopied(false), 2500);
-    };
-    try {
-      if (navigator.clipboard?.writeText) {
-        await navigator.clipboard.writeText(url);
-      } else {
-        // Fallback for non-HTTPS / older browsers where the Clipboard API is unavailable
-        const ta = document.createElement("textarea");
-        ta.value = url;
-        ta.style.position = "fixed";
-        ta.style.opacity = "0";
-        document.body.appendChild(ta);
-        ta.select();
-        document.execCommand("copy");
-        document.body.removeChild(ta);
-      }
-      showCopied();
-    } catch {
-      // Last resort: show the link so the user can copy it manually
-      window.prompt("Copy this link", url);
-    }
+    await copyToClipboard(url);
+    setCopied(true);
+    setTimeout(() => setCopied(false), 2500);
   };
 
   return (

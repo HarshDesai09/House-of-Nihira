@@ -8,6 +8,7 @@ import { useWishlist } from "@/store/cart";
 import { PRODUCTS, formatPrice, sellingPrice } from "@/data/products";
 import { PriceText } from "@/components/site/PriceTag";
 import { getMyRegistryFn, saveMyRegistryFn } from "@/rpc";
+import { copyToClipboard } from "@/lib/clipboard";
 import type { Registry } from "@/server/db";
 
 export const Route = createFileRoute("/registry")({
@@ -98,8 +99,8 @@ function RegistryPage() {
   const link = registry
     ? `${typeof window !== "undefined" ? window.location.origin : ""}/registry/${registry.code}`
     : "";
-  const copy = () => {
-    navigator.clipboard.writeText(link);
+  const copy = async () => {
+    await copyToClipboard(link);
     setCopied(true);
     setTimeout(() => setCopied(false), 1800);
   };
