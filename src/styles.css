@@ -220,9 +220,11 @@
 
   .text-balance { text-wrap: balance; }
 
-  /* Generous, responsive section rhythm — every section breathes. */
-  .section-y { padding-block: clamp(4.5rem, 9vw, 9rem); }
-  .section-y-lg { padding-block: clamp(6rem, 12vw, 12rem); }
+  /* Generous, responsive section rhythm — every section breathes. Lower
+     minimums keep phones from stacking two sections into a huge dead band,
+     while the vw term still gives desktop its full, airy spacing. */
+  .section-y { padding-block: clamp(3.5rem, 9vw, 9rem); }
+  .section-y-lg { padding-block: clamp(4.5rem, 12vw, 12rem); }
 
   /* A fine champagne hairline — luxe divider / accent rule. */
   .hairline-gold {
