@@ -35,7 +35,7 @@ const PILLARS = [
 
 export function WhyNihira() {
   return (
-    <section className="py-24 lg:py-36 bg-primary text-ivory">
+    <section className="section-y-lg bg-primary text-ivory">
       <div className="mx-auto max-w-7xl px-6 lg:px-10 grid lg:grid-cols-[0.82fr_1.18fr] gap-12 lg:gap-24">
         {/* Left: the statement */}
         <div className="lg:sticky lg:top-32 self-start">
@@ -54,11 +54,13 @@ export function WhyNihira() {
         <div className="divide-y divide-ivory/10 border-t border-ivory/10">
           {PILLARS.map((p) => (
             <div key={p.title} className="group flex gap-5 py-7">
-              <div className="mt-1 h-10 w-10 shrink-0 border border-gold/40 flex items-center justify-center group-hover:border-gold/70 transition-colors">
+              <div className="mt-1 h-10 w-10 shrink-0 border border-gold/40 flex items-center justify-center transition-colors duration-500 group-hover:border-gold/70 group-hover:bg-gold/10">
                 <p.icon className="h-4 w-4 text-gold" />
               </div>
               <div>
-                <h3 className="font-display text-xl text-ivory leading-tight">{p.title}</h3>
+                <h3 className="font-display text-xl text-ivory leading-tight underline-gold">
+                  {p.title}
+                </h3>
                 <p className="mt-2 text-sm text-ivory/70 leading-relaxed">{p.body}</p>
               </div>
             </div>

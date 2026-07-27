@@ -13,7 +13,7 @@ export function TrustRibbon() {
   const list = [...ITEMS, ...ITEMS];
   return (
     <div className="border-y border-border bg-secondary overflow-hidden">
-      <div className="flex animate-marquee py-4 whitespace-nowrap">
+      <div className="flex animate-marquee py-5 whitespace-nowrap">
         {list.map((item, i) => (
           <div
             key={i}

@@ -23,7 +23,8 @@ export function Footer() {
   ].filter((x) => x.href && x.href !== "#");
   return (
     <footer className="bg-primary text-primary-foreground border-t border-primary/20">
-      <div className="mx-auto max-w-7xl px-6 lg:px-10 py-16 lg:py-20">
+      <hr className="hairline-gold" />
+      <div className="mx-auto max-w-7xl px-6 lg:px-10 py-20 lg:py-24">
         <div className="grid lg:grid-cols-12 gap-10 lg:gap-16">
           {/* Brand */}
           <div className="lg:col-span-4">
@@ -47,7 +48,7 @@ export function Footer() {
                   target="_blank"
                   rel="noopener noreferrer"
                   aria-label={label}
-                  className="text-primary-foreground/80 hover:text-[#B8960C] transition-colors"
+                  className="text-primary-foreground/80 hover:text-gold transition-colors"
                 >
                   <Icon className="h-4 w-4" />
                 </a>
@@ -57,7 +58,7 @@ export function Footer() {
               {["BIS Hallmarked", "IGI Certified", "GIA Partner"].map((cert) => (
                 <span
                   key={cert}
-                  className="border border-[#B8960C]/40 text-[#B8960C]/80 px-3 py-1 text-[9px] uppercase tracking-[0.24em]"
+                  className="border border-gold/40 text-gold/80 px-3 py-1 text-[9px] uppercase tracking-[0.24em]"
                 >
                   {cert}
                 </span>
@@ -87,7 +88,7 @@ export function Footer() {
                   <Link
                     to="/shop"
                     search={{ c: item.c as never }}
-                    className="text-sm text-primary-foreground/80 hover:text-[#B8960C] transition-colors"
+                    className="text-sm text-primary-foreground/80 hover:text-gold transition-colors"
                   >
                     {item.label}
                   </Link>
@@ -119,7 +120,7 @@ export function Footer() {
                 <li key={item.label}>
                   <Link
                     to={item.to as never}
-                    className="text-sm text-primary-foreground/80 hover:text-[#B8960C] transition-colors"
+                    className="text-sm text-primary-foreground/80 hover:text-gold transition-colors"
                   >
                     {item.label}
                   </Link>
@@ -149,7 +150,7 @@ export function Footer() {
                 <li key={item.label}>
                   <Link
                     to={item.to as never}
-                    className="text-sm text-primary-foreground/80 hover:text-[#B8960C] transition-colors"
+                    className="text-sm text-primary-foreground/80 hover:text-gold transition-colors"
                   >
                     {item.label}
                   </Link>
@@ -163,7 +164,7 @@ export function Footer() {
             <div className="space-y-2 text-sm">
               <a
                 href={STORE.phoneHref}
-                className="block text-primary-foreground/80 hover:text-[#B8960C] transition-colors"
+                className="block text-primary-foreground/80 hover:text-gold transition-colors"
               >
                 {STORE.phone}
               </a>
@@ -171,13 +172,13 @@ export function Footer() {
                 href={`https://wa.me/${STORE.whatsapp}`}
                 target="_blank"
                 rel="noopener noreferrer"
-                className="block text-primary-foreground/80 hover:text-[#B8960C] transition-colors"
+                className="block text-primary-foreground/80 hover:text-gold transition-colors"
               >
                 WhatsApp Us
               </a>
               <a
                 href={`mailto:${STORE.email}`}
-                className="block text-primary-foreground/80 hover:text-[#B8960C] transition-colors break-all"
+                className="block text-primary-foreground/80 hover:text-gold transition-colors break-all"
               >
                 {STORE.email}
               </a>
