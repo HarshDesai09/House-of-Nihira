@@ -16,7 +16,7 @@ export function Hero({ poster, videoSrc }: { poster?: string; videoSrc?: string 
       {/* Background video (still image as poster / fallback) */}
       <div className="absolute inset-0">
         <video
-          className="h-full w-full object-cover"
+          className="h-full w-full object-cover object-[76%_center] sm:object-center"
           poster={heroPoster}
           autoPlay
           muted
