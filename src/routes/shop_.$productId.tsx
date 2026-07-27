@@ -1130,20 +1130,22 @@ function ProductPage() {
 
           {/* Info */}
           <div className="lg:col-span-5 lg:sticky lg:top-32 self-start">
-            <p className="eyebrow">{product.collection}</p>
+            <p className="eyebrow-gold">{product.collection}</p>
             <h1 className="mt-4 font-display text-4xl lg:text-5xl leading-[1.05]">
               {product.name}
             </h1>
             <p className="mt-3 text-sm text-muted-foreground">{product.meta}</p>
 
-            <p className="mt-5 font-display text-3xl tabular-nums text-foreground">
+            <p className="mt-6 font-display text-3xl tabular-nums text-foreground">
               <PriceTag product={product} />
             </p>
             <p className="mt-1.5 text-[11px] uppercase tracking-[0.18em] text-muted-foreground">
               Inclusive of taxes · Free insured delivery
             </p>
 
-            <p className="mt-6 text-base text-muted-foreground leading-relaxed">
+            <hr className="hairline-gold mt-7" />
+
+            <p className="mt-7 text-base text-muted-foreground leading-relaxed">
               {product.description}
             </p>
 
@@ -1239,17 +1241,19 @@ function ProductPage() {
             </div>
 
             {/* Specs */}
-            <div className="mt-10 pt-8 border-t border-border">
-              <p className="eyebrow">Specifications</p>
-              <dl className="mt-5 divide-y divide-border">
-                {product.specs.map((s) => (
-                  <div key={s.label} className="grid grid-cols-2 gap-4 py-3">
-                    <dt className="text-sm text-muted-foreground">{s.label}</dt>
-                    <dd className="text-sm">{s.value}</dd>
-                  </div>
-                ))}
-              </dl>
-            </div>
+            {product.specs.length > 0 && (
+              <div className="mt-10 pt-8 border-t border-border">
+                <p className="eyebrow-gold">Specifications</p>
+                <dl className="mt-5 divide-y divide-border">
+                  {product.specs.map((s) => (
+                    <div key={s.label} className="grid grid-cols-2 gap-4 py-3.5">
+                      <dt className="text-sm text-muted-foreground">{s.label}</dt>
+                      <dd className="text-sm">{s.value}</dd>
+                    </div>
+                  ))}
+                </dl>
+              </div>
+            )}
 
             {/* Details */}
             <ul className="mt-8 pt-8 border-t border-border space-y-3">
@@ -1297,11 +1301,11 @@ function ProductPage() {
         <QASection productId={product.id} />
 
         {/* Related */}
-        <section className="py-20 lg:py-28 border-t border-border">
+        <section className="section-y border-t border-border">
           <div className="mx-auto max-w-7xl px-6 lg:px-10">
-            <p className="eyebrow">Complete the Look</p>
+            <p className="eyebrow-gold">Complete the Look</p>
             <h2 className="mt-4 font-display text-3xl lg:text-4xl">You may also love</h2>
-            <div className="mt-12 grid grid-cols-1 md:grid-cols-3 gap-6 lg:gap-10">
+            <div className="mt-12 lg:mt-16 grid grid-cols-1 md:grid-cols-3 gap-6 lg:gap-10">
               {related.map((p) => (
                 <Link
                   key={p.id}
@@ -1309,13 +1313,22 @@ function ProductPage() {
                   params={{ productId: p.id }}
                   className="group block"
                 >
-                  <div className="relative overflow-hidden bg-secondary/40 aspect-[4/5]">
+                  <div className="relative overflow-hidden bg-secondary/40 aspect-[4/5] transition-shadow duration-700 group-hover:shadow-luxe">
                     <img
                       src={p.gallery[0]}
                       alt={p.name}
                       loading="lazy"
-                      className="absolute inset-0 h-full w-full object-cover transition-transform duration-[1400ms] ease-out group-hover:scale-105"
+                      className="absolute inset-0 h-full w-full object-cover transition-transform duration-[1600ms] ease-out group-hover:scale-105"
                     />
+                    {p.gallery[1] && (
+                      <img
+                        src={p.gallery[1]}
+                        alt=""
+                        aria-hidden="true"
+                        loading="lazy"
+                        className="absolute inset-0 h-full w-full object-cover opacity-0 transition-opacity duration-700 ease-out group-hover:opacity-100"
+                      />
+                    )}
                     {p.badge && (
                       <span
                         className={`absolute top-3 left-3 px-2.5 py-1 text-[9px] uppercase tracking-[0.22em] ${
@@ -1329,7 +1342,7 @@ function ProductPage() {
                     )}
                   </div>
                   <div className="mt-5">
-                    <h3 className="font-display text-xl">{p.name}</h3>
+                    <h3 className="font-display text-xl underline-gold">{p.name}</h3>
                     <p className="mt-1 text-xs text-muted-foreground">{p.meta}</p>
                   </div>
                 </Link>
