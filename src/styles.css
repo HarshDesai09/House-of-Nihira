@@ -5,15 +5,19 @@
 @custom-variant dark (&:is(.dark *));
 
 /*
- * HOUSE OF NIHIRA — Ivory Maison Theme
+ * HOUSE OF NIHIRA — Ivory Maison Theme (elevated)
  * -------------------------------------------------------
  * Palette:
- *   - background:  Warm Ivory   #FAF7F2
- *   - foreground:  Rich Ink     #1A1A1A
- *   - primary:     Deep Emerald #1B4332
- *   - surface:     Cream        #F2EDE4
- *   - border:      Warm Sand    #E5DDD0
- *   - gold:        Antique Gold #B8960C
+ *   - background:  Warm Ivory     #FAF8F3
+ *   - foreground:  Rich Ink       #141414
+ *   - primary:     Deep Emerald   #1B4332   (the HON signature)
+ *   - surface:     Cream          #F2EDE4
+ *   - border:      Warm Sand      #E5DDD0
+ *   - gold:        Champagne Gold #AE8A4E   (soft, not brassy)
+ *   - champagne:   Light Champagne#C6A972   (accents on dark)
+ *   - diamond:     Diamond White  #F7F5F0
+ *   - charcoal:    Deep Charcoal  #151515   (dark feature sections)
+ *   - matte:       Matte Black    #0A0A0A
  *
  * Typography:
  *   - Display:  Playfair Display — editorial luxury serif
@@ -45,6 +49,10 @@
   --color-accent-foreground: var(--accent-foreground);
   --color-gold: var(--gold);
   --color-gold-soft: var(--gold-soft);
+  --color-champagne: var(--champagne);
+  --color-diamond: var(--diamond);
+  --color-charcoal: var(--charcoal);
+  --color-matte: var(--matte);
   --color-ivory: var(--ivory);
   --color-ink: var(--ink);
   --color-destructive: var(--destructive);
@@ -57,73 +65,81 @@
   --font-serif: "Cormorant Garamond", "Times New Roman", serif;
   --font-sans: "Inter", system-ui, sans-serif;
 
-  --shadow-luxe: 0 30px 80px -20px rgba(27, 67, 50, 0.18);
-  --shadow-soft: 0 10px 40px -10px rgba(26, 26, 26, 0.12);
-  --shadow-gold: 0 0 30px rgba(184, 150, 12, 0.15);
+  /* Neutral, warm shadows — no green cast — so cards feel like light on ivory. */
+  --shadow-luxe: 0 30px 80px -24px rgba(20, 20, 20, 0.22);
+  --shadow-soft: 0 12px 44px -14px rgba(20, 20, 20, 0.12);
+  --shadow-gold: 0 0 34px rgba(174, 138, 78, 0.16);
 }
 
 :root {
   --radius: 0.125rem;
 
   /* Ivory Maison — warm cream base */
-  --background: #FAF7F2;
-  --foreground: #1A1A1A;
+  --background: #FAF8F3;
+  --foreground: #141414;
 
-  --ivory: #FAF7F2;
-  --ink: #1A1A1A;
+  --ivory: #FAF8F3;
+  --ink: #141414;
+
+  /* Fixed luxury neutrals — same value in light & dark for feature sections */
+  --diamond: #F7F5F0;
+  --charcoal: #151515;
+  --matte: #0A0A0A;
+  --champagne: #C6A972;
 
   --card: #FFFFFF;
-  --card-foreground: #1A1A1A;
+  --card-foreground: #141414;
   --popover: #FFFFFF;
-  --popover-foreground: #1A1A1A;
+  --popover-foreground: #141414;
 
   /* Deep Emerald — the HON signature */
   --primary: #1B4332;
-  --primary-foreground: #FAF7F2;
+  --primary-foreground: #FAF8F3;
 
   --secondary: #F2EDE4;
-  --secondary-foreground: #1A1A1A;
+  --secondary-foreground: #141414;
 
   --muted: #F2EDE4;
   --muted-foreground: #6B6358;
 
-  /* Antique Gold */
-  --accent: #B8960C;
-  --accent-foreground: #FAF7F2;
-  --gold: #B8960C;
-  --gold-soft: #F5EDD0;
+  /* Champagne Gold — softened from brass, still readable on ivory */
+  --accent: #AE8A4E;
+  --accent-foreground: #FAF8F3;
+  --gold: #AE8A4E;
+  --gold-soft: #EFE4CB;
 
   --destructive: #B91C1C;
-  --destructive-foreground: #FAF7F2;
+  --destructive-foreground: #FAF8F3;
 
   --border: #E5DDD0;
   --input: #EDE8E0;
   --ring: #1B4332;
 }
 
-/* Dark mode — Deep Forest */
+/* Dark mode — Matte Black maison (emerald kept as accent) */
 .dark {
-  --background: #0A120D;
-  --foreground: #F0EDE8;
-  --ivory: #F0EDE8;
-  --ink: #0A120D;
-  --card: #0F1A12;
-  --card-foreground: #F0EDE8;
-  --popover: #0F1A12;
-  --popover-foreground: #F0EDE8;
+  --background: #0A0A0A;
+  --foreground: #F7F5F0;
+  --ivory: #F7F5F0;
+  --ink: #0A0A0A;
+  --card: #151515;
+  --card-foreground: #F7F5F0;
+  --popover: #151515;
+  --popover-foreground: #F7F5F0;
   --primary: #2D6A4F;
-  --primary-foreground: #F0EDE8;
-  --secondary: #162218;
-  --secondary-foreground: #F0EDE8;
-  --muted: #162218;
-  --muted-foreground: #8A9E8C;
-  --accent: #B8960C;
-  --accent-foreground: #0A120D;
-  --gold: #C9A82A;
-  --gold-soft: #1E2410;
-  --border: #1E3025;
-  --input: #162218;
-  --ring: #2D6A4F;
+  --primary-foreground: #F7F5F0;
+  --secondary: #1B1B1B;
+  --secondary-foreground: #F7F5F0;
+  --muted: #1B1B1B;
+  --muted-foreground: #9A968C;
+  /* Champagne gold reads bright and luxe on matte black */
+  --accent: #CBB27A;
+  --accent-foreground: #0A0A0A;
+  --gold: #CBB27A;
+  --gold-soft: #211D14;
+  --border: #262626;
+  --input: #1B1B1B;
+  --ring: #CBB27A;
 }
 
 @layer base {
@@ -134,14 +150,26 @@
     color: var(--color-foreground);
     font-family: var(--font-sans);
     font-feature-settings: "ss01", "cv11";
+    font-size: 0.975rem;
+    line-height: 1.7; /* generous body leading */
     -webkit-font-smoothing: antialiased;
+    -moz-osx-font-smoothing: grayscale;
     text-rendering: optimizeLegibility;
   }
+  /* Editorial serif hierarchy — display tightens as it grows, for magazine feel */
   h1, h2, h3, h4 {
     font-family: var(--font-display);
     font-weight: 400;
-    letter-spacing: -0.01em;
+    letter-spacing: -0.015em;
+    line-height: 1.08;
+    color: var(--color-foreground);
+    text-wrap: balance;
   }
+  h1 { letter-spacing: -0.025em; }
+  h2 { letter-spacing: -0.02em; line-height: 1.12; }
+  h3 { letter-spacing: -0.015em; line-height: 1.2; }
+  p { text-wrap: pretty; }
+  ::selection { background: var(--color-primary); color: var(--color-primary-foreground); }
 }
 
 @layer utilities {
@@ -185,12 +213,51 @@
   }
 
   .shimmer {
-    background: linear-gradient(110deg, transparent 30%, rgba(184,150,12,0.10) 50%, transparent 70%);
+    background: linear-gradient(110deg, transparent 30%, rgba(198,169,114,0.12) 50%, transparent 70%);
     background-size: 200% 100%;
     animation: shimmer 6s ease-in-out infinite;
   }
 
   .text-balance { text-wrap: balance; }
+
+  /* Generous, responsive section rhythm — every section breathes. */
+  .section-y { padding-block: clamp(4.5rem, 9vw, 9rem); }
+  .section-y-lg { padding-block: clamp(6rem, 12vw, 12rem); }
+
+  /* A fine champagne hairline — luxe divider / accent rule. */
+  .hairline-gold {
+    height: 1px;
+    border: 0;
+    background: linear-gradient(
+      to right,
+      transparent,
+      color-mix(in srgb, var(--color-gold) 55%, transparent),
+      transparent
+    );
+  }
+
+  /* Champagne text accent + a soft gold underline reveal for links. */
+  .text-champagne { color: var(--color-champagne); }
+  .underline-gold {
+    background-image: linear-gradient(var(--color-gold), var(--color-gold));
+    background-size: 0% 1px;
+    background-repeat: no-repeat;
+    background-position: left 100%;
+    transition: background-size 0.5s cubic-bezier(0.65, 0, 0.35, 1);
+  }
+  .underline-gold:hover { background-size: 100% 1px; }
+
+  /* Restrained luxury card lift — slight rise + soft shadow, no bounce. */
+  .lift {
+    transition:
+      transform 0.6s cubic-bezier(0.22, 1, 0.36, 1),
+      box-shadow 0.6s cubic-bezier(0.22, 1, 0.36, 1);
+    will-change: transform;
+  }
+  .lift:hover {
+    transform: translateY(-6px);
+    box-shadow: var(--shadow-luxe);
+  }
 
   .no-scrollbar::-webkit-scrollbar { display: none; }
   .no-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
