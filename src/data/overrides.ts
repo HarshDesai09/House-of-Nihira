@@ -78,6 +78,8 @@ export interface RawCustomProduct {
   image: string;
   images?: string[];
   description: string;
+  weightGrams?: number;
+  material?: string;
   active?: boolean;
 }
 
@@ -92,7 +94,7 @@ export function addCustomProducts(items: RawCustomProduct[]) {
       name: c.name,
       category: (c.category as Category) || "rings",
       collection: c.collection || "Bespoke",
-      meta: "Bespoke creation",
+      meta: c.material?.trim() || "Bespoke creation",
       price: c.price,
       salePrice: c.salePrice && c.salePrice > 0 ? c.salePrice : undefined,
       gallery: c.images && c.images.length > 0 ? c.images : c.image ? [c.image] : [],
@@ -102,7 +104,14 @@ export function addCustomProducts(items: RawCustomProduct[]) {
         "BIS Hallmarked gold",
         "Certificate of authenticity included",
       ],
-      specs: [],
+      weightGrams: c.weightGrams != null && c.weightGrams > 0 ? c.weightGrams : undefined,
+      specs: [
+        ...(c.material?.trim() ? [{ label: "Metal", value: c.material.trim() }] : []),
+        ...(c.weightGrams != null && c.weightGrams > 0
+          ? [{ label: "Weight", value: `${c.weightGrams} g` }]
+          : []),
+        ...(c.sku ? [{ label: "SKU", value: c.sku }] : []),
+      ],
       active: c.active ?? true,
     });
     changed = true;

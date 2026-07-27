@@ -446,6 +446,10 @@ export const adminCreateProductFn = createServerFn({ method: "POST" })
       image?: string;
       images?: string[];
       description?: string;
+      sku?: string;
+      weightGrams?: number;
+      material?: string;
+      stock?: number;
     }) => d,
   )
   .handler(async ({ data }) =>
@@ -466,6 +470,10 @@ export const adminUpdateProductFn = createServerFn({ method: "POST" })
         image?: string;
         images?: string[];
         description?: string;
+        sku?: string;
+        weightGrams?: number;
+        material?: string;
+        stock?: number;
         active?: boolean;
       };
     }) => d,

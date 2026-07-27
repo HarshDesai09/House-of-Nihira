@@ -2286,9 +2286,9 @@ function Products({
   const [adding, setAdding] = useState(false);
   const [bulk, setBulk] = useState(false);
   const [catFilter, setCatFilter] = useState<"all" | Category>("all");
-  const [statusFilter, setStatusFilter] = useState<
-    "all" | "sale" | "low" | "hidden" | "featured"
-  >("all");
+  const [statusFilter, setStatusFilter] = useState<"all" | "sale" | "low" | "hidden" | "featured">(
+    "all",
+  );
   const [sortBy, setSortBy] = useState<"cat" | "name" | "price-desc" | "price-asc" | "stock">(
     "cat",
   );
@@ -2985,7 +2985,9 @@ function Products({
                             {(() => {
                               if (rate24 == null)
                                 return (
-                                  <p className="text-xs text-muted-foreground">Loading gold rate…</p>
+                                  <p className="text-xs text-muted-foreground">
+                                    Loading gold rate…
+                                  </p>
                                 );
                               const computed = computeDynamicOf(
                                 {
@@ -3002,8 +3004,8 @@ function Products({
                                 </p>
                               ) : (
                                 <p className="text-sm tabular-nums">
-                                  <span className="text-muted-foreground">Computed price at </span>
-                                  ₹{rate24.toLocaleString("en-IN")}/g (24K):{" "}
+                                  <span className="text-muted-foreground">Computed price at </span>₹
+                                  {rate24.toLocaleString("en-IN")}/g (24K):{" "}
                                   <span className="text-primary font-medium">
                                     {formatPrice(computed)}
                                   </span>
@@ -3158,6 +3160,7 @@ function Products({
         <EditProductModal
           token={token}
           product={editCustom}
+          initialStock={stockMap[editCustom.id]}
           onClose={() => setEditCustom(null)}
           onDone={() => {
             setEditCustom(null);
@@ -3195,10 +3198,14 @@ function AddProductModal({
 }) {
   const [f, setF] = useState({
     name: "",
+    sku: "",
     category: "rings",
     collection: "",
     price: "",
     salePrice: "",
+    material: "",
+    weightGrams: "",
+    stock: "",
     description: "",
     images: [] as string[],
   });
@@ -3217,10 +3224,14 @@ function AddProductModal({
       data: {
         token,
         name: f.name.trim(),
+        sku: f.sku.trim(),
         category: f.category,
         collection: f.collection.trim(),
         price: parseInt(f.price) || 0,
         salePrice: parseInt(f.salePrice) || 0,
+        material: f.material.trim(),
+        weightGrams: f.weightGrams ? parseFloat(f.weightGrams) : undefined,
+        stock: f.stock ? parseInt(f.stock) : undefined,
         images: f.images,
         description: f.description.trim(),
       },
@@ -3276,6 +3287,32 @@ function AddProductModal({
           placeholder="Collection (optional)"
           className="w-full bg-background border border-border px-3 py-2.5 text-sm outline-none focus:border-primary"
         />
+        <input
+          value={f.sku}
+          onChange={(e) => set("sku", e.target.value)}
+          placeholder="SKU / product code (optional — auto-generated if blank)"
+          className="w-full bg-background border border-border px-3 py-2.5 text-sm outline-none focus:border-primary"
+        />
+        <input
+          value={f.material}
+          onChange={(e) => set("material", e.target.value)}
+          placeholder="Material / metal — e.g. 18K Yellow Gold (optional)"
+          className="w-full bg-background border border-border px-3 py-2.5 text-sm outline-none focus:border-primary"
+        />
+        <div className="grid grid-cols-2 gap-3">
+          <input
+            value={f.weightGrams}
+            onChange={(e) => set("weightGrams", e.target.value.replace(/[^\d.]/g, ""))}
+            placeholder="Weight (grams)"
+            className="bg-background border border-border px-3 py-2.5 text-sm outline-none focus:border-primary tabular-nums"
+          />
+          <input
+            value={f.stock}
+            onChange={(e) => set("stock", e.target.value.replace(/\D/g, ""))}
+            placeholder="Stock qty"
+            className="bg-background border border-border px-3 py-2.5 text-sm outline-none focus:border-primary tabular-nums"
+          />
+        </div>
         <textarea
           value={f.description}
           onChange={(e) => set("description", e.target.value)}
@@ -3303,20 +3340,26 @@ function AddProductModal({
 function EditProductModal({
   token,
   product,
+  initialStock,
   onClose,
   onDone,
 }: {
   token: string;
   product: AdminProduct;
+  initialStock?: number;
   onClose: () => void;
   onDone: () => void;
 }) {
   const [f, setF] = useState({
     name: product.name,
+    sku: product.sku ?? "",
     category: product.category,
     collection: product.collection,
     price: String(product.price),
     salePrice: product.salePrice ? String(product.salePrice) : "",
+    material: product.material ?? "",
+    weightGrams: product.weightGrams != null ? String(product.weightGrams) : "",
+    stock: initialStock != null ? String(initialStock) : "",
     description: product.description,
     images:
       product.images && product.images.length
@@ -3342,10 +3385,14 @@ function EditProductModal({
         id: product.id,
         patch: {
           name: f.name.trim(),
+          sku: f.sku.trim(),
           category: f.category,
           collection: f.collection.trim(),
           price: parseInt(f.price) || 0,
           salePrice: parseInt(f.salePrice) || 0,
+          material: f.material.trim(),
+          weightGrams: f.weightGrams ? parseFloat(f.weightGrams) : 0,
+          stock: f.stock ? parseInt(f.stock) : undefined,
           images: f.images,
           description: f.description.trim(),
         },
@@ -3402,6 +3449,32 @@ function EditProductModal({
           placeholder="Collection (optional)"
           className="w-full bg-background border border-border px-3 py-2.5 text-sm outline-none focus:border-primary"
         />
+        <input
+          value={f.sku}
+          onChange={(e) => set("sku", e.target.value)}
+          placeholder="SKU / product code"
+          className="w-full bg-background border border-border px-3 py-2.5 text-sm outline-none focus:border-primary"
+        />
+        <input
+          value={f.material}
+          onChange={(e) => set("material", e.target.value)}
+          placeholder="Material / metal — e.g. 18K Yellow Gold"
+          className="w-full bg-background border border-border px-3 py-2.5 text-sm outline-none focus:border-primary"
+        />
+        <div className="grid grid-cols-2 gap-3">
+          <input
+            value={f.weightGrams}
+            onChange={(e) => set("weightGrams", e.target.value.replace(/[^\d.]/g, ""))}
+            placeholder="Weight (grams)"
+            className="bg-background border border-border px-3 py-2.5 text-sm outline-none focus:border-primary tabular-nums"
+          />
+          <input
+            value={f.stock}
+            onChange={(e) => set("stock", e.target.value.replace(/\D/g, ""))}
+            placeholder="Stock qty"
+            className="bg-background border border-border px-3 py-2.5 text-sm outline-none focus:border-primary tabular-nums"
+          />
+        </div>
         <textarea
           value={f.description}
           onChange={(e) => set("description", e.target.value)}
@@ -3570,8 +3643,8 @@ function BulkModal({
             Reprice by percentage
           </p>
           <p className="text-xs text-muted-foreground mb-3">
-            Raise or lower each price by a percentage, handy when the gold rate moves. Use a negative
-            number to reduce.
+            Raise or lower each price by a percentage, handy when the gold rate moves. Use a
+            negative number to reduce.
           </p>
           <div className="flex gap-2">
             <input
@@ -3635,9 +3708,9 @@ function BulkModal({
             Gold-linked pricing
           </p>
           <p className="text-xs text-muted-foreground mb-3">
-            Enabling configures every product to keep its current price today, then its price
-            floats with the live gold rate. Prices auto-refresh once a day (on the first visit);
-            use “Recompute” to update them immediately. {dynCount} product
+            Enabling configures every product to keep its current price today, then its price floats
+            with the live gold rate. Prices auto-refresh once a day (on the first visit); use
+            “Recompute” to update them immediately. {dynCount} product
             {dynCount === 1 ? "" : "s"} currently gold-linked
             {rate24 != null && `, live rate ₹${rate24.toLocaleString("en-IN")}/g (24K)`}.
           </p>
@@ -4491,9 +4564,9 @@ function Settings({
             Hero banner
           </p>
           <p className="text-[11px] text-muted-foreground mb-3">
-            The full-screen banner at the top of the homepage. Upload a poster image (shown
-            before the video loads and as the fallback), and optionally set a background video.
-            Leave the video blank to use the built-in default.
+            The full-screen banner at the top of the homepage. Upload a poster image (shown before
+            the video loads and as the fallback), and optionally set a background video. Leave the
+            video blank to use the built-in default.
           </p>
           <GalleryUploader
             images={heroPoster ? [heroPoster] : []}
@@ -4510,8 +4583,8 @@ function Settings({
             className="w-full bg-background border border-border px-3 py-2 text-sm outline-none focus:border-primary"
           />
           <p className="mt-1.5 text-[11px] text-muted-foreground">
-            Blank uses the default /hero-ring.mp4. The video is muted and looped — keep it short
-            and compressed for fast loading.
+            Blank uses the default /hero-ring.mp4. The video is muted and looped — keep it short and
+            compressed for fast loading.
           </p>
         </div>
       </div>

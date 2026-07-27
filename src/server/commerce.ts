@@ -1025,7 +1025,12 @@ export async function adminEnableDynamicAll(
     await store.setProductOverride(it.productId, price != null ? { ...cfg, price } : cfg);
     count++;
   }
-  return { ok: true as const, count, rate: rates.k24, overrides: await store.listProductOverrides() };
+  return {
+    ok: true as const,
+    count,
+    rate: rates.k24,
+    overrides: await store.listProductOverrides(),
+  };
 }
 
 /** Admin: recompute prices for every dynamically-priced product from the live rate. */
@@ -1044,7 +1049,12 @@ export async function adminRecomputeDynamicPrices(token: string | undefined) {
   }
   // Stamp the day so the lazy auto-recompute doesn't run again today.
   await store.setSetting("dynamic_recomputed_on", istDateKey());
-  return { ok: true as const, count, rate: rates.k24, overrides: await store.listProductOverrides() };
+  return {
+    ok: true as const,
+    count,
+    rate: rates.k24,
+    overrides: await store.listProductOverrides(),
+  };
 }
 
 /** Today's date in IST (YYYY-MM-DD), the once-per-day key for the auto-recompute. */
@@ -1062,9 +1072,7 @@ export async function maybeDailyRecompute() {
   try {
     const store = getStore();
     const today = istDateKey();
-    const last = (await store.listSettings()).find(
-      (s) => s.key === "dynamic_recomputed_on",
-    )?.value;
+    const last = (await store.listSettings()).find((s) => s.key === "dynamic_recomputed_on")?.value;
     if (last === today) return;
     // Claim the day up front so concurrent first-requests don't double-run.
     await store.setSetting("dynamic_recomputed_on", today);
@@ -1546,6 +1554,10 @@ export async function adminCreateProduct(
     image?: string;
     images?: string[];
     description?: string;
+    sku?: string;
+    weightGrams?: number;
+    material?: string;
+    stock?: number;
   },
 ) {
   if (!(await requireAdmin(token))) return { ok: false as const, error: "Unauthorized" };
@@ -1568,10 +1580,15 @@ export async function adminCreateProduct(
   const primary = images?.[0] ?? input.image?.trim() ?? "";
   const id = "hon-" + slugify(name) + "-" + Math.random().toString(36).slice(2, 6);
   const sku =
+    input.sku?.trim().toUpperCase() ||
     "HON-" +
-    (input.category || "GEN").slice(0, 3).toUpperCase() +
-    "-" +
-    Math.floor(100 + Math.random() * 900);
+      (input.category || "GEN").slice(0, 3).toUpperCase() +
+      "-" +
+      Math.floor(100 + Math.random() * 900);
+  const weightGrams =
+    input.weightGrams != null && Number.isFinite(input.weightGrams) && input.weightGrams > 0
+      ? input.weightGrams
+      : undefined;
   await getStore().createCustomProduct({
     id,
     sku,
@@ -1583,8 +1600,12 @@ export async function adminCreateProduct(
     image: primary,
     images: images && images.length ? images : undefined,
     description: input.description?.trim() || "",
+    weightGrams,
+    material: input.material?.trim() || undefined,
     active: true,
   });
+  if (input.stock != null && Number.isFinite(input.stock))
+    await getStore().setStock(id, Math.max(0, Math.round(input.stock)));
   return { ok: true as const, products: await getStore().listCustomProducts() };
 }
 
@@ -1600,11 +1621,16 @@ export async function adminUpdateProduct(
     image?: string;
     images?: string[];
     description?: string;
+    sku?: string;
+    weightGrams?: number;
+    material?: string;
+    stock?: number;
     active?: boolean;
   },
 ) {
   if (!(await requireAdmin(token))) return { ok: false as const, error: "Unauthorized" };
-  const clean: typeof patch = {};
+  const stock = patch.stock;
+  const clean: Omit<typeof patch, "stock"> = {};
   if (patch.name !== undefined) {
     const n = patch.name.trim();
     if (!n) return { ok: false as const, error: "Name cannot be empty" };
@@ -1632,8 +1658,16 @@ export async function adminUpdateProduct(
   if (patch.category !== undefined) clean.category = patch.category;
   if (patch.collection !== undefined) clean.collection = patch.collection.trim();
   if (patch.description !== undefined) clean.description = patch.description.trim();
+  if (patch.sku !== undefined && patch.sku.trim()) clean.sku = patch.sku.trim().toUpperCase(); // blank keeps the existing SKU
+  if (patch.weightGrams !== undefined) {
+    const w = Number(patch.weightGrams);
+    clean.weightGrams = Number.isFinite(w) && w > 0 ? w : undefined; // 0/blank clears
+  }
+  if (patch.material !== undefined) clean.material = patch.material.trim() || undefined;
   if (patch.active !== undefined) clean.active = !!patch.active;
   await getStore().updateCustomProduct(id, clean);
+  if (stock != null && Number.isFinite(stock))
+    await getStore().setStock(id, Math.max(0, Math.round(stock)));
   return { ok: true as const, products: await getStore().listCustomProducts() };
 }
 

@@ -151,6 +151,10 @@ export interface CustomProduct {
   /** Additional gallery images. `image` remains the primary/first image. */
   images?: string[];
   description: string;
+  /** Gold/metal weight in grams. */
+  weightGrams?: number;
+  /** Material / metal, e.g. "18K Yellow Gold". */
+  material?: string;
   active: boolean;
   createdAt: string;
 }

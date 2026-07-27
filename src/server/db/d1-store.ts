@@ -638,7 +638,7 @@ export class D1Store implements Store {
     const cp: CustomProduct = { ...p, createdAt: now() };
     await this.db
       .prepare(
-        "INSERT INTO custom_products (id, sku, name, category, collection, price, sale_price, image, images, description, active, created_at) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)",
+        "INSERT INTO custom_products (id, sku, name, category, collection, price, sale_price, image, images, description, weight_grams, material, active, created_at) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)",
       )
       .bind(
         cp.id,
@@ -651,6 +651,8 @@ export class D1Store implements Store {
         cp.image,
         cp.images && cp.images.length ? JSON.stringify(cp.images) : null,
         cp.description,
+        cp.weightGrams != null ? cp.weightGrams : null,
+        cp.material || null,
         cp.active ? 1 : 0,
         cp.createdAt,
       )
@@ -670,7 +672,7 @@ export class D1Store implements Store {
     const m = { ...cur, ...patch };
     await this.db
       .prepare(
-        "UPDATE custom_products SET sku=?, name=?, category=?, collection=?, price=?, sale_price=?, image=?, images=?, description=?, active=? WHERE id=?",
+        "UPDATE custom_products SET sku=?, name=?, category=?, collection=?, price=?, sale_price=?, image=?, images=?, description=?, weight_grams=?, material=?, active=? WHERE id=?",
       )
       .bind(
         m.sku,
@@ -682,6 +684,8 @@ export class D1Store implements Store {
         m.image,
         m.images && m.images.length ? JSON.stringify(m.images) : null,
         m.description,
+        m.weightGrams != null ? m.weightGrams : null,
+        m.material || null,
         m.active ? 1 : 0,
         id,
       )
@@ -1194,6 +1198,8 @@ function mapCustomProduct(r: Row): CustomProduct {
     image: r.image,
     images: parseImages(r.images),
     description: r.description,
+    weightGrams: r.weight_grams ?? undefined,
+    material: r.material ?? undefined,
     active: !!r.active,
     createdAt: r.created_at,
   };
@@ -1231,7 +1237,9 @@ function mapOverride(r: Row): ProductOverride {
     featured: r.featured === null || r.featured === undefined ? undefined : !!r.featured,
     video: r.video ?? undefined,
     dynamicPricing:
-      r.dynamic_pricing === null || r.dynamic_pricing === undefined ? undefined : !!r.dynamic_pricing,
+      r.dynamic_pricing === null || r.dynamic_pricing === undefined
+        ? undefined
+        : !!r.dynamic_pricing,
     karat: r.karat ?? undefined,
     makingPct: r.making_pct ?? undefined,
     stoneValue: r.stone_value ?? undefined,
