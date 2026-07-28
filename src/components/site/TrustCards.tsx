@@ -1,19 +1,16 @@
-import { Gem, Sparkles, Award, ShieldCheck, Truck, RotateCcw, Lock, Gift } from "lucide-react";
+import { Lock, RotateCcw, ShieldCheck, Gift } from "lucide-react";
 
 /**
- * Premium trust-signal grid — eight assurances as luxury cards with subtle
- * hover motion. Distinct from the editorial WhyNihira "promise" section: this
- * is the quick, scannable reassurance band shown before conversion.
+ * Post-purchase confidence band, shown just before conversion. Deliberately
+ * NOT certifications — those live in the TrustRibbon (credentials scan) and
+ * WhyNihira (craft promise). This section owns the "buying and owning is safe"
+ * story: checkout, returns, aftercare, packaging. Four signals, one row.
  */
 const SIGNALS = [
-  { icon: Gem, title: "IGI Certified", body: "Independently graded diamonds" },
-  { icon: Sparkles, title: "GIA Diamonds", body: "The world's diamond authority" },
-  { icon: Award, title: "BIS Hallmarked Gold", body: "Certified purity, every karat" },
-  { icon: ShieldCheck, title: "Lifetime Warranty", body: "We stand behind every piece" },
-  { icon: Truck, title: "Free Insured Shipping", body: "Fully insured, across India" },
-  { icon: RotateCcw, title: "Easy Returns", body: "30-day hassle-free returns" },
-  { icon: Lock, title: "Secure Payments", body: "Encrypted, trusted checkout" },
-  { icon: Gift, title: "Premium Packaging", body: "Signature keepsake box" },
+  { icon: Lock, title: "Secure Checkout", body: "Encrypted payments, trusted gateways" },
+  { icon: RotateCcw, title: "30-Day Returns", body: "Hassle-free, fully refunded" },
+  { icon: ShieldCheck, title: "Lifetime Care", body: "Warranty and servicing, always" },
+  { icon: Gift, title: "Signature Packaging", body: "Every order in a keepsake box" },
 ];
 
 export function TrustCards() {
@@ -21,8 +18,7 @@ export function TrustCards() {
     <section className="section-y-lg bg-background border-t border-border">
       <div className="mx-auto max-w-7xl px-6 lg:px-10">
         <div className="text-center max-w-2xl mx-auto">
-          <p className="eyebrow-gold">Our Assurance</p>
-          <h2 className="mt-4 font-display text-3xl sm:text-4xl lg:text-5xl text-balance">
+          <h2 className="font-display text-3xl sm:text-4xl lg:text-5xl text-balance">
             Bought with <em className="text-gold not-italic">complete confidence</em>
           </h2>
           <span className="mt-6 mx-auto block h-px w-16 bg-gold/50" />

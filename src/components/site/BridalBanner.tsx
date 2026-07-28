@@ -42,11 +42,10 @@ export function BridalBanner() {
               Shop Bridal Collection
             </Link>
             <Link
-              to="/shop"
-              search={{ c: "mangalsutra" }}
+              to="/consultation"
               className="border border-[#B8960C]/50 text-[#B8960C] px-10 py-4 text-[11px] uppercase tracking-[0.3em] hover:bg-[#B8960C] hover:text-white transition-all duration-500"
             >
-              Mangalsutra
+              Book a Consultation
             </Link>
           </div>
         </div>

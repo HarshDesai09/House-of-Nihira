@@ -28,7 +28,7 @@ export function PressSection() {
   return (
     <section className="py-16 lg:py-24 border-t border-border bg-background">
       <div className="mx-auto max-w-7xl px-6 lg:px-10">
-        <p className="eyebrow-gold text-center mb-12">As Seen In</p>
+        <p className="eyebrow text-center mb-12">As Seen In</p>
         <div className="grid grid-cols-2 md:grid-cols-3 gap-5">
           {MENTIONS.map((m) => (
             <div

@@ -32,8 +32,7 @@ export function Testimonials() {
     <section className="bg-secondary section-y-lg border-y border-border">
       <div className="mx-auto max-w-7xl px-6 lg:px-10">
         <div className="flex flex-col items-center text-center mb-16 lg:mb-20">
-          <p className="eyebrow-gold">Client Stories</p>
-          <h2 className="mt-5 font-display text-4xl sm:text-5xl lg:text-[3.25rem] text-balance max-w-2xl text-foreground">
+          <h2 className="font-display text-4xl sm:text-5xl lg:text-[3.25rem] text-balance max-w-2xl text-foreground">
             Cherished by families <em className="text-gold-ink not-italic">across India</em>.
           </h2>
           <span className="mt-6 block h-px w-16 bg-gold/50" />

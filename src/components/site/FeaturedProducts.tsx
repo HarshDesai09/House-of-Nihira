@@ -17,8 +17,7 @@ export function FeaturedProducts() {
       <div className="mx-auto max-w-7xl px-6 lg:px-10">
         <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-6 mb-14 lg:mb-16">
           <div>
-            <p className="eyebrow-gold">Handpicked</p>
-            <h2 className="mt-4 font-display text-3xl lg:text-5xl">Featured pieces</h2>
+            <h2 className="font-display text-3xl lg:text-5xl">Featured pieces</h2>
           </div>
           <Link
             to="/shop"
