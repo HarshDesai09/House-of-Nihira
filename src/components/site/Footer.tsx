@@ -32,7 +32,7 @@ export function Footer() {
               <p className="font-display text-2xl tracking-[0.22em] uppercase text-ivory">
                 {BRAND.name}
               </p>
-              <p className="text-[9px] tracking-[0.4em] uppercase text-gold/60 mt-1">
+              <p className="text-[9px] tracking-[0.4em] uppercase text-champagne mt-1">
                 Fine Jewellery
               </p>
             </div>
@@ -58,7 +58,7 @@ export function Footer() {
               {["BIS Hallmarked", "IGI Certified", "GIA Partner"].map((cert) => (
                 <span
                   key={cert}
-                  className="border border-gold/40 text-gold/80 px-3 py-1 text-[9px] uppercase tracking-[0.24em]"
+                  className="border border-gold/40 text-champagne px-3 py-1 text-[9px] uppercase tracking-[0.24em]"
                 >
                   {cert}
                 </span>

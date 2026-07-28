@@ -267,7 +267,7 @@ export function Header() {
                     {BRAND}
                   </span>
                   <span
-                    className={`mt-1 text-[8px] tracking-[0.46em] uppercase text-gold/80 ${solid ? "" : "text-gold/70"}`}
+                    className={`mt-1 text-[8px] tracking-[0.46em] uppercase ${solid ? "text-gold-ink" : "text-gold/70"}`}
                   >
                     Fine Jewellery
                   </span>
@@ -365,7 +365,7 @@ export function Header() {
                 <span className="font-display text-xl tracking-[0.22em] uppercase text-foreground">
                   {BRAND}
                 </span>
-                <p className="text-[8px] tracking-[0.38em] uppercase text-gold/70 mt-0.5">
+                <p className="text-[8px] tracking-[0.38em] uppercase text-gold-ink mt-0.5">
                   Fine Jewellery
                 </p>
               </div>

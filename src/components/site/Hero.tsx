@@ -53,7 +53,7 @@ export function Hero({ poster, videoSrc }: { poster?: string; videoSrc?: string 
           <div className="max-w-xl">
             {/* Eyebrow with a trailing gold hairline */}
             <div className="flex items-center gap-4 animate-fade-up delay-100">
-              <span className="eyebrow-gold">Fine Jewellery · Secunderabad</span>
+              <span className="eyebrow text-champagne">Fine Jewellery · Secunderabad</span>
               <span className="h-px w-10 sm:w-16 bg-gradient-to-r from-gold/55 to-transparent" />
             </div>
 

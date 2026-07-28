@@ -51,6 +51,7 @@
   --color-accent-foreground: var(--accent-foreground);
   --color-gold: var(--gold);
   --color-gold-soft: var(--gold-soft);
+  --color-gold-ink: var(--gold-ink);
   --color-champagne: var(--champagne);
   --color-diamond: var(--diamond);
   --color-charcoal: var(--charcoal);
@@ -109,6 +110,10 @@
   --accent-foreground: #FAF8F3;
   --gold: #AE8A4E;
   --gold-soft: #EFE4CB;
+  /* Readable deep gold — for SMALL gold text/labels on light surfaces only.
+     Bright --gold fails 4.5:1 on ivory; #836528 clears it on ivory (5.1) and
+     cream (4.7). Not theme-driven, so labels stay legible across themes. */
+  --gold-ink: #836528;
 
   --destructive: #B91C1C;
   --destructive-foreground: #FAF8F3;
@@ -139,6 +144,8 @@
   --accent-foreground: #0A0A0A;
   --gold: #CBB27A;
   --gold-soft: #211D14;
+  /* On matte black, the bright champagne is the readable one. */
+  --gold-ink: #CBB27A;
   --border: #262626;
   --input: #1B1B1B;
   --ring: #CBB27A;
@@ -190,7 +197,13 @@
     font-weight: 500;
     letter-spacing: 0.38em;
     text-transform: uppercase;
-    color: var(--color-gold);
+    /* Deep readable gold on light surfaces (clears 4.5:1 on ivory & cream). */
+    color: var(--color-gold-ink);
+  }
+  /* Inside dark feature sections the bright champagne is the legible one and
+     still clears 4.5:1 on emerald / charcoal / ink; deep gold-ink would muddy. */
+  :is(.bg-primary, .bg-foreground, .bg-ink, .bg-charcoal, .bg-matte, .dark) .eyebrow-gold {
+    color: var(--color-champagne);
   }
 
   .link-underline {

@@ -78,7 +78,7 @@ export function BestSellers() {
                 </div>
               </div>
               <Link to="/shop/$productId" params={{ productId: p.id }} className="block mt-4">
-                <p className="text-[9px] uppercase tracking-[0.26em] text-gold/70 mb-1">
+                <p className="text-[9px] uppercase tracking-[0.26em] text-gold-ink mb-1">
                   {p.collection}
                 </p>
                 <h4 className="font-display text-lg text-foreground leading-tight underline-gold">

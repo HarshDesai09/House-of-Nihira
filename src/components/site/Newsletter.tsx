@@ -19,7 +19,7 @@ export function Newsletter() {
       />
 
       <div className="relative mx-auto max-w-2xl px-6 lg:px-10 text-center">
-        <p className="font-sans text-[10px] tracking-[0.42em] uppercase text-gold mb-5">
+        <p className="font-sans text-[10px] tracking-[0.42em] uppercase text-champagne mb-5">
           The Nihira Circle
         </p>
         <h2 className="font-display text-4xl sm:text-5xl lg:text-6xl text-balance text-primary-foreground">
