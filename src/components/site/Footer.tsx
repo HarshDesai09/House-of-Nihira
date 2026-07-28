@@ -68,9 +68,9 @@ export function Footer() {
 
           {/* Collections */}
           <div className="lg:col-span-3">
-            <h4 className="text-[0.65rem] font-medium uppercase tracking-[0.38em] text-ivory/75 mb-5">
+            <h3 className="text-[0.65rem] font-medium uppercase tracking-[0.38em] text-ivory/75 mb-5">
               Collections
-            </h4>
+            </h3>
             <ul className="space-y-2.5">
               {[
                 { label: "Rings", c: "rings" },
@@ -99,9 +99,9 @@ export function Footer() {
 
           {/* Company */}
           <div className="lg:col-span-2">
-            <h4 className="text-[0.65rem] font-medium uppercase tracking-[0.38em] text-ivory/75 mb-5">
+            <h3 className="text-[0.65rem] font-medium uppercase tracking-[0.38em] text-ivory/75 mb-5">
               Company
-            </h4>
+            </h3>
             <ul className="space-y-2.5">
               {[
                 { label: "Our Story", to: "/about" },
@@ -131,9 +131,9 @@ export function Footer() {
 
           {/* Help + Contact */}
           <div className="lg:col-span-3">
-            <h4 className="text-[0.65rem] font-medium uppercase tracking-[0.38em] text-ivory/75 mb-5">
+            <h3 className="text-[0.65rem] font-medium uppercase tracking-[0.38em] text-ivory/75 mb-5">
               Help
-            </h4>
+            </h3>
             <ul className="space-y-2.5 mb-8">
               {[
                 { label: "My Account", to: "/account" },
@@ -158,9 +158,9 @@ export function Footer() {
               ))}
             </ul>
 
-            <h4 className="text-[0.65rem] font-medium uppercase tracking-[0.38em] text-ivory/75 mb-4">
+            <h3 className="text-[0.65rem] font-medium uppercase tracking-[0.38em] text-ivory/75 mb-4">
               Contact
-            </h4>
+            </h3>
             <div className="space-y-2 text-sm">
               <a
                 href={STORE.phoneHref}

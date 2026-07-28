@@ -81,9 +81,9 @@ export function BestSellers() {
                 <p className="text-[9px] uppercase tracking-[0.26em] text-gold-ink mb-1">
                   {p.collection}
                 </p>
-                <h4 className="font-display text-lg text-foreground leading-tight underline-gold">
+                <h3 className="font-display text-lg text-foreground leading-tight underline-gold">
                   {p.name}
-                </h4>
+                </h3>
                 <p className="mt-1 text-xs text-muted-foreground">{p.meta}</p>
                 <PriceText
                   amount={sellingPrice(p)}
