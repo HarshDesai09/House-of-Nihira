@@ -60,7 +60,7 @@ export function BestSellers() {
                 <button
                   onClick={() => toggle(p.id)}
                   aria-label="Save to wishlist"
-                  className="absolute top-3 right-3 p-2 bg-black/60 backdrop-blur-sm hover:bg-black/80 transition-colors"
+                  className="absolute top-3 right-3 min-h-11 min-w-11 inline-flex items-center justify-center bg-black/60 backdrop-blur-sm hover:bg-black/80 transition-colors"
                 >
                   <Heart
                     className={`h-3.5 w-3.5 ${has(p.id) ? "fill-primary text-primary" : "text-ivory"}`}

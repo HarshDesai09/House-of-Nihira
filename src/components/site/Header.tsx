@@ -243,7 +243,7 @@ export function Header() {
             <button
               aria-label="Open menu"
               onClick={() => setOpen(true)}
-              className="lg:hidden justify-self-start p-2 -ml-2"
+              className="lg:hidden justify-self-start p-3 -ml-3"
             >
               <Menu className="h-5 w-5" />
             </button>
@@ -296,7 +296,7 @@ export function Header() {
               <button
                 aria-label="Search"
                 onClick={() => setSearchOpen(true)}
-                className="hover:text-gold transition-colors"
+                className="inline-flex items-center justify-center h-11 w-11 -m-2.5 hover:text-gold transition-colors"
               >
                 <Search className="h-[18px] w-[18px]" />
               </button>
@@ -343,7 +343,7 @@ export function Header() {
                 <button
                   aria-label="Bag"
                   onClick={() => setCartOpen(true)}
-                  className="relative hover:text-gold transition-colors"
+                  className="relative inline-flex items-center justify-center h-11 w-11 -m-2.5 hover:text-gold transition-colors"
                 >
                   <ShoppingBag className="h-[18px] w-[18px]" />
                   {count > 0 && (

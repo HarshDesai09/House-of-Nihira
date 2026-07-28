@@ -48,7 +48,7 @@ export function Footer() {
                   target="_blank"
                   rel="noopener noreferrer"
                   aria-label={label}
-                  className="text-primary-foreground/80 hover:text-gold transition-colors"
+                  className="inline-flex items-center justify-center h-11 w-11 -m-2.5 text-primary-foreground/80 hover:text-gold transition-colors"
                 >
                   <Icon className="h-4 w-4" />
                 </a>
