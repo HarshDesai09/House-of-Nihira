@@ -1,3 +1,7 @@
+/* Fonts first: Tailwind's @import expands into real rules in place, so this
+ * url() @import must precede it to stay a valid leading @import statement
+ * (Playfair Display, Cormorant Garamond, Inter). */
+@import url("https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,400;0,500;0,600;0,700;1,400;1,500&family=Cormorant+Garamond:ital,wght@0,300;0,400;0,500;1,300;1,400&family=Inter:wght@300;400;500;600&display=swap");
 @import "tailwindcss" source(none);
 @source "../src";
 @import "tw-animate-css";
@@ -24,8 +28,6 @@
  *   - Subhead:  Cormorant Garamond — high-contrast refinement
  *   - Body:     Inter — clean modern sans
  */
-
-@import url("https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,400;0,500;0,600;0,700;1,400;1,500&family=Cormorant+Garamond:ital,wght@0,300;0,400;0,500;1,300;1,400&family=Inter:wght@300;400;500;600&display=swap");
 
 @theme inline {
   --radius-sm: calc(var(--radius) - 4px);
