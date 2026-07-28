@@ -139,7 +139,7 @@ export function StoreProvider({ children }: { children: React.ReactNode }) {
 
   // Re-run when catalog prices change (admin overrides / daily gold recompute
   // mutate PRODUCTS in place), so the subtotal stays in sync with line items.
-  const priceVersion = useProductOverrides();
+  const overridesVersion = useProductOverrides();
   const { subtotal, count } = useMemo(() => {
     let s = 0;
     let c = 0;
@@ -149,7 +149,7 @@ export function StoreProvider({ children }: { children: React.ReactNode }) {
       c += l.qty;
     }
     return { subtotal: s, count: c };
-  }, [items, priceVersion]);
+  }, [items, overridesVersion]);
 
   const toggle = useCallback((id: string) => {
     setIds((prev) => {
