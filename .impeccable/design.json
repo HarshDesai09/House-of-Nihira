@@ -1,0 +1,146 @@
+{
+  "schemaVersion": 2,
+  "generatedAt": "2026-07-29T00:00:00Z",
+  "title": "Design System: House of Nihira",
+  "extensions": {
+    "colorMeta": {
+      "deep-emerald": {
+        "role": "primary",
+        "displayName": "Deep Emerald",
+        "canonical": "#1B4332",
+        "tonalRamp": ["#0C1F17", "#12291D", "#1B4332", "#245C44", "#2E7555", "#4E9A78", "#86BCA3", "#C7DED3"]
+      },
+      "champagne-gold": {
+        "role": "secondary",
+        "displayName": "Champagne Gold",
+        "canonical": "#AE8A4E",
+        "tonalRamp": ["#3D3016", "#5C4922", "#7C6230", "#9D7C40", "#AE8A4E", "#C6A972", "#DDC79C", "#EFE4CB"]
+      },
+      "warm-ivory": {
+        "role": "neutral",
+        "displayName": "Warm Ivory",
+        "canonical": "#FAF8F3",
+        "tonalRamp": ["#141414", "#2A2A28", "#46443F", "#6B6358", "#9A968C", "#C7C2B8", "#E5DDD0", "#FAF8F3"]
+      },
+      "rich-ink": {
+        "role": "neutral",
+        "displayName": "Rich Ink",
+        "canonical": "#141414",
+        "tonalRamp": ["#0A0A0A", "#141414", "#262626", "#3D3D3A", "#6B6358", "#9A968C", "#C7C2B8", "#F7F5F0"]
+      }
+    },
+    "typographyMeta": {
+      "display": { "displayName": "Display", "purpose": "Hero and page-opening statements only; Playfair, balanced." },
+      "headline": { "displayName": "Headline", "purpose": "Section titles; Playfair." },
+      "body": { "displayName": "Body", "purpose": "Paragraph text; Inter, 1.7 leading, 65-75ch measure." },
+      "label": { "displayName": "Label / Eyebrow", "purpose": "Wide-tracked uppercase micro-label; used sparingly." }
+    },
+    "shadows": [
+      { "name": "soft", "value": "0 12px 44px -14px rgba(20,20,20,0.12)", "purpose": "Gentle resting elevation for the occasional raised surface." },
+      { "name": "luxe", "value": "0 30px 80px -24px rgba(20,20,20,0.22)", "purpose": "Hover-lift shadow for product cards, paired with a -6px rise." },
+      { "name": "gold", "value": "0 0 34px rgba(174,138,78,0.16)", "purpose": "Soft champagne glow, reserved for special accent moments." }
+    ],
+    "motion": [
+      { "name": "ease-out-quint", "value": "cubic-bezier(0.22, 1, 0.36, 1)", "purpose": "Default exponential ease-out for lifts, reveals, dropdowns. No bounce." },
+      { "name": "ease-underline", "value": "cubic-bezier(0.65, 0, 0.35, 1)", "purpose": "Champagne underline / link reveal easing." },
+      { "name": "dur-lift", "value": "0.6s", "purpose": "Card lift transition duration." },
+      { "name": "dur-reveal", "value": "0.5s", "purpose": "Underline and hairline reveal duration." }
+    ],
+    "breakpoints": [
+      { "name": "sm", "value": "640px" },
+      { "name": "md", "value": "768px" },
+      { "name": "lg", "value": "1024px" },
+      { "name": "xl", "value": "1280px" }
+    ]
+  },
+  "components": [
+    {
+      "name": "Primary Button (Signature Dark CTA)",
+      "kind": "button",
+      "refersTo": "button-primary",
+      "description": "The house default call-to-action: Rich Ink fill, uppercase tracked label, near-sharp corners.",
+      "html": "<button class=\"ds-btn-primary\">Explore the Collection</button>",
+      "css": ".ds-btn-primary { background: #141414; color: #FAF8F3; padding: 16px 40px; border: none; border-radius: 2px; font-family: Inter, system-ui, sans-serif; font-size: 0.72rem; font-weight: 500; letter-spacing: 0.2em; text-transform: uppercase; cursor: pointer; transition: background 0.3s cubic-bezier(0.22,1,0.36,1); } .ds-btn-primary:hover { background: #151515; } .ds-btn-primary:focus-visible { outline: none; box-shadow: 0 0 0 1px #1B4332; }"
+    },
+    {
+      "name": "Emerald Button",
+      "kind": "button",
+      "refersTo": "button-emerald",
+      "description": "Brand-forward variant on Deep Emerald, for identity moments.",
+      "html": "<button class=\"ds-btn-emerald\">Book an Appointment</button>",
+      "css": ".ds-btn-emerald { background: #1B4332; color: #FAF8F3; padding: 16px 40px; border: none; border-radius: 2px; font-family: Inter, system-ui, sans-serif; font-size: 0.72rem; font-weight: 500; letter-spacing: 0.2em; text-transform: uppercase; cursor: pointer; transition: background 0.3s cubic-bezier(0.22,1,0.36,1); } .ds-btn-emerald:hover { background: #163828; } .ds-btn-emerald:focus-visible { outline: none; box-shadow: 0 0 0 1px #AE8A4E; }"
+    },
+    {
+      "name": "Input Field",
+      "kind": "input",
+      "refersTo": "input-field",
+      "description": "Text field on card-white with a warm-sand hairline; emerald focus ring, no glow.",
+      "html": "<input class=\"ds-input\" type=\"text\" placeholder=\"Your email\" />",
+      "css": ".ds-input { background: #FFFFFF; color: #141414; border: 1px solid #E5DDD0; border-radius: 2px; padding: 12px 14px; font-family: Inter, system-ui, sans-serif; font-size: 0.95rem; width: 260px; transition: border-color 0.2s, box-shadow 0.2s; } .ds-input::placeholder { color: #6B6358; } .ds-input:focus-visible { outline: none; border-color: #1B4332; box-shadow: 0 0 0 1px #1B4332; }"
+    },
+    {
+      "name": "Nav Link",
+      "kind": "nav",
+      "refersTo": "nav-link",
+      "description": "Uppercase sans nav link with a champagne underline reveal sliding in on hover.",
+      "html": "<a class=\"ds-nav-link\" href=\"#\">Collections</a>",
+      "css": ".ds-nav-link { position: relative; display: inline-block; color: #141414; font-family: Inter, system-ui, sans-serif; font-size: 0.78rem; letter-spacing: 0.1em; text-transform: uppercase; text-decoration: none; padding-bottom: 2px; } .ds-nav-link::after { content: ''; position: absolute; left: 0; bottom: 0; height: 1px; width: 100%; background: #AE8A4E; transform: scaleX(0); transform-origin: right; transition: transform 0.5s cubic-bezier(0.65,0,0.35,1); } .ds-nav-link:hover::after { transform: scaleX(1); transform-origin: left; }"
+    },
+    {
+      "name": "Eyebrow Label",
+      "kind": "custom",
+      "refersTo": "label",
+      "description": "The one sanctioned kicker: wide-tracked uppercase micro-label in champagne gold.",
+      "html": "<span class=\"ds-eyebrow\">Bridal Collection</span>",
+      "css": ".ds-eyebrow { font-family: Inter, system-ui, sans-serif; font-size: 0.65rem; font-weight: 500; letter-spacing: 0.38em; text-transform: uppercase; color: #AE8A4E; }"
+    },
+    {
+      "name": "Product Card (Lift)",
+      "kind": "card",
+      "refersTo": "card",
+      "description": "Flat-at-rest product card that lifts -6px with the Luxe shadow on hover.",
+      "html": "<div class=\"ds-card\"><div class=\"ds-card-media\"></div><div class=\"ds-card-body\"><h3 class=\"ds-card-title\">Eternal Diamond Solitaire</h3><p class=\"ds-card-price\">Rs 89,999</p></div></div>",
+      "css": ".ds-card { background: #FFFFFF; border-radius: 2px; overflow: hidden; width: 240px; transition: transform 0.6s cubic-bezier(0.22,1,0.36,1), box-shadow 0.6s cubic-bezier(0.22,1,0.36,1); } .ds-card:hover { transform: translateY(-6px); box-shadow: 0 30px 80px -24px rgba(20,20,20,0.22); } .ds-card-media { aspect-ratio: 4/5; background: linear-gradient(135deg,#F2EDE4,#E5DDD0); } .ds-card-body { padding: 18px 16px; } .ds-card-title { margin: 0 0 6px; font-family: 'Playfair Display', Georgia, serif; font-weight: 400; font-size: 1.05rem; letter-spacing: -0.015em; color: #141414; } .ds-card-price { margin: 0; font-family: Inter, system-ui, sans-serif; font-size: 0.9rem; color: #6B6358; }"
+    },
+    {
+      "name": "Gold Hairline",
+      "kind": "custom",
+      "refersTo": "hairline-gold",
+      "description": "The house divider: a centred champagne gradient rule, transparent at both ends.",
+      "html": "<hr class=\"ds-hairline\" />",
+      "css": ".ds-hairline { height: 1px; border: 0; width: 200px; background: linear-gradient(to right, transparent, rgba(174,138,78,0.55), transparent); }"
+    }
+  ],
+  "narrative": {
+    "northStar": "The Ivory Atelier",
+    "overview": "A quiet, light-filled maison workroom rendered as an interface. The room is warm ivory; the jewel is what catches the light. Every surface exists to let a diamond, an emerald, a strand of gold photograph beautifully and sit undisturbed. Chrome recedes, type is editorial and unhurried, and the eye is guided to the object, then to a single next action. Restraint is the governing instinct: the system removes rather than adds, letting whitespace and material carry the sense of value. Heritage lives in the emerald-and-gold palette and the Playfair serif, spoken with the calm confidence of a fashion editorial. It rejects mass-market retail clutter, discount energy, the Shopify-template look, and cold culture-less minimalism alike.",
+    "keyCharacteristics": [
+      "Ivory ground, jewel-tone accents, near-sharp corners (2px)",
+      "Editorial serif display over clean sans body; generous leading",
+      "Flat at rest, a soft warm lift on interaction, no bounce",
+      "Gold and emerald used sparingly, as punctuation not paint"
+    ],
+    "rules": [
+      { "name": "The Gold Is Not For Reading Rule", "body": "Champagne Gold (#AE8A4E) fails 4.5:1 on ivory. Forbidden for body text, form labels, and prose. Gold is for display accents, eyebrows, hairlines, and icons only. For readable secondary text use Stone (#6B6358).", "section": "colors" },
+      { "name": "The Two-Jewel Rule", "body": "Emerald and gold are punctuation. On any screen their combined footprint stays small; the ivory ground dominates. If a screen reads as 'green and gold', it has tipped into mass-market.", "section": "colors" },
+      { "name": "The Serif-Speaks Rule", "body": "Everything expressive is Playfair or Cormorant; everything operational is Inter. Never set a heading in the sans or a form label in the serif.", "section": "typography" },
+      { "name": "The Generous-Leading Rule", "body": "Body line-height is 1.7 and headings breathe at 1.08-1.2. Cramped text reads as budget. Air is the luxury.", "section": "typography" },
+      { "name": "The Flat-At-Rest Rule", "body": "Surfaces are flat until touched. The Luxe shadow and -6px lift appear together on hover on a slow exponential ease (cubic-bezier(0.22,1,0.36,1), 0.6s). Elastic and spring overshoot are forbidden.", "section": "elevation" }
+    ],
+    "dos": [
+      "Do keep the ivory ground dominant and let the product photography be the loudest thing on screen.",
+      "Do use Stone (#6B6358) for secondary text; it is the lightest tone that stays readable on ivory.",
+      "Do reserve gold for display accents, eyebrows, and hairlines; reserve emerald for identity and emphasis.",
+      "Do keep corners near-sharp (2px), leading generous (body 1.7), and motion slow and exponential (no bounce).",
+      "Do give every animation a prefers-reduced-motion fallback that resolves to the visible end-state."
+    ],
+    "donts": [
+      "Don't set body text, labels, or prose in Champagne Gold; it fails 4.5:1 on ivory. Gold is never for reading.",
+      "Don't drift into mass-market loud: no busy promo banners, discount stickers, or dense competing grids.",
+      "Don't use flashy, discount-driven devices: no neon sale colour, countdown timers, or 'only 2 left' urgency.",
+      "Don't ship the generic Shopify-template look: interchangeable stock hero plus identical card grid.",
+      "Don't fall into cold Western minimalism: the restraint here is warm and rooted, never sterile grey.",
+      "Don't round corners into pills, add bounce/elastic motion, nest cards, or use a colored border-left stripe as an accent."
+    ]
+  }
+}
