@@ -11,6 +11,7 @@ import { createContext, useCallback, useContext, useEffect, useMemo, useState } 
 import { toast } from "sonner";
 import { PRODUCTS, sellingPrice, type Product } from "@/data/products";
 import { useProductOverrides } from "@/data/overrides";
+import { computeTotals } from "./totals";
 
 export interface CartLine {
   id: string;
@@ -139,17 +140,17 @@ export function StoreProvider({ children }: { children: React.ReactNode }) {
 
   // Re-run when catalog prices change (admin overrides / daily gold recompute
   // mutate PRODUCTS in place), so the subtotal stays in sync with line items.
+  // The arithmetic lives in computeTotals; here we inject the *live* price so
+  // reactive freshness is guaranteed at the one place totals are derived.
   const overridesVersion = useProductOverrides();
-  const { subtotal, count } = useMemo(() => {
-    let s = 0;
-    let c = 0;
-    for (const l of items) {
-      const p = PRODUCTS.find((x) => x.id === l.id);
-      if (p) s += sellingPrice(p) * l.qty;
-      c += l.qty;
-    }
-    return { subtotal: s, count: c };
-  }, [items, overridesVersion]);
+  const { subtotal, count } = useMemo(
+    () =>
+      computeTotals(items, (id) => {
+        const p = PRODUCTS.find((x) => x.id === id);
+        return p ? sellingPrice(p) : 0;
+      }),
+    [items, overridesVersion],
+  );
 
   const toggle = useCallback((id: string) => {
     setIds((prev) => {
