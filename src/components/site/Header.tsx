@@ -295,6 +295,7 @@ export function Header() {
               {/* Search */}
               <button
                 aria-label="Search"
+                title="Search"
                 onClick={() => setSearchOpen(true)}
                 className="inline-flex items-center justify-center h-11 w-11 -m-2.5 hover:text-gold transition-colors"
               >
@@ -305,6 +306,7 @@ export function Header() {
               <Link
                 to="/compare"
                 aria-label="Compare"
+                title="Compare pieces"
                 className="relative hidden sm:block hover:text-gold transition-colors"
               >
                 <GitCompare className="h-[18px] w-[18px]" />
@@ -319,6 +321,7 @@ export function Header() {
               <Link
                 to={isLoggedIn ? "/account" : "/login"}
                 aria-label="My account"
+                title={isLoggedIn ? "My account" : "Sign in"}
                 className="hidden sm:block hover:text-gold transition-colors"
               >
                 <User className="h-[18px] w-[18px]" />
@@ -328,6 +331,7 @@ export function Header() {
               <Link
                 to="/wishlist"
                 aria-label="Wishlist"
+                title="Wishlist"
                 className="relative hidden sm:block hover:text-gold transition-colors"
               >
                 <Heart className="h-[18px] w-[18px]" />
@@ -342,6 +346,7 @@ export function Header() {
               {!poa && (
                 <button
                   aria-label="Bag"
+                  title="Bag"
                   onClick={() => setCartOpen(true)}
                   className="relative inline-flex items-center justify-center h-11 w-11 -m-2.5 hover:text-gold transition-colors"
                 >
