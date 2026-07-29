@@ -3,6 +3,7 @@ import { Link } from "@tanstack/react-router";
 import { getRecentlyViewed } from "@/store/cart";
 import { PRODUCTS, sellingPrice } from "@/data/products";
 import { PriceText } from "@/components/site/PriceTag";
+import { CardGallery } from "@/components/site/CardGallery";
 
 export function RecentlyViewed({ excludeId }: { excludeId?: string }) {
   const [ids, setIds] = useState<string[]>([]);
@@ -24,28 +25,28 @@ export function RecentlyViewed({ excludeId }: { excludeId?: string }) {
         <p className="eyebrow mb-8">Recently Viewed</p>
         <div className="grid grid-cols-2 sm:grid-cols-4 gap-5 lg:gap-8">
           {products.map((p) => (
-            <Link
-              key={p.id}
-              to="/shop/$productId"
-              params={{ productId: p.id }}
-              className="group block"
-            >
+            <div key={p.id} className="group block">
               <div className="relative overflow-hidden bg-secondary/40 aspect-square">
-                <img
-                  src={p.gallery[0]}
+                <CardGallery
+                  images={p.gallery}
                   alt={p.name}
-                  loading="lazy"
-                  className="absolute inset-0 h-full w-full object-cover transition-transform duration-[1200ms] ease-out group-hover:scale-105"
+                  imgClassName="transition-transform duration-[1200ms] ease-out group-hover:scale-105"
+                />
+                <Link
+                  to="/shop/$productId"
+                  params={{ productId: p.id }}
+                  aria-label={p.name}
+                  className="absolute inset-0 z-10"
                 />
               </div>
-              <div className="mt-3">
+              <Link to="/shop/$productId" params={{ productId: p.id }} className="block mt-3">
                 <h3 className="font-display text-base leading-tight">{p.name}</h3>
                 <PriceText
                   amount={sellingPrice(p)}
                   className="mt-1 block text-xs text-muted-foreground tabular-nums"
                 />
-              </div>
-            </Link>
+              </Link>
+            </div>
           ))}
         </div>
       </div>

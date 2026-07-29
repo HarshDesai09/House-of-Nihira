@@ -5,6 +5,7 @@ import { useProductOverrides, isActive } from "@/data/overrides";
 import { useWishlist } from "@/store/cart";
 import { useCurrency } from "@/store/ui";
 import { PriceText } from "@/components/site/PriceTag";
+import { CardGallery } from "@/components/site/CardGallery";
 
 export function BestSellers() {
   const { has, toggle } = useWishlist();
@@ -31,43 +32,33 @@ export function BestSellers() {
           {items.map((p) => (
             <div key={p.id} className="group">
               <div className="relative overflow-hidden bg-secondary aspect-[3/4] transition-shadow duration-700 group-hover:shadow-luxe">
+                <CardGallery
+                  images={p.gallery}
+                  alt={p.name}
+                  imgClassName="transition-transform duration-[1600ms] ease-out group-hover:scale-105"
+                />
                 <Link
                   to="/shop/$productId"
                   params={{ productId: p.id }}
-                  className="block absolute inset-0"
-                >
-                  <img
-                    src={p.gallery[0]}
-                    alt={p.name}
-                    loading="lazy"
-                    className="absolute inset-0 h-full w-full object-cover transition-transform duration-[1600ms] ease-out group-hover:scale-105"
-                  />
-                  {p.gallery[1] && (
-                    <img
-                      src={p.gallery[1]}
-                      alt=""
-                      aria-hidden="true"
-                      loading="lazy"
-                      className="absolute inset-0 h-full w-full object-cover opacity-0 transition-opacity duration-700 ease-out group-hover:opacity-100"
-                    />
-                  )}
-                </Link>
+                  aria-label={p.name}
+                  className="absolute inset-0 z-10"
+                />
                 {/* Best Seller badge */}
-                <span className="absolute top-3 left-3 bg-primary text-primary-foreground px-2.5 py-1 text-[8px] uppercase tracking-[0.26em] font-medium">
+                <span className="absolute top-3 left-3 z-30 bg-primary text-primary-foreground px-2.5 py-1 text-[8px] uppercase tracking-[0.26em] font-medium">
                   Best Seller
                 </span>
                 {/* Wishlist */}
                 <button
                   onClick={() => toggle(p.id)}
                   aria-label="Save to wishlist"
-                  className="absolute top-3 right-3 min-h-11 min-w-11 inline-flex items-center justify-center bg-black/60 backdrop-blur-sm hover:bg-black/80 transition-colors"
+                  className="absolute top-3 right-3 z-30 min-h-11 min-w-11 inline-flex items-center justify-center bg-black/60 backdrop-blur-sm hover:bg-black/80 transition-colors"
                 >
                   <Heart
                     className={`h-3.5 w-3.5 ${has(p.id) ? "fill-primary text-primary" : "text-ivory"}`}
                   />
                 </button>
                 {/* Quick view on hover */}
-                <div className="absolute inset-x-0 bottom-0 translate-y-full group-hover:translate-y-0 transition-transform duration-400 bg-black/90 backdrop-blur-sm py-3 text-center">
+                <div className="absolute inset-x-0 bottom-0 z-30 translate-y-full group-hover:translate-y-0 transition-transform duration-400 bg-black/90 backdrop-blur-sm py-3 text-center">
                   <Link
                     to="/shop/$productId"
                     params={{ productId: p.id }}

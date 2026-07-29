@@ -2,6 +2,7 @@ import { Link } from "@tanstack/react-router";
 import { PRODUCTS, sellingPrice } from "@/data/products";
 import { isActive, useProductOverrides } from "@/data/overrides";
 import { PriceText } from "@/components/site/PriceTag";
+import { CardGallery } from "@/components/site/CardGallery";
 
 /**
  * Homepage strip of admin-picked Featured products. Re-renders when catalog
@@ -28,40 +29,31 @@ export function FeaturedProducts() {
         </div>
         <div className="grid grid-cols-2 lg:grid-cols-4 gap-6 lg:gap-10">
           {featured.map((p) => (
-            <Link
-              key={p.id}
-              to="/shop/$productId"
-              params={{ productId: p.id }}
-              className="group block"
-            >
+            <div key={p.id} className="group block">
               <div className="relative overflow-hidden bg-secondary/40 aspect-[4/5] transition-shadow duration-700 group-hover:shadow-luxe">
-                <img
-                  src={p.gallery[0]}
+                <CardGallery
+                  images={p.gallery}
                   alt={p.name}
-                  loading="lazy"
-                  className="absolute inset-0 h-full w-full object-cover transition-transform duration-[1600ms] ease-out group-hover:scale-105"
+                  imgClassName="transition-transform duration-[1600ms] ease-out group-hover:scale-105"
                 />
-                {p.gallery[1] && (
-                  <img
-                    src={p.gallery[1]}
-                    alt=""
-                    aria-hidden="true"
-                    loading="lazy"
-                    className="absolute inset-0 h-full w-full object-cover opacity-0 transition-opacity duration-700 ease-out group-hover:opacity-100"
-                  />
-                )}
-                <span className="absolute top-3 left-3 px-3 py-1 text-[9px] uppercase tracking-[0.24em] text-gold bg-background/80 backdrop-blur-sm border border-gold/30">
+                <Link
+                  to="/shop/$productId"
+                  params={{ productId: p.id }}
+                  aria-label={p.name}
+                  className="absolute inset-0 z-10"
+                />
+                <span className="absolute top-3 left-3 z-30 px-3 py-1 text-[9px] uppercase tracking-[0.24em] text-gold bg-background/80 backdrop-blur-sm border border-gold/30">
                   Featured
                 </span>
               </div>
-              <div className="mt-5">
+              <Link to="/shop/$productId" params={{ productId: p.id }} className="block mt-5">
                 <h3 className="font-display text-lg leading-tight underline-gold">{p.name}</h3>
                 <PriceText
                   amount={sellingPrice(p)}
                   className="mt-1.5 block text-sm text-muted-foreground tabular-nums"
                 />
-              </div>
-            </Link>
+              </Link>
+            </div>
           ))}
         </div>
       </div>

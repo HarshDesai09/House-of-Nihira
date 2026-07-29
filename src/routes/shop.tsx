@@ -15,6 +15,7 @@ import { usePriceOnRequest } from "@/data/priceMode";
 import { Header } from "@/components/site/Header";
 import { Footer } from "@/components/site/Footer";
 import { PriceTag, SaleBadge } from "@/components/site/PriceTag";
+import { CardGallery } from "@/components/site/CardGallery";
 import { RecentlyViewed } from "@/components/site/RecentlyViewed";
 import { useWishlist, useCart, useCartDrawer } from "@/store/cart";
 
@@ -124,12 +125,8 @@ function QuickViewModal({ product, onClose }: { product: Product; onClose: () =>
           </button>
         </div>
         <div className="grid sm:grid-cols-2 gap-0">
-          <div className="bg-secondary/40 aspect-square overflow-hidden">
-            <img
-              src={product.gallery[0]}
-              alt={product.name}
-              className="h-full w-full object-cover"
-            />
+          <div className="relative bg-secondary/40 aspect-square overflow-hidden group">
+            <CardGallery images={product.gallery} alt={product.name} />
           </div>
           <div className="p-6 flex flex-col">
             <h2 className="font-display text-3xl leading-tight">{product.name}</h2>
@@ -345,33 +342,23 @@ function ShopPage() {
               {items.map((p) => (
                 <div key={p.id} className="group">
                   <div className="relative overflow-hidden bg-secondary/40 aspect-[4/5] transition-shadow duration-700 group-hover:shadow-luxe">
+                    <CardGallery
+                      images={p.gallery}
+                      alt={p.name}
+                      imgClassName="transition-transform duration-[1600ms] ease-out group-hover:scale-105"
+                    />
                     <Link
                       to="/shop/$productId"
                       params={{ productId: p.id }}
-                      className="block absolute inset-0"
-                    >
-                      <img
-                        src={p.gallery[0]}
-                        alt={p.name}
-                        loading="lazy"
-                        className="absolute inset-0 h-full w-full object-cover transition-transform duration-[1600ms] ease-out group-hover:scale-105"
-                      />
-                      {p.gallery[1] && (
-                        <img
-                          src={p.gallery[1]}
-                          alt=""
-                          aria-hidden="true"
-                          loading="lazy"
-                          className="absolute inset-0 h-full w-full object-cover opacity-0 transition-opacity duration-700 ease-out group-hover:opacity-100"
-                        />
-                      )}
-                    </Link>
+                      aria-label={p.name}
+                      className="absolute inset-0 z-10"
+                    />
                     {isOnSale(p) ? (
                       <SaleBadge product={p} />
                     ) : (
                       p.badge && (
                         <span
-                          className={`absolute top-3 left-3 px-2.5 py-1 text-[9px] uppercase tracking-[0.22em] pointer-events-none ${p.badge === "new" ? "bg-primary text-primary-foreground" : "bg-foreground text-background"}`}
+                          className={`absolute top-3 left-3 z-30 px-2.5 py-1 text-[9px] uppercase tracking-[0.22em] pointer-events-none ${p.badge === "new" ? "bg-primary text-primary-foreground" : "bg-foreground text-background"}`}
                         >
                           {p.badge === "new" ? "New" : "Best Seller"}
                         </span>
@@ -380,16 +367,16 @@ function ShopPage() {
                     <button
                       aria-label="Add to wishlist"
                       onClick={() => toggle(p.id)}
-                      className="absolute top-3 right-3 p-2 bg-background/80 backdrop-blur-sm hover:bg-background transition-colors"
+                      className="absolute top-3 right-3 z-30 p-2 bg-background/80 backdrop-blur-sm hover:bg-background transition-colors"
                     >
                       <Heart
                         className={`h-4 w-4 ${has(p.id) ? "fill-primary text-primary" : ""}`}
                       />
                     </button>
-                    {/* Quick view */}
+                    {/* Quick view — sits above the gallery dots */}
                     <button
                       onClick={() => setQuickView(p)}
-                      className="absolute bottom-3 left-1/2 -translate-x-1/2 px-5 py-2.5 bg-background/90 backdrop-blur-sm text-[10px] uppercase tracking-[0.26em] opacity-0 group-hover:opacity-100 translate-y-2 group-hover:translate-y-0 transition-all duration-300 whitespace-nowrap hover:bg-background"
+                      className="absolute bottom-8 left-1/2 -translate-x-1/2 z-30 px-5 py-2.5 bg-background/90 backdrop-blur-sm text-[10px] uppercase tracking-[0.26em] opacity-0 group-hover:opacity-100 translate-y-2 group-hover:translate-y-0 transition-all duration-300 whitespace-nowrap hover:bg-background"
                     >
                       Quick View
                     </button>
