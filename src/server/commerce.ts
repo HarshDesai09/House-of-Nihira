@@ -1557,6 +1557,11 @@ export async function adminCreateProduct(
     sku?: string;
     weightGrams?: number;
     material?: string;
+    certification?: string;
+    sizes?: string[];
+    specs?: { label: string; value: string }[];
+    video?: string;
+    featured?: boolean;
     stock?: number;
   },
 ) {
@@ -1602,6 +1607,11 @@ export async function adminCreateProduct(
     description: input.description?.trim() || "",
     weightGrams,
     material: input.material?.trim() || undefined,
+    certification: input.certification?.trim() || undefined,
+    sizes: input.sizes?.map((s) => s.trim()).filter(Boolean),
+    specs: input.specs?.filter((s) => s.label?.trim() && s.value?.trim()),
+    video: input.video?.trim() || undefined,
+    featured: !!input.featured,
     active: true,
   });
   if (input.stock != null && Number.isFinite(input.stock))
@@ -1624,6 +1634,11 @@ export async function adminUpdateProduct(
     sku?: string;
     weightGrams?: number;
     material?: string;
+    certification?: string;
+    sizes?: string[];
+    specs?: { label: string; value: string }[];
+    video?: string;
+    featured?: boolean;
     stock?: number;
     active?: boolean;
   },
@@ -1664,6 +1679,13 @@ export async function adminUpdateProduct(
     clean.weightGrams = Number.isFinite(w) && w > 0 ? w : undefined; // 0/blank clears
   }
   if (patch.material !== undefined) clean.material = patch.material.trim() || undefined;
+  if (patch.certification !== undefined)
+    clean.certification = patch.certification.trim() || undefined;
+  if (patch.sizes !== undefined) clean.sizes = patch.sizes.map((s) => s.trim()).filter(Boolean);
+  if (patch.specs !== undefined)
+    clean.specs = patch.specs.filter((s) => s.label?.trim() && s.value?.trim());
+  if (patch.video !== undefined) clean.video = patch.video.trim() || undefined;
+  if (patch.featured !== undefined) clean.featured = !!patch.featured;
   if (patch.active !== undefined) clean.active = !!patch.active;
   await getStore().updateCustomProduct(id, clean);
   if (stock != null && Number.isFinite(stock))

@@ -449,6 +449,11 @@ export const adminCreateProductFn = createServerFn({ method: "POST" })
       sku?: string;
       weightGrams?: number;
       material?: string;
+      certification?: string;
+      sizes?: string[];
+      specs?: { label: string; value: string }[];
+      video?: string;
+      featured?: boolean;
       stock?: number;
     }) => d,
   )
@@ -473,6 +478,11 @@ export const adminUpdateProductFn = createServerFn({ method: "POST" })
         sku?: string;
         weightGrams?: number;
         material?: string;
+        certification?: string;
+        sizes?: string[];
+        specs?: { label: string; value: string }[];
+        video?: string;
+        featured?: boolean;
         stock?: number;
         active?: boolean;
       };

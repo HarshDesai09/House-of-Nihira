@@ -155,6 +155,16 @@ export interface CustomProduct {
   weightGrams?: number;
   /** Material / metal, e.g. "18K Yellow Gold". */
   material?: string;
+  /** Certification body, e.g. "IGI", "GIA", "BIS Hallmarked". */
+  certification?: string;
+  /** Available sizes (rings/bangles). */
+  sizes?: string[];
+  /** Spec rows shown on the product page. */
+  specs?: { label: string; value: string }[];
+  /** Product video URL. */
+  video?: string;
+  /** Show in the homepage Featured section. */
+  featured?: boolean;
   active: boolean;
   createdAt: string;
 }

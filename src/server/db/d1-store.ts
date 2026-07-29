@@ -638,7 +638,7 @@ export class D1Store implements Store {
     const cp: CustomProduct = { ...p, createdAt: now() };
     await this.db
       .prepare(
-        "INSERT INTO custom_products (id, sku, name, category, collection, price, sale_price, image, images, description, weight_grams, material, active, created_at) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)",
+        "INSERT INTO custom_products (id, sku, name, category, collection, price, sale_price, image, images, description, weight_grams, material, certification, sizes, specs, video, featured, active, created_at) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)",
       )
       .bind(
         cp.id,
@@ -653,6 +653,11 @@ export class D1Store implements Store {
         cp.description,
         cp.weightGrams != null ? cp.weightGrams : null,
         cp.material || null,
+        cp.certification || null,
+        cp.sizes && cp.sizes.length ? JSON.stringify(cp.sizes) : null,
+        cp.specs && cp.specs.length ? JSON.stringify(cp.specs) : null,
+        cp.video || null,
+        cp.featured ? 1 : 0,
         cp.active ? 1 : 0,
         cp.createdAt,
       )
@@ -672,7 +677,7 @@ export class D1Store implements Store {
     const m = { ...cur, ...patch };
     await this.db
       .prepare(
-        "UPDATE custom_products SET sku=?, name=?, category=?, collection=?, price=?, sale_price=?, image=?, images=?, description=?, weight_grams=?, material=?, active=? WHERE id=?",
+        "UPDATE custom_products SET sku=?, name=?, category=?, collection=?, price=?, sale_price=?, image=?, images=?, description=?, weight_grams=?, material=?, certification=?, sizes=?, specs=?, video=?, featured=?, active=? WHERE id=?",
       )
       .bind(
         m.sku,
@@ -686,6 +691,11 @@ export class D1Store implements Store {
         m.description,
         m.weightGrams != null ? m.weightGrams : null,
         m.material || null,
+        m.certification || null,
+        m.sizes && m.sizes.length ? JSON.stringify(m.sizes) : null,
+        m.specs && m.specs.length ? JSON.stringify(m.specs) : null,
+        m.video || null,
+        m.featured ? 1 : 0,
         m.active ? 1 : 0,
         id,
       )
@@ -1200,6 +1210,11 @@ function mapCustomProduct(r: Row): CustomProduct {
     description: r.description,
     weightGrams: r.weight_grams ?? undefined,
     material: r.material ?? undefined,
+    certification: r.certification ?? undefined,
+    sizes: parseImages(r.sizes),
+    specs: safeJson<{ label: string; value: string }[]>(r.specs),
+    video: r.video ?? undefined,
+    featured: r.featured === null || r.featured === undefined ? undefined : !!r.featured,
     active: !!r.active,
     createdAt: r.created_at,
   };

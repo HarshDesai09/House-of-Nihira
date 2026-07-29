@@ -3207,6 +3207,11 @@ function AddProductModal({
     weightGrams: "",
     stock: "",
     description: "",
+    certification: "",
+    sizes: "",
+    specs: "",
+    video: "",
+    featured: false,
     images: [] as string[],
   });
   const [busy, setBusy] = useState(false);
@@ -3234,6 +3239,11 @@ function AddProductModal({
         stock: f.stock ? parseInt(f.stock) : undefined,
         images: f.images,
         description: f.description.trim(),
+        certification: f.certification.trim(),
+        sizes: parseSizes(f.sizes),
+        specs: parseSpecLines(f.specs),
+        video: f.video.trim(),
+        featured: f.featured,
       },
     });
     setBusy(false);
@@ -3320,6 +3330,39 @@ function AddProductModal({
           placeholder="Description (optional)"
           className="w-full bg-background border border-border px-3 py-2.5 text-sm outline-none focus:border-primary resize-none"
         />
+        <input
+          value={f.certification}
+          onChange={(e) => set("certification", e.target.value)}
+          placeholder="Certification — e.g. IGI, GIA, BIS Hallmarked (optional)"
+          className="w-full bg-background border border-border px-3 py-2.5 text-sm outline-none focus:border-primary"
+        />
+        <input
+          value={f.sizes}
+          onChange={(e) => set("sizes", e.target.value)}
+          placeholder="Sizes, comma-separated — e.g. 6, 7, 8 (optional)"
+          className="w-full bg-background border border-border px-3 py-2.5 text-sm outline-none focus:border-primary"
+        />
+        <textarea
+          value={f.specs}
+          onChange={(e) => set("specs", e.target.value)}
+          rows={3}
+          placeholder={"Spec sheet — one per line as Label: Value\ne.g. Diamond: 0.50ct\nMetal: 18K Yellow Gold"}
+          className="w-full bg-background border border-border px-3 py-2.5 text-sm outline-none focus:border-primary resize-none"
+        />
+        <input
+          value={f.video}
+          onChange={(e) => set("video", e.target.value)}
+          placeholder="Video URL (optional)"
+          className="w-full bg-background border border-border px-3 py-2.5 text-sm outline-none focus:border-primary"
+        />
+        <label className="flex items-center gap-2 text-sm cursor-pointer py-1">
+          <input
+            type="checkbox"
+            checked={f.featured}
+            onChange={(e) => setF((s) => ({ ...s, featured: e.target.checked }))}
+          />
+          Featured on homepage
+        </label>
         <GalleryUploader
           images={f.images}
           onChange={(imgs) => setF((s) => ({ ...s, images: imgs }))}
@@ -3335,6 +3378,28 @@ function AddProductModal({
       </div>
     </Modal>
   );
+}
+
+/** Parse a "Label: Value" per line textarea into spec rows. */
+function parseSpecLines(text: string): { label: string; value: string }[] {
+  return text
+    .split("\n")
+    .map((line) => {
+      const i = line.indexOf(":");
+      if (i < 0) return null;
+      const label = line.slice(0, i).trim();
+      const value = line.slice(i + 1).trim();
+      return label && value ? { label, value } : null;
+    })
+    .filter((x): x is { label: string; value: string } => x !== null);
+}
+
+/** Split a comma-separated sizes string into a trimmed array. */
+function parseSizes(text: string): string[] {
+  return text
+    .split(",")
+    .map((s) => s.trim())
+    .filter(Boolean);
 }
 
 function EditProductModal({
@@ -3361,6 +3426,12 @@ function EditProductModal({
     weightGrams: product.weightGrams != null ? String(product.weightGrams) : "",
     stock: initialStock != null ? String(initialStock) : "",
     description: product.description,
+    certification: product.certification ?? "",
+    sizes: (product.sizes ?? []).join(", "),
+    specs: (product.specs ?? []).map((s) => `${s.label}: ${s.value}`).join("\n"),
+    video: product.video ?? "",
+    featured: !!product.featured,
+    active: product.active !== false,
     images:
       product.images && product.images.length
         ? [...product.images]
@@ -3395,6 +3466,12 @@ function EditProductModal({
           stock: f.stock ? parseInt(f.stock) : undefined,
           images: f.images,
           description: f.description.trim(),
+          certification: f.certification.trim(),
+          sizes: parseSizes(f.sizes),
+          specs: parseSpecLines(f.specs),
+          video: f.video.trim(),
+          featured: f.featured,
+          active: f.active,
         },
       },
     });
@@ -3482,6 +3559,49 @@ function EditProductModal({
           placeholder="Description (optional)"
           className="w-full bg-background border border-border px-3 py-2.5 text-sm outline-none focus:border-primary resize-none"
         />
+        <input
+          value={f.certification}
+          onChange={(e) => set("certification", e.target.value)}
+          placeholder="Certification — e.g. IGI, GIA, BIS Hallmarked (optional)"
+          className="w-full bg-background border border-border px-3 py-2.5 text-sm outline-none focus:border-primary"
+        />
+        <input
+          value={f.sizes}
+          onChange={(e) => set("sizes", e.target.value)}
+          placeholder="Sizes, comma-separated — e.g. 6, 7, 8 (optional)"
+          className="w-full bg-background border border-border px-3 py-2.5 text-sm outline-none focus:border-primary"
+        />
+        <textarea
+          value={f.specs}
+          onChange={(e) => set("specs", e.target.value)}
+          rows={3}
+          placeholder={"Spec sheet — one per line as Label: Value\ne.g. Diamond: 0.50ct\nMetal: 18K Yellow Gold"}
+          className="w-full bg-background border border-border px-3 py-2.5 text-sm outline-none focus:border-primary resize-none"
+        />
+        <input
+          value={f.video}
+          onChange={(e) => set("video", e.target.value)}
+          placeholder="Video URL (optional)"
+          className="w-full bg-background border border-border px-3 py-2.5 text-sm outline-none focus:border-primary"
+        />
+        <div className="flex items-center gap-6 py-1">
+          <label className="flex items-center gap-2 text-sm cursor-pointer">
+            <input
+              type="checkbox"
+              checked={f.featured}
+              onChange={(e) => setF((s) => ({ ...s, featured: e.target.checked }))}
+            />
+            Featured on homepage
+          </label>
+          <label className="flex items-center gap-2 text-sm cursor-pointer">
+            <input
+              type="checkbox"
+              checked={f.active}
+              onChange={(e) => setF((s) => ({ ...s, active: e.target.checked }))}
+            />
+            Active (visible)
+          </label>
+        </div>
         <GalleryUploader
           images={f.images}
           onChange={(imgs) => setF((s) => ({ ...s, images: imgs }))}

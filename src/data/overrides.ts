@@ -80,6 +80,11 @@ export interface RawCustomProduct {
   description: string;
   weightGrams?: number;
   material?: string;
+  certification?: string;
+  sizes?: string[];
+  specs?: { label: string; value: string }[];
+  video?: string;
+  featured?: boolean;
   active?: boolean;
 }
 
@@ -105,13 +110,21 @@ export function addCustomProducts(items: RawCustomProduct[]) {
         "Certificate of authenticity included",
       ],
       weightGrams: c.weightGrams != null && c.weightGrams > 0 ? c.weightGrams : undefined,
-      specs: [
-        ...(c.material?.trim() ? [{ label: "Metal", value: c.material.trim() }] : []),
-        ...(c.weightGrams != null && c.weightGrams > 0
-          ? [{ label: "Weight", value: `${c.weightGrams} g` }]
-          : []),
-        ...(c.sku ? [{ label: "SKU", value: c.sku }] : []),
-      ],
+      certification: c.certification?.trim() || undefined,
+      sizes: c.sizes && c.sizes.length > 0 ? c.sizes : undefined,
+      video: c.video?.trim() || undefined,
+      featured: c.featured || undefined,
+      // Admin-provided spec rows win; otherwise derive a basic sheet.
+      specs:
+        c.specs && c.specs.length > 0
+          ? c.specs
+          : [
+              ...(c.material?.trim() ? [{ label: "Metal", value: c.material.trim() }] : []),
+              ...(c.weightGrams != null && c.weightGrams > 0
+                ? [{ label: "Weight", value: `${c.weightGrams} g` }]
+                : []),
+              ...(c.sku ? [{ label: "SKU", value: c.sku }] : []),
+            ],
       active: c.active ?? true,
     });
     changed = true;
