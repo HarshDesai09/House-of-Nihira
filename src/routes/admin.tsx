@@ -4635,6 +4635,7 @@ function Settings({
     social_facebook: settings.social_facebook ?? "",
     social_youtube: settings.social_youtube ?? "",
     social_pinterest: settings.social_pinterest ?? "",
+    instagram_feed_url: settings.instagram_feed_url ?? "",
     seo_title: settings.seo_title ?? "",
     seo_description: settings.seo_description ?? "",
     seo_keywords: settings.seo_keywords ?? "",
@@ -4689,6 +4690,7 @@ function Settings({
       social_facebook: form.social_facebook,
       social_youtube: form.social_youtube,
       social_pinterest: form.social_pinterest,
+      instagram_feed_url: form.instagram_feed_url,
       seo_title: form.seo_title,
       seo_description: form.seo_description,
       seo_keywords: form.seo_keywords,
@@ -4914,6 +4916,11 @@ function Settings({
           <Field k="social_youtube" label="YouTube URL" placeholder="https://youtube.com/…" />
           <Field k="social_pinterest" label="Pinterest URL" placeholder="https://pinterest.com/…" />
         </div>
+        <Field
+          k="instagram_feed_url"
+          label="Instagram feed URL (Behold JSON feed — powers the homepage gallery)"
+          placeholder="https://feeds.behold.so/…"
+        />
       </div>
 
       <div className="border border-border bg-card p-6 space-y-5">

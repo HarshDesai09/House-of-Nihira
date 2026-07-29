@@ -1809,6 +1809,7 @@ const SETTING_KEYS = [
   "festival_cta_label",
   "festival_cta_link",
   "festival_coupon",
+  "instagram_feed_url",
   ...HOME_SETTING_KEYS,
   ...BRAND_SETTING_KEYS,
 ] as const;

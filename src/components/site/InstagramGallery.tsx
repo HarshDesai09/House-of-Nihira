@@ -7,8 +7,11 @@ const bracelet = "/img/p-bracelet-1.jpg";
 const pearlEarrings = "/img/p-earrings-pearl.jpg";
 const hands = "/img/atelier-hands.jpg";
 const feature = "/img/collection-feature.jpg";
-import { Instagram } from "lucide-react";
+import { useEffect, useState } from "react";
+import { Instagram, Play } from "lucide-react";
 import { STORE } from "@/data/brand";
+import { instagramFeedFn } from "@/rpc";
+import type { InstaPost } from "@/server/instagram";
 
 const PHOTOS = [
   heroRing,
@@ -22,7 +25,24 @@ const PHOTOS = [
   feature,
 ];
 
+// Built-in fallback shown until the live feed loads (or if no feed URL is set).
+const FALLBACK: InstaPost[] = PHOTOS.map((image, i) => ({
+  id: `fallback-${i}`,
+  image,
+  permalink: STORE.instagram,
+  isVideo: false,
+}));
+
 export function InstagramGallery() {
+  const [posts, setPosts] = useState<InstaPost[]>([]);
+  useEffect(() => {
+    instagramFeedFn()
+      .then((p) => {
+        if (Array.isArray(p)) setPosts(p);
+      })
+      .catch(() => {});
+  }, []);
+  const items = (posts.length ? posts : FALLBACK).slice(0, 9);
   return (
     <section className="section-y bg-background border-t border-border">
       <div className="mx-auto max-w-7xl px-6 lg:px-10">
@@ -44,20 +64,25 @@ export function InstagramGallery() {
         </div>
 
         <div className="grid grid-cols-3 sm:grid-cols-4 lg:grid-cols-9 gap-1.5 lg:gap-2">
-          {PHOTOS.map((photo, i) => (
+          {items.map((item, i) => (
             <a
-              key={i}
-              href={STORE.instagram}
+              key={item.id}
+              href={item.permalink}
               target="_blank"
               rel="noopener noreferrer"
               className={`group relative overflow-hidden bg-secondary ${i === 0 || i === 4 ? "col-span-2 row-span-2 aspect-square" : "aspect-square"}`}
             >
               <img
-                src={photo}
-                alt={`House of Nihira, Instagram`}
+                src={item.image}
+                alt="House of Nihira on Instagram"
                 loading="lazy"
                 className="absolute inset-0 h-full w-full object-cover transition-transform duration-[1400ms] ease-out group-hover:scale-110 opacity-90 group-hover:opacity-100"
               />
+              {item.isVideo && (
+                <div className="pointer-events-none absolute top-2 right-2 grid h-6 w-6 place-items-center rounded-full bg-black/50">
+                  <Play className="h-3 w-3 fill-white text-white" />
+                </div>
+              )}
               <div className="absolute inset-0 bg-black/40 opacity-0 group-hover:opacity-100 transition-opacity duration-500 flex items-center justify-center">
                 <Instagram className="h-5 w-5 text-white" />
               </div>

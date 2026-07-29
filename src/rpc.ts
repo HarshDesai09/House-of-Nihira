@@ -25,6 +25,10 @@ export const goldRatesFn = createServerFn({ method: "GET" }).handler(async () =>
   (await import("@/server/gold")).getGoldRates(),
 );
 
+export const instagramFeedFn = createServerFn({ method: "GET" }).handler(async () =>
+  (await import("@/server/instagram")).getInstagramPosts(),
+);
+
 // ── Auth ─────────────────────────────────────────────────────────────────
 export const sendOtpFn = createServerFn({ method: "POST" })
   .inputValidator((d: { phone: string }) => d)
