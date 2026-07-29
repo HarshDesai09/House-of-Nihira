@@ -3212,6 +3212,10 @@ function AddProductModal({
     specs: "",
     video: "",
     featured: false,
+    dynamicPricing: false,
+    karat: "",
+    makingPct: "",
+    stoneValue: "",
     images: [] as string[],
   });
   const [busy, setBusy] = useState(false);
@@ -3244,6 +3248,10 @@ function AddProductModal({
         specs: parseSpecLines(f.specs),
         video: f.video.trim(),
         featured: f.featured,
+        dynamicPricing: f.dynamicPricing,
+        karat: f.karat ? parseInt(f.karat) : undefined,
+        makingPct: f.makingPct ? parseFloat(f.makingPct) : undefined,
+        stoneValue: f.stoneValue ? parseInt(f.stoneValue) : undefined,
       },
     });
     setBusy(false);
@@ -3363,6 +3371,46 @@ function AddProductModal({
           />
           Featured on homepage
         </label>
+        <label className="flex items-center gap-2 text-sm cursor-pointer py-1">
+          <input
+            type="checkbox"
+            checked={f.dynamicPricing}
+            onChange={(e) => setF((s) => ({ ...s, dynamicPricing: e.target.checked }))}
+          />
+          Gold-linked (dynamic) pricing
+        </label>
+        {f.dynamicPricing && (
+          <>
+            <div className="grid grid-cols-3 gap-3">
+              <select
+                value={f.karat}
+                onChange={(e) => set("karat", e.target.value)}
+                className="bg-background border border-border px-3 py-2.5 text-sm outline-none focus:border-primary"
+              >
+                <option value="">Karat</option>
+                <option value="14">14K</option>
+                <option value="18">18K</option>
+                <option value="22">22K</option>
+                <option value="24">24K</option>
+              </select>
+              <input
+                value={f.makingPct}
+                onChange={(e) => set("makingPct", e.target.value.replace(/[^\d.]/g, ""))}
+                placeholder="Making %"
+                className="bg-background border border-border px-3 py-2.5 text-sm outline-none focus:border-primary tabular-nums"
+              />
+              <input
+                value={f.stoneValue}
+                onChange={(e) => set("stoneValue", e.target.value.replace(/\D/g, ""))}
+                placeholder="Stone value ₹"
+                className="bg-background border border-border px-3 py-2.5 text-sm outline-none focus:border-primary tabular-nums"
+              />
+            </div>
+            <p className="text-[11px] text-muted-foreground -mt-1">
+              Price is computed from weight × karat × live gold rate, plus making % and stone value.
+            </p>
+          </>
+        )}
         <GalleryUploader
           images={f.images}
           onChange={(imgs) => setF((s) => ({ ...s, images: imgs }))}
@@ -3432,6 +3480,10 @@ function EditProductModal({
     video: product.video ?? "",
     featured: !!product.featured,
     active: product.active !== false,
+    dynamicPricing: !!product.dynamicPricing,
+    karat: product.karat != null ? String(product.karat) : "",
+    makingPct: product.makingPct != null ? String(product.makingPct) : "",
+    stoneValue: product.stoneValue != null ? String(product.stoneValue) : "",
     images:
       product.images && product.images.length
         ? [...product.images]
@@ -3472,6 +3524,10 @@ function EditProductModal({
           video: f.video.trim(),
           featured: f.featured,
           active: f.active,
+          dynamicPricing: f.dynamicPricing,
+          karat: f.karat ? parseInt(f.karat) : undefined,
+          makingPct: f.makingPct ? parseFloat(f.makingPct) : undefined,
+          stoneValue: f.stoneValue ? parseInt(f.stoneValue) : undefined,
         },
       },
     });
@@ -3602,6 +3658,46 @@ function EditProductModal({
             Active (visible)
           </label>
         </div>
+        <label className="flex items-center gap-2 text-sm cursor-pointer py-1">
+          <input
+            type="checkbox"
+            checked={f.dynamicPricing}
+            onChange={(e) => setF((s) => ({ ...s, dynamicPricing: e.target.checked }))}
+          />
+          Gold-linked (dynamic) pricing
+        </label>
+        {f.dynamicPricing && (
+          <>
+            <div className="grid grid-cols-3 gap-3">
+              <select
+                value={f.karat}
+                onChange={(e) => set("karat", e.target.value)}
+                className="bg-background border border-border px-3 py-2.5 text-sm outline-none focus:border-primary"
+              >
+                <option value="">Karat</option>
+                <option value="14">14K</option>
+                <option value="18">18K</option>
+                <option value="22">22K</option>
+                <option value="24">24K</option>
+              </select>
+              <input
+                value={f.makingPct}
+                onChange={(e) => set("makingPct", e.target.value.replace(/[^\d.]/g, ""))}
+                placeholder="Making %"
+                className="bg-background border border-border px-3 py-2.5 text-sm outline-none focus:border-primary tabular-nums"
+              />
+              <input
+                value={f.stoneValue}
+                onChange={(e) => set("stoneValue", e.target.value.replace(/\D/g, ""))}
+                placeholder="Stone value ₹"
+                className="bg-background border border-border px-3 py-2.5 text-sm outline-none focus:border-primary tabular-nums"
+              />
+            </div>
+            <p className="text-[11px] text-muted-foreground -mt-1">
+              Price is computed from weight × karat × live gold rate, plus making % and stone value.
+            </p>
+          </>
+        )}
         <GalleryUploader
           images={f.images}
           onChange={(imgs) => setF((s) => ({ ...s, images: imgs }))}

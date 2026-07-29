@@ -165,6 +165,14 @@ export interface CustomProduct {
   video?: string;
   /** Show in the homepage Featured section. */
   featured?: boolean;
+  /** Gold-rate-linked pricing enabled. */
+  dynamicPricing?: boolean;
+  /** Metal purity for the gold portion (24/22/18/14). */
+  karat?: number;
+  /** Making charge, percent of gold value. */
+  makingPct?: number;
+  /** Fixed stone/other value added on top of the gold portion (₹). */
+  stoneValue?: number;
   active: boolean;
   createdAt: string;
 }

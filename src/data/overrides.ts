@@ -85,6 +85,10 @@ export interface RawCustomProduct {
   specs?: { label: string; value: string }[];
   video?: string;
   featured?: boolean;
+  dynamicPricing?: boolean;
+  karat?: number;
+  makingPct?: number;
+  stoneValue?: number;
   active?: boolean;
 }
 
@@ -114,6 +118,10 @@ export function addCustomProducts(items: RawCustomProduct[]) {
       sizes: c.sizes && c.sizes.length > 0 ? c.sizes : undefined,
       video: c.video?.trim() || undefined,
       featured: c.featured || undefined,
+      dynamicPricing: c.dynamicPricing || undefined,
+      karat: c.karat ?? undefined,
+      makingPct: c.makingPct ?? undefined,
+      stoneValue: c.stoneValue ?? undefined,
       // Admin-provided spec rows win; otherwise derive a basic sheet.
       specs:
         c.specs && c.specs.length > 0

@@ -1047,6 +1047,15 @@ export async function adminRecomputeDynamicPrices(token: string | undefined) {
       count++;
     }
   }
+  // Admin-created (custom) products with gold-linked pricing recompute too.
+  for (const c of await store.listCustomProducts()) {
+    if (!c.dynamicPricing) continue;
+    const price = computeDynamicPrice(c, rates);
+    if (price != null && price !== c.price) {
+      await store.updateCustomProduct(c.id, { price });
+      count++;
+    }
+  }
   // Stamp the day so the lazy auto-recompute doesn't run again today.
   await store.setSetting("dynamic_recomputed_on", istDateKey());
   return {
@@ -1562,13 +1571,17 @@ export async function adminCreateProduct(
     specs?: { label: string; value: string }[];
     video?: string;
     featured?: boolean;
+    dynamicPricing?: boolean;
+    karat?: number;
+    makingPct?: number;
+    stoneValue?: number;
     stock?: number;
   },
 ) {
   if (!(await requireAdmin(token))) return { ok: false as const, error: "Unauthorized" };
   const name = input.name?.trim();
   if (!name) return { ok: false as const, error: "Name is required" };
-  const price = Math.round(input.price);
+  let price = Math.round(input.price);
   if (!Number.isFinite(price) || price < 0)
     return { ok: false as const, error: "Price must be a positive number" };
   const salePrice =
@@ -1594,6 +1607,23 @@ export async function adminCreateProduct(
     input.weightGrams != null && Number.isFinite(input.weightGrams) && input.weightGrams > 0
       ? input.weightGrams
       : undefined;
+  // Dynamic (gold-linked) pricing: when on with a weight + karat, the stored
+  // price is computed from the live gold rate, same engine as catalog products.
+  const dynamicPricing = !!input.dynamicPricing;
+  const karat =
+    input.karat != null && [14, 18, 22, 24].includes(Math.round(input.karat))
+      ? Math.round(input.karat)
+      : undefined;
+  const makingPct = input.makingPct != null ? Number(input.makingPct) : undefined;
+  const stoneValue =
+    input.stoneValue != null ? Math.max(0, Math.round(input.stoneValue)) : undefined;
+  if (dynamicPricing && weightGrams && karat) {
+    const dyn = computeDynamicPrice(
+      { weightGrams, karat, makingPct, stoneValue },
+      await getGoldRates(),
+    );
+    if (dyn != null) price = dyn;
+  }
   await getStore().createCustomProduct({
     id,
     sku,
@@ -1612,6 +1642,10 @@ export async function adminCreateProduct(
     specs: input.specs?.filter((s) => s.label?.trim() && s.value?.trim()),
     video: input.video?.trim() || undefined,
     featured: !!input.featured,
+    dynamicPricing,
+    karat,
+    makingPct,
+    stoneValue,
     active: true,
   });
   if (input.stock != null && Number.isFinite(input.stock))
@@ -1639,6 +1673,10 @@ export async function adminUpdateProduct(
     specs?: { label: string; value: string }[];
     video?: string;
     featured?: boolean;
+    dynamicPricing?: boolean;
+    karat?: number;
+    makingPct?: number;
+    stoneValue?: number;
     stock?: number;
     active?: boolean;
   },
@@ -1686,8 +1724,21 @@ export async function adminUpdateProduct(
     clean.specs = patch.specs.filter((s) => s.label?.trim() && s.value?.trim());
   if (patch.video !== undefined) clean.video = patch.video.trim() || undefined;
   if (patch.featured !== undefined) clean.featured = !!patch.featured;
+  if (patch.dynamicPricing !== undefined) clean.dynamicPricing = !!patch.dynamicPricing;
+  if (patch.karat !== undefined) {
+    const k = Math.round(Number(patch.karat));
+    clean.karat = [14, 18, 22, 24].includes(k) ? k : undefined;
+  }
+  if (patch.makingPct !== undefined) clean.makingPct = Number(patch.makingPct) || 0;
+  if (patch.stoneValue !== undefined)
+    clean.stoneValue = Math.max(0, Math.round(Number(patch.stoneValue) || 0));
   if (patch.active !== undefined) clean.active = !!patch.active;
-  await getStore().updateCustomProduct(id, clean);
+  const updated = await getStore().updateCustomProduct(id, clean);
+  // When gold-linked pricing is on, recompute the price from the merged config.
+  if (updated && updated.dynamicPricing && updated.weightGrams && updated.karat) {
+    const dyn = computeDynamicPrice(updated, await getGoldRates());
+    if (dyn != null && dyn !== updated.price) await getStore().updateCustomProduct(id, { price: dyn });
+  }
   if (stock != null && Number.isFinite(stock))
     await getStore().setStock(id, Math.max(0, Math.round(stock)));
   return { ok: true as const, products: await getStore().listCustomProducts() };
