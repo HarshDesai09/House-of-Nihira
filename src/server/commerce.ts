@@ -1575,6 +1575,7 @@ export async function adminCreateProduct(
     karat?: number;
     makingPct?: number;
     stoneValue?: number;
+    badge?: string;
     stock?: number;
   },
 ) {
@@ -1646,6 +1647,7 @@ export async function adminCreateProduct(
     karat,
     makingPct,
     stoneValue,
+    badge: input.badge?.trim() || undefined,
     active: true,
   });
   if (input.stock != null && Number.isFinite(input.stock))
@@ -1677,6 +1679,7 @@ export async function adminUpdateProduct(
     karat?: number;
     makingPct?: number;
     stoneValue?: number;
+    badge?: string;
     stock?: number;
     active?: boolean;
   },
@@ -1732,6 +1735,7 @@ export async function adminUpdateProduct(
   if (patch.makingPct !== undefined) clean.makingPct = Number(patch.makingPct) || 0;
   if (patch.stoneValue !== undefined)
     clean.stoneValue = Math.max(0, Math.round(Number(patch.stoneValue) || 0));
+  if (patch.badge !== undefined) clean.badge = patch.badge.trim() || undefined;
   if (patch.active !== undefined) clean.active = !!patch.active;
   const updated = await getStore().updateCustomProduct(id, clean);
   // When gold-linked pricing is on, recompute the price from the merged config.

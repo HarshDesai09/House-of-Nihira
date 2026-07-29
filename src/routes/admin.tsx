@@ -2485,8 +2485,20 @@ function Products({
         category: c.category,
         collection: c.collection,
         price: c.price,
+        salePrice: c.salePrice,
         images: c.images && c.images.length ? c.images : c.image ? [c.image] : [],
         description: c.description,
+        material: c.material,
+        weightGrams: c.weightGrams,
+        certification: c.certification,
+        sizes: c.sizes,
+        specs: c.specs,
+        video: c.video,
+        featured: c.featured,
+        dynamicPricing: c.dynamicPricing,
+        karat: c.karat,
+        makingPct: c.makingPct,
+        stoneValue: c.stoneValue,
       },
     });
     reload?.();
@@ -3216,6 +3228,7 @@ function AddProductModal({
     karat: "",
     makingPct: "",
     stoneValue: "",
+    badge: "",
     images: [] as string[],
   });
   const [busy, setBusy] = useState(false);
@@ -3252,6 +3265,7 @@ function AddProductModal({
         karat: f.karat ? parseInt(f.karat) : undefined,
         makingPct: f.makingPct ? parseFloat(f.makingPct) : undefined,
         stoneValue: f.stoneValue ? parseInt(f.stoneValue) : undefined,
+        badge: f.badge,
       },
     });
     setBusy(false);
@@ -3363,6 +3377,15 @@ function AddProductModal({
           placeholder="Video URL (optional)"
           className="w-full bg-background border border-border px-3 py-2.5 text-sm outline-none focus:border-primary"
         />
+        <select
+          value={f.badge}
+          onChange={(e) => set("badge", e.target.value)}
+          className="w-full bg-background border border-border px-3 py-2.5 text-sm outline-none focus:border-primary"
+        >
+          <option value="">No badge</option>
+          <option value="new">Badge: New</option>
+          <option value="bestseller">Badge: Bestseller</option>
+        </select>
         <label className="flex items-center gap-2 text-sm cursor-pointer py-1">
           <input
             type="checkbox"
@@ -3484,6 +3507,7 @@ function EditProductModal({
     karat: product.karat != null ? String(product.karat) : "",
     makingPct: product.makingPct != null ? String(product.makingPct) : "",
     stoneValue: product.stoneValue != null ? String(product.stoneValue) : "",
+    badge: product.badge ?? "",
     images:
       product.images && product.images.length
         ? [...product.images]
@@ -3528,6 +3552,7 @@ function EditProductModal({
           karat: f.karat ? parseInt(f.karat) : undefined,
           makingPct: f.makingPct ? parseFloat(f.makingPct) : undefined,
           stoneValue: f.stoneValue ? parseInt(f.stoneValue) : undefined,
+          badge: f.badge,
         },
       },
     });
@@ -3640,6 +3665,15 @@ function EditProductModal({
           placeholder="Video URL (optional)"
           className="w-full bg-background border border-border px-3 py-2.5 text-sm outline-none focus:border-primary"
         />
+        <select
+          value={f.badge}
+          onChange={(e) => set("badge", e.target.value)}
+          className="w-full bg-background border border-border px-3 py-2.5 text-sm outline-none focus:border-primary"
+        >
+          <option value="">No badge</option>
+          <option value="new">Badge: New</option>
+          <option value="bestseller">Badge: Bestseller</option>
+        </select>
         <div className="flex items-center gap-6 py-1">
           <label className="flex items-center gap-2 text-sm cursor-pointer">
             <input

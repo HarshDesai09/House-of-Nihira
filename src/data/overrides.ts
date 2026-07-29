@@ -89,6 +89,7 @@ export interface RawCustomProduct {
   karat?: number;
   makingPct?: number;
   stoneValue?: number;
+  badge?: string;
   active?: boolean;
 }
 
@@ -122,6 +123,7 @@ export function addCustomProducts(items: RawCustomProduct[]) {
       karat: c.karat ?? undefined,
       makingPct: c.makingPct ?? undefined,
       stoneValue: c.stoneValue ?? undefined,
+      badge: c.badge === "new" || c.badge === "bestseller" ? c.badge : undefined,
       // Admin-provided spec rows win; otherwise derive a basic sheet.
       specs:
         c.specs && c.specs.length > 0

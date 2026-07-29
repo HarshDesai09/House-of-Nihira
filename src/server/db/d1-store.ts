@@ -638,7 +638,7 @@ export class D1Store implements Store {
     const cp: CustomProduct = { ...p, createdAt: now() };
     await this.db
       .prepare(
-        "INSERT INTO custom_products (id, sku, name, category, collection, price, sale_price, image, images, description, weight_grams, material, certification, sizes, specs, video, featured, dynamic_pricing, karat, making_pct, stone_value, active, created_at) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)",
+        "INSERT INTO custom_products (id, sku, name, category, collection, price, sale_price, image, images, description, weight_grams, material, certification, sizes, specs, video, featured, dynamic_pricing, karat, making_pct, stone_value, badge, active, created_at) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)",
       )
       .bind(
         cp.id,
@@ -662,6 +662,7 @@ export class D1Store implements Store {
         cp.karat != null ? cp.karat : null,
         cp.makingPct != null ? cp.makingPct : null,
         cp.stoneValue != null ? cp.stoneValue : null,
+        cp.badge || null,
         cp.active ? 1 : 0,
         cp.createdAt,
       )
@@ -681,7 +682,7 @@ export class D1Store implements Store {
     const m = { ...cur, ...patch };
     await this.db
       .prepare(
-        "UPDATE custom_products SET sku=?, name=?, category=?, collection=?, price=?, sale_price=?, image=?, images=?, description=?, weight_grams=?, material=?, certification=?, sizes=?, specs=?, video=?, featured=?, dynamic_pricing=?, karat=?, making_pct=?, stone_value=?, active=? WHERE id=?",
+        "UPDATE custom_products SET sku=?, name=?, category=?, collection=?, price=?, sale_price=?, image=?, images=?, description=?, weight_grams=?, material=?, certification=?, sizes=?, specs=?, video=?, featured=?, dynamic_pricing=?, karat=?, making_pct=?, stone_value=?, badge=?, active=? WHERE id=?",
       )
       .bind(
         m.sku,
@@ -704,6 +705,7 @@ export class D1Store implements Store {
         m.karat != null ? m.karat : null,
         m.makingPct != null ? m.makingPct : null,
         m.stoneValue != null ? m.stoneValue : null,
+        m.badge || null,
         m.active ? 1 : 0,
         id,
       )
@@ -1228,6 +1230,7 @@ function mapCustomProduct(r: Row): CustomProduct {
     karat: r.karat ?? undefined,
     makingPct: r.making_pct ?? undefined,
     stoneValue: r.stone_value ?? undefined,
+    badge: r.badge ?? undefined,
     active: !!r.active,
     createdAt: r.created_at,
   };

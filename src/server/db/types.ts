@@ -173,6 +173,8 @@ export interface CustomProduct {
   makingPct?: number;
   /** Fixed stone/other value added on top of the gold portion (₹). */
   stoneValue?: number;
+  /** Merchandising badge: "new" or "bestseller". */
+  badge?: string;
   active: boolean;
   createdAt: string;
 }

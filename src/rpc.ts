@@ -458,6 +458,7 @@ export const adminCreateProductFn = createServerFn({ method: "POST" })
       karat?: number;
       makingPct?: number;
       stoneValue?: number;
+      badge?: string;
       stock?: number;
     }) => d,
   )
@@ -491,6 +492,7 @@ export const adminUpdateProductFn = createServerFn({ method: "POST" })
         karat?: number;
         makingPct?: number;
         stoneValue?: number;
+        badge?: string;
         stock?: number;
         active?: boolean;
       };
