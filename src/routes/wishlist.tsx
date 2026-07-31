@@ -89,13 +89,6 @@ function WishlistPage() {
                         loading="lazy"
                         className="absolute inset-0 h-full w-full object-cover transition-transform duration-[1400ms] ease-out group-hover:scale-105"
                       />
-                      {p.stock !== undefined && p.stock <= 3 && (
-                        <span
-                          className={`absolute top-3 left-3 px-2.5 py-1 text-[9px] uppercase tracking-[0.2em] ${p.stock === 1 ? "bg-destructive text-destructive-foreground" : "bg-amber-100 text-amber-800"}`}
-                        >
-                          {p.stock === 1 ? "Last one" : `Only ${p.stock} left`}
-                        </span>
-                      )}
                       <button
                         aria-label="Remove from wishlist"
                         onClick={(e) => {

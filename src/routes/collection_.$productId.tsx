@@ -25,7 +25,6 @@ import {
 import { copyToClipboard } from "@/lib/clipboard";
 import { getProduct, PRODUCTS, sellingPrice, type Product } from "@/data/products";
 import { PriceTag } from "@/components/site/PriceTag";
-import { StockNote } from "@/components/site/StockNote";
 import { STORE } from "@/data/brand";
 import { Header } from "@/components/site/Header";
 import { Footer } from "@/components/site/Footer";
@@ -1206,8 +1205,6 @@ function ProductPage() {
             <p className="mt-1.5 text-[11px] uppercase tracking-[0.18em] text-muted-foreground">
               Inclusive of taxes · Free insured delivery
             </p>
-
-            <StockNote product={product} className="mt-3" />
 
             <hr className="hairline-gold mt-7" />
 

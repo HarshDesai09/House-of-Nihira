@@ -15,7 +15,6 @@ import { usePriceOnRequest } from "@/data/priceMode";
 import { Header } from "@/components/site/Header";
 import { Footer } from "@/components/site/Footer";
 import { PriceTag, SaleBadge } from "@/components/site/PriceTag";
-import { StockNote } from "@/components/site/StockNote";
 import { CardGallery } from "@/components/site/CardGallery";
 import { RecentlyViewed } from "@/components/site/RecentlyViewed";
 import { useWishlist, useCart, useCartDrawer } from "@/store/cart";
@@ -135,7 +134,6 @@ function QuickViewModal({ product, onClose }: { product: Product; onClose: () =>
             <p className="mt-4 text-2xl tabular-nums">
               <PriceTag product={product} />
             </p>
-            <StockNote product={product} className="mt-2" />
             <p className="mt-4 text-sm text-muted-foreground leading-relaxed line-clamp-3">
               {product.description}
             </p>
@@ -377,7 +375,6 @@ function ShopPage() {
                           {p.name}
                         </h3>
                         <p className="mt-1 text-xs text-muted-foreground">{p.meta}</p>
-                        <StockNote product={p} className="mt-1.5" />
                       </div>
                       <PriceTag product={p} className="text-sm tabular-nums shrink-0" />
                     </div>
