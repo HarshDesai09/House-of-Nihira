@@ -367,9 +367,11 @@ function ShopPage() {
           ) : (
             <div className="grid grid-cols-2 lg:grid-cols-3 gap-6 lg:gap-10">
               {items.map((p, i) => {
-                // On the full, unfiltered view, lead with one piece as a wide
-                // hero tile so the grid reads editorial, not catalogued.
-                const featured = !c && !q && i === 0;
+                // On the full, unfiltered, Featured-sorted view, lead with one
+                // piece as a wide hero tile so the grid reads editorial, not
+                // catalogued. Gated to the default sort so the hero is an
+                // editorial lead, not whatever happens to sort first.
+                const featured = !c && !q && sort === "featured" && i === 0;
                 return (
                 <div
                   key={p.id}
@@ -401,9 +403,10 @@ function ShopPage() {
                       )
                     )}
                     <button
-                      aria-label="Add to wishlist"
+                      aria-label={has(p.id) ? "Remove from wishlist" : "Add to wishlist"}
+                      aria-pressed={has(p.id)}
                       onClick={() => toggle(p.id)}
-                      className="absolute top-3 right-3 z-30 p-2 bg-background/80 backdrop-blur-sm hover:bg-background transition-colors"
+                      className="absolute top-2.5 right-2.5 z-30 flex min-h-[2.75rem] min-w-[2.75rem] items-center justify-center bg-background/80 backdrop-blur-sm hover:bg-background transition-colors"
                     >
                       <Heart
                         className={`h-4 w-4 ${has(p.id) ? "fill-primary text-primary" : ""}`}
