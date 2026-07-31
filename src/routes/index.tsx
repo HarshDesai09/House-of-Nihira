@@ -1,7 +1,6 @@
 import { createFileRoute } from "@tanstack/react-router";
 import { Header } from "@/components/site/Header";
 import { Hero } from "@/components/site/Hero";
-import { TrustRibbon } from "@/components/site/TrustRibbon";
 import { FestivalBanner } from "@/components/site/FestivalBanner";
 import { Collections } from "@/components/site/Collections";
 import { FeaturedProducts } from "@/components/site/FeaturedProducts";
@@ -55,8 +54,12 @@ function Index() {
       <JsonLd data={organizationSchema()} />
       <JsonLd data={websiteSchema()} />
       <Header />
+      {/* Document heading for SEO / screen readers. The hero is intentionally
+          wordless, so the page's single h1 lives here, visually hidden. */}
+      <h1 className="sr-only">
+        House of Nihira · Handcrafted diamond, gold and bridal jewellery in Secunderabad
+      </h1>
       <Hero poster={settings.home_hero_poster} videoSrc={settings.home_hero_video} />
-      <TrustRibbon />
       <FestivalBanner />
       {show("featuredproducts") && <FeaturedProducts />}
       {show("collections") && <Collections />}
