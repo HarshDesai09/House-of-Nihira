@@ -25,12 +25,13 @@ import {
 import { copyToClipboard } from "@/lib/clipboard";
 import { getProduct, PRODUCTS, sellingPrice, type Product } from "@/data/products";
 import { PriceTag } from "@/components/site/PriceTag";
+import { StockNote } from "@/components/site/StockNote";
 import { STORE } from "@/data/brand";
 import { Header } from "@/components/site/Header";
 import { Footer } from "@/components/site/Footer";
 import { RecentlyViewed } from "@/components/site/RecentlyViewed";
 import { EmiCalculator } from "@/components/site/EmiCalculator";
-import { JsonLd, productSchema } from "@/components/site/JsonLd";
+import { JsonLd, productSchema, ORIGIN, absoluteUrl } from "@/components/site/JsonLd";
 import {
   submitReviewFn,
   listReviewsFn,
@@ -71,9 +72,17 @@ export const Route = createFileRoute("/shop_/$productId")({
       ? [
           { title: `${loaderData.product.name}, House of Nihira` },
           { name: "description", content: loaderData.product.description },
+          { property: "og:type", content: "product" },
           { property: "og:title", content: loaderData.product.name },
           { property: "og:description", content: loaderData.product.description },
-          { property: "og:image", content: loaderData.product.gallery[0] },
+          // Absolute URLs — WhatsApp/Facebook ignore relative image/url paths,
+          // which is why shared product links showed no preview card.
+          { property: "og:image", content: absoluteUrl(loaderData.product.gallery[0]) },
+          { property: "og:url", content: `${ORIGIN}/shop/${loaderData.product.id}` },
+          { name: "twitter:card", content: "summary_large_image" },
+          { name: "twitter:title", content: loaderData.product.name },
+          { name: "twitter:description", content: loaderData.product.description },
+          { name: "twitter:image", content: absoluteUrl(loaderData.product.gallery[0]) },
         ]
       : [],
   }),
@@ -1197,6 +1206,8 @@ function ProductPage() {
             <p className="mt-1.5 text-[11px] uppercase tracking-[0.18em] text-muted-foreground">
               Inclusive of taxes · Free insured delivery
             </p>
+
+            <StockNote product={product} className="mt-3" />
 
             <hr className="hairline-gold mt-7" />
 

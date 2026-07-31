@@ -8,7 +8,12 @@ export function JsonLd({ data }: { data: Record<string, unknown> }) {
   );
 }
 
-const ORIGIN = "https://houseofnihira.com";
+export const ORIGIN = "https://houseofnihira.com";
+
+/** Turn a site-relative asset path into an absolute URL (required by
+ *  Open Graph / schema.org — WhatsApp & Google ignore relative image paths). */
+export const absoluteUrl = (path: string) =>
+  path.startsWith("http") ? path : `${ORIGIN}${path.startsWith("/") ? "" : "/"}${path}`;
 
 export function productSchema(p: {
   id: string;
@@ -25,7 +30,7 @@ export function productSchema(p: {
     "@context": "https://schema.org",
     "@type": "Product",
     name: p.name,
-    image: p.gallery.slice(0, 3),
+    image: p.gallery.slice(0, 3).map(absoluteUrl),
     description: p.description,
     sku: p.sku,
     category: p.category,

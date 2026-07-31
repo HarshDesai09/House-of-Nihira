@@ -1,7 +1,7 @@
 import { useState, useRef, useEffect } from "react";
 import { createFileRoute, Link } from "@tanstack/react-router";
 import { z } from "zod";
-import { Heart, ChevronDown, X, ShoppingBag } from "lucide-react";
+import { Heart, ChevronDown, X, ShoppingBag, Search } from "lucide-react";
 import {
   PRODUCTS,
   formatPrice,
@@ -15,6 +15,7 @@ import { usePriceOnRequest } from "@/data/priceMode";
 import { Header } from "@/components/site/Header";
 import { Footer } from "@/components/site/Footer";
 import { PriceTag, SaleBadge } from "@/components/site/PriceTag";
+import { StockNote } from "@/components/site/StockNote";
 import { CardGallery } from "@/components/site/CardGallery";
 import { RecentlyViewed } from "@/components/site/RecentlyViewed";
 import { useWishlist, useCart, useCartDrawer } from "@/store/cart";
@@ -134,6 +135,7 @@ function QuickViewModal({ product, onClose }: { product: Product; onClose: () =>
             <p className="mt-4 text-2xl tabular-nums">
               <PriceTag product={product} />
             </p>
+            <StockNote product={product} className="mt-2" />
             <p className="mt-4 text-sm text-muted-foreground leading-relaxed line-clamp-3">
               {product.description}
             </p>
@@ -213,14 +215,24 @@ function ShopPage() {
   const [quickView, setQuickView] = useState<Product | null>(null);
   const [minPrice, setMinPrice] = useState("");
   const [maxPrice, setMaxPrice] = useState("");
+  const [query, setQuery] = useState("");
   const poa = usePriceOnRequest();
   useProductOverrides(); // re-render once admin overrides load
 
+  const q = query.trim().toLowerCase();
   const filtered = (c ? PRODUCTS.filter((p) => p.category === c) : PRODUCTS).filter((p) => {
     if (!isActive(p)) return false;
     const min = minPrice ? parseInt(minPrice) : 0;
     const max = maxPrice ? parseInt(maxPrice) : Infinity;
-    return p.price >= min && p.price <= max;
+    if (p.price < min || p.price > max) return false;
+    if (
+      q &&
+      !`${p.name} ${p.collection} ${p.meta} ${CATEGORY_LABEL[p.category]}`
+        .toLowerCase()
+        .includes(q)
+    )
+      return false;
+    return true;
   });
   const items = sortProducts(filtered, sort);
   const heading = c ? CATEGORY_LABEL[c] : "The Collection";
@@ -264,6 +276,19 @@ function ShopPage() {
             </div>
 
             <div className="flex items-center gap-3 flex-wrap">
+              {/* Search across name, collection, category */}
+              <div className="relative">
+                <Search className="pointer-events-none absolute left-3 top-1/2 -translate-y-1/2 h-3.5 w-3.5 text-muted-foreground" />
+                <input
+                  type="search"
+                  value={query}
+                  onChange={(e) => setQuery(e.target.value)}
+                  placeholder="Search pieces"
+                  aria-label="Search pieces"
+                  className="w-40 sm:w-52 border border-border pl-9 pr-3 py-2.5 text-sm outline-none focus:border-foreground bg-background"
+                />
+              </div>
+
               {/* Price range (hidden in Price-on-request mode) */}
               {!poa && (
                 <div className="flex items-center gap-2 text-[11px] uppercase tracking-[0.2em]">
@@ -391,6 +416,7 @@ function ShopPage() {
                           {p.name}
                         </h3>
                         <p className="mt-1 text-xs text-muted-foreground">{p.meta}</p>
+                        <StockNote product={p} className="mt-1.5" />
                       </div>
                       <PriceTag product={p} className="text-sm tabular-nums shrink-0" />
                     </div>

@@ -6,6 +6,7 @@ import { useCart, lineProduct, useGift, GIFT_WRAP_PRICE } from "@/store/cart";
 import { formatPrice, sellingPrice } from "@/data/products";
 import { usePriceOnRequest } from "@/data/priceMode";
 import { EnquiryOnlyNotice } from "@/components/site/EnquiryOnlyNotice";
+import { CartCrossSell } from "@/components/site/CartCrossSell";
 
 export const Route = createFileRoute("/cart")({
   component: CartPage,
@@ -48,7 +49,8 @@ function CartPage() {
             </div>
           ) : (
             <div className="mt-12 grid lg:grid-cols-12 gap-12">
-              <ul className="lg:col-span-8 divide-y divide-border border-y border-border">
+              <div className="lg:col-span-8">
+              <ul className="divide-y divide-border border-y border-border">
                 {items.map((l) => {
                   const p = lineProduct(l);
                   if (!p) return null;
@@ -118,6 +120,9 @@ function CartPage() {
                   );
                 })}
               </ul>
+
+                <CartCrossSell />
+              </div>
 
               <aside className="lg:col-span-4 lg:sticky lg:top-32 self-start space-y-4">
                 {/* Gift wrapping */}
