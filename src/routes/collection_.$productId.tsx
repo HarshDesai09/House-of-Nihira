@@ -1306,6 +1306,9 @@ function ProductPage() {
               </div>
             </div>
 
+            {/* Complete the Set — curated bundle partners */}
+            <BundleSection product={product} />
+
             {/* Specs */}
             {product.specs.length > 0 && (
               <div className="mt-10 pt-8 border-t border-border">
