@@ -21,6 +21,7 @@ const searchSchema = z.object({
       "mangalsutra",
     ])
     .optional(),
+  q: z.string().optional(),
 });
 
 export const Route = createFileRoute("/shop")({

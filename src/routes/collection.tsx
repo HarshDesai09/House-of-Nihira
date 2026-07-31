@@ -1,5 +1,5 @@
 import { useState, useRef, useEffect } from "react";
-import { createFileRoute, Link } from "@tanstack/react-router";
+import { createFileRoute, Link, useNavigate } from "@tanstack/react-router";
 import { z } from "zod";
 import { Heart, ChevronDown, X, ShoppingBag, Search } from "lucide-react";
 import {
@@ -34,6 +34,8 @@ const searchSchema = z.object({
       "mangalsutra",
     ])
     .optional(),
+  // Search term lives in the URL so a searched view is shareable and survives a refresh.
+  q: z.string().optional(),
 });
 
 export const Route = createFileRoute("/collection")({
@@ -206,13 +208,29 @@ function QuickViewModal({ product, onClose }: { product: Product; onClose: () =>
 }
 
 function ShopPage() {
-  const { c } = Route.useSearch() as { c?: Category };
+  const { c, q: qParam } = Route.useSearch() as { c?: Category; q?: string };
+  const navigate = useNavigate();
   const { has, toggle } = useWishlist();
   const [sort, setSort] = useState<SortKey>("featured");
   const [sortOpen, setSortOpen] = useState(false);
   const [quickView, setQuickView] = useState<Product | null>(null);
-  const [query, setQuery] = useState("");
+  const [query, setQuery] = useState(qParam ?? "");
   useProductOverrides(); // re-render once admin overrides load
+
+  // Keep the input in step with the URL (back/forward, refresh, category change
+  // that drops ?q). Local state stays the source of truth for instant filtering.
+  useEffect(() => {
+    setQuery(qParam ?? "");
+  }, [qParam]);
+
+  const updateQuery = (v: string) => {
+    setQuery(v);
+    navigate({
+      to: "/collection",
+      search: (prev) => ({ ...prev, q: v.trim() ? v : undefined }),
+      replace: true,
+    });
+  };
 
   const q = query.trim().toLowerCase();
   const filtered = (c ? PRODUCTS.filter((p) => p.category === c) : PRODUCTS).filter((p) => {
@@ -274,7 +292,7 @@ function ShopPage() {
                 <input
                   type="search"
                   value={query}
-                  onChange={(e) => setQuery(e.target.value)}
+                  onChange={(e) => updateQuery(e.target.value)}
                   placeholder="Search pieces"
                   aria-label="Search pieces"
                   className="w-40 sm:w-52 border border-border pl-9 pr-3 py-2.5 text-sm outline-none focus:border-foreground bg-background"
@@ -320,12 +338,46 @@ function ShopPage() {
             {items.length} {items.length === 1 ? "piece" : "pieces"}
           </p>
           {items.length === 0 ? (
-            <p className="text-muted-foreground">No pieces match your filters.</p>
+            <div className="max-w-md py-4">
+              <p className="font-display text-2xl lg:text-3xl">Nothing matches just yet.</p>
+              <p className="mt-3 text-sm text-muted-foreground leading-relaxed">
+                {query.trim()
+                  ? `We couldn't find a piece for “${query.trim()}”. Try another term, or browse the full collection.`
+                  : "No pieces in this category at the moment. Browse the full collection, or speak with our atelier for a bespoke commission."}
+              </p>
+              <div className="mt-7 flex flex-wrap items-center gap-x-6 gap-y-3">
+                {query.trim() && (
+                  <button
+                    onClick={() => updateQuery("")}
+                    className="inline-flex items-center bg-foreground text-background px-6 py-3 text-[11px] uppercase tracking-[0.24em] hover:bg-primary transition-colors duration-500"
+                  >
+                    Clear search
+                  </button>
+                )}
+                <Link
+                  to="/collection"
+                  search={{ c: undefined }}
+                  onClick={() => setQuery("")}
+                  className="link-underline text-[11px] uppercase tracking-[0.24em]"
+                >
+                  View all pieces
+                </Link>
+              </div>
+            </div>
           ) : (
             <div className="grid grid-cols-2 lg:grid-cols-3 gap-6 lg:gap-10">
-              {items.map((p) => (
-                <div key={p.id} className="group">
-                  <div className="relative overflow-hidden bg-secondary/40 aspect-[4/5] transition-shadow duration-700 group-hover:shadow-luxe">
+              {items.map((p, i) => {
+                // On the full, unfiltered view, lead with one piece as a wide
+                // hero tile so the grid reads editorial, not catalogued.
+                const featured = !c && !q && i === 0;
+                return (
+                <div
+                  key={p.id}
+                  className={`group ${featured ? "col-span-2 lg:col-span-2" : ""}`}
+                >
+                  <div
+                    className={`relative overflow-hidden bg-secondary/40 ${featured ? "aspect-[16/11]" : "aspect-[4/5]"} transition-shadow duration-700 group-hover:shadow-luxe`}
+                  >
                     <CardGallery
                       images={p.gallery}
                       alt={p.name}
@@ -371,7 +423,9 @@ function ShopPage() {
                     </p>
                     <div className="mt-1 flex items-start justify-between gap-3">
                       <div className="min-w-0">
-                        <h3 className="font-display text-xl lg:text-2xl leading-tight underline-gold">
+                        <h3
+                          className={`font-display leading-tight underline-gold ${featured ? "text-2xl lg:text-4xl" : "text-xl lg:text-2xl"}`}
+                        >
                           {p.name}
                         </h3>
                         <p className="mt-1 text-xs text-muted-foreground">{p.meta}</p>
@@ -380,7 +434,8 @@ function ShopPage() {
                     </div>
                   </Link>
                 </div>
-              ))}
+                );
+              })}
             </div>
           )}
         </div>
