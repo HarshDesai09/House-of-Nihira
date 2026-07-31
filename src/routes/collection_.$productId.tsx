@@ -41,7 +41,7 @@ import {
   publicSettingsFn,
 } from "@/rpc";
 import { useProductOverrides } from "@/data/overrides";
-import { useCart, useWishlist, useCartDrawer, trackRecentlyViewed } from "@/store/cart";
+import { useWishlist, useCartDrawer, trackRecentlyViewed } from "@/store/cart";
 import { useCurrency } from "@/store/ui";
 import { useCompare } from "@/store/compare";
 import type { Review as DbReview } from "@/server/db";
@@ -307,8 +307,7 @@ function ReviewsSection({ productId }: { productId: string }) {
       <div className="mx-auto max-w-7xl px-6 lg:px-10">
         <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-6 mb-12">
           <div>
-            <p className="eyebrow">Reviews</p>
-            <h2 className="mt-4 font-display text-3xl lg:text-4xl">
+            <h2 className="font-display text-3xl lg:text-4xl">
               {reviews.length > 0
                 ? `${avgRating} out of 5 · ${reviews.length} ${reviews.length === 1 ? "review" : "reviews"}`
                 : "Be the first to review"}
@@ -435,8 +434,7 @@ function QASection({ productId }: { productId: string }) {
       <div className="mx-auto max-w-7xl px-6 lg:px-10">
         <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-6 mb-10">
           <div>
-            <p className="eyebrow">Questions & Answers</p>
-            <h2 className="mt-4 font-display text-3xl lg:text-4xl">
+            <h2 className="font-display text-3xl lg:text-4xl">
               {questions.length > 0 ? `${questions.length} answered` : "Ask us anything"}
             </h2>
           </div>
@@ -487,7 +485,7 @@ function QASection({ productId }: { productId: string }) {
                 <p className="text-sm font-medium">Q. {q.question}</p>
                 <p className="text-[11px] text-muted-foreground mt-1">Asked by {q.name}</p>
                 {q.answer && (
-                  <p className="mt-3 text-sm text-muted-foreground leading-relaxed pl-4 border-l-2 border-primary/30">
+                  <p className="mt-3 text-sm text-muted-foreground leading-relaxed pl-4">
                     <span className="text-primary font-medium">A.</span> {q.answer}
                   </p>
                 )}
@@ -642,7 +640,6 @@ function Lightbox({
 // ── Complete the Set (Bundles) ────────────────────────────────────────────────
 function BundleSection({ product }: { product: Product }) {
   const { convert } = useCurrency();
-  const { add } = useCart();
   const bundleProducts = (product.bundlesWith ?? [])
     .map((id) => PRODUCTS.find((p) => p.id === id))
     .filter(Boolean) as Product[];
@@ -665,12 +662,13 @@ function BundleSection({ product }: { product: Product }) {
               <p className="text-sm font-display leading-tight truncate">{p.name}</p>
               <p className="text-xs text-muted-foreground mt-0.5">{convert(sellingPrice(p))}</p>
             </div>
-            <button
-              onClick={() => add(p.id, { qty: 1 })}
+            <Link
+              to="/collection/$productId"
+              params={{ productId: p.id }}
               className="shrink-0 px-4 py-2 text-[10px] uppercase tracking-[0.22em] border border-border hover:bg-foreground hover:text-background hover:border-foreground transition-colors"
             >
-              Add
-            </button>
+              View
+            </Link>
           </div>
         ))}
       </div>
@@ -1075,8 +1073,9 @@ function ProductPage() {
         </div>
 
         <div className="mx-auto max-w-7xl px-6 lg:px-10 mt-10 grid lg:grid-cols-12 gap-10 lg:gap-16">
-          {/* Gallery */}
-          <div className="lg:col-span-7">
+          {/* Gallery — pinned on desktop so the (shorter) column doesn't leave
+              the left half blank while the longer buy column scrolls. */}
+          <div className="lg:col-span-7 lg:sticky lg:top-28 lg:self-start">
             {/* Mobile: swipeable snap carousel */}
             <div className="lg:hidden">
               <div
@@ -1333,7 +1332,7 @@ function ProductPage() {
 
             <div className="mt-10 grid grid-cols-3 gap-4 pt-8 border-t border-border">
               {[
-                { icon: Gem, label: "GIA Certified" },
+                { icon: Gem, label: product.certification ?? "Certified Authentic" },
                 { icon: Truck, label: "Free Shipping" },
                 { icon: ShieldCheck, label: "Lifetime Warranty" },
               ].map((b) => (
@@ -1369,8 +1368,7 @@ function ProductPage() {
         {/* Related */}
         <section className="section-y border-t border-border">
           <div className="mx-auto max-w-7xl px-6 lg:px-10">
-            <p className="eyebrow-gold">Complete the Look</p>
-            <h2 className="mt-4 font-display text-3xl lg:text-4xl">You may also love</h2>
+            <h2 className="font-display text-3xl lg:text-4xl">You may also love</h2>
             <div className="mt-12 lg:mt-16 grid grid-cols-1 md:grid-cols-3 gap-6 lg:gap-10">
               {related.map((p) => (
                 <Link
