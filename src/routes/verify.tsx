@@ -140,7 +140,7 @@ function VerifyPage() {
                 <div className="px-8 pb-8">
                   {result.sku && PRODUCTS.find((p) => p.sku === result.sku) && (
                     <Link
-                      to="/shop/$productId"
+                      to="/collection/$productId"
                       params={{ productId: PRODUCTS.find((p) => p.sku === result.sku)!.id }}
                       className="inline-block link-underline text-[11px] uppercase tracking-[0.28em] text-primary"
                     >

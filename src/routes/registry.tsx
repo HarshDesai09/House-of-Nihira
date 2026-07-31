@@ -226,7 +226,7 @@ function RegistryPage() {
                 {products.length === 0 ? (
                   <div className="border border-border p-8 text-center text-sm text-muted-foreground">
                     Your registry is built from your saved pieces.{" "}
-                    <Link to="/shop" className="text-primary link-underline">
+                    <Link to="/collection" className="text-primary link-underline">
                       Browse the collection
                     </Link>{" "}
                     and tap the heart on pieces you love, then come back.

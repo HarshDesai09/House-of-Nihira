@@ -67,7 +67,7 @@ function WishlistPage() {
                 Save pieces you love by tapping the heart icon. They'll appear here.
               </p>
               <Link
-                to="/shop"
+                to="/collection"
                 className="mt-8 inline-block bg-foreground text-background px-7 py-3.5 text-[11px] uppercase tracking-[0.28em] hover:bg-primary transition-colors"
               >
                 Browse the Collection
@@ -79,7 +79,7 @@ function WishlistPage() {
                 {items.map((p) => (
                   <div key={p.id} className="group">
                     <Link
-                      to="/shop/$productId"
+                      to="/collection/$productId"
                       params={{ productId: p.id }}
                       className="block relative overflow-hidden bg-secondary/40 aspect-[4/5]"
                     >
@@ -120,7 +120,7 @@ function WishlistPage() {
                       </div>
                       {poa ? (
                         <Link
-                          to="/shop/$productId"
+                          to="/collection/$productId"
                           params={{ productId: p.id }}
                           className="mt-4 block w-full text-center border border-border py-3 text-[11px] uppercase tracking-[0.24em] hover:bg-foreground hover:text-background hover:border-foreground transition-colors"
                         >

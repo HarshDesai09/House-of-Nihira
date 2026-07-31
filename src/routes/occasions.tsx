@@ -172,7 +172,7 @@ function OccasionsPage() {
                       {occ.categories.map((c) => (
                         <Link
                           key={c}
-                          to="/shop"
+                          to="/collection"
                           search={{ c }}
                           className="text-[10px] uppercase tracking-[0.2em] border border-border px-3 py-1.5 hover:border-primary hover:text-primary transition-colors"
                         >

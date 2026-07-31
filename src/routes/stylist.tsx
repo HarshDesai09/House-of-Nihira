@@ -215,7 +215,7 @@ function StylistPage() {
                   <div key={p.id} className="group">
                     <div className="relative overflow-hidden bg-secondary aspect-[3/4]">
                       <Link
-                        to="/shop/$productId"
+                        to="/collection/$productId"
                         params={{ productId: p.id }}
                         className="block absolute inset-0"
                       >
@@ -234,7 +234,7 @@ function StylistPage() {
                         />
                       </button>
                     </div>
-                    <Link to="/shop/$productId" params={{ productId: p.id }} className="block mt-3">
+                    <Link to="/collection/$productId" params={{ productId: p.id }} className="block mt-3">
                       <p className="font-display text-base leading-tight">{p.name}</p>
                       <p className="text-xs text-primary mt-1"><PriceText amount={sellingPrice(p)} /></p>
                     </Link>
@@ -244,7 +244,7 @@ function StylistPage() {
 
               <div className="mt-12 flex flex-wrap justify-center gap-4">
                 <Link
-                  to="/shop"
+                  to="/collection"
                   className="bg-primary text-primary-foreground px-8 py-4 text-[11px] uppercase tracking-[0.28em] hover:opacity-90 transition-opacity"
                 >
                   Explore Full Collection

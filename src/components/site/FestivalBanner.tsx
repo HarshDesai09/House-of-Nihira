@@ -18,7 +18,7 @@ export function FestivalBanner() {
   }, []);
 
   if (!f) return null;
-  const link = f.festival_cta_link || "/shop";
+  const link = f.festival_cta_link || "/collection";
   const isExternal = /^https?:\/\//.test(link);
 
   return (

@@ -270,7 +270,7 @@ function BirthstonePage() {
                   {matches.map((p) => (
                     <Link
                       key={p.id}
-                      to="/shop/$productId"
+                      to="/collection/$productId"
                       params={{ productId: p.id }}
                       className="group"
                     >

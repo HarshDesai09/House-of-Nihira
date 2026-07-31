@@ -210,7 +210,7 @@ function LoyaltyPage() {
             </p>
           </div>
           <Link
-            to="/shop"
+            to="/collection"
             className="shrink-0 bg-foreground text-background px-8 py-4 text-[11px] uppercase tracking-[0.28em] hover:bg-primary transition-colors duration-500"
           >
             Shop the Collection

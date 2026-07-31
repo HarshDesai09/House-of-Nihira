@@ -206,7 +206,7 @@ function CommunityPage() {
               Share via WhatsApp
             </a>
             <Link
-              to="/shop"
+              to="/collection"
               search={{ c: "bridal" }}
               className="border border-border px-8 py-4 text-[11px] uppercase tracking-[0.28em] hover:border-foreground transition-colors"
             >

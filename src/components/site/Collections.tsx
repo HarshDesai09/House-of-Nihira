@@ -48,7 +48,7 @@ export function Collections() {
           {CATEGORIES.map((cat) => (
             <Link
               key={cat.title}
-              to="/shop"
+              to="/collection"
               search={{ c: cat.c }}
               className="group relative block overflow-hidden bg-ink aspect-[3/4]"
             >

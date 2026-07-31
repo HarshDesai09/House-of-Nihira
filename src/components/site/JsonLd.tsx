@@ -46,7 +46,7 @@ export function productSchema(p: {
       : {}),
     offers: {
       "@type": "Offer",
-      url: `${ORIGIN}/shop/${p.id}`,
+      url: `${ORIGIN}/collection/${p.id}`,
       priceCurrency: "INR",
       price: p.price,
       availability:
@@ -89,7 +89,7 @@ export function websiteSchema() {
     url: ORIGIN,
     potentialAction: {
       "@type": "SearchAction",
-      target: { "@type": "EntryPoint", urlTemplate: `${ORIGIN}/shop?q={search_term_string}` },
+      target: { "@type": "EntryPoint", urlTemplate: `${ORIGIN}/collection?q={search_term_string}` },
       "query-input": "required name=search_term_string",
     },
   };

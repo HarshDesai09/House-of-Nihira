@@ -21,7 +21,7 @@ export function FeaturedProducts() {
             <h2 className="font-display text-3xl lg:text-5xl">Featured pieces</h2>
           </div>
           <Link
-            to="/shop"
+            to="/collection"
             className="shrink-0 text-[11px] uppercase tracking-[0.28em] link-underline text-muted-foreground hover:text-foreground"
           >
             View all
@@ -37,7 +37,7 @@ export function FeaturedProducts() {
                   imgClassName="transition-transform duration-[1600ms] ease-out group-hover:scale-105"
                 />
                 <Link
-                  to="/shop/$productId"
+                  to="/collection/$productId"
                   params={{ productId: p.id }}
                   aria-label={p.name}
                   className="absolute inset-0 z-10"
@@ -46,7 +46,7 @@ export function FeaturedProducts() {
                   Featured
                 </span>
               </div>
-              <Link to="/shop/$productId" params={{ productId: p.id }} className="block mt-5">
+              <Link to="/collection/$productId" params={{ productId: p.id }} className="block mt-5">
                 <h3 className="font-display text-lg leading-tight underline-gold">{p.name}</h3>
                 <PriceText
                   amount={sellingPrice(p)}

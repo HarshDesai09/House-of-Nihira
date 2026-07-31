@@ -21,7 +21,7 @@ export function BestSellers() {
             <h2 className="mt-4 font-display text-4xl sm:text-5xl text-foreground">Best Sellers</h2>
           </div>
           <Link
-            to="/shop"
+            to="/collection"
             className="hidden sm:block link-underline text-[11px] uppercase tracking-[0.28em] text-muted-foreground hover:text-gold transition-colors"
           >
             View All →
@@ -38,7 +38,7 @@ export function BestSellers() {
                   imgClassName="transition-transform duration-[1600ms] ease-out group-hover:scale-105"
                 />
                 <Link
-                  to="/shop/$productId"
+                  to="/collection/$productId"
                   params={{ productId: p.id }}
                   aria-label={p.name}
                   className="absolute inset-0 z-10"
@@ -60,7 +60,7 @@ export function BestSellers() {
                 {/* Quick view on hover */}
                 <div className="absolute inset-x-0 bottom-0 z-30 translate-y-full group-hover:translate-y-0 transition-transform duration-400 bg-black/90 backdrop-blur-sm py-3 text-center">
                   <Link
-                    to="/shop/$productId"
+                    to="/collection/$productId"
                     params={{ productId: p.id }}
                     className="text-[10px] uppercase tracking-[0.28em] text-gold"
                   >
@@ -68,7 +68,7 @@ export function BestSellers() {
                   </Link>
                 </div>
               </div>
-              <Link to="/shop/$productId" params={{ productId: p.id }} className="block mt-4">
+              <Link to="/collection/$productId" params={{ productId: p.id }} className="block mt-4">
                 <p className="text-[9px] uppercase tracking-[0.26em] text-gold-ink mb-1">
                   {p.collection}
                 </p>
@@ -88,7 +88,7 @@ export function BestSellers() {
 
         <div className="mt-12 text-center sm:hidden">
           <Link
-            to="/shop"
+            to="/collection"
             className="text-[11px] uppercase tracking-[0.28em] text-gold link-underline"
           >
             View All Best Sellers →

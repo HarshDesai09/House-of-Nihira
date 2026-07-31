@@ -10,7 +10,7 @@ interface Msg {
 const WELCOME =
   "Namaste! I'm your House of Nihira concierge ✨ Tell me the occasion and budget, an engagement ring, a gift, bridal sets, and I'll guide you to the perfect piece.";
 
-// Turn relative paths in a reply (/shop?c=rings, /appointment) into links.
+// Turn relative paths in a reply (/collection?c=rings, /appointment) into links.
 function renderReply(text: string) {
   const parts = text.split(/(\/[a-z][a-z0-9?=&._-]*)/gi);
   return parts.map((p, i) => {

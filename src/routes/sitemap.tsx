@@ -23,12 +23,12 @@ const SECTIONS = [
   {
     title: "Shop",
     links: [
-      { label: "All Jewelry", to: "/shop" },
-      { label: "Rings", to: "/shop?c=rings" },
-      { label: "Chains & Necklaces", to: "/shop?c=necklaces" },
-      { label: "Pendants", to: "/shop?c=pendants" },
-      { label: "Earrings", to: "/shop?c=earrings" },
-      { label: "Bracelets", to: "/shop?c=bracelets" },
+      { label: "All Jewelry", to: "/collection" },
+      { label: "Rings", to: "/collection?c=rings" },
+      { label: "Chains & Necklaces", to: "/collection?c=necklaces" },
+      { label: "Pendants", to: "/collection?c=pendants" },
+      { label: "Earrings", to: "/collection?c=earrings" },
+      { label: "Bracelets", to: "/collection?c=bracelets" },
       { label: "Ring Builder", to: "/build" },
       { label: "Lookbook", to: "/lookbook" },
     ],
@@ -116,7 +116,7 @@ function SitemapPage() {
               {PRODUCTS.map((p) => (
                 <Link
                   key={p.id}
-                  to="/shop/$productId"
+                  to="/collection/$productId"
                   params={{ productId: p.id }}
                   className="text-sm text-muted-foreground hover:text-foreground transition-colors py-1 link-underline"
                 >

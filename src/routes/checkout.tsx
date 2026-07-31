@@ -154,7 +154,7 @@ function CheckoutPage() {
           <h1 className="font-display text-5xl">Your bag is empty</h1>
           <p className="mt-4 text-muted-foreground">Add a piece before checking out.</p>
           <Link
-            to="/shop"
+            to="/collection"
             className="mt-8 inline-block bg-primary text-primary-foreground px-7 py-3.5 text-[11px] uppercase tracking-[0.28em] hover:opacity-90 transition-colors"
           >
             Discover the Collection

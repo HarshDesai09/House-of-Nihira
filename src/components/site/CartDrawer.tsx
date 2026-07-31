@@ -56,7 +56,7 @@ export function CartDrawer() {
               Begin with a piece from the Maison.
             </p>
             <Link
-              to="/shop"
+              to="/collection"
               onClick={() => setOpen(false)}
               className="mt-8 bg-foreground text-background px-7 py-3.5 text-[11px] uppercase tracking-[0.28em] hover:bg-primary transition-colors"
             >
@@ -72,7 +72,7 @@ export function CartDrawer() {
                 return (
                   <li key={p.id + (l.size ?? "")} className="py-5 flex gap-4">
                     <Link
-                      to="/shop/$productId"
+                      to="/collection/$productId"
                       params={{ productId: p.id }}
                       onClick={() => setOpen(false)}
                       className="block w-20 h-24 bg-secondary/50 overflow-hidden shrink-0"

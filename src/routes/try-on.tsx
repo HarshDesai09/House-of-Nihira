@@ -275,7 +275,7 @@ function TryOnPage() {
             <div className="flex items-center justify-between mb-5">
               <p className="eyebrow-gold">Choose a Piece</p>
               <Link
-                to="/shop/$productId"
+                to="/collection/$productId"
                 params={{ productId: selected.id }}
                 className="text-[11px] uppercase tracking-[0.2em] text-primary link-underline"
               >

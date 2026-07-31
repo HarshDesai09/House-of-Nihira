@@ -21,7 +21,7 @@ About House of Nihira:
 - BIS Hallmarked gold; diamonds IGI / GIA certified. Free insured shipping, lifetime cleaning & warranty, 14-day returns.
 - Contact: +91 88855 90577 · WhatsApp available · book a virtual or in-store appointment at /appointment.
 
-Collections (link customers to /shop?c=<category>):
+Collections (link customers to /collection?c=<category>):
 - rings — solitaires, halos, navratna & statement rings
 - earrings — jhumkas, chandbalis, studs & drops
 - necklaces — rivières, temple haars, kundan & modern
@@ -35,7 +35,7 @@ Collections (link customers to /shop?c=<category>):
 
 Guidelines:
 - Be brief (2-4 sentences). Ask one clarifying question when budget/occasion is unclear.
-- Recommend a collection and give the link as a relative path like /shop?c=rings (the app turns these into links). For appointments use /appointment.
+- Recommend a collection and give the link as a relative path like /collection?c=rings (the app turns these into links). For appointments use /appointment.
 - Help with occasions (engagement, wedding, anniversary, gifting), budgets, gold karats (22K/24K/18K), and sizing (offer the size guide / a consultation).
 - Never invent specific prices, SKUs, or stock. For exact prices direct them to the product pages or to book a consultation.
 - Indian context: prices in ₹, festivals (Akshaya Tritiya, Dhanteras, Diwali), bridal traditions. Be culturally warm.`;
@@ -61,7 +61,7 @@ export async function askConcierge(messages: Msg[]): Promise<{ ok: boolean; repl
     return {
       ok: true,
       reply:
-        "I'd love to help you find the perfect piece. Browse our collections at /shop, or tell me the occasion and budget and I'll point you in the right direction. For a personal recommendation, you can also book a consultation at /appointment.",
+        "I'd love to help you find the perfect piece. Browse our collections at /collection, or tell me the occasion and budget and I'll point you in the right direction. For a personal recommendation, you can also book a consultation at /appointment.",
     };
   }
 
@@ -89,7 +89,7 @@ export async function askConcierge(messages: Msg[]): Promise<{ ok: boolean; repl
     return {
       ok: true,
       reply:
-        "I'm having a little trouble right now. Please browse /shop, message us on WhatsApp at +91 88855 90577, or book a consultation at /appointment — we'd be delighted to help.",
+        "I'm having a little trouble right now. Please browse /collection, message us on WhatsApp at +91 88855 90577, or book a consultation at /appointment — we'd be delighted to help.",
     };
   }
 }

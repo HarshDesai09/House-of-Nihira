@@ -2845,7 +2845,7 @@ function Products({
                       <Copy className="h-4 w-4" />
                     </button>
                     <a
-                      href={`/shop/${p.id}`}
+                      href={`/collection/${p.id}`}
                       target="_blank"
                       rel="noopener noreferrer"
                       className="p-1.5 text-muted-foreground hover:text-primary hover:bg-secondary transition-colors"
@@ -4993,7 +4993,7 @@ function Settings({
         />
         <div className="grid grid-cols-2 gap-3">
           <Field k="festival_cta_label" label="Button text" placeholder="Shop Dhanteras" />
-          <Field k="festival_cta_link" label="Button link" placeholder="/shop?c=bridal" />
+          <Field k="festival_cta_link" label="Button link" placeholder="/collection?c=bridal" />
         </div>
         <Field k="festival_coupon" label="Coupon code (optional)" placeholder="DHAN10" />
       </div>

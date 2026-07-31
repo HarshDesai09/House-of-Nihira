@@ -270,7 +270,7 @@ function ToolsPage() {
         <div className="mx-auto max-w-2xl px-6 lg:px-10 mt-12 text-center">
           <p className="text-sm text-muted-foreground">
             Found a piece you love?{" "}
-            <Link to="/shop" className="text-primary link-underline">
+            <Link to="/collection" className="text-primary link-underline">
               Browse the collection
             </Link>{" "}
             or{" "}

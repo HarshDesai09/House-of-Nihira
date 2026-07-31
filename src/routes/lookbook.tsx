@@ -123,7 +123,7 @@ function LookbookPage() {
             {LOOKS.map((look) => (
               <Link
                 key={look.id}
-                to="/shop/$productId"
+                to="/collection/$productId"
                 params={{ productId: look.id }}
                 className={`group relative overflow-hidden bg-secondary/40 ${look.span}`}
               >
@@ -180,7 +180,7 @@ function LookbookPage() {
           </h2>
           <div className="mt-10 flex flex-wrap justify-center gap-4">
             <Link
-              to="/shop"
+              to="/collection"
               className="bg-foreground text-background px-8 py-4 text-[11px] uppercase tracking-[0.28em] hover:bg-primary transition-colors duration-500"
             >
               Shop the Collection

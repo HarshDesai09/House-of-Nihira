@@ -41,7 +41,7 @@ function CartPage() {
                 Your bag is empty. Begin with a piece from the Maison.
               </p>
               <Link
-                to="/shop"
+                to="/collection"
                 className="mt-8 inline-block bg-foreground text-background px-7 py-3.5 text-[11px] uppercase tracking-[0.28em] hover:bg-primary transition-colors"
               >
                 Discover the Collection
@@ -57,7 +57,7 @@ function CartPage() {
                   return (
                     <li key={p.id + (l.size ?? "")} className="py-8 flex gap-6">
                       <Link
-                        to="/shop/$productId"
+                        to="/collection/$productId"
                         params={{ productId: p.id }}
                         className="block w-28 sm:w-36 aspect-[4/5] bg-secondary/40 overflow-hidden shrink-0"
                       >
@@ -203,7 +203,7 @@ function CartPage() {
                     Secure Checkout <ArrowRight className="h-3.5 w-3.5" />
                   </Link>
                   <Link
-                    to="/shop"
+                    to="/collection"
                     className="mt-3 block text-center text-[11px] uppercase tracking-[0.24em] link-underline"
                   >
                     Continue Shopping

@@ -126,7 +126,7 @@ function NotFoundComponent() {
                 Return Home
               </Link>
               <Link
-                to="/shop"
+                to="/collection"
                 className="border border-border px-7 py-3.5 text-[11px] uppercase tracking-[0.28em] hover:border-foreground transition-colors"
               >
                 Browse Collection
@@ -140,7 +140,7 @@ function NotFoundComponent() {
                 {featured.map((p) => (
                   <Link
                     key={p.id}
-                    to="/shop/$productId"
+                    to="/collection/$productId"
                     params={{ productId: p.id }}
                     className="group block"
                   >

@@ -159,7 +159,7 @@ function AtelierPage() {
               Mon–Sat: 10am–7pm · Sun: 12pm–6pm. Walk in or call +1 314-243-5265.
             </p>
             <Link
-              to="/shop"
+              to="/collection"
               className="mt-8 self-start bg-ivory text-ink px-8 py-4 text-[11px] uppercase tracking-[0.28em] hover:bg-gold transition-colors duration-500"
             >
               Start Design Now

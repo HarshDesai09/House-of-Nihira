@@ -167,7 +167,7 @@ function AboutPage() {
                 Book a Viewing
               </Link>
               <Link
-                to="/shop"
+                to="/collection"
                 className="border border-ivory text-ivory px-8 py-4 text-[11px] uppercase tracking-[0.28em] hover:bg-ivory/10 transition-colors"
               >
                 Browse Collection

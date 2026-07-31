@@ -69,7 +69,7 @@ export const Route = createFileRoute("/collections/$slug")({
     <div className="min-h-screen flex flex-col items-center justify-center bg-background text-foreground p-6 text-center">
       <p className="eyebrow">404</p>
       <h1 className="mt-4 font-display text-5xl">Collection not found</h1>
-      <Link to="/shop" className="mt-8 link-underline text-[11px] uppercase tracking-[0.28em]">
+      <Link to="/collection" className="mt-8 link-underline text-[11px] uppercase tracking-[0.28em]">
         Browse the full collection
       </Link>
     </div>
@@ -133,7 +133,7 @@ function CollectionPage() {
             <div className="py-20 text-center">
               <p className="text-muted-foreground">No pieces in this collection yet.</p>
               <Link
-                to="/shop"
+                to="/collection"
                 className="mt-6 inline-block link-underline text-[11px] uppercase tracking-[0.28em]"
               >
                 Browse all pieces
@@ -144,7 +144,7 @@ function CollectionPage() {
               {products.map((p) => (
                 <div key={p.id} className="group">
                   <Link
-                    to="/shop/$productId"
+                    to="/collection/$productId"
                     params={{ productId: p.id }}
                     className="block relative overflow-hidden bg-secondary/40 aspect-[4/5]"
                   >
@@ -174,7 +174,7 @@ function CollectionPage() {
                       />
                     </button>
                   </Link>
-                  <Link to="/shop/$productId" params={{ productId: p.id }} className="block mt-5">
+                  <Link to="/collection/$productId" params={{ productId: p.id }} className="block mt-5">
                     <div className="flex items-start justify-between gap-3">
                       <div>
                         <h3 className="font-display text-xl lg:text-2xl leading-tight">{p.name}</h3>

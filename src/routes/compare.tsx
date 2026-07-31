@@ -64,7 +64,7 @@ function ComparePage() {
             here.
           </p>
           <Link
-            to="/shop"
+            to="/collection"
             className="mt-8 inline-block bg-primary text-primary-foreground px-8 py-4 text-[11px] uppercase tracking-[0.28em] hover:opacity-90 transition-opacity"
           >
             Browse Collection
@@ -115,7 +115,7 @@ function ComparePage() {
                         <X className="h-3.5 w-3.5" />
                       </button>
                       <Link
-                        to="/shop/$productId"
+                        to="/collection/$productId"
                         params={{ productId: p.id }}
                         className="block aspect-[3/4] bg-secondary overflow-hidden group"
                       >
@@ -126,7 +126,7 @@ function ComparePage() {
                         />
                       </Link>
                       <Link
-                        to="/shop/$productId"
+                        to="/collection/$productId"
                         params={{ productId: p.id }}
                         className="block mt-3"
                       >
@@ -203,7 +203,7 @@ function ComparePage() {
                   <td key={p.id} className="p-3 align-top border-t border-border">
                     {poa ? (
                       <Link
-                        to="/shop/$productId"
+                        to="/collection/$productId"
                         params={{ productId: p.id }}
                         className="w-full flex items-center justify-center gap-2 bg-primary text-primary-foreground py-3 text-[10px] uppercase tracking-[0.2em] hover:opacity-90 transition-opacity"
                       >
@@ -227,7 +227,7 @@ function ComparePage() {
         {items.length < 3 && (
           <div className="mx-auto max-w-7xl px-6 lg:px-10 mt-8">
             <Link
-              to="/shop"
+              to="/collection"
               className="inline-block link-underline text-[11px] uppercase tracking-[0.28em] text-primary"
             >
               + Add more pieces to compare

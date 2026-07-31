@@ -80,7 +80,7 @@ function SearchOverlay({ onClose }: { onClose: () => void }) {
               {results.map((p) => (
                 <li key={p.id}>
                   <Link
-                    to="/shop/$productId"
+                    to="/collection/$productId"
                     params={{ productId: p.id }}
                     onClick={onClose}
                     className="flex items-center gap-5 py-4 hover:bg-secondary -mx-3 px-3 transition-colors group"
@@ -216,10 +216,18 @@ export function Header() {
                   <div className="absolute top-full left-0 pt-2 z-50 animate-dropdown">
                     <div className="w-56 bg-background border border-border shadow-luxe py-3">
                       <div className="hairline-gold mx-5 mb-2" />
+                      <Link
+                        to="/collection"
+                        search={{ c: undefined }}
+                        onClick={() => setShopOpen(false)}
+                        className="block px-5 py-2.5 text-[11px] uppercase tracking-[0.22em] text-foreground hover:text-gold hover:bg-secondary transition-colors"
+                      >
+                        All
+                      </Link>
                       {NAV_SHOP.map((item) => (
                         <Link
                           key={item.c}
-                          to="/shop"
+                          to="/collection"
                           search={{ c: item.c }}
                           onClick={() => setShopOpen(false)}
                           className="block px-5 py-2.5 text-[11px] uppercase tracking-[0.22em] text-muted-foreground hover:text-gold hover:bg-secondary transition-colors"
@@ -380,10 +388,17 @@ export function Header() {
             </div>
             <nav className="flex flex-col px-6 py-8 gap-1">
               <p className="eyebrow-gold mb-3 mt-2">Collections</p>
+              <Link
+                to="/collection"
+                search={{ c: undefined }}
+                className="font-display text-2xl py-2 hover:text-gold transition-colors"
+              >
+                All
+              </Link>
               {NAV_SHOP.map((item) => (
                 <Link
                   key={item.c}
-                  to="/shop"
+                  to="/collection"
                   search={{ c: item.c }}
                   className="font-display text-2xl py-2 hover:text-gold transition-colors"
                 >

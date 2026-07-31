@@ -1,0 +1,396 @@
+import { useState, useRef, useEffect } from "react";
+import { createFileRoute, Link } from "@tanstack/react-router";
+import { z } from "zod";
+import { Heart, ChevronDown, X, ShoppingBag, Search } from "lucide-react";
+import {
+  PRODUCTS,
+  formatPrice,
+  isOnSale,
+  CATEGORY_LABEL,
+  type Category,
+  type Product,
+} from "@/data/products";
+import { useProductOverrides, isActive } from "@/data/overrides";
+import { usePriceOnRequest } from "@/data/priceMode";
+import { Header } from "@/components/site/Header";
+import { Footer } from "@/components/site/Footer";
+import { PriceTag, SaleBadge } from "@/components/site/PriceTag";
+import { StockNote } from "@/components/site/StockNote";
+import { CardGallery } from "@/components/site/CardGallery";
+import { RecentlyViewed } from "@/components/site/RecentlyViewed";
+import { useWishlist, useCart, useCartDrawer } from "@/store/cart";
+
+const searchSchema = z.object({
+  c: z
+    .enum([
+      "rings",
+      "earrings",
+      "necklaces",
+      "bangles",
+      "pendants",
+      "bracelets",
+      "chains",
+      "brooches",
+      "bridal",
+      "mangalsutra",
+    ])
+    .optional(),
+});
+
+export const Route = createFileRoute("/collection")({
+  validateSearch: searchSchema,
+  component: ShopPage,
+  head: () => ({
+    meta: [
+      { title: "Fine Jewelry, House of Nihira" },
+      {
+        name: "description",
+        content:
+          "Browse rings, chains, pendants, earrings and bracelets, handcrafted at House of Nihira, Secunderabad, Telangana.",
+      },
+    ],
+  }),
+});
+
+const FILTERS: { label: string; value: Category | undefined }[] = [
+  { label: "All", value: undefined },
+  { label: "Rings", value: "rings" },
+  { label: "Earrings", value: "earrings" },
+  { label: "Necklaces", value: "necklaces" },
+  { label: "Bangles", value: "bangles" },
+  { label: "Pendants", value: "pendants" },
+  { label: "Bracelets", value: "bracelets" },
+  { label: "Chains", value: "chains" },
+  { label: "Brooches", value: "brooches" },
+  { label: "Bridal", value: "bridal" },
+  { label: "Mangalsutra", value: "mangalsutra" },
+];
+
+type SortKey = "featured" | "price-asc" | "price-desc" | "name-asc";
+const SORT_OPTIONS: { label: string; value: SortKey }[] = [
+  { label: "Featured", value: "featured" },
+  { label: "Price: Low → High", value: "price-asc" },
+  { label: "Price: High → Low", value: "price-desc" },
+  { label: "Name: A → Z", value: "name-asc" },
+];
+
+function sortProducts(items: Product[], sort: SortKey) {
+  const clone = [...items];
+  if (sort === "price-asc") return clone.sort((a, b) => a.price - b.price);
+  if (sort === "price-desc") return clone.sort((a, b) => b.price - a.price);
+  if (sort === "name-asc") return clone.sort((a, b) => a.name.localeCompare(b.name));
+  return clone;
+}
+
+// ── Quick View Modal ──────────────────────────────────────────────────────────
+function QuickViewModal({ product, onClose }: { product: Product; onClose: () => void }) {
+  const { add } = useCart();
+  const { setOpen } = useCartDrawer();
+  const { has, toggle } = useWishlist();
+  const [size, setSize] = useState<string | undefined>(
+    product.sizes?.[Math.floor((product.sizes.length - 1) / 2)],
+  );
+  const overlayRef = useRef<HTMLDivElement>(null);
+
+  useEffect(() => {
+    const onKey = (e: KeyboardEvent) => {
+      if (e.key === "Escape") onClose();
+    };
+    window.addEventListener("keydown", onKey);
+    document.body.style.overflow = "hidden";
+    return () => {
+      window.removeEventListener("keydown", onKey);
+      document.body.style.overflow = "";
+    };
+  }, [onClose]);
+
+  const poa = usePriceOnRequest();
+  const handleAdd = () => {
+    add(product.id, { qty: 1, size });
+    onClose();
+  };
+
+  return (
+    <div
+      ref={overlayRef}
+      className="fixed inset-0 z-[70] flex items-center justify-center p-4 bg-foreground/50 backdrop-blur-sm"
+      onClick={(e) => {
+        if (e.target === overlayRef.current) onClose();
+      }}
+    >
+      <div className="bg-background w-full max-w-2xl max-h-[90vh] overflow-y-auto shadow-luxe">
+        <div className="flex items-center justify-between p-5 border-b border-border">
+          <p className="eyebrow">{product.collection}</p>
+          <button onClick={onClose} className="p-2 hover:bg-secondary transition-colors">
+            <X className="h-5 w-5" />
+          </button>
+        </div>
+        <div className="grid sm:grid-cols-2 gap-0">
+          <div className="relative bg-secondary/40 aspect-square overflow-hidden group">
+            <CardGallery images={product.gallery} alt={product.name} />
+          </div>
+          <div className="p-6 flex flex-col">
+            <h2 className="font-display text-3xl leading-tight">{product.name}</h2>
+            <p className="mt-1 text-sm text-muted-foreground">{product.meta}</p>
+            <p className="mt-4 text-2xl tabular-nums">
+              <PriceTag product={product} />
+            </p>
+            <StockNote product={product} className="mt-2" />
+            <p className="mt-4 text-sm text-muted-foreground leading-relaxed line-clamp-3">
+              {product.description}
+            </p>
+
+            {product.sizes && (
+              <div className="mt-5">
+                <p className="text-[11px] uppercase tracking-[0.24em] mb-2">
+                  {product.category === "rings" ? "Ring Size" : "Length"}
+                </p>
+                <div className="flex flex-wrap gap-1.5">
+                  {product.sizes.map((s) => (
+                    <button
+                      key={s}
+                      onClick={() => setSize(s)}
+                      className={`px-3 py-2 text-xs border transition-colors ${
+                        size === s
+                          ? "bg-foreground text-background border-foreground"
+                          : "border-border hover:border-foreground"
+                      }`}
+                    >
+                      {s}
+                    </button>
+                  ))}
+                </div>
+              </div>
+            )}
+
+            <div className="mt-auto pt-5 flex flex-col gap-2">
+              {poa ? (
+                <Link
+                  to="/collection/$productId"
+                  params={{ productId: product.id }}
+                  onClick={onClose}
+                  className="flex items-center justify-center gap-2 bg-foreground text-background py-3.5 text-[11px] uppercase tracking-[0.28em] hover:bg-primary transition-colors duration-500"
+                >
+                  View &amp; Enquire
+                </Link>
+              ) : (
+                <button
+                  onClick={handleAdd}
+                  className="flex items-center justify-center gap-2 bg-foreground text-background py-3.5 text-[11px] uppercase tracking-[0.28em] hover:bg-primary transition-colors duration-500"
+                >
+                  <ShoppingBag className="h-3.5 w-3.5" />
+                  Add to Bag
+                </button>
+              )}
+              <button
+                onClick={() => toggle(product.id)}
+                className="flex items-center justify-center gap-2 border border-border py-3.5 text-[11px] uppercase tracking-[0.28em] hover:border-foreground transition-colors"
+              >
+                <Heart
+                  className={`h-3.5 w-3.5 ${has(product.id) ? "fill-primary text-primary" : ""}`}
+                />
+                {has(product.id) ? "Saved" : "Wishlist"}
+              </button>
+              <Link
+                to="/collection/$productId"
+                params={{ productId: product.id }}
+                onClick={onClose}
+                className="text-center text-[11px] uppercase tracking-[0.24em] text-muted-foreground hover:text-foreground transition-colors py-2"
+              >
+                Full details →
+              </Link>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  );
+}
+
+function ShopPage() {
+  const { c } = Route.useSearch() as { c?: Category };
+  const { has, toggle } = useWishlist();
+  const [sort, setSort] = useState<SortKey>("featured");
+  const [sortOpen, setSortOpen] = useState(false);
+  const [quickView, setQuickView] = useState<Product | null>(null);
+  const [query, setQuery] = useState("");
+  useProductOverrides(); // re-render once admin overrides load
+
+  const q = query.trim().toLowerCase();
+  const filtered = (c ? PRODUCTS.filter((p) => p.category === c) : PRODUCTS).filter((p) => {
+    if (!isActive(p)) return false;
+    if (
+      q &&
+      !`${p.name} ${p.collection} ${p.meta} ${CATEGORY_LABEL[p.category]}`
+        .toLowerCase()
+        .includes(q)
+    )
+      return false;
+    return true;
+  });
+  const items = sortProducts(filtered, sort);
+  const heading = c ? CATEGORY_LABEL[c] : "The Collection";
+
+  return (
+    <main className="min-h-screen bg-background text-foreground">
+      {quickView && <QuickViewModal product={quickView} onClose={() => setQuickView(null)} />}
+      <Header />
+
+      <section className="pt-36 lg:pt-44 pb-14 lg:pb-20 border-b border-border">
+        <div className="mx-auto max-w-7xl px-6 lg:px-10">
+          <p className="eyebrow">{c ? "Category" : "The Maison"}</p>
+          <h1 className="mt-5 font-display text-5xl sm:text-6xl lg:text-7xl text-balance max-w-3xl">
+            {heading}
+          </h1>
+          <p className="mt-7 max-w-xl text-base text-muted-foreground leading-relaxed">
+            Each piece is hand-finished in our atelier at Secunderabad. Browse the full collection
+            or refine by category.
+          </p>
+
+          {/* Filters row */}
+          <div className="mt-10 flex flex-wrap items-center justify-between gap-4">
+            <div className="flex flex-wrap items-center gap-2">
+              {FILTERS.map((f) => {
+                const active = f.value === c;
+                return (
+                  <Link
+                    key={f.label}
+                    to="/collection"
+                    search={{ c: f.value }}
+                    className={`px-5 py-2.5 text-[11px] uppercase tracking-[0.24em] border transition-colors ${
+                      active
+                        ? "bg-foreground text-background border-foreground"
+                        : "border-border hover:border-foreground"
+                    }`}
+                  >
+                    {f.label}
+                  </Link>
+                );
+              })}
+            </div>
+
+            <div className="flex items-center gap-3 flex-wrap">
+              {/* Search across name, collection, category */}
+              <div className="relative">
+                <Search className="pointer-events-none absolute left-3 top-1/2 -translate-y-1/2 h-3.5 w-3.5 text-muted-foreground" />
+                <input
+                  type="search"
+                  value={query}
+                  onChange={(e) => setQuery(e.target.value)}
+                  placeholder="Search pieces"
+                  aria-label="Search pieces"
+                  className="w-40 sm:w-52 border border-border pl-9 pr-3 py-2.5 text-sm outline-none focus:border-foreground bg-background"
+                />
+              </div>
+
+              {/* Sort */}
+              <div className="relative">
+                <button
+                  onClick={() => setSortOpen(!sortOpen)}
+                  className="flex items-center gap-2 px-5 py-2.5 text-[11px] uppercase tracking-[0.24em] border border-border hover:border-foreground transition-colors"
+                >
+                  {SORT_OPTIONS.find((o) => o.value === sort)?.label}
+                  <ChevronDown
+                    className={`h-3.5 w-3.5 transition-transform ${sortOpen ? "rotate-180" : ""}`}
+                  />
+                </button>
+                {sortOpen && (
+                  <div className="absolute right-0 top-full mt-1 bg-background border border-border shadow-soft z-20 min-w-[200px]">
+                    {SORT_OPTIONS.map((o) => (
+                      <button
+                        key={o.value}
+                        onClick={() => {
+                          setSort(o.value);
+                          setSortOpen(false);
+                        }}
+                        className={`block w-full text-left px-5 py-3 text-[11px] uppercase tracking-[0.24em] hover:bg-secondary transition-colors ${sort === o.value ? "text-primary" : ""}`}
+                      >
+                        {o.label}
+                      </button>
+                    ))}
+                  </div>
+                )}
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <section className="py-14 lg:py-20">
+        <div className="mx-auto max-w-7xl px-6 lg:px-10">
+          <p className="text-[11px] uppercase tracking-[0.24em] text-muted-foreground mb-8">
+            {items.length} {items.length === 1 ? "piece" : "pieces"}
+          </p>
+          {items.length === 0 ? (
+            <p className="text-muted-foreground">No pieces match your filters.</p>
+          ) : (
+            <div className="grid grid-cols-2 lg:grid-cols-3 gap-6 lg:gap-10">
+              {items.map((p) => (
+                <div key={p.id} className="group">
+                  <div className="relative overflow-hidden bg-secondary/40 aspect-[4/5] transition-shadow duration-700 group-hover:shadow-luxe">
+                    <CardGallery
+                      images={p.gallery}
+                      alt={p.name}
+                      imgClassName="transition-transform duration-[1600ms] ease-out group-hover:scale-105"
+                    />
+                    <Link
+                      to="/collection/$productId"
+                      params={{ productId: p.id }}
+                      aria-label={p.name}
+                      className="absolute inset-0 z-10"
+                    />
+                    {isOnSale(p) ? (
+                      <SaleBadge product={p} />
+                    ) : (
+                      p.badge && (
+                        <span
+                          className={`absolute top-3 left-3 z-30 px-2.5 py-1 text-[9px] uppercase tracking-[0.22em] pointer-events-none ${p.badge === "new" ? "bg-primary text-primary-foreground" : "bg-foreground text-background"}`}
+                        >
+                          {p.badge === "new" ? "New" : "Best Seller"}
+                        </span>
+                      )
+                    )}
+                    <button
+                      aria-label="Add to wishlist"
+                      onClick={() => toggle(p.id)}
+                      className="absolute top-3 right-3 z-30 p-2 bg-background/80 backdrop-blur-sm hover:bg-background transition-colors"
+                    >
+                      <Heart
+                        className={`h-4 w-4 ${has(p.id) ? "fill-primary text-primary" : ""}`}
+                      />
+                    </button>
+                    {/* Quick view — sits above the gallery dots */}
+                    <button
+                      onClick={() => setQuickView(p)}
+                      className="absolute bottom-8 left-1/2 -translate-x-1/2 z-30 px-5 py-2.5 bg-background/90 backdrop-blur-sm text-[10px] uppercase tracking-[0.26em] opacity-0 group-hover:opacity-100 translate-y-2 group-hover:translate-y-0 transition-all duration-300 whitespace-nowrap hover:bg-background"
+                    >
+                      Quick View
+                    </button>
+                  </div>
+                  <Link to="/collection/$productId" params={{ productId: p.id }} className="block mt-5">
+                    <p className="text-[10px] uppercase tracking-[0.24em] text-muted-foreground">
+                      {p.collection}
+                    </p>
+                    <div className="mt-1 flex items-start justify-between gap-3">
+                      <div className="min-w-0">
+                        <h3 className="font-display text-xl lg:text-2xl leading-tight underline-gold">
+                          {p.name}
+                        </h3>
+                        <p className="mt-1 text-xs text-muted-foreground">{p.meta}</p>
+                        <StockNote product={p} className="mt-1.5" />
+                      </div>
+                      <PriceTag product={p} className="text-sm tabular-nums shrink-0" />
+                    </div>
+                  </Link>
+                </div>
+              ))}
+            </div>
+          )}
+        </div>
+      </section>
+
+      <RecentlyViewed />
+      <Footer />
+    </main>
+  );
+}

@@ -282,7 +282,7 @@ function AccountPage() {
                     {wishlistProducts.map((p) => (
                       <Link
                         key={p.id}
-                        to="/shop/$productId"
+                        to="/collection/$productId"
                         params={{ productId: p.id }}
                         className="group"
                       >
@@ -462,7 +462,7 @@ function EmptyState({ text, cta }: { text: string; cta: string }) {
     <div className="border border-border p-12 text-center">
       <p className="text-muted-foreground">{text}</p>
       <Link
-        to="/shop"
+        to="/collection"
         className="mt-4 inline-block text-[11px] uppercase tracking-[0.28em] text-primary link-underline"
       >
         {cta} →

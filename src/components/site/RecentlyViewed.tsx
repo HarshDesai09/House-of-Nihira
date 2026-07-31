@@ -33,13 +33,13 @@ export function RecentlyViewed({ excludeId }: { excludeId?: string }) {
                   imgClassName="transition-transform duration-[1200ms] ease-out group-hover:scale-105"
                 />
                 <Link
-                  to="/shop/$productId"
+                  to="/collection/$productId"
                   params={{ productId: p.id }}
                   aria-label={p.name}
                   className="absolute inset-0 z-10"
                 />
               </div>
-              <Link to="/shop/$productId" params={{ productId: p.id }} className="block mt-3">
+              <Link to="/collection/$productId" params={{ productId: p.id }} className="block mt-3">
                 <h3 className="font-display text-base leading-tight">{p.name}</h3>
                 <PriceText
                   amount={sellingPrice(p)}

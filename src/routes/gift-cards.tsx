@@ -151,7 +151,7 @@ function GiftCardsPage() {
                 Issue Another
               </button>
               <Link
-                to="/shop"
+                to="/collection"
                 className="border border-border px-7 py-3.5 text-[11px] uppercase tracking-[0.28em] hover:border-foreground transition-colors"
               >
                 Shop the Collection

@@ -256,7 +256,7 @@ function BridalPlannerPage() {
                   product && (
                     <li key={item.id} className="p-4 flex items-center gap-4">
                       <Link
-                        to="/shop/$productId"
+                        to="/collection/$productId"
                         params={{ productId: product.id }}
                         className="w-14 h-14 bg-secondary overflow-hidden shrink-0"
                       >
@@ -271,7 +271,7 @@ function BridalPlannerPage() {
                           {item.label}
                         </p>
                         <Link
-                          to="/shop/$productId"
+                          to="/collection/$productId"
                           params={{ productId: product.id }}
                           className="text-sm font-medium hover:text-primary transition-colors truncate block"
                         >
@@ -296,7 +296,7 @@ function BridalPlannerPage() {
                 </p>
               </div>
               <Link
-                to="/shop"
+                to="/collection"
                 search={{ c: "bridal" }}
                 className="bg-primary text-primary-foreground px-7 py-3.5 text-[11px] uppercase tracking-[0.28em] hover:opacity-90 transition-opacity"
               >

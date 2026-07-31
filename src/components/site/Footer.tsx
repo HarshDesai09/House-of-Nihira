@@ -86,7 +86,7 @@ export function Footer() {
               ].map((item) => (
                 <li key={item.label}>
                   <Link
-                    to="/shop"
+                    to="/collection"
                     search={{ c: item.c as never }}
                     className="text-sm text-primary-foreground/80 hover:text-gold transition-colors"
                   >

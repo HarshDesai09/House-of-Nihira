@@ -57,7 +57,7 @@ function PublicRegistry() {
           <p className="eyebrow">Not found</p>
           <h1 className="mt-4 font-display text-4xl">This registry doesn't exist</h1>
           <Link
-            to="/shop"
+            to="/collection"
             className="mt-8 inline-block link-underline text-[11px] uppercase tracking-[0.28em]"
           >
             Browse the collection
@@ -101,7 +101,7 @@ function PublicRegistry() {
                       className={`border border-border ${reserved ? "opacity-70" : ""}`}
                     >
                       <Link
-                        to="/shop/$productId"
+                        to="/collection/$productId"
                         params={{ productId: p.id }}
                         className="block relative aspect-[3/4] bg-secondary overflow-hidden group"
                       >
@@ -128,7 +128,7 @@ function PublicRegistry() {
                         ) : (
                           <div className="mt-3 flex flex-col gap-2">
                             <Link
-                              to="/shop/$productId"
+                              to="/collection/$productId"
                               params={{ productId: p.id }}
                               className="inline-flex items-center justify-center gap-2 bg-foreground text-background py-2.5 text-[10px] uppercase tracking-[0.22em] hover:bg-primary transition-colors"
                             >

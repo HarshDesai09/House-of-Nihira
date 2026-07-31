@@ -83,7 +83,7 @@ export async function sendCampaign(to: string, subject: string, bodyText: string
     <div style="font-family:Inter,Arial,sans-serif;max-width:560px;margin:auto;color:#1a1a1a">
       <p style="font-family:Georgia,serif;font-size:22px;letter-spacing:2px;text-transform:uppercase;color:#1B4332">House of Nihira</p>
       <div style="font-size:15px;color:#1a1a1a">${paragraphs}</div>
-      <p style="margin-top:24px"><a href="https://houseofnihira.com/shop" style="background:#1B4332;color:#fff;padding:12px 22px;text-decoration:none;font-size:12px;letter-spacing:2px;text-transform:uppercase">Shop the Collection</a></p>
+      <p style="margin-top:24px"><a href="https://houseofnihira.com/collection" style="background:#1B4332;color:#fff;padding:12px 22px;text-decoration:none;font-size:12px;letter-spacing:2px;text-transform:uppercase">Shop the Collection</a></p>
       <p style="color:#6b6358;font-size:12px;margin-top:24px">House of Nihira · Mumbai · ${STORE_EMAIL}</p>
     </div>`;
   await send(to, subject, html);

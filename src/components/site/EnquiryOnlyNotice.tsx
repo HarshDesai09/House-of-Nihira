@@ -23,7 +23,7 @@ export function EnquiryOnlyNotice() {
           </p>
           <div className="mt-9 flex flex-wrap justify-center gap-4">
             <Link
-              to="/shop"
+              to="/collection"
               className="bg-foreground text-background px-7 py-3.5 text-[11px] uppercase tracking-[0.28em] hover:bg-primary transition-colors"
             >
               Browse the Collection

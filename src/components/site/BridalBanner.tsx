@@ -35,7 +35,7 @@ export function BridalBanner() {
           </p>
           <div className="mt-10 flex flex-wrap gap-4 animate-fade-up delay-400">
             <Link
-              to="/shop"
+              to="/collection"
               search={{ c: "bridal" }}
               className="bg-primary text-primary-foreground px-10 py-4 text-[11px] uppercase tracking-[0.3em] hover:bg-[#2D6A4F] transition-colors duration-500"
             >

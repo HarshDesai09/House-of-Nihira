@@ -200,7 +200,7 @@ function ConfirmPage() {
             >
               Track Order
             </Link>
-            <Link to="/shop" className="link-underline text-[11px] uppercase tracking-[0.24em]">
+            <Link to="/collection" className="link-underline text-[11px] uppercase tracking-[0.24em]">
               Continue Shopping
             </Link>
           </div>

@@ -138,7 +138,7 @@ function ReturnsPage() {
                 >
                   Start another
                 </button>
-                <Link to="/shop" className="text-[11px] uppercase tracking-[0.24em] link-underline">
+                <Link to="/collection" className="text-[11px] uppercase tracking-[0.24em] link-underline">
                   Browse Collection
                 </Link>
               </div>
