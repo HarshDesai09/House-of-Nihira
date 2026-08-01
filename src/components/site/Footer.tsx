@@ -28,6 +28,14 @@ export function Footer() {
         <div className="grid lg:grid-cols-12 gap-10 lg:gap-16">
           {/* Brand */}
           <div className="lg:col-span-4">
+            <img
+              src="/img/nihira-emblem.png"
+              alt="House of Nihira emblem"
+              loading="lazy"
+              width={160}
+              height={160}
+              className="mb-6 h-32 w-auto lg:h-40"
+            />
             <div className="mb-6">
               <p className="font-display text-2xl tracking-[0.22em] uppercase text-ivory">
                 {BRAND.name}
