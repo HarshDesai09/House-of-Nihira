@@ -33,6 +33,9 @@ export interface RawOverride {
   karat?: number | null;
   makingPct?: number | null;
   stoneValue?: number | null;
+  /** True when base64 image data was stripped from the bulk payload and must be
+   *  lazy-loaded via applyProductMedia. */
+  hasMedia?: boolean;
 }
 
 let version = 0;
@@ -67,6 +70,27 @@ export function applyProductOverrides(overrides: RawOverride[]) {
   listeners.forEach((l) => l());
 }
 
+/**
+ * Apply lazily-loaded image data (base64 or URL) fetched per product for rows
+ * flagged `hasMedia`. Mutates the in-memory gallery and re-renders subscribers,
+ * so images fill in progressively without bloating the initial catalog fetch.
+ */
+export function applyProductMedia(media: Record<string, { image?: string; images?: string[] }>) {
+  let changed = false;
+  for (const [id, m] of Object.entries(media)) {
+    const p = PRODUCTS.find((x) => x.id === id);
+    if (!p) continue;
+    if (m.images && m.images.length > 0) p.gallery = m.images;
+    else if (m.image) p.gallery = [m.image, ...p.gallery.slice(1)];
+    else continue;
+    changed = true;
+  }
+  if (changed) {
+    version++;
+    listeners.forEach((l) => l());
+  }
+}
+
 export interface RawCustomProduct {
   id: string;
   sku: string;
@@ -91,6 +115,8 @@ export interface RawCustomProduct {
   stoneValue?: number;
   badge?: string;
   active?: boolean;
+  /** True when base64 image data was stripped from the bulk payload. */
+  hasMedia?: boolean;
 }
 
 /** Append admin-created products to the in-memory catalog (idempotent). */

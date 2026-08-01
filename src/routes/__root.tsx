@@ -17,8 +17,8 @@ import { Header } from "@/components/site/Header";
 import { Footer } from "@/components/site/Footer";
 import { PRODUCTS, formatPrice } from "@/data/products";
 import { PriceText } from "@/components/site/PriceTag";
-import { applyProductOverrides, addCustomProducts } from "@/data/overrides";
-import { productOverridesFn, customProductsFn, publicSettingsFn } from "@/rpc";
+import { applyProductOverrides, addCustomProducts, applyProductMedia } from "@/data/overrides";
+import { productOverridesFn, customProductsFn, publicSettingsFn, productMediaFn } from "@/rpc";
 import { setPriceOnRequest } from "@/data/priceMode";
 import { useEffect } from "react";
 
@@ -84,13 +84,36 @@ function ProductOverridesLoader() {
     }
 
     // Custom (admin-created) products first so overrides can also target them.
+    // Base64 image uploads are stripped from these bulk payloads and lazy-loaded
+    // in small batches via productMediaFn, so the catalog fetch stays light.
+    const mediaIds = new Set<string>();
+    const loadMedia = async () => {
+      const ids = [...mediaIds];
+      for (let i = 0; i < ids.length; i += 6) {
+        try {
+          const media = await productMediaFn({ data: { ids: ids.slice(i, i + 6) } });
+          applyProductMedia(media as Record<string, { image?: string; images?: string[] }>);
+        } catch {
+          /* ignore */
+        }
+      }
+    };
     customProductsFn()
-      .then((rows) => addCustomProducts(rows))
+      .then((rows) => {
+        addCustomProducts(rows);
+        rows.forEach((r) => r.hasMedia && mediaIds.add(r.id));
+      })
       .catch(() => {})
       .finally(() => {
         productOverridesFn()
-          .then((rows) => applyProductOverrides(rows))
-          .catch(() => {});
+          .then((rows) => {
+            applyProductOverrides(rows);
+            rows.forEach((r) => r.hasMedia && mediaIds.add(r.productId));
+          })
+          .catch(() => {})
+          .finally(() => {
+            void loadMedia();
+          });
       });
 
     // Analytics pixels + branding overrides (only if configured in admin Settings)

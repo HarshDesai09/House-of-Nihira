@@ -325,6 +325,12 @@ export const productOverridesFn = createServerFn({ method: "GET" }).handler(asyn
   (await import("@/server/commerce")).getProductOverrides(),
 );
 
+// Lazy per-product image loader. Keeps base64 uploads out of the bulk catalog
+// payload; the client requests media in small batches for products that have it.
+export const productMediaFn = createServerFn({ method: "POST" })
+  .inputValidator((d: { ids: string[] }) => d)
+  .handler(async ({ data }) => (await import("@/server/commerce")).getProductMedia(data.ids ?? []));
+
 // ── Loyalty ──────────────────────────────────────────────────────────────────
 export const myPointsFn = createServerFn({ method: "POST" })
   .inputValidator((d: { token?: string }) => d)

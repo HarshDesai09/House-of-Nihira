@@ -972,11 +972,15 @@ function ProductVideo({ url }: { url: string }) {
 
 // ── Main product page ─────────────────────────────────────────────────────────
 function ProductPage() {
-  const { product } = Route.useLoaderData() as { product: Product };
-  useProductOverrides(); // re-render once admin overrides load
-  // Read override-driven fields (e.g. video) from the live catalog, since the
-  // SSR loader snapshot predates client-applied admin overrides.
-  const liveVideo = getProduct(product.id)?.video;
+  const { product: loaded } = Route.useLoaderData() as { product: Product };
+  useProductOverrides(); // re-render once admin overrides (and lazy media) load
+  // Render from the live catalog entry, which has client-applied admin overrides
+  // and lazy-loaded images merged in, rather than the SSR loader snapshot. This
+  // is why edited images/names/prices now show on the detail page (previously
+  // only `video` was read live). Falls back to the loader data on the server and
+  // before overrides load.
+  const product = getProduct(loaded.id) ?? loaded;
+  const liveVideo = product.video;
   const unavailable = product.active === false;
   const { has, toggle } = useWishlist();
 

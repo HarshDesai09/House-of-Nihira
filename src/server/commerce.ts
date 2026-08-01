@@ -1101,16 +1101,62 @@ export async function maybeDailyRecompute() {
 }
 
 /** Public: all product overrides, applied to the static catalog on the client. */
+const isDataUri = (s?: string | null): s is string => !!s && s.startsWith("data:");
+
+/**
+ * Strip heavy base64 image data out of a product row for the bulk public
+ * payload, keeping any URL images. Admin uploads store images as base64 in D1;
+ * shipping them all in one response is too large to load, so we flag rows that
+ * carry base64 (`hasMedia`) and let the client lazy-load the real image per
+ * product via getProductMedia. URL-based images (already migrated) pass through.
+ */
+function stripMedia<T extends { image?: string | null; images?: string[] | null }>(o: T) {
+  const hadB64 = isDataUri(o.image) || (o.images?.some(isDataUri) ?? false);
+  if (!hadB64) return o as T & { hasMedia?: boolean };
+  const images = o.images?.filter((s) => !isDataUri(s)) ?? undefined;
+  return {
+    ...o,
+    image: isDataUri(o.image) ? undefined : o.image,
+    images: images && images.length ? images : undefined,
+    hasMedia: true,
+  } as T & { hasMedia?: boolean };
+}
+
 export async function getProductOverrides() {
   // Piggyback the daily price refresh on the first visitor of the day.
   await maybeDailyRecompute();
-  return getStore().listProductOverrides();
+  return (await getStore().listProductOverrides()).map(stripMedia);
 }
 
 /** Public: admin-created products to append to the catalog (active only). */
 export async function getCustomProducts() {
   const all = await getStore().listCustomProducts();
-  return all.filter((p) => p.active);
+  return all.filter((p) => p.active).map(stripMedia);
+}
+
+/**
+ * Lazy media loader. Returns the full image data (base64 or URL) for the given
+ * product ids, drawn from overrides and custom products. Called per-batch by
+ * the client for products flagged `hasMedia`, so the catalog payload stays light.
+ */
+export async function getProductMedia(ids: string[]) {
+  const want = new Set(ids);
+  if (want.size === 0) return {} as Record<string, { image?: string; images?: string[] }>;
+  const store = getStore();
+  const [overrides, custom] = await Promise.all([
+    store.listProductOverrides(),
+    store.listCustomProducts(),
+  ]);
+  const out: Record<string, { image?: string; images?: string[] }> = {};
+  for (const o of overrides) {
+    if (want.has(o.productId) && (o.image || o.images?.length))
+      out[o.productId] = { image: o.image, images: o.images };
+  }
+  for (const c of custom) {
+    if (want.has(c.id) && (c.image || c.images?.length))
+      out[c.id] = { image: c.image, images: c.images };
+  }
+  return out;
 }
 
 /** Public: settings safe to expose to the browser (analytics + store info). */
