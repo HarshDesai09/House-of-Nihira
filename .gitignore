@@ -12,3 +12,6 @@ Thumbs.db
 
 # Local dev database (FileStore)
 .data/
+
+# Impeccable skill artifacts (critique snapshots, design.json)
+.impeccable/
