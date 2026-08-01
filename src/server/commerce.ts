@@ -1159,6 +1159,19 @@ export async function getProductMedia(ids: string[]) {
   return out;
 }
 
+/**
+ * Admin: store an uploaded image and return a value to save on the product.
+ * With R2 configured this is a public CDN URL; otherwise it's the base64 data
+ * URI unchanged (the storefront's lazy-media path keeps that out of the bulk
+ * payload). Either way the caller stores whatever string comes back.
+ */
+export async function uploadProductImage(token: string | undefined, dataUri: string) {
+  if (!(await requireAdmin(token))) return { ok: false as const, error: "Unauthorized" };
+  if (typeof dataUri !== "string" || !dataUri) return { ok: false as const, error: "No image" };
+  const { storeImage } = await import("./media");
+  return { ok: true as const, url: await storeImage(dataUri) };
+}
+
 /** Public: settings safe to expose to the browser (analytics + store info). */
 export async function getPublicSettings() {
   const s = await settingsMap();

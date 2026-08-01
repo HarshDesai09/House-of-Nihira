@@ -331,6 +331,14 @@ export const productMediaFn = createServerFn({ method: "POST" })
   .inputValidator((d: { ids: string[] }) => d)
   .handler(async ({ data }) => (await import("@/server/commerce")).getProductMedia(data.ids ?? []));
 
+// Admin: upload an image, returns an R2 CDN URL (or the base64 unchanged until
+// R2 is configured) to store on the product.
+export const uploadImageFn = createServerFn({ method: "POST" })
+  .inputValidator((d: { token?: string; dataUri: string }) => d)
+  .handler(async ({ data }) =>
+    (await import("@/server/commerce")).uploadProductImage(data.token, data.dataUri),
+  );
+
 // ── Loyalty ──────────────────────────────────────────────────────────────────
 export const myPointsFn = createServerFn({ method: "POST" })
   .inputValidator((d: { token?: string }) => d)

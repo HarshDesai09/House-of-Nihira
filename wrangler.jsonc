@@ -29,6 +29,19 @@
     }
   ],
 
+  // R2 (object storage for admin image uploads). Ready to activate once R2 is
+  // enabled on the account. Steps:
+  //   1. Cloudflare dashboard → R2 → Enable R2 (adds a payment method; free tier).
+  //   2. npx wrangler r2 bucket create nihira-media
+  //   3. Enable public access on the bucket (r2.dev) or attach media.houseofnihira.com.
+  //   4. Uncomment the binding below AND set the public base URL:
+  //        npx wrangler secret put R2_PUBLIC_BASE   (e.g. https://pub-xxxx.r2.dev)
+  //   5. Deploy. src/server/media.ts then stores uploads in R2 and returns URLs;
+  //      until then it safely falls back to base64 (no-op), so this stays commented.
+  // "r2_buckets": [
+  //   { "binding": "MEDIA", "bucket_name": "nihira-media" }
+  // ],
+
   // Secrets (set with `npx wrangler secret put <NAME>`):
   //   SESSION_SECRET        — HMAC key for session tokens
   //   MSG91_AUTH_KEY        — SMS gateway for OTP delivery

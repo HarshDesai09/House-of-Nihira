@@ -95,6 +95,7 @@ import {
   adminNewsletterAudienceFn,
   adminSendNewsletterFn,
   adminSendCartRecoveryFn,
+  uploadImageFn,
 } from "@/rpc";
 import {
   PRODUCTS,
@@ -2019,6 +2020,23 @@ function fileToDataUrl(file: File, maxDim = 1000, quality = 0.82): Promise<strin
   });
 }
 
+/**
+ * Downscale an uploaded image, then store it and return the value to save on the
+ * product. Once R2 is configured this is a public CDN URL; until then it's the
+ * compressed base64 data URL (unchanged behaviour), so uploads never break.
+ */
+async function fileToStoredUrl(file: File, maxDim = 1400, quality = 0.85): Promise<string> {
+  const dataUri = await fileToDataUrl(file, maxDim, quality);
+  try {
+    const token = sessionStorage.getItem(TOKEN_KEY) || undefined;
+    const res = await uploadImageFn({ data: { token, dataUri } });
+    if (res?.ok && res.url) return res.url;
+  } catch {
+    /* fall back to the inline data URL */
+  }
+  return dataUri;
+}
+
 /** Manage a product's gallery: upload (multi), add by URL, remove, reorder. */
 function GalleryUploader({
   images,
@@ -2044,7 +2062,7 @@ function GalleryUploader({
         .filter((f) => f.type.startsWith("image/"))
         .slice(0, slots);
       const urls: string[] = [];
-      for (const file of picked) urls.push(await fileToDataUrl(file));
+      for (const file of picked) urls.push(await fileToStoredUrl(file));
       if (urls.length) onChange([...images, ...urls].slice(0, max));
     } catch {
       setErr("Could not process one of the images");
@@ -4567,7 +4585,7 @@ function ImageSetting({
     if (!file || !file.type.startsWith("image/")) return;
     setBusy(true);
     try {
-      onChange(await fileToDataUrl(file, 512, 0.9));
+      onChange(await fileToStoredUrl(file, 512, 0.9));
     } finally {
       setBusy(false);
     }
