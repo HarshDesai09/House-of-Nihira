@@ -89,7 +89,7 @@ export const PRODUCTS: Product[] = [
   {
     id: "hon-eternal-diamond-solitaire",
     sku: "HON-RNG-001",
-    name: "Eternal Diamond Solitaire Ring",
+    name: "Ring 001 (RNG-001)",
     category: "rings",
     collection: "Signature",
     meta: "18K White Gold · Natural Diamond",
@@ -116,7 +116,7 @@ export const PRODUCTS: Product[] = [
   {
     id: "hon-royal-emerald-halo",
     sku: "HON-RNG-002",
-    name: "Royal Emerald Halo Ring",
+    name: "Ring 002 (RNG-002)",
     category: "rings",
     collection: "Heritage",
     meta: "22K Gold · Colombian Emerald",
@@ -141,7 +141,7 @@ export const PRODUCTS: Product[] = [
   {
     id: "hon-sapphire-navratna",
     sku: "HON-RNG-003",
-    name: "Navratna Nine Gemstone Ring",
+    name: "Ring 003 (RNG-003)",
     category: "rings",
     collection: "Heritage",
     meta: "22K Gold · Nine Sacred Stones",
@@ -163,7 +163,7 @@ export const PRODUCTS: Product[] = [
   {
     id: "hon-diamond-cluster-ring",
     sku: "HON-RNG-004",
-    name: "Lotus Diamond Cluster Ring",
+    name: "Ring 004 (RNG-004)",
     category: "rings",
     collection: "Bloom",
     meta: "18K Rose Gold · Diamond Cluster",
@@ -186,7 +186,7 @@ export const PRODUCTS: Product[] = [
   {
     id: "hon-ruby-gold-ring",
     sku: "HON-RNG-005",
-    name: "Pigeon Blood Ruby Ring",
+    name: "Ring 005 (RNG-005)",
     category: "rings",
     collection: "Royale",
     meta: "22K Gold · Burmese Ruby",
@@ -209,7 +209,7 @@ export const PRODUCTS: Product[] = [
   {
     id: "hon-eternity-band",
     sku: "HON-RNG-006",
-    name: "Pavé Diamond Eternity Band",
+    name: "Ring 006 (RNG-006)",
     category: "rings",
     collection: "Eternal",
     meta: "18K White Gold · Full Pavé",
@@ -231,7 +231,7 @@ export const PRODUCTS: Product[] = [
   {
     id: "hon-meenakari-gold-ring",
     sku: "HON-RNG-007",
-    name: "Meenakari Enamel Gold Ring",
+    name: "Ring 007 (RNG-007)",
     category: "rings",
     collection: "Artisan",
     meta: "22K Gold · Jaipur Enamel",
@@ -254,7 +254,7 @@ export const PRODUCTS: Product[] = [
   {
     id: "hon-pearl-gold-ring",
     sku: "HON-RNG-008",
-    name: "South Sea Pearl Cocktail Ring",
+    name: "Ring 008 (RNG-008)",
     category: "rings",
     collection: "Pearl",
     meta: "18K Gold · South Sea Pearl",
@@ -276,7 +276,7 @@ export const PRODUCTS: Product[] = [
   {
     id: "hon-temple-gold-ring",
     sku: "HON-RNG-009",
-    name: "Temple Motif Antique Ring",
+    name: "Ring 009 (RNG-009)",
     category: "rings",
     collection: "Temple",
     meta: "22K Antique Gold · Temple Work",
@@ -298,7 +298,7 @@ export const PRODUCTS: Product[] = [
   {
     id: "hon-polki-diamond-ring",
     sku: "HON-RNG-010",
-    name: "Polki Diamond Heritage Ring",
+    name: "Ring 010 (RNG-010)",
     category: "rings",
     collection: "Polki",
     meta: "22K Gold · Uncut Polki Diamonds",
@@ -323,7 +323,7 @@ export const PRODUCTS: Product[] = [
   {
     id: "hon-diamond-drop-earrings",
     sku: "HON-EAR-001",
-    name: "Diamond Drop Jhumka Earrings",
+    name: "Earrings 001 (EAR-001)",
     category: "earrings",
     collection: "Signature",
     meta: "22K Gold · Diamond Jhumka",
@@ -346,7 +346,7 @@ export const PRODUCTS: Product[] = [
   {
     id: "hon-emerald-chandbali",
     sku: "HON-EAR-002",
-    name: "Emerald Chandbali Earrings",
+    name: "Earrings 002 (EAR-002)",
     category: "earrings",
     collection: "Heritage",
     meta: "22K Gold · Emerald Chandbali",
@@ -369,7 +369,7 @@ export const PRODUCTS: Product[] = [
   {
     id: "hon-pearl-drop-earrings",
     sku: "HON-EAR-003",
-    name: "South Sea Pearl Drop Earrings",
+    name: "Earrings 003 (EAR-003)",
     category: "earrings",
     collection: "Pearl",
     meta: "18K Gold · South Sea Pearls",
@@ -390,7 +390,7 @@ export const PRODUCTS: Product[] = [
   {
     id: "hon-diamond-studs-classic",
     sku: "HON-EAR-004",
-    name: "Solitaire Diamond Stud Earrings",
+    name: "Earrings 004 (EAR-004)",
     category: "earrings",
     collection: "Signature",
     meta: "18K White Gold · Diamond Studs",
@@ -414,7 +414,7 @@ export const PRODUCTS: Product[] = [
   {
     id: "hon-kundan-jhumka",
     sku: "HON-EAR-005",
-    name: "Kundan Polki Jhumka Earrings",
+    name: "Earrings 005 (EAR-005)",
     category: "earrings",
     collection: "Polki",
     meta: "22K Gold · Kundan & Polki",
@@ -435,7 +435,7 @@ export const PRODUCTS: Product[] = [
   {
     id: "hon-ruby-gold-earrings",
     sku: "HON-EAR-006",
-    name: "Ruby & Diamond Stud Earrings",
+    name: "Earrings 006 (EAR-006)",
     category: "earrings",
     collection: "Royale",
     meta: "18K Gold · Ruby & Diamond",
@@ -456,7 +456,7 @@ export const PRODUCTS: Product[] = [
   {
     id: "hon-meenakari-jhumka",
     sku: "HON-EAR-007",
-    name: "Meenakari Enamel Jhumka",
+    name: "Earrings 007 (EAR-007)",
     category: "earrings",
     collection: "Artisan",
     meta: "22K Gold · Jaipur Meenakari",
@@ -477,7 +477,7 @@ export const PRODUCTS: Product[] = [
   {
     id: "hon-temple-earrings",
     sku: "HON-EAR-008",
-    name: "Temple Deity Gold Earrings",
+    name: "Earrings 008 (EAR-008)",
     category: "earrings",
     collection: "Temple",
     meta: "22K Antique Gold · Temple Work",
@@ -497,7 +497,7 @@ export const PRODUCTS: Product[] = [
   {
     id: "hon-sapphire-drop-earrings",
     sku: "HON-EAR-009",
-    name: "Blue Sapphire Drop Earrings",
+    name: "Earrings 009 (EAR-009)",
     category: "earrings",
     collection: "Royale",
     meta: "18K White Gold · Ceylon Sapphire",
@@ -519,7 +519,7 @@ export const PRODUCTS: Product[] = [
   {
     id: "hon-hoop-diamond-earrings",
     sku: "HON-EAR-010",
-    name: "Diamond Pavé Hoop Earrings",
+    name: "Earrings 010 (EAR-010)",
     category: "earrings",
     collection: "Modern",
     meta: "18K Rose Gold · Pavé Hoops",
@@ -542,7 +542,7 @@ export const PRODUCTS: Product[] = [
   {
     id: "hon-diamond-riviere-necklace",
     sku: "HON-NKL-001",
-    name: "Diamond Rivière Necklace",
+    name: "Necklace 001 (NKL-001)",
     category: "necklaces",
     collection: "Signature",
     meta: "18K White Gold · 5 ct Diamond",
@@ -566,7 +566,7 @@ export const PRODUCTS: Product[] = [
   {
     id: "hon-temple-haar-necklace",
     sku: "HON-NKL-002",
-    name: "Temple Haar Gold Necklace",
+    name: "Necklace 002 (NKL-002)",
     category: "necklaces",
     collection: "Temple",
     meta: "22K Gold · Traditional Temple Haar",
@@ -589,7 +589,7 @@ export const PRODUCTS: Product[] = [
   {
     id: "hon-kundan-choker-necklace",
     sku: "HON-NKL-003",
-    name: "Kundan Choker Necklace",
+    name: "Necklace 003 (NKL-003)",
     category: "necklaces",
     collection: "Polki",
     meta: "22K Gold · Kundan Polki",
@@ -611,7 +611,7 @@ export const PRODUCTS: Product[] = [
   {
     id: "hon-layered-gold-necklace",
     sku: "HON-NKL-004",
-    name: "Layered Antique Gold Necklace",
+    name: "Necklace 004 (NKL-004)",
     category: "necklaces",
     collection: "Heritage",
     meta: "22K Antique Gold · Layered",
@@ -632,7 +632,7 @@ export const PRODUCTS: Product[] = [
   {
     id: "hon-meenakari-necklace",
     sku: "HON-NKL-005",
-    name: "Meenakari Floral Necklace",
+    name: "Necklace 005 (NKL-005)",
     category: "necklaces",
     collection: "Artisan",
     meta: "22K Gold · Jaipur Meenakari",
@@ -653,7 +653,7 @@ export const PRODUCTS: Product[] = [
   {
     id: "hon-pearl-choker-necklace",
     sku: "HON-NKL-006",
-    name: "Pearl & Diamond Choker Necklace",
+    name: "Necklace 006 (NKL-006)",
     category: "necklaces",
     collection: "Pearl",
     meta: "18K Gold · South Sea Pearls",
@@ -675,7 +675,7 @@ export const PRODUCTS: Product[] = [
   {
     id: "hon-sapphire-necklace",
     sku: "HON-NKL-007",
-    name: "Blue Sapphire Tennis Necklace",
+    name: "Necklace 007 (NKL-007)",
     category: "necklaces",
     collection: "Royale",
     meta: "18K White Gold · Blue Sapphires",
@@ -697,7 +697,7 @@ export const PRODUCTS: Product[] = [
   {
     id: "hon-gold-coin-necklace",
     sku: "HON-NKL-008",
-    name: "Lakshmi Coin Gold Necklace",
+    name: "Necklace 008 (NKL-008)",
     category: "necklaces",
     collection: "Temple",
     meta: "22K Gold · Lakshmi Coins",
@@ -718,7 +718,7 @@ export const PRODUCTS: Product[] = [
   {
     id: "hon-diamond-solitaire-necklace",
     sku: "HON-NKL-009",
-    name: "Diamond Solitaire Pendant Necklace",
+    name: "Necklace 009 (NKL-009)",
     category: "necklaces",
     collection: "Modern",
     meta: "18K White Gold · 1 ct Solitaire",
@@ -742,7 +742,7 @@ export const PRODUCTS: Product[] = [
   {
     id: "hon-ruby-necklace",
     sku: "HON-NKL-010",
-    name: "Ruby & Gold Collar Necklace",
+    name: "Necklace 010 (NKL-010)",
     category: "necklaces",
     collection: "Royale",
     meta: "22K Gold · Burmese Rubies",
@@ -767,7 +767,7 @@ export const PRODUCTS: Product[] = [
   {
     id: "hon-diamond-gold-bangle",
     sku: "HON-BNG-001",
-    name: "Diamond Eternity Bangle",
+    name: "Bangle 001 (BNG-001)",
     category: "bangles",
     collection: "Signature",
     meta: "18K White Gold · Diamond Bangle",
@@ -790,7 +790,7 @@ export const PRODUCTS: Product[] = [
   {
     id: "hon-kadha-gold-bangle",
     sku: "HON-BNG-002",
-    name: "Antique Gold Kadha Bangle",
+    name: "Bangle 002 (BNG-002)",
     category: "bangles",
     collection: "Heritage",
     meta: "22K Antique Gold · Kadha",
@@ -813,7 +813,7 @@ export const PRODUCTS: Product[] = [
   {
     id: "hon-meenakari-bangle-set",
     sku: "HON-BNG-003",
-    name: "Meenakari Bangle Set of 4",
+    name: "Bangle 003 (BNG-003)",
     category: "bangles",
     collection: "Artisan",
     meta: "22K Gold · Meenakari Set",
@@ -835,7 +835,7 @@ export const PRODUCTS: Product[] = [
   {
     id: "hon-polki-bangle",
     sku: "HON-BNG-004",
-    name: "Kundan Polki Bridal Bangle",
+    name: "Bangle 004 (BNG-004)",
     category: "bangles",
     collection: "Polki",
     meta: "22K Gold · Kundan & Polki",
@@ -858,7 +858,7 @@ export const PRODUCTS: Product[] = [
   {
     id: "hon-ruby-gold-bangle",
     sku: "HON-BNG-005",
-    name: "Ruby & Gold Openwork Bangle",
+    name: "Bangle 005 (BNG-005)",
     category: "bangles",
     collection: "Royale",
     meta: "22K Gold · Ruby Accents",
@@ -880,7 +880,7 @@ export const PRODUCTS: Product[] = [
   {
     id: "hon-plain-gold-bangle",
     sku: "HON-BNG-006",
-    name: "Classic Plain Gold Bangle",
+    name: "Bangle 006 (BNG-006)",
     category: "bangles",
     collection: "Classic",
     meta: "22K Gold · Plain Polish",
@@ -902,7 +902,7 @@ export const PRODUCTS: Product[] = [
   {
     id: "hon-temple-bangle",
     sku: "HON-BNG-007",
-    name: "Temple Work Antique Bangle",
+    name: "Bangle 007 (BNG-007)",
     category: "bangles",
     collection: "Temple",
     meta: "22K Antique Gold · Temple Motifs",
@@ -923,7 +923,7 @@ export const PRODUCTS: Product[] = [
   {
     id: "hon-diamond-bangle-modern",
     sku: "HON-BNG-008",
-    name: "Rose Gold Diamond Bangle",
+    name: "Bangle 008 (BNG-008)",
     category: "bangles",
     collection: "Modern",
     meta: "18K Rose Gold · Pavé Diamonds",
@@ -946,7 +946,7 @@ export const PRODUCTS: Product[] = [
   {
     id: "hon-emerald-bangle",
     sku: "HON-BNG-009",
-    name: "Emerald & Diamond Gold Bangle",
+    name: "Bangle 009 (BNG-009)",
     category: "bangles",
     collection: "Heritage",
     meta: "18K Gold · Emerald & Diamond",
@@ -969,7 +969,7 @@ export const PRODUCTS: Product[] = [
   {
     id: "hon-pearl-gold-bangle",
     sku: "HON-BNG-010",
-    name: "Pearl & Gold Filigree Bangle",
+    name: "Bangle 010 (BNG-010)",
     category: "bangles",
     collection: "Pearl",
     meta: "22K Gold · Pearl Accents",
@@ -993,7 +993,7 @@ export const PRODUCTS: Product[] = [
   {
     id: "hon-classic-diamond-pendant",
     sku: "HON-PND-001",
-    name: "Classic Diamond Solitaire Pendant",
+    name: "Pendant 001 (PND-001)",
     category: "pendants",
     collection: "Signature",
     meta: "18K White Gold · 0.75 ct Diamond",
@@ -1018,7 +1018,7 @@ export const PRODUCTS: Product[] = [
   {
     id: "hon-om-gold-pendant",
     sku: "HON-PND-002",
-    name: "Sacred Om Diamond Pendant",
+    name: "Pendant 002 (PND-002)",
     category: "pendants",
     collection: "Spiritual",
     meta: "18K Gold · Diamond Om",
@@ -1041,7 +1041,7 @@ export const PRODUCTS: Product[] = [
   {
     id: "hon-ganesh-pendant",
     sku: "HON-PND-003",
-    name: "Lord Ganesha Gold Pendant",
+    name: "Pendant 003 (PND-003)",
     category: "pendants",
     collection: "Spiritual",
     meta: "22K Gold · Ganesha Motif",
@@ -1063,7 +1063,7 @@ export const PRODUCTS: Product[] = [
   {
     id: "hon-emerald-pendant",
     sku: "HON-PND-004",
-    name: "Colombian Emerald Pendant",
+    name: "Pendant 004 (PND-004)",
     category: "pendants",
     collection: "Heritage",
     meta: "18K Gold · Colombian Emerald",
@@ -1086,7 +1086,7 @@ export const PRODUCTS: Product[] = [
   {
     id: "hon-pearl-pendant",
     sku: "HON-PND-005",
-    name: "South Sea Pearl Pendant",
+    name: "Pendant 005 (PND-005)",
     category: "pendants",
     collection: "Pearl",
     meta: "18K Rose Gold · South Sea Pearl",
@@ -1108,7 +1108,7 @@ export const PRODUCTS: Product[] = [
   {
     id: "hon-heart-diamond-pendant",
     sku: "HON-PND-006",
-    name: "Heart Diamond Solitaire Pendant",
+    name: "Pendant 006 (PND-006)",
     category: "pendants",
     collection: "Love",
     meta: "18K White Gold · Heart Diamond",
@@ -1132,7 +1132,7 @@ export const PRODUCTS: Product[] = [
   {
     id: "hon-temple-pendant",
     sku: "HON-PND-007",
-    name: "Lakshmi Temple Gold Pendant",
+    name: "Pendant 007 (PND-007)",
     category: "pendants",
     collection: "Temple",
     meta: "22K Gold · Lakshmi Motif",
@@ -1154,7 +1154,7 @@ export const PRODUCTS: Product[] = [
   {
     id: "hon-ruby-pendant",
     sku: "HON-PND-008",
-    name: "Pigeon Blood Ruby Pendant",
+    name: "Pendant 008 (PND-008)",
     category: "pendants",
     collection: "Royale",
     meta: "18K Gold · Burmese Ruby",
@@ -1177,7 +1177,7 @@ export const PRODUCTS: Product[] = [
   {
     id: "hon-solitaire-rose-pendant",
     sku: "HON-PND-009",
-    name: "Rose Gold Oval Diamond Pendant",
+    name: "Pendant 009 (PND-009)",
     category: "pendants",
     collection: "Modern",
     meta: "18K Rose Gold · Oval Diamond",
@@ -1200,7 +1200,7 @@ export const PRODUCTS: Product[] = [
   {
     id: "hon-blue-sapphire-pendant",
     sku: "HON-PND-010",
-    name: "Royal Blue Sapphire Pendant",
+    name: "Pendant 010 (PND-010)",
     category: "pendants",
     collection: "Royale",
     meta: "18K White Gold · Ceylon Sapphire",
@@ -1225,7 +1225,7 @@ export const PRODUCTS: Product[] = [
   {
     id: "hon-diamond-tennis-bracelet",
     sku: "HON-BRC-001",
-    name: "Diamond Tennis Bracelet",
+    name: "Bracelet 001 (BRC-001)",
     category: "bracelets",
     collection: "Signature",
     meta: "18K White Gold · 5 ct Diamonds",
@@ -1248,7 +1248,7 @@ export const PRODUCTS: Product[] = [
   {
     id: "hon-gold-kara-bracelet",
     sku: "HON-BRC-002",
-    name: "Antique Gold Kara Bracelet",
+    name: "Bracelet 002 (BRC-002)",
     category: "bracelets",
     collection: "Heritage",
     meta: "22K Antique Gold · Hand-engraved",
@@ -1270,7 +1270,7 @@ export const PRODUCTS: Product[] = [
   {
     id: "hon-emerald-bracelet",
     sku: "HON-BRC-003",
-    name: "Emerald & Diamond Bracelet",
+    name: "Bracelet 003 (BRC-003)",
     category: "bracelets",
     collection: "Royale",
     meta: "18K Gold · Emerald & Diamond",
@@ -1292,7 +1292,7 @@ export const PRODUCTS: Product[] = [
   {
     id: "hon-polki-bracelet",
     sku: "HON-BRC-004",
-    name: "Kundan Polki Wedding Bracelet",
+    name: "Bracelet 004 (BRC-004)",
     category: "bracelets",
     collection: "Polki",
     meta: "22K Gold · Kundan & Polki",
@@ -1313,7 +1313,7 @@ export const PRODUCTS: Product[] = [
   {
     id: "hon-ruby-gold-bracelet",
     sku: "HON-BRC-005",
-    name: "Ruby & Gold Chain Bracelet",
+    name: "Bracelet 005 (BRC-005)",
     category: "bracelets",
     collection: "Royale",
     meta: "22K Gold · Ruby Accents",
@@ -1333,7 +1333,7 @@ export const PRODUCTS: Product[] = [
   {
     id: "hon-meenakari-bracelet",
     sku: "HON-BRC-006",
-    name: "Meenakari Gold Bracelet",
+    name: "Bracelet 006 (BRC-006)",
     category: "bracelets",
     collection: "Artisan",
     meta: "22K Gold · Jaipur Meenakari",
@@ -1353,7 +1353,7 @@ export const PRODUCTS: Product[] = [
   {
     id: "hon-pearl-bracelet",
     sku: "HON-BRC-007",
-    name: "South Sea Pearl Tennis Bracelet",
+    name: "Bracelet 007 (BRC-007)",
     category: "bracelets",
     collection: "Pearl",
     meta: "18K Gold · South Sea Pearls",
@@ -1374,7 +1374,7 @@ export const PRODUCTS: Product[] = [
   {
     id: "hon-charm-bracelet",
     sku: "HON-BRC-008",
-    name: "Lucky Charm Gold Bracelet",
+    name: "Bracelet 008 (BRC-008)",
     category: "bracelets",
     collection: "Modern",
     meta: "18K Gold · Lucky Charms",
@@ -1396,7 +1396,7 @@ export const PRODUCTS: Product[] = [
   {
     id: "hon-sapphire-bracelet",
     sku: "HON-BRC-009",
-    name: "Blue Sapphire Gold Bracelet",
+    name: "Bracelet 009 (BRC-009)",
     category: "bracelets",
     collection: "Royale",
     meta: "18K White Gold · Ceylon Sapphires",
@@ -1418,7 +1418,7 @@ export const PRODUCTS: Product[] = [
   {
     id: "hon-rose-gold-bracelet",
     sku: "HON-BRC-010",
-    name: "Rose Gold Diamond Cuff Bracelet",
+    name: "Bracelet 010 (BRC-010)",
     category: "bracelets",
     collection: "Modern",
     meta: "18K Rose Gold · Diamond Cuff",
@@ -1442,7 +1442,7 @@ export const PRODUCTS: Product[] = [
   {
     id: "hon-gold-rope-chain",
     sku: "HON-CHN-001",
-    name: "Royal Rope Chain 22K Gold",
+    name: "Chain 001 (CHN-001)",
     category: "chains",
     collection: "Classic",
     meta: "22K Gold · Rope Chain",
@@ -1466,7 +1466,7 @@ export const PRODUCTS: Product[] = [
   {
     id: "hon-venetian-box-chain",
     sku: "HON-CHN-002",
-    name: "Venetian Box Chain 18K Gold",
+    name: "Chain 002 (CHN-002)",
     category: "chains",
     collection: "Modern",
     meta: "18K Gold · Box Chain",
@@ -1489,7 +1489,7 @@ export const PRODUCTS: Product[] = [
   {
     id: "hon-figaro-chain",
     sku: "HON-CHN-003",
-    name: "Figaro Link Chain 22K Gold",
+    name: "Chain 003 (CHN-003)",
     category: "chains",
     collection: "Classic",
     meta: "22K Gold · Figaro Chain",
@@ -1511,7 +1511,7 @@ export const PRODUCTS: Product[] = [
   {
     id: "hon-singapore-chain",
     sku: "HON-CHN-004",
-    name: "Singapore Twist Chain 18K Gold",
+    name: "Chain 004 (CHN-004)",
     category: "chains",
     collection: "Delicate",
     meta: "18K Gold · Singapore Chain",
@@ -1533,7 +1533,7 @@ export const PRODUCTS: Product[] = [
   {
     id: "hon-byzantine-chain",
     sku: "HON-CHN-005",
-    name: "Byzantine Chain 22K Gold",
+    name: "Chain 005 (CHN-005)",
     category: "chains",
     collection: "Heritage",
     meta: "22K Gold · Byzantine Weave",
@@ -1555,7 +1555,7 @@ export const PRODUCTS: Product[] = [
   {
     id: "hon-curb-chain",
     sku: "HON-CHN-006",
-    name: "Heavy Curb Chain 22K Gold",
+    name: "Chain 006 (CHN-006)",
     category: "chains",
     collection: "Classic",
     meta: "22K Gold · Curb Chain",
@@ -1578,7 +1578,7 @@ export const PRODUCTS: Product[] = [
   {
     id: "hon-snake-chain",
     sku: "HON-CHN-007",
-    name: "Serpent Snake Chain 18K Gold",
+    name: "Chain 007 (CHN-007)",
     category: "chains",
     collection: "Modern",
     meta: "18K Gold · Snake Chain",
@@ -1602,7 +1602,7 @@ export const PRODUCTS: Product[] = [
   {
     id: "hon-wheat-chain",
     sku: "HON-CHN-008",
-    name: "Wheat Link Chain 22K Gold",
+    name: "Chain 008 (CHN-008)",
     category: "chains",
     collection: "Classic",
     meta: "22K Gold · Wheat Chain",
@@ -1624,7 +1624,7 @@ export const PRODUCTS: Product[] = [
   {
     id: "hon-herringbone-chain",
     sku: "HON-CHN-009",
-    name: "Herringbone Chain 18K Gold",
+    name: "Chain 009 (CHN-009)",
     category: "chains",
     collection: "Modern",
     meta: "18K Gold · Herringbone",
@@ -1647,7 +1647,7 @@ export const PRODUCTS: Product[] = [
   {
     id: "hon-anchor-chain",
     sku: "HON-CHN-010",
-    name: "Anchor Link Chain 22K Gold",
+    name: "Chain 010 (CHN-010)",
     category: "chains",
     collection: "Heritage",
     meta: "22K Gold · Anchor Link",
@@ -1671,7 +1671,7 @@ export const PRODUCTS: Product[] = [
   {
     id: "hon-peacock-diamond-brooch",
     sku: "HON-BRH-001",
-    name: "Royal Peacock Diamond Brooch",
+    name: "Brooch 001 (BRH-001)",
     category: "brooches",
     collection: "Artisan",
     meta: "18K Gold · Peacock Diamond Brooch",
@@ -1694,7 +1694,7 @@ export const PRODUCTS: Product[] = [
   {
     id: "hon-lotus-brooch",
     sku: "HON-BRH-002",
-    name: "Sacred Lotus Diamond Brooch",
+    name: "Brooch 002 (BRH-002)",
     category: "brooches",
     collection: "Artisan",
     meta: "18K White Gold · Diamond Lotus",
@@ -1717,7 +1717,7 @@ export const PRODUCTS: Product[] = [
   {
     id: "hon-rose-emerald-brooch",
     sku: "HON-BRH-003",
-    name: "Floral Rose Emerald Brooch",
+    name: "Brooch 003 (BRH-003)",
     category: "brooches",
     collection: "Heritage",
     meta: "22K Gold · Emerald Rose Brooch",
@@ -1738,7 +1738,7 @@ export const PRODUCTS: Product[] = [
   {
     id: "hon-butterfly-ruby-brooch",
     sku: "HON-BRH-004",
-    name: "Butterfly Ruby & Diamond Brooch",
+    name: "Brooch 004 (BRH-004)",
     category: "brooches",
     collection: "Royale",
     meta: "18K Gold · Ruby & Diamond Butterfly",
@@ -1760,7 +1760,7 @@ export const PRODUCTS: Product[] = [
   {
     id: "hon-crescent-moon-brooch",
     sku: "HON-BRH-005",
-    name: "Crescent Moon Pearl Brooch",
+    name: "Brooch 005 (BRH-005)",
     category: "brooches",
     collection: "Pearl",
     meta: "18K Gold · Pearl & Diamond Moon",
@@ -1781,7 +1781,7 @@ export const PRODUCTS: Product[] = [
   {
     id: "hon-sheaf-diamond-brooch",
     sku: "HON-BRH-006",
-    name: "Diamond Sheaf Spray Brooch",
+    name: "Brooch 006 (BRH-006)",
     category: "brooches",
     collection: "Signature",
     meta: "18K White Gold · Full Diamond Spray",
@@ -1803,7 +1803,7 @@ export const PRODUCTS: Product[] = [
   {
     id: "hon-star-sapphire-brooch",
     sku: "HON-BRH-007",
-    name: "Star Sapphire Gold Brooch",
+    name: "Brooch 007 (BRH-007)",
     category: "brooches",
     collection: "Royale",
     meta: "18K White Gold · Star Sapphire",
@@ -1825,7 +1825,7 @@ export const PRODUCTS: Product[] = [
   {
     id: "hon-bird-paradise-brooch",
     sku: "HON-BRH-008",
-    name: "Bird of Paradise Gemstone Brooch",
+    name: "Brooch 008 (BRH-008)",
     category: "brooches",
     collection: "Artisan",
     meta: "18K Gold · Multi-gemstone",
@@ -1847,7 +1847,7 @@ export const PRODUCTS: Product[] = [
   {
     id: "hon-art-deco-brooch",
     sku: "HON-BRH-009",
-    name: "Art Deco Diamond Geometric Brooch",
+    name: "Brooch 009 (BRH-009)",
     category: "brooches",
     collection: "Heritage",
     meta: "Platinum · Art Deco Diamonds",
@@ -1869,7 +1869,7 @@ export const PRODUCTS: Product[] = [
   {
     id: "hon-elephant-gold-brooch",
     sku: "HON-BRH-010",
-    name: "Elephant Lucky Charm Brooch",
+    name: "Brooch 010 (BRH-010)",
     category: "brooches",
     collection: "Artisan",
     meta: "22K Gold · Elephant Motif",
@@ -1892,7 +1892,7 @@ export const PRODUCTS: Product[] = [
   {
     id: "hon-bridal-set-maharani",
     sku: "HON-BRD-001",
-    name: "Maharani Bridal Jewellery Set",
+    name: "Bridal 001 (BRD-001)",
     category: "bridal",
     collection: "Bridal Royale",
     meta: "22K Gold · Complete Bridal Set",
@@ -1916,7 +1916,7 @@ export const PRODUCTS: Product[] = [
   {
     id: "hon-bridal-diamond-set",
     sku: "HON-BRD-002",
-    name: "Diamond Bridal Jewellery Set",
+    name: "Bridal 002 (BRD-002)",
     category: "bridal",
     collection: "Modern Bride",
     meta: "18K White Gold · Diamond Bridal",
@@ -1940,7 +1940,7 @@ export const PRODUCTS: Product[] = [
   {
     id: "hon-kundan-bridal-set",
     sku: "HON-BRD-003",
-    name: "Grand Kundan Bridal Set",
+    name: "Bridal 003 (BRD-003)",
     category: "bridal",
     collection: "Rajput Royale",
     meta: "22K Gold · Kundan Bridal Set",
@@ -1962,7 +1962,7 @@ export const PRODUCTS: Product[] = [
   {
     id: "hon-south-indian-bridal-set",
     sku: "HON-BRD-004",
-    name: "South Indian Temple Bridal Set",
+    name: "Bridal 004 (BRD-004)",
     category: "bridal",
     collection: "Temple Bride",
     meta: "22K Gold · South Indian Bridal",
@@ -1983,7 +1983,7 @@ export const PRODUCTS: Product[] = [
   {
     id: "hon-meenakari-bridal-set",
     sku: "HON-BRD-005",
-    name: "Meenakari Bridal Jewellery Set",
+    name: "Bridal 005 (BRD-005)",
     category: "bridal",
     collection: "Artisan Bride",
     meta: "22K Gold · Meenakari Bridal",
@@ -2004,7 +2004,7 @@ export const PRODUCTS: Product[] = [
   {
     id: "hon-bridal-maang-tikka",
     sku: "HON-BRD-006",
-    name: "Diamond Maang Tikka",
+    name: "Bridal 006 (BRD-006)",
     category: "bridal",
     collection: "Bridal Royale",
     meta: "18K Gold · Diamond Maang Tikka",
@@ -2026,7 +2026,7 @@ export const PRODUCTS: Product[] = [
   {
     id: "hon-bridal-nath",
     sku: "HON-BRD-007",
-    name: "Bridal Diamond Nath",
+    name: "Bridal 007 (BRD-007)",
     category: "bridal",
     collection: "Bridal Royale",
     meta: "22K Gold · Diamond Nath",
@@ -2048,7 +2048,7 @@ export const PRODUCTS: Product[] = [
   {
     id: "hon-bridal-anklets",
     sku: "HON-BRD-008",
-    name: "Bridal Diamond Gold Anklets",
+    name: "Bridal 008 (BRD-008)",
     category: "bridal",
     collection: "Bridal Royale",
     meta: "22K Gold · Diamond Anklets",
@@ -2069,7 +2069,7 @@ export const PRODUCTS: Product[] = [
   {
     id: "hon-bridal-haath-phool",
     sku: "HON-BRD-009",
-    name: "Diamond Haath Phool Hand Ornament",
+    name: "Bridal 009 (BRD-009)",
     category: "bridal",
     collection: "Bridal Royale",
     meta: "18K Gold · Diamond Hand Jewellery",
@@ -2090,7 +2090,7 @@ export const PRODUCTS: Product[] = [
   {
     id: "hon-bridal-vaddanam",
     sku: "HON-BRD-010",
-    name: "Antique Gold Vaddanam Waistband",
+    name: "Bridal 010 (BRD-010)",
     category: "bridal",
     collection: "Temple Bride",
     meta: "22K Antique Gold · Vaddanam",
@@ -2114,7 +2114,7 @@ export const PRODUCTS: Product[] = [
   {
     id: "hon-diamond-mangalsutra-classic",
     sku: "HON-MNG-001",
-    name: "Classic Diamond Mangalsutra",
+    name: "Mangalsutra 001 (MNG-001)",
     category: "mangalsutra",
     collection: "Mangalsutra",
     meta: "18K Gold · Diamond Pendant",
@@ -2138,7 +2138,7 @@ export const PRODUCTS: Product[] = [
   {
     id: "hon-mangalsutra-traditional",
     sku: "HON-MNG-002",
-    name: "Traditional Gold Mangalsutra",
+    name: "Mangalsutra 002 (MNG-002)",
     category: "mangalsutra",
     collection: "Mangalsutra",
     meta: "22K Gold · Traditional Design",
@@ -2162,7 +2162,7 @@ export const PRODUCTS: Product[] = [
   {
     id: "hon-mangalsutra-modern",
     sku: "HON-MNG-003",
-    name: "Modern Minimalist Mangalsutra",
+    name: "Mangalsutra 003 (MNG-003)",
     category: "mangalsutra",
     collection: "Modern Bride",
     meta: "18K White Gold · Modern Design",
@@ -2185,7 +2185,7 @@ export const PRODUCTS: Product[] = [
   {
     id: "hon-mangalsutra-maharashtrian",
     sku: "HON-MNG-004",
-    name: "Maharashtrian Vati Mangalsutra",
+    name: "Mangalsutra 004 (MNG-004)",
     category: "mangalsutra",
     collection: "Heritage",
     meta: "22K Gold · Maharashtrian Vati",
@@ -2207,7 +2207,7 @@ export const PRODUCTS: Product[] = [
   {
     id: "hon-mangalsutra-south-indian",
     sku: "HON-MNG-005",
-    name: "South Indian Thali Mangalsutra",
+    name: "Mangalsutra 005 (MNG-005)",
     category: "mangalsutra",
     collection: "Temple",
     meta: "22K Gold · Tamil Thali",
@@ -2228,7 +2228,7 @@ export const PRODUCTS: Product[] = [
   {
     id: "hon-mangalsutra-ruby",
     sku: "HON-MNG-006",
-    name: "Ruby & Diamond Mangalsutra",
+    name: "Mangalsutra 006 (MNG-006)",
     category: "mangalsutra",
     collection: "Royale",
     meta: "22K Gold · Ruby & Diamond",
@@ -2251,7 +2251,7 @@ export const PRODUCTS: Product[] = [
   {
     id: "hon-mangalsutra-heart",
     sku: "HON-MNG-007",
-    name: "Heart Diamond Mangalsutra",
+    name: "Mangalsutra 007 (MNG-007)",
     category: "mangalsutra",
     collection: "Love",
     meta: "18K Rose Gold · Heart Diamond",
@@ -2275,7 +2275,7 @@ export const PRODUCTS: Product[] = [
   {
     id: "hon-mangalsutra-emerald",
     sku: "HON-MNG-008",
-    name: "Emerald Drop Mangalsutra",
+    name: "Mangalsutra 008 (MNG-008)",
     category: "mangalsutra",
     collection: "Heritage",
     meta: "18K Gold · Emerald Drop",
@@ -2298,7 +2298,7 @@ export const PRODUCTS: Product[] = [
   {
     id: "hon-mangalsutra-polki",
     sku: "HON-MNG-009",
-    name: "Polki Diamond Mangalsutra",
+    name: "Mangalsutra 009 (MNG-009)",
     category: "mangalsutra",
     collection: "Polki",
     meta: "22K Gold · Polki Diamond",
@@ -2321,7 +2321,7 @@ export const PRODUCTS: Product[] = [
   {
     id: "hon-mangalsutra-solitaire-long",
     sku: "HON-MNG-010",
-    name: "Long Solitaire Diamond Mangalsutra",
+    name: "Mangalsutra 010 (MNG-010)",
     category: "mangalsutra",
     collection: "Signature",
     meta: "18K Gold · Long Chain, Diamond",
