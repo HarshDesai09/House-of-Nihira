@@ -2025,7 +2025,7 @@ function fileToDataUrl(file: File, maxDim = 1000, quality = 0.82): Promise<strin
  * product. Once R2 is configured this is a public CDN URL; until then it's the
  * compressed base64 data URL (unchanged behaviour), so uploads never break.
  */
-async function fileToStoredUrl(file: File, maxDim = 1400, quality = 0.85): Promise<string> {
+async function fileToStoredUrl(file: File, maxDim = 1920, quality = 0.85): Promise<string> {
   const dataUri = await fileToDataUrl(file, maxDim, quality);
   try {
     const token = sessionStorage.getItem(TOKEN_KEY) || undefined;
