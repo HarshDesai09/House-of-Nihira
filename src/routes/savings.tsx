@@ -5,6 +5,8 @@ import { Header } from "@/components/site/Header";
 import { Footer } from "@/components/site/Footer";
 import { useAuth } from "@/store/auth";
 import { enrollSavingsFn } from "@/rpc";
+import { usePriceOnRequest } from "@/data/priceMode";
+import { EnquiryOnlyNotice } from "@/components/site/EnquiryOnlyNotice";
 
 export const Route = createFileRoute("/savings")({
   component: SavingsPage,
@@ -33,6 +35,11 @@ function SavingsPage() {
   const [email, setEmail] = useState("");
   const [busy, setBusy] = useState(false);
   const [err, setErr] = useState("");
+  const poa = usePriceOnRequest();
+
+  // The savings plan is built around ₹ deposit tiers — replace it with the
+  // standard enquiry notice while price-on-request is active.
+  if (poa) return <EnquiryOnlyNotice />;
 
   const enroll = async () => {
     if (!name.trim() || !phone.trim()) {

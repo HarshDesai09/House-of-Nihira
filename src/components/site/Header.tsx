@@ -186,7 +186,7 @@ export function Header() {
       {searchOpen && <SearchOverlay onClose={() => setSearchOpen(false)} />}
 
       <header
-        className={`fixed inset-x-0 top-9 z-[56] transition-all duration-700 ${
+        className={`fixed inset-x-0 ${poa ? "top-0" : "top-9"} z-[56] transition-all duration-700 ${
           solid
             ? "bg-background/95 backdrop-blur-xl border-b border-border text-foreground"
             : "bg-transparent text-ivory"

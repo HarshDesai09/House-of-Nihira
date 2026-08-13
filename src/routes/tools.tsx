@@ -4,6 +4,8 @@ import { Calculator, Gem, TrendingUp, Info } from "lucide-react";
 import { Header } from "@/components/site/Header";
 import { Footer } from "@/components/site/Footer";
 import { useGoldRates } from "@/store/ui";
+import { usePriceOnRequest } from "@/data/priceMode";
+import { EnquiryOnlyNotice } from "@/components/site/EnquiryOnlyNotice";
 
 export const Route = createFileRoute("/tools")({
   component: ToolsPage,
@@ -244,6 +246,10 @@ function DiamondCalculator() {
 }
 
 function ToolsPage() {
+  // Pricing calculators contradict an enquiry-only store — replace with the
+  // standard "by enquiry" notice while price-on-request is active.
+  const poa = usePriceOnRequest();
+  if (poa) return <EnquiryOnlyNotice />;
   return (
     <main className="min-h-screen bg-background text-foreground">
       <Header />
