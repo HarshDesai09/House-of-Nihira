@@ -13,7 +13,6 @@ import { DiscoverTools } from "@/components/site/DiscoverTools";
 import { PressSection } from "@/components/site/PressSection";
 import { RecentlyViewed } from "@/components/site/RecentlyViewed";
 import { TrustCards } from "@/components/site/TrustCards";
-import { Newsletter } from "@/components/site/Newsletter";
 import { VisitStore } from "@/components/site/VisitStore";
 import { Footer } from "@/components/site/Footer";
 import { JsonLd, organizationSchema, websiteSchema } from "@/components/site/JsonLd";
@@ -72,7 +71,6 @@ function Index() {
       {show("press") && <PressSection />}
       <RecentlyViewed />
       {show("trust") && <TrustCards />}
-      {show("newsletter") && <Newsletter />}
       {show("visit") && <VisitStore />}
       <Footer />
     </main>
