@@ -24,7 +24,7 @@ import {
 } from "lucide-react";
 import { copyToClipboard } from "@/lib/clipboard";
 import { getProduct, PRODUCTS, sellingPrice, type Product } from "@/data/products";
-import { PriceTag } from "@/components/site/PriceTag";
+import { PriceTag, PriceText } from "@/components/site/PriceTag";
 import { STORE } from "@/data/brand";
 import { Header } from "@/components/site/Header";
 import { Footer } from "@/components/site/Footer";
@@ -37,7 +37,6 @@ import {
   submitStockAlertFn,
   submitQuestionFn,
   listQuestionsFn,
-  submitInquiryFn,
   publicSettingsFn,
 } from "@/rpc";
 import { useProductOverrides } from "@/data/overrides";
@@ -56,7 +55,10 @@ export const Route = createFileRoute("/collection_/$productId")({
     <div className="min-h-screen flex flex-col items-center justify-center bg-background text-foreground p-6 text-center">
       <p className="eyebrow">404</p>
       <h1 className="mt-4 font-display text-5xl">Piece not found</h1>
-      <Link to="/collection" className="mt-8 link-underline text-[11px] uppercase tracking-[0.28em]">
+      <Link
+        to="/collection"
+        className="mt-8 link-underline text-[11px] uppercase tracking-[0.28em]"
+      >
         Return to the collection
       </Link>
     </div>
@@ -660,7 +662,11 @@ function BundleSection({ product }: { product: Product }) {
             </div>
             <div className="flex-1 min-w-0">
               <p className="text-sm font-display leading-tight truncate">{p.name}</p>
-              <p className="text-xs text-muted-foreground mt-0.5">{convert(sellingPrice(p))}</p>
+              <PriceText
+                amount={sellingPrice(p)}
+                format={convert}
+                className="text-xs text-muted-foreground mt-0.5 block"
+              />
             </div>
             <Link
               to="/collection/$productId"
@@ -690,11 +696,11 @@ function WhatsAppIcon({ className }: { className?: string }) {
 // Sticky WhatsApp bar, primary mobile lead-capture CTA, thumb-reachable
 function StickyWhatsAppBar({
   product,
-  onConnect,
+  waHref,
   triggerRef,
 }: {
   product: Product;
-  onConnect: () => void;
+  waHref: string;
   triggerRef: React.RefObject<HTMLDivElement | null>;
 }) {
   const [visible, setVisible] = useState(false);
@@ -725,133 +731,15 @@ function StickyWhatsAppBar({
             <p className="text-xs text-muted-foreground">Interested? Let's talk on WhatsApp.</p>
           </div>
         </div>
-        <button
-          onClick={onConnect}
+        <a
+          href={waHref}
+          target="_blank"
+          rel="noopener noreferrer"
           className="flex-1 sm:flex-none flex items-center justify-center gap-2.5 bg-foreground text-gold px-6 py-4 min-h-[3.25rem] text-[11px] uppercase tracking-[0.24em] font-medium hover:opacity-90 transition-opacity"
         >
           <WhatsAppIcon className="h-4 w-4 fill-current" />
           Connect on WhatsApp
-        </button>
-      </div>
-    </div>
-  );
-}
-
-// Inquiry capture, collects a lead (name + phone), then hands off to WhatsApp.
-function InquiryModal({
-  product,
-  waHref,
-  onClose,
-}: {
-  product: Product;
-  waHref: string;
-  onClose: () => void;
-}) {
-  const [name, setName] = useState("");
-  const [phone, setPhone] = useState("");
-  const [message, setMessage] = useState("");
-  const valid = name.trim().length > 1 && phone.replace(/[^\d]/g, "").length >= 7;
-
-  useEffect(() => {
-    const onKey = (e: KeyboardEvent) => {
-      if (e.key === "Escape") onClose();
-    };
-    window.addEventListener("keydown", onKey);
-    document.body.style.overflow = "hidden";
-    return () => {
-      window.removeEventListener("keydown", onKey);
-      document.body.style.overflow = "";
-    };
-  }, [onClose]);
-
-  // Fire-and-forget lead capture; the WhatsApp navigation still happens in the
-  // same user gesture (the Continue button is a real link), so it's never blocked.
-  const capture = () => {
-    submitInquiryFn({
-      data: {
-        name: name.trim(),
-        phone: phone.trim(),
-        productId: product.id,
-        productName: product.name,
-        message: message.trim() || undefined,
-      },
-    }).catch(() => {});
-  };
-
-  return (
-    <div
-      className="fixed inset-0 z-[90] flex items-end sm:items-center justify-center p-0 sm:p-4 bg-foreground/50 backdrop-blur-sm"
-      onClick={(e) => {
-        if (e.target === e.currentTarget) onClose();
-      }}
-    >
-      <div className="bg-background w-full sm:max-w-md shadow-luxe max-h-[92vh] overflow-y-auto">
-        <div className="flex items-center justify-between p-5 border-b border-border">
-          <div>
-            <p className="eyebrow">Enquiry</p>
-            <h2 className="mt-1 font-display text-2xl">Connect on WhatsApp</h2>
-          </div>
-          <button
-            onClick={onClose}
-            aria-label="Close"
-            className="p-2 hover:bg-secondary transition-colors"
-          >
-            <X className="h-5 w-5" />
-          </button>
-        </div>
-
-        <div className="p-5 space-y-4">
-          <p className="text-sm text-muted-foreground leading-relaxed">
-            Leave your details for <span className="text-foreground">{product.name}</span> and our
-            atelier will assist you personally on WhatsApp.
-          </p>
-          <input
-            value={name}
-            onChange={(e) => setName(e.target.value)}
-            placeholder="Your name"
-            className="w-full bg-background border border-border px-4 py-3.5 text-sm outline-none focus:border-foreground"
-          />
-          <input
-            value={phone}
-            onChange={(e) => setPhone(e.target.value)}
-            inputMode="tel"
-            placeholder="Phone / WhatsApp number"
-            className="w-full bg-background border border-border px-4 py-3.5 text-sm outline-none focus:border-foreground"
-          />
-          <textarea
-            value={message}
-            onChange={(e) => setMessage(e.target.value)}
-            rows={2}
-            placeholder="Anything specific? (optional)"
-            className="w-full bg-background border border-border px-4 py-3 text-sm outline-none focus:border-foreground resize-none"
-          />
-
-          <a
-            href={valid ? waHref : undefined}
-            target="_blank"
-            rel="noopener noreferrer"
-            aria-disabled={!valid}
-            onClick={(e) => {
-              if (!valid) {
-                e.preventDefault();
-                return;
-              }
-              capture();
-              onClose();
-            }}
-            className={`flex items-center justify-center gap-2.5 w-full px-8 py-4 min-h-[3.5rem] text-[11px] uppercase tracking-[0.24em] font-medium transition-all ${
-              valid
-                ? "bg-foreground text-gold hover:opacity-90"
-                : "bg-secondary text-muted-foreground cursor-not-allowed"
-            }`}
-          >
-            <WhatsAppIcon className="h-4 w-4 fill-current" />
-            Continue to WhatsApp
-          </a>
-          <p className="text-center text-[11px] text-muted-foreground">
-            We'll only use your details to help with this enquiry.
-          </p>
-        </div>
+        </a>
       </div>
     </div>
   );
@@ -867,14 +755,35 @@ function ShareButton({ product }: { product: Product }) {
     setTimeout(() => setCopied(false), 2000);
   };
 
+  // Share the product image itself so recipients (e.g. on WhatsApp) see the
+  // piece directly, not just a link. Falls back to sharing/copying the link
+  // where the Web Share Files API isn't available or the image can't be read.
   const share = async () => {
     const url = window.location.href;
+    const imageUrl = product.gallery?.[0];
+
+    if (imageUrl && typeof navigator.canShare === "function") {
+      try {
+        const res = await fetch(imageUrl);
+        const blob = await res.blob();
+        const ext = (blob.type.split("/")[1] || "jpg").replace("jpeg", "jpg");
+        const file = new File([blob], `${product.id}.${ext}`, { type: blob.type });
+        if (navigator.canShare({ files: [file] })) {
+          await navigator.share({ files: [file], title: product.name, text: product.description });
+          return;
+        }
+      } catch (err) {
+        // User dismissing the share sheet throws AbortError — stop, don't fall
+        // through (that would re-open a second share). Any other failure (image
+        // fetch/CORS, unsupported) falls back to the link below.
+        if ((err as Error)?.name === "AbortError") return;
+      }
+    }
+
     if (navigator.share) {
       try {
         await navigator.share({ title: product.name, text: product.description, url });
       } catch (err) {
-        // User cancelling the share sheet throws AbortError — ignore it.
-        // For any other failure, fall back to copying the link.
         if ((err as Error)?.name !== "AbortError") {
           await copyLink(url);
         }
@@ -991,7 +900,6 @@ function ProductPage() {
   const [zoom, setZoom] = useState<{ x: number; y: number } | null>(null);
   const [sizeGuideOpen, setSizeGuideOpen] = useState(false);
   const [lightboxOpen, setLightboxOpen] = useState(false);
-  const [inquiryOpen, setInquiryOpen] = useState(false);
   const [engraving, setEngraving] = useState("");
   const [waNumber, setWaNumber] = useState(STORE.whatsapp);
   const buyBtnRef = useRef<HTMLDivElement>(null);
@@ -1037,14 +945,7 @@ function ProductPage() {
     <main className="min-h-screen bg-background text-foreground">
       <JsonLd data={productSchema(product)} />
       <Header />
-      <StickyWhatsAppBar
-        product={product}
-        onConnect={() => setInquiryOpen(true)}
-        triggerRef={buyBtnRef}
-      />
-      {inquiryOpen && (
-        <InquiryModal product={product} waHref={waHref} onClose={() => setInquiryOpen(false)} />
-      )}
+      <StickyWhatsAppBar product={product} waHref={waHref} triggerRef={buyBtnRef} />
 
       {sizeGuideOpen && <SizeGuideModal onClose={() => setSizeGuideOpen(false)} />}
       {lightboxOpen && (
@@ -1256,13 +1157,15 @@ function ProductPage() {
 
             {/* Primary CTA, WhatsApp only (lead generation, no online checkout) */}
             <div ref={buyBtnRef} className="mt-8">
-              <button
-                onClick={() => setInquiryOpen(true)}
+              <a
+                href={waHref}
+                target="_blank"
+                rel="noopener noreferrer"
                 className="flex items-center justify-center gap-3 w-full bg-foreground text-gold px-8 py-5 min-h-[3.5rem] text-xs uppercase tracking-[0.24em] font-medium shadow-luxe hover:opacity-90 active:scale-[0.99] transition-all duration-300"
               >
                 <WhatsAppIcon className="h-5 w-5 fill-current" />
                 Connect on WhatsApp
-              </button>
+              </a>
               <p className="mt-3 text-center text-xs text-muted-foreground leading-relaxed">
                 Loved this piece? Message us on WhatsApp for pricing, availability and a personal
                 consultation, our atelier will help you make it yours.

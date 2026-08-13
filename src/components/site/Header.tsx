@@ -9,6 +9,7 @@ import { useCompare } from "@/store/compare";
 import { PRODUCTS, formatPrice, type Category } from "@/data/products";
 import { publicSettingsFn } from "@/rpc";
 import { usePriceOnRequest } from "@/data/priceMode";
+import { PriceText } from "@/components/site/PriceTag";
 
 const BRAND = BRAND_INFO.name;
 
@@ -96,7 +97,11 @@ function SearchOverlay({ onClose }: { onClose: () => void }) {
                         {p.sku} · {p.meta}
                       </p>
                     </div>
-                    <span className="text-sm tabular-nums text-gold">{convert(p.price)}</span>
+                    <PriceText
+                      amount={p.price}
+                      format={convert}
+                      className="text-sm tabular-nums text-gold"
+                    />
                   </Link>
                 </li>
               ))}

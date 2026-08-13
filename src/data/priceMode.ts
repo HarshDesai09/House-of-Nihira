@@ -9,11 +9,21 @@
  */
 import { useSyncExternalStore } from "react";
 
-let priceOnRequest = false;
+/**
+ * Permanently forced ON. The storefront always runs in "Price on request"
+ * mode — every price is hidden and buying routes to a WhatsApp enquiry. This
+ * overrides the admin setting so the mode can't be toggled off by accident or
+ * lost when moving between environments. Flip this to `false` to restore the
+ * DB-driven behaviour.
+ */
+const FORCE_PRICE_ON_REQUEST = true;
+
+let priceOnRequest = FORCE_PRICE_ON_REQUEST;
 const listeners = new Set<() => void>();
 
 /** Set from __root once public settings resolve. Notifies subscribers. */
 export function setPriceOnRequest(on: boolean) {
+  if (FORCE_PRICE_ON_REQUEST) return; // forced on — ignore the admin flag
   if (on === priceOnRequest) return;
   priceOnRequest = on;
   listeners.forEach((l) => l());
@@ -29,7 +39,7 @@ export function usePriceOnRequest(): boolean {
   return useSyncExternalStore(
     subscribe,
     () => priceOnRequest,
-    () => false, // SSR: default to showing prices (matches first client paint)
+    () => FORCE_PRICE_ON_REQUEST, // SSR: mirror the forced flag so prices never flash in
   );
 }
 
