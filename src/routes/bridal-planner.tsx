@@ -4,6 +4,7 @@ import { Check, Crown, Wallet, Sparkles } from "lucide-react";
 import { Header } from "@/components/site/Header";
 import { Footer } from "@/components/site/Footer";
 import { PRODUCTS, formatPrice, sellingPrice, type Category } from "@/data/products";
+import { usePriceOnRequest } from "@/data/priceMode";
 
 export const Route = createFileRoute("/bridal-planner")({
   component: BridalPlannerPage,
@@ -107,6 +108,7 @@ const BUDGETS = [200000, 500000, 1000000, 2500000];
 function BridalPlannerPage() {
   const [checked, setChecked] = useState<Record<string, boolean>>({});
   const [budget, setBudget] = useState(500000);
+  const poa = usePriceOnRequest();
 
   useEffect(() => {
     try {
@@ -221,34 +223,42 @@ function BridalPlannerPage() {
         <div className="mx-auto max-w-4xl px-6 lg:px-10">
           <div className="text-center mb-12">
             <Wallet className="h-8 w-8 mx-auto text-primary mb-4" />
-            <p className="eyebrow-gold">Budget Planner</p>
-            <h2 className="mt-3 font-display text-4xl">Plan your spend</h2>
+            <p className="eyebrow-gold">{poa ? "Bridal Edit" : "Budget Planner"}</p>
+            <h2 className="mt-3 font-display text-4xl">
+              {poa ? "Your bridal edit" : "Plan your spend"}
+            </h2>
             <p className="mt-3 text-muted-foreground">
-              Set a total budget, we'll suggest pieces that fit beautifully.
+              {poa
+                ? "A curated set of essential pieces for your big day. Enquire for pricing on any piece."
+                : "Set a total budget, we'll suggest pieces that fit beautifully."}
             </p>
           </div>
 
-          <div className="flex flex-wrap justify-center gap-3 mb-10">
-            {BUDGETS.map((b) => (
-              <button
-                key={b}
-                onClick={() => setBudget(b)}
-                className={`px-6 py-3 text-sm border transition-colors ${budget === b ? "bg-primary text-primary-foreground border-primary" : "border-border hover:border-foreground bg-background"}`}
-              >
-                {formatPrice(b)}
-              </button>
-            ))}
-          </div>
+          {!poa && (
+            <div className="flex flex-wrap justify-center gap-3 mb-10">
+              {BUDGETS.map((b) => (
+                <button
+                  key={b}
+                  onClick={() => setBudget(b)}
+                  className={`px-6 py-3 text-sm border transition-colors ${budget === b ? "bg-primary text-primary-foreground border-primary" : "border-border hover:border-foreground bg-background"}`}
+                >
+                  {formatPrice(b)}
+                </button>
+              ))}
+            </div>
+          )}
 
           <div className="bg-background border border-border">
             <div className="p-6 border-b border-border flex items-center justify-between">
               <p className="font-display text-xl">Suggested Bridal Edit</p>
-              <p className="text-sm text-muted-foreground">
-                Total{" "}
-                <span className="text-primary font-medium tabular-nums">
-                  {formatPrice(totalSuggested)}
-                </span>
-              </p>
+              {!poa && (
+                <p className="text-sm text-muted-foreground">
+                  Total{" "}
+                  <span className="text-primary font-medium tabular-nums">
+                    {formatPrice(totalSuggested)}
+                  </span>
+                </p>
+              )}
             </div>
             <ul className="divide-y divide-border">
               {suggestions.map(
@@ -278,23 +288,31 @@ function BridalPlannerPage() {
                           {product.name}
                         </Link>
                       </div>
-                      <span className="text-sm tabular-nums shrink-0">
-                        {formatPrice(sellingPrice(product))}
-                      </span>
+                      {!poa && (
+                        <span className="text-sm tabular-nums shrink-0">
+                          {formatPrice(sellingPrice(product))}
+                        </span>
+                      )}
                     </li>
                   ),
               )}
             </ul>
             <div className="p-6 flex items-center justify-between border-t border-border">
-              <div>
-                <p className="text-xs text-muted-foreground">Budget remaining</p>
-                <p
-                  className={`font-display text-2xl tabular-nums ${budget - totalSuggested >= 0 ? "text-primary" : "text-destructive"}`}
-                >
-                  {formatPrice(Math.abs(budget - totalSuggested))}{" "}
-                  {budget - totalSuggested < 0 ? "over" : "left"}
+              {poa ? (
+                <p className="text-sm text-muted-foreground">
+                  Pricing shared personally on enquiry.
                 </p>
-              </div>
+              ) : (
+                <div>
+                  <p className="text-xs text-muted-foreground">Budget remaining</p>
+                  <p
+                    className={`font-display text-2xl tabular-nums ${budget - totalSuggested >= 0 ? "text-primary" : "text-destructive"}`}
+                  >
+                    {formatPrice(Math.abs(budget - totalSuggested))}{" "}
+                    {budget - totalSuggested < 0 ? "over" : "left"}
+                  </p>
+                </div>
+              )}
               <Link
                 to="/collection"
                 search={{ c: "bridal" }}

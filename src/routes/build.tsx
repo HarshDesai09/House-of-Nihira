@@ -5,6 +5,8 @@ import { Header } from "@/components/site/Header";
 import { Footer } from "@/components/site/Footer";
 import { formatPrice } from "@/data/products";
 import { useCart } from "@/store/cart";
+import { usePriceOnRequest, PRICE_ON_REQUEST_LABEL } from "@/data/priceMode";
+import { STORE } from "@/data/brand";
 const heroRing = "/img/hero-ring-still.jpg";
 const emeraldRing = "/img/p-ring-emerald.jpg";
 const sapphireRing = "/img/p-ring-sapphire.jpg";
@@ -117,6 +119,7 @@ function BuildPage() {
   const [size, setSize] = useState<string | null>(null);
   const [added, setAdded] = useState(false);
   const { add } = useCart();
+  const poa = usePriceOnRequest();
 
   const price = BASE_PRICE + (metal?.priceAdd ?? 0) + (stone?.priceAdd ?? 0);
 
@@ -126,6 +129,16 @@ function BuildPage() {
     add("celestia-diamond-ring", { qty: 1, size: size ?? undefined });
     setAdded(true);
   };
+
+  // In price-on-request mode, custom builds route to a WhatsApp enquiry
+  // instead of the (disabled) cart, with the chosen options prefilled.
+  const waText =
+    `Hello House of Nihira! I'd like to enquire about a custom ring.` +
+    (metal ? ` Metal: ${metal.name}.` : "") +
+    (stone ? ` Stone: ${stone.name}.` : "") +
+    (size ? ` Ring size: ${size}.` : "") +
+    ` Could you please share pricing and availability?`;
+  const waHref = `https://wa.me/${STORE.whatsapp.replace(/[^\d]/g, "")}?text=${encodeURIComponent(waText)}`;
 
   return (
     <main className="min-h-screen bg-background text-foreground">
@@ -175,7 +188,9 @@ function BuildPage() {
                       </p>
                       <p className="mt-1 font-display text-xl">{stone.name}</p>
                       <p className="text-sm text-ivory/80">in {metal.name}</p>
-                      <p className="mt-2 text-xl tabular-nums">{formatPrice(price)}</p>
+                      <p className="mt-2 text-xl tabular-nums">
+                        {poa ? PRICE_ON_REQUEST_LABEL : formatPrice(price)}
+                      </p>
                     </>
                   )}
                 </div>
@@ -207,7 +222,7 @@ function BuildPage() {
                         <p className="text-xs text-muted-foreground leading-relaxed">
                           {m.description}
                         </p>
-                        {m.priceAdd !== 0 && (
+                        {!poa && m.priceAdd !== 0 && (
                           <p className="mt-3 text-sm text-primary">
                             {m.priceAdd > 0 ? "+" : ""}
                             {formatPrice(Math.abs(m.priceAdd))} {m.priceAdd > 0 ? "added" : "saved"}
@@ -246,7 +261,7 @@ function BuildPage() {
                           <p className="text-xs text-muted-foreground leading-relaxed">
                             {s.description}
                           </p>
-                          {s.priceAdd !== 0 && (
+                          {!poa && s.priceAdd !== 0 && (
                             <p className="mt-2 text-sm text-primary">
                               {s.priceAdd > 0 ? "+" : ""}
                               {formatPrice(Math.abs(s.priceAdd))}{" "}
@@ -292,8 +307,12 @@ function BuildPage() {
                       { label: "Metal", value: metal?.name },
                       { label: "Stone", value: stone?.name },
                       { label: "Ring size", value: size },
-                      { label: "Base price", value: formatPrice(BASE_PRICE) },
-                      { label: "Total", value: formatPrice(price) },
+                      ...(poa
+                        ? [{ label: "Pricing", value: PRICE_ON_REQUEST_LABEL }]
+                        : [
+                            { label: "Base price", value: formatPrice(BASE_PRICE) },
+                            { label: "Total", value: formatPrice(price) },
+                          ]),
                     ].map((row) => (
                       <div key={row.label} className="grid grid-cols-2 py-4 gap-4">
                         <dt className="text-sm text-muted-foreground">{row.label}</dt>
@@ -306,7 +325,16 @@ function BuildPage() {
                     stone selection and final pricing before production begins. Lead time: 4–6
                     weeks.
                   </p>
-                  {added ? (
+                  {poa ? (
+                    <a
+                      href={waHref}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      className="mt-8 block w-full text-center bg-foreground text-background py-4 text-[11px] uppercase tracking-[0.28em] hover:bg-primary transition-colors duration-500"
+                    >
+                      Enquire on WhatsApp
+                    </a>
+                  ) : added ? (
                     <div className="mt-8 bg-primary/10 border border-primary/20 px-6 py-4 text-sm text-primary flex items-center gap-2">
                       <Check className="h-4 w-4" />
                       Added to your bag. Our team will confirm your custom order within 24 hours.
