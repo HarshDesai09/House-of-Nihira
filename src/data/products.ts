@@ -89,7 +89,7 @@ export const PRODUCTS: Product[] = [
   {
     id: "hon-eternal-diamond-solitaire",
     sku: "HON-RNG-001",
-    name: "Ring 001 (RNG-001)",
+    name: "Cluster Setting",
     category: "rings",
     collection: "Signature",
     meta: "18K White Gold · Natural Diamond",
@@ -116,7 +116,7 @@ export const PRODUCTS: Product[] = [
   {
     id: "hon-royal-emerald-halo",
     sku: "HON-RNG-002",
-    name: "Ring 002 (RNG-002)",
+    name: "Flower",
     category: "rings",
     collection: "Heritage",
     meta: "22K Gold · Colombian Emerald",
@@ -141,7 +141,7 @@ export const PRODUCTS: Product[] = [
   {
     id: "hon-sapphire-navratna",
     sku: "HON-RNG-003",
-    name: "Ring 003 (RNG-003)",
+    name: "Flower",
     category: "rings",
     collection: "Heritage",
     meta: "22K Gold · Nine Sacred Stones",
@@ -163,7 +163,7 @@ export const PRODUCTS: Product[] = [
   {
     id: "hon-diamond-cluster-ring",
     sku: "HON-RNG-004",
-    name: "Ring 004 (RNG-004)",
+    name: "Round",
     category: "rings",
     collection: "Bloom",
     meta: "18K Rose Gold · Diamond Cluster",
@@ -186,7 +186,7 @@ export const PRODUCTS: Product[] = [
   {
     id: "hon-ruby-gold-ring",
     sku: "HON-RNG-005",
-    name: "Ring 005 (RNG-005)",
+    name: "Fancy",
     category: "rings",
     collection: "Royale",
     meta: "22K Gold · Burmese Ruby",
@@ -209,7 +209,7 @@ export const PRODUCTS: Product[] = [
   {
     id: "hon-eternity-band",
     sku: "HON-RNG-006",
-    name: "Ring 006 (RNG-006)",
+    name: "Pressure Setting",
     category: "rings",
     collection: "Eternal",
     meta: "18K White Gold · Full Pavé",
@@ -231,7 +231,7 @@ export const PRODUCTS: Product[] = [
   {
     id: "hon-meenakari-gold-ring",
     sku: "HON-RNG-007",
-    name: "Ring 007 (RNG-007)",
+    name: "Emerald Enchant Ring",
     category: "rings",
     collection: "Artisan",
     meta: "22K Gold · Jaipur Enamel",
@@ -254,7 +254,7 @@ export const PRODUCTS: Product[] = [
   {
     id: "hon-pearl-gold-ring",
     sku: "HON-RNG-008",
-    name: "Ring 008 (RNG-008)",
+    name: "Celestial Bloom Ring",
     category: "rings",
     collection: "Pearl",
     meta: "18K Gold · South Sea Pearl",
@@ -276,7 +276,7 @@ export const PRODUCTS: Product[] = [
   {
     id: "hon-temple-gold-ring",
     sku: "HON-RNG-009",
-    name: "Ring 009 (RNG-009)",
+    name: "Whisper Bloom Ring",
     category: "rings",
     collection: "Temple",
     meta: "22K Antique Gold · Temple Work",
@@ -298,7 +298,7 @@ export const PRODUCTS: Product[] = [
   {
     id: "hon-polki-diamond-ring",
     sku: "HON-RNG-010",
-    name: "Ring 010 (RNG-010)",
+    name: "Regal Rosette Ring",
     category: "rings",
     collection: "Polki",
     meta: "22K Gold · Uncut Polki Diamonds",
@@ -1225,7 +1225,7 @@ export const PRODUCTS: Product[] = [
   {
     id: "hon-diamond-tennis-bracelet",
     sku: "HON-BRC-001",
-    name: "Bracelet 001 (BRC-001)",
+    name: "Tennis Bracelet",
     category: "bracelets",
     collection: "Signature",
     meta: "18K White Gold · 5 ct Diamonds",
@@ -1248,7 +1248,7 @@ export const PRODUCTS: Product[] = [
   {
     id: "hon-gold-kara-bracelet",
     sku: "HON-BRC-002",
-    name: "Bracelet 002 (BRC-002)",
+    name: "Club Rounds",
     category: "bracelets",
     collection: "Heritage",
     meta: "22K Antique Gold · Hand-engraved",
@@ -1270,7 +1270,7 @@ export const PRODUCTS: Product[] = [
   {
     id: "hon-emerald-bracelet",
     sku: "HON-BRC-003",
-    name: "Bracelet 003 (BRC-003)",
+    name: "Precious Flower",
     category: "bracelets",
     collection: "Royale",
     meta: "18K Gold · Emerald & Diamond",
@@ -1292,7 +1292,7 @@ export const PRODUCTS: Product[] = [
   {
     id: "hon-polki-bracelet",
     sku: "HON-BRC-004",
-    name: "Bracelet 004 (BRC-004)",
+    name: "Sleek",
     category: "bracelets",
     collection: "Polki",
     meta: "22K Gold · Kundan & Polki",
@@ -1313,7 +1313,7 @@ export const PRODUCTS: Product[] = [
   {
     id: "hon-ruby-gold-bracelet",
     sku: "HON-BRC-005",
-    name: "Bracelet 005 (BRC-005)",
+    name: "Versace",
     category: "bracelets",
     collection: "Royale",
     meta: "22K Gold · Ruby Accents",
@@ -1333,7 +1333,7 @@ export const PRODUCTS: Product[] = [
   {
     id: "hon-meenakari-bracelet",
     sku: "HON-BRC-006",
-    name: "Bracelet 006 (BRC-006)",
+    name: "Blue Stone",
     category: "bracelets",
     collection: "Artisan",
     meta: "22K Gold · Jaipur Meenakari",
@@ -1353,7 +1353,7 @@ export const PRODUCTS: Product[] = [
   {
     id: "hon-pearl-bracelet",
     sku: "HON-BRC-007",
-    name: "Bracelet 007 (BRC-007)",
+    name: "Cluster",
     category: "bracelets",
     collection: "Pearl",
     meta: "18K Gold · South Sea Pearls",
@@ -1374,7 +1374,7 @@ export const PRODUCTS: Product[] = [
   {
     id: "hon-charm-bracelet",
     sku: "HON-BRC-008",
-    name: "Bracelet 008 (BRC-008)",
+    name: "Half Bangle",
     category: "bracelets",
     collection: "Modern",
     meta: "18K Gold · Lucky Charms",
@@ -1396,7 +1396,7 @@ export const PRODUCTS: Product[] = [
   {
     id: "hon-sapphire-bracelet",
     sku: "HON-BRC-009",
-    name: "Bracelet 009 (BRC-009)",
+    name: "Sleek",
     category: "bracelets",
     collection: "Royale",
     meta: "18K White Gold · Ceylon Sapphires",
@@ -1418,7 +1418,7 @@ export const PRODUCTS: Product[] = [
   {
     id: "hon-rose-gold-bracelet",
     sku: "HON-BRC-010",
-    name: "Bracelet 010 (BRC-010)",
+    name: "Sleek",
     category: "bracelets",
     collection: "Modern",
     meta: "18K Rose Gold · Diamond Cuff",
