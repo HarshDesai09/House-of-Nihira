@@ -52,8 +52,9 @@
   //   STORE_EMAIL           — inbox for new-order / lead / repair alerts
   "vars": {
     "NODE_ENV": "production",
-    // Public base URL for the MEDIA R2 bucket (r2.dev). Not secret — it's a
-    // public CDN origin. src/server/media.ts reads this to build image URLs.
-    "R2_PUBLIC_BASE": "https://pub-3ef6baae415a4c04913bb4fa24db6618.r2.dev"
+    // Public base URL for the MEDIA R2 bucket, served via a custom domain on
+    // the full Cloudflare CDN. Not secret — it's a public CDN origin.
+    // src/server/media.ts reads this to build image URLs.
+    "R2_PUBLIC_BASE": "https://media.houseofnihira.com"
   }
 }
