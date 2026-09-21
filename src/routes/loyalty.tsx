@@ -2,6 +2,7 @@ import { createFileRoute, Link } from "@tanstack/react-router";
 import { Star, Gift, Crown, Sparkles } from "lucide-react";
 import { Header } from "@/components/site/Header";
 import { Footer } from "@/components/site/Footer";
+import { TIERS, HOW } from "@/data/content/loyalty";
 const feature = "/img/collection-feature.jpg";
 
 export const Route = createFileRoute("/loyalty")({
@@ -18,68 +19,6 @@ export const Route = createFileRoute("/loyalty")({
   }),
 });
 
-const TIERS = [
-  {
-    icon: Star,
-    name: "Atelier",
-    threshold: "First purchase",
-    color: "border-border",
-    labelColor: "text-muted-foreground",
-    benefits: [
-      "1 point per $10 spent",
-      "Birthday gift",
-      "Early access to new arrivals",
-      "Complimentary gift wrapping",
-    ],
-  },
-  {
-    icon: Gift,
-    name: "Heritage",
-    threshold: "$5,000+ lifetime spend",
-    color: "border-primary",
-    labelColor: "text-primary",
-    benefits: [
-      "1.5 points per $10 spent",
-      "Priority appointment booking",
-      "Annual complimentary cleaning",
-      "Exclusive members-only events",
-      "Free ring sizing, any time",
-    ],
-  },
-  {
-    icon: Crown,
-    name: "Maison",
-    threshold: "$20,000+ lifetime spend",
-    color: "border-gold",
-    labelColor: "text-gold",
-    benefits: [
-      "2 points per $10 spent",
-      "Dedicated personal jeweler",
-      "First look at custom commissions",
-      "Private after-hours viewings",
-      "Complimentary annual service",
-      "Exclusive Maison gifts",
-    ],
-  },
-];
-
-const HOW = [
-  {
-    n: "01",
-    title: "Shop",
-    body: "Earn points on every purchase, in store or online. Points are added within 48 hours of delivery.",
-  },
-  {
-    n: "02",
-    title: "Redeem",
-    body: "100 points = $10 off your next purchase. No minimum order. Points never expire.",
-  },
-  {
-    n: "03",
-    title: "Rise",
-    body: "As your lifetime spend grows, you unlock Heritage and Maison tier benefits automatically.",
-  },
-];
 
 function LoyaltyPage() {
   return (
