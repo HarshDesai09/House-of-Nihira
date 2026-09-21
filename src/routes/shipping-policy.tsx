@@ -1,5 +1,6 @@
 import { createFileRoute } from "@tanstack/react-router";
 import { LegalLayout } from "@/components/site/LegalLayout";
+import { deliveryWindow } from "@/config/businessConfig";
 
 export const Route = createFileRoute("/shipping-policy")({
   component: ShippingPolicyPage,
@@ -26,7 +27,7 @@ function ShippingPolicyPage() {
           heading: "Shipping",
           body: [
             "Complimentary, fully-insured delivery on all orders across India. Your piece is signature-required on delivery.",
-            "Dispatch within 1–2 business days for in-stock items; 4–6 weeks for custom and made-to-order pieces. Standard delivery arrives in 3–5 business days.",
+            `Dispatch within 1–2 business days for in-stock items; 4–6 weeks for custom and made-to-order pieces. Standard delivery arrives in ${deliveryWindow}.`,
             "International shipping is available on request, contact us for a quote and timeline.",
           ],
         },

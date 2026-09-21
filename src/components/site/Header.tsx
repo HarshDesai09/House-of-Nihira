@@ -10,21 +10,11 @@ import { PRODUCTS, formatPrice, type Category } from "@/data/products";
 import { publicSettingsFn } from "@/rpc";
 import { usePriceOnRequest } from "@/data/priceMode";
 import { PriceText } from "@/components/site/PriceTag";
+import { SHOP_NAV } from "@/config/navigation";
 
 const BRAND = BRAND_INFO.name;
 
-const NAV_SHOP: { label: string; c: Category }[] = [
-  { label: "Rings", c: "rings" },
-  { label: "Earrings", c: "earrings" },
-  { label: "Necklaces", c: "necklaces" },
-  { label: "Bangles", c: "bangles" },
-  { label: "Pendants", c: "pendants" },
-  { label: "Bracelets", c: "bracelets" },
-  { label: "Chains", c: "chains" },
-  { label: "Brooches", c: "brooches" },
-  { label: "Bridal", c: "bridal" },
-  { label: "Mangalsutra", c: "mangalsutra" },
-];
+const NAV_SHOP: { label: string; c: Category }[] = SHOP_NAV;
 
 function SearchOverlay({ onClose }: { onClose: () => void }) {
   const [query, setQuery] = useState("");

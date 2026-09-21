@@ -45,6 +45,7 @@ import { useWishlist, useCartDrawer, trackRecentlyViewed } from "@/store/cart";
 import { useCurrency } from "@/store/ui";
 import { useCompare } from "@/store/compare";
 import type { Review as DbReview } from "@/server/db";
+import { deliveryWindow } from "@/config/businessConfig";
 
 export const Route = createFileRoute("/collection_/$productId")({
   loader: ({ params }) => {
@@ -1231,7 +1232,7 @@ function ProductPage() {
                 <div>
                   <p className="text-xs font-medium">Complimentary delivery</p>
                   <p className="text-[11px] text-muted-foreground mt-0.5">
-                    Insured · Arrives in 3–5 business days
+                    Insured · Arrives in {deliveryWindow}
                   </p>
                 </div>
               </div>

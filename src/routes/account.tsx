@@ -58,25 +58,6 @@ interface AccountOrder {
 }
 
 // Sample orders shown only if the user has no real purchases yet.
-const DEMO_ORDERS: AccountOrder[] = [
-  {
-    id: "HON-2026-0481",
-    date: "12 May 2026",
-    status: "Delivered",
-    total: 125000,
-    items: ["Classic Diamond Mangalsutra"],
-    productId: "hon-diamond-mangalsutra-classic",
-  },
-  {
-    id: "HON-2026-0322",
-    date: "28 Mar 2026",
-    status: "Delivered",
-    total: 89999,
-    items: ["Eternal Diamond Solitaire Ring"],
-    productId: "hon-eternal-diamond-solitaire",
-  },
-];
-
 function AccountPage() {
   const [tab, setTab] = useState<Tab>("overview");
   const { ids } = useWishlist();
@@ -120,8 +101,7 @@ function AccountPage() {
       .catch(() => setRealOrders([]));
   }, [token]);
 
-  // Use real orders when the customer has any; otherwise show samples.
-  const orders: AccountOrder[] = realOrders && realOrders.length > 0 ? realOrders : DEMO_ORDERS;
+  const orders: AccountOrder[] = realOrders ?? [];
 
   const wishlistProducts = PRODUCTS.filter((p) => ids.includes(p.id));
   const loyaltyPoints = realPoints ?? 0;

@@ -6,6 +6,7 @@ import { Header } from "@/components/site/Header";
 import { Footer } from "@/components/site/Footer";
 import { BRAND, STORE } from "@/data/brand";
 import { getOrderFn } from "@/rpc";
+import { deliveryWindow } from "@/config/businessConfig";
 
 export const Route = createFileRoute("/confirmation")({
   validateSearch: z.object({ o: z.string().optional() }),
@@ -83,7 +84,7 @@ function ConfirmPage() {
             {[
               { icon: Mail, t: "Confirmation sent", b: "Check your inbox for full details." },
               { icon: Gift, t: "Signature packaging", b: "Wrapped in our ivory keepsake box." },
-              { icon: Truck, t: "Insured delivery", b: "Free, insured · 3–5 business days." },
+              { icon: Truck, t: "Insured delivery", b: `Free, insured · ${deliveryWindow}.` },
             ].map((s) => (
               <div key={s.t} className="p-5 bg-secondary/40">
                 <s.icon className="h-4 w-4 text-primary" />

@@ -1,4 +1,5 @@
 import { Gem, ShieldCheck, Award, HeartHandshake, Truck, Gift } from "lucide-react";
+import { deliveryWindow } from "@/config/businessConfig";
 
 const PILLARS = [
   {
@@ -24,7 +25,7 @@ const PILLARS = [
   {
     icon: Truck,
     title: "Insured Home Delivery",
-    body: "Free fully-insured delivery anywhere in India. International shipping available. Your piece arrives in 3–5 business days.",
+    body: `Free fully-insured delivery anywhere in India. International shipping available. Your piece arrives in ${deliveryWindow}.`,
   },
   {
     icon: Gift,

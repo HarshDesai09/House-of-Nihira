@@ -4,6 +4,7 @@ import { Package, Truck, CheckCircle, MapPin, Search } from "lucide-react";
 import { Header } from "@/components/site/Header";
 import { Footer } from "@/components/site/Footer";
 import { getOrderFn } from "@/rpc";
+import { deliveryWindow } from "@/config/businessConfig";
 
 export const Route = createFileRoute("/track")({
   component: TrackPage,
@@ -74,7 +75,7 @@ function mockLookup(orderNo: string): TrackResult | null {
   const status = statuses[hash % 4];
   return {
     status,
-    eta: status === "delivered" ? "Delivered" : "Est. 3–5 business days",
+    eta: status === "delivered" ? "Delivered" : `Est. ${deliveryWindow}`,
     carrier: "FedEx Priority",
     tracking: "7489" + Math.abs(hash).toString().slice(0, 8),
   };
@@ -96,7 +97,7 @@ function TrackPage() {
         const st = mapStatus(order.status);
         setResult({
           status: st,
-          eta: st === "delivered" ? "Delivered" : "Est. 3–5 business days",
+          eta: st === "delivered" ? "Delivered" : `Est. ${deliveryWindow}`,
           // Prefer the real tracking number/carrier set by the store team
           carrier:
             order.tracking?.carrier ||

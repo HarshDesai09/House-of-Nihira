@@ -4,6 +4,7 @@ import { Check, RotateCcw } from "lucide-react";
 import { Header } from "@/components/site/Header";
 import { Footer } from "@/components/site/Footer";
 import { submitReturnFn } from "@/rpc";
+import { BUSINESS } from "@/config/businessConfig";
 
 export const Route = createFileRoute("/returns")({
   component: ReturnsPage,
@@ -78,7 +79,8 @@ function ReturnsPage() {
             Returns & Exchanges.
           </h1>
           <p className="mt-7 text-base text-muted-foreground leading-relaxed max-w-lg">
-            We accept returns within 14 days of delivery for unworn, unaltered pieces in original
+            We accept returns within {BUSINESS.returns.returnDays} days of delivery for unworn,
+            unaltered pieces in original
             packaging. Custom-designed and engraved pieces are final sale.
           </p>
         </div>
@@ -93,7 +95,7 @@ function ReturnsPage() {
               {[
                 {
                   title: "14-day return window",
-                  body: "Pieces must be returned within 14 days of the delivery date, unworn and in original packaging.",
+                  body: `Pieces must be returned within ${BUSINESS.returns.returnDays} days of the delivery date, unworn and in original packaging.`,
                 },
                 {
                   title: "Free return shipping",
@@ -101,7 +103,7 @@ function ReturnsPage() {
                 },
                 {
                   title: "One free size exchange",
-                  body: "Rings may be exchanged for a different size within 30 days, once, at no charge.",
+                  body: `Rings may be exchanged for a different size within ${BUSINESS.returns.sizeExchangeDays} days, once, at no charge.`,
                 },
                 {
                   title: "Custom pieces: final sale",
@@ -127,7 +129,7 @@ function ReturnsPage() {
                 <Check className="h-6 w-6 text-primary" />
               </div>
               <p className="eyebrow">Request Received</p>
-              <h2 className="font-display text-3xl">We'll be in touch within 24 hours.</h2>
+              <h2 className="font-display text-3xl">We'll be in touch within {BUSINESS.returns.responseHours} hours.</h2>
               <p className="text-muted-foreground text-sm leading-relaxed max-w-sm">
                 Check your inbox for a confirmation. Your prepaid return label will be attached.
               </p>

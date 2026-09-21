@@ -4,6 +4,7 @@ import { RefreshCw, TrendingUp, ShieldCheck, ArrowRight, Check } from "lucide-re
 import { Header } from "@/components/site/Header";
 import { Footer } from "@/components/site/Footer";
 import { submitBuybackFn } from "@/rpc";
+import { BUSINESS } from "@/config/businessConfig";
 
 export const Route = createFileRoute("/buyback")({
   component: BuybackPage,
@@ -32,8 +33,9 @@ function BuybackPage() {
             Lifetime Buyback & Exchange
           </h1>
           <p className="mt-7 text-base text-muted-foreground leading-relaxed">
-            Your gold is always worth its weight. Exchange any House of Nihira piece at 100% of its
-            gold value, or sell it back to us, transparently, anytime, for life.
+            Your gold is always worth its weight. Exchange any House of Nihira piece at{" "}
+            {BUSINESS.buyback.exchangeGoldPct}% of its gold value, or sell it back to us,
+            transparently, anytime, for life.
           </p>
         </div>
       </section>
@@ -42,9 +44,21 @@ function BuybackPage() {
       <section className="py-16 lg:py-20">
         <div className="mx-auto max-w-5xl px-6 lg:px-10 grid md:grid-cols-3 gap-6">
           {[
-            { value: "100%", label: "Gold value on exchange", note: "Upgrade to any new piece" },
-            { value: "95%", label: "Gold value on buyback", note: "Cash returned to you" },
-            { value: "90%", label: "Diamond value retained", note: "On certified solitaires" },
+            {
+              value: `${BUSINESS.buyback.exchangeGoldPct}%`,
+              label: "Gold value on exchange",
+              note: "Upgrade to any new piece",
+            },
+            {
+              value: `${BUSINESS.buyback.buybackGoldPct}%`,
+              label: "Gold value on buyback",
+              note: "Cash returned to you",
+            },
+            {
+              value: `${BUSINESS.buyback.certifiedDiamondPct}%`,
+              label: "Diamond value retained",
+              note: "On certified solitaires",
+            },
           ].map((r) => (
             <div key={r.label} className="border border-border p-8 text-center">
               <p className="font-display text-5xl text-primary tabular-nums">{r.value}</p>
@@ -103,8 +117,8 @@ function BuybackPage() {
               <ul className="space-y-3">
                 {[
                   "All BIS Hallmarked gold purchased from House of Nihira",
-                  "Exchange at 100% prevailing gold value, no deductions",
-                  "Certified diamonds bought back at 90% of invoice value",
+                  `Exchange at ${BUSINESS.buyback.exchangeGoldPct}% prevailing gold value, no deductions`,
+                  `Certified diamonds bought back at ${BUSINESS.buyback.certifiedDiamondPct}% of invoice value`,
                   "Original invoice & certificate honoured for life",
                   "Free insured pickup across India",
                 ].map((item) => (
@@ -120,7 +134,7 @@ function BuybackPage() {
               </h3>
               <ul className="space-y-3">
                 {[
-                  "Buyback rate is 95% of gold value (5% covers refining)",
+                  `Buyback rate is ${BUSINESS.buyback.buybackGoldPct}% of gold value (${BUSINESS.buyback.refiningPct}% covers refining)`,
                   "Making charges are non-refundable on buyback",
                   "Stones other than certified diamonds valued case-by-case",
                   "Gold rate applied is the live rate on the day of exchange",
@@ -146,7 +160,7 @@ function BuybackPage() {
             </h2>
             <p className="mt-4 text-muted-foreground text-sm">
               Tell us about your piece, our team will share an indicative valuation and next steps
-              within 24 hours.
+              within {BUSINESS.buyback.valuationResponseHours} hours.
             </p>
           </div>
           <BuybackForm />

@@ -3,6 +3,7 @@ import { useEffect, useState } from "react";
 import { Instagram, Facebook, Youtube } from "lucide-react";
 import { BRAND, STORE } from "@/data/brand";
 import { footerPagesFn, publicSettingsFn } from "@/rpc";
+import { SHOP_NAV } from "@/config/navigation";
 
 export function Footer() {
   const [cmsPages, setCmsPages] = useState<{ slug: string; title: string }[]>([]);
@@ -80,18 +81,7 @@ export function Footer() {
               Collections
             </h3>
             <ul className="space-y-2.5">
-              {[
-                { label: "Rings", c: "rings" },
-                { label: "Earrings", c: "earrings" },
-                { label: "Necklaces", c: "necklaces" },
-                { label: "Bangles", c: "bangles" },
-                { label: "Pendants", c: "pendants" },
-                { label: "Bracelets", c: "bracelets" },
-                { label: "Chains", c: "chains" },
-                { label: "Brooches", c: "brooches" },
-                { label: "Bridal Jewellery", c: "bridal" },
-                { label: "Mangalsutra", c: "mangalsutra" },
-              ].map((item) => (
+              {SHOP_NAV.map((item) => (
                 <li key={item.label}>
                   <Link
                     to="/collection"
