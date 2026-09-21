@@ -3,7 +3,7 @@ import { Header } from "@/components/site/Header";
 import { Footer } from "@/components/site/Footer";
 import { PRODUCTS } from "@/data/products";
 import { publishedPagesFn } from "@/rpc";
-import { POSTS } from "./journal";
+import { POSTS } from "@/data/content/journal";
 
 export const Route = createFileRoute("/sitemap")({
   component: SitemapPage,

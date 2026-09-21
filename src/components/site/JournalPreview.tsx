@@ -1,5 +1,5 @@
 import { Link } from "@tanstack/react-router";
-import { POSTS } from "@/routes/journal";
+import { POSTS } from "@/data/content/journal";
 
 /**
  * Homepage journal teaser — the three latest entries linking into /journal.

@@ -2,7 +2,7 @@ import { createFileRoute, Link, notFound } from "@tanstack/react-router";
 import { ArrowLeft } from "lucide-react";
 import { Header } from "@/components/site/Header";
 import { Footer } from "@/components/site/Footer";
-import { POSTS } from "./journal";
+import { POSTS } from "@/data/content/journal";
 
 const CONTENT: Record<string, string> = {
   "how-to-choose-an-engagement-ring": `
