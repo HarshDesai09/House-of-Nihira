@@ -5,17 +5,14 @@ import { Header } from "@/components/site/Header";
 import { Footer } from "@/components/site/Footer";
 import { submitBuybackFn } from "@/rpc";
 import { BUSINESS } from "@/config/businessConfig";
+import { SEO } from "@/config/seo";
 
 export const Route = createFileRoute("/buyback")({
   component: BuybackPage,
   head: () => ({
     meta: [
-      { title: "Lifetime Buyback & Exchange, House of Nihira" },
-      {
-        name: "description",
-        content:
-          "Exchange your House of Nihira gold at 100% value, or sell back anytime. Transparent, lifetime buyback policy.",
-      },
+      { title: SEO["/buyback"].title },
+      { name: "description", content: SEO["/buyback"].description },
     ],
   }),
 });

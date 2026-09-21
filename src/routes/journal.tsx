@@ -2,16 +2,14 @@ import { createFileRoute, Link } from "@tanstack/react-router";
 import { Header } from "@/components/site/Header";
 import { Footer } from "@/components/site/Footer";
 import { POSTS } from "@/data/content/journal";
+import { SEO } from "@/config/seo";
 
 export const Route = createFileRoute("/journal")({
   component: JournalPage,
   head: () => ({
     meta: [
-      { title: "Journal, House of Nihira" },
-      {
-        name: "description",
-        content: "Stories, guides, and editorial from the House of Nihira atelier.",
-      },
+      { title: SEO["/journal"].title },
+      { name: "description", content: SEO["/journal"].description },
     ],
   }),
 });

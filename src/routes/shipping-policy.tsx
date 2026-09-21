@@ -1,17 +1,14 @@
 import { createFileRoute } from "@tanstack/react-router";
 import { LegalLayout } from "@/components/site/LegalLayout";
 import { deliveryWindow } from "@/config/businessConfig";
+import { SEO } from "@/config/seo";
 
 export const Route = createFileRoute("/shipping-policy")({
   component: ShippingPolicyPage,
   head: () => ({
     meta: [
-      { title: "Shipping & Refund Policy, House of Nihira" },
-      {
-        name: "description",
-        content:
-          "Delivery timelines, shipping charges, returns, and refund policy for House of Nihira.",
-      },
+      { title: SEO["/shipping-policy"].title },
+      { name: "description", content: SEO["/shipping-policy"].description },
     ],
   }),
 });

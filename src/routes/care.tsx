@@ -3,18 +3,15 @@ import { Gem, Droplets, Sun, Shield, AlertTriangle } from "lucide-react";
 import { Header } from "@/components/site/Header";
 import { Footer } from "@/components/site/Footer";
 import { GUIDES } from "@/data/content/careGuides";
+import { SEO } from "@/config/seo";
 const hands = "/img/atelier-hands.jpg";
 
 export const Route = createFileRoute("/care")({
   component: CarePage,
   head: () => ({
     meta: [
-      { title: "Jewelry Care Guide, House of Nihira" },
-      {
-        name: "description",
-        content:
-          "How to clean, store, and care for your gold, diamond, pearl, and gemstone jewelry.",
-      },
+      { title: SEO["/care"].title },
+      { name: "description", content: SEO["/care"].description },
     ],
   }),
 });

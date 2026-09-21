@@ -4,18 +4,15 @@ import { Header } from "@/components/site/Header";
 import { Footer } from "@/components/site/Footer";
 import { PRODUCTS, formatPrice, type Category } from "@/data/products";
 import { OCCASIONS, MUHURAT_DATES, type Occasion } from "@/data/content/occasions";
+import { SEO } from "@/config/seo";
 const feature = "/img/collection-feature.jpg";
 
 export const Route = createFileRoute("/occasions")({
   component: OccasionsPage,
   head: () => ({
     meta: [
-      { title: "Shop by Occasion, House of Nihira" },
-      {
-        name: "description",
-        content:
-          "Curated jewellery edits for weddings, Diwali, Karva Chauth, Akshaya Tritiya, anniversaries & more.",
-      },
+      { title: SEO["/occasions"].title },
+      { name: "description", content: SEO["/occasions"].description },
     ],
   }),
 });

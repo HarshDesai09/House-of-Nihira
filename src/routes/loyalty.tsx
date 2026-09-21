@@ -3,18 +3,15 @@ import { Star, Gift, Crown, Sparkles } from "lucide-react";
 import { Header } from "@/components/site/Header";
 import { Footer } from "@/components/site/Footer";
 import { TIERS, HOW } from "@/data/content/loyalty";
+import { SEO } from "@/config/seo";
 const feature = "/img/collection-feature.jpg";
 
 export const Route = createFileRoute("/loyalty")({
   component: LoyaltyPage,
   head: () => ({
     meta: [
-      { title: "Maison Members, House of Nihira" },
-      {
-        name: "description",
-        content:
-          "Join the Maison Members loyalty programme, earn points, unlock exclusive benefits.",
-      },
+      { title: SEO["/loyalty"].title },
+      { name: "description", content: SEO["/loyalty"].description },
     ],
   }),
 });

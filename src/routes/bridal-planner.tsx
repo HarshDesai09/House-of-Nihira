@@ -6,17 +6,14 @@ import { Footer } from "@/components/site/Footer";
 import { PRODUCTS, formatPrice, sellingPrice, type Category } from "@/data/products";
 import { usePriceOnRequest } from "@/data/priceMode";
 import { CHECKLIST, BUDGETS, type ChecklistItem } from "@/data/content/bridalPlanner";
+import { SEO } from "@/config/seo";
 
 export const Route = createFileRoute("/bridal-planner")({
   component: BridalPlannerPage,
   head: () => ({
     meta: [
-      { title: "Bridal Jewellery Planner, House of Nihira" },
-      {
-        name: "description",
-        content:
-          "Plan your complete bridal jewellery, interactive checklist and wedding budget planner.",
-      },
+      { title: SEO["/bridal-planner"].title },
+      { name: "description", content: SEO["/bridal-planner"].description },
     ],
   }),
 });

@@ -6,17 +6,14 @@ import { Footer } from "@/components/site/Footer";
 import { PRODUCTS, formatPrice, sellingPrice } from "@/data/products";
 import { PriceText } from "@/components/site/PriceTag";
 import { RASHIS, type Rashi } from "@/data/content/birthstones";
+import { SEO } from "@/config/seo";
 
 export const Route = createFileRoute("/birthstone")({
   component: BirthstonePage,
   head: () => ({
     meta: [
-      { title: "Birthstone & Rashi Finder, House of Nihira" },
-      {
-        name: "description",
-        content:
-          "Discover your lucky gemstone by birth month or zodiac sign (rashi). Shop matching fine jewellery.",
-      },
+      { title: SEO["/birthstone"].title },
+      { name: "description", content: SEO["/birthstone"].description },
     ],
   }),
 });

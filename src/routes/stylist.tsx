@@ -7,17 +7,14 @@ import { PRODUCTS, formatPrice, sellingPrice, type Category } from "@/data/produ
 import { PriceText } from "@/components/site/PriceTag";
 import { useWishlist } from "@/store/cart";
 import { QUESTIONS, type Question, type QOption } from "@/data/content/quiz";
+import { SEO } from "@/config/seo";
 
 export const Route = createFileRoute("/stylist")({
   component: StylistPage,
   head: () => ({
     meta: [
-      { title: "Find Your Style, House of Nihira" },
-      {
-        name: "description",
-        content:
-          "Take our 60-second jewellery style quiz and discover pieces curated just for you.",
-      },
+      { title: SEO["/stylist"].title },
+      { name: "description", content: SEO["/stylist"].description },
     ],
   }),
 });
