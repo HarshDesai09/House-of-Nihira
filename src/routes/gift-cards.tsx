@@ -19,7 +19,7 @@ export const Route = createFileRoute("/gift-cards")({
   }),
 });
 
-const AMOUNTS = [100, 250, 500, 1000];
+import { GIFT_CARD_AMOUNTS as AMOUNTS } from "@/config/formOptions";
 const CUSTOM_MAX = 5000;
 
 const GC_KEY = "tmk_gift_cards_v1";

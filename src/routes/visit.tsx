@@ -9,17 +9,7 @@ import { Footer } from "@/components/site/Footer";
 import { BRAND, STORE } from "@/data/brand";
 const workshop = "/img/atelier-workshop.jpg";
 
-const TIME_SLOTS = [
-  "10:00 AM",
-  "11:00 AM",
-  "12:00 PM",
-  "1:00 PM",
-  "2:00 PM",
-  "3:00 PM",
-  "4:00 PM",
-  "5:00 PM",
-  "6:00 PM",
-];
+import { STORE_VISIT_SLOTS as TIME_SLOTS } from "@/config/formOptions";
 
 function AppointmentForm() {
   const [step, setStep] = useState<"date" | "time" | "details" | "done">("date");

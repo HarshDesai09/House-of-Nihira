@@ -22,7 +22,7 @@ export const Route = createFileRoute("/savings")({
   }),
 });
 
-const MONTHLY_OPTIONS = [2000, 3000, 5000, 10000, 25000];
+import { SAVINGS_MONTHLY_OPTIONS as MONTHLY_OPTIONS } from "@/config/formOptions";
 const TENURE = 11; // pay 11, get 12th as bonus
 
 function SavingsPage() {

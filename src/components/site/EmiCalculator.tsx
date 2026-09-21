@@ -5,7 +5,7 @@ import { CreditCard, ChevronDown } from "lucide-react";
  * EMI / Pay-in-instalments calculator, shown on product pages.
  * Critical for high-ticket Indian jewellery (₹50k+) to lift conversion.
  */
-const TENURES = [3, 6, 9, 12, 18, 24];
+import { EMI_TENURES as TENURES } from "@/config/formOptions";
 const INTEREST_RATE = 0; // 0%, no-cost EMI on featured partners
 
 function computeEmi(principal: number, months: number, annualRate: number) {

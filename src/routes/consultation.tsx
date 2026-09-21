@@ -20,7 +20,7 @@ export const Route = createFileRoute("/consultation")({
 });
 
 type Mode = "video" | "home";
-const SLOTS = ["10:00 AM", "11:30 AM", "1:00 PM", "2:30 PM", "4:00 PM", "5:30 PM", "7:00 PM"];
+import { CONSULTATION_SLOTS as SLOTS } from "@/config/formOptions";
 
 function ConsultationPage() {
   const [mode, setMode] = useState<Mode>("video");

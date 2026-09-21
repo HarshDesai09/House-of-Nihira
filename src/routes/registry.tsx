@@ -24,7 +24,7 @@ export const Route = createFileRoute("/registry")({
   }),
 });
 
-const EVENTS = ["wedding", "anniversary", "birthday", "other"];
+import { REGISTRY_EVENTS as EVENTS } from "@/config/formOptions";
 
 function RegistryPage() {
   const { token, isLoggedIn, user } = useAuth();
