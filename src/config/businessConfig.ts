@@ -19,6 +19,10 @@ export const BUSINESS = {
   returns: { returnDays: 14, sizeExchangeDays: 30, responseHours: 24 },
   /** Bespoke commission turnaround (see /atelier, /about). */
   bespoke: { turnaroundHours: 84 },
+  /** Craftsmanship figures shown across the site. */
+  craft: { masterYears: 30, inspectionPoints: 48 },
+  /** Gold purities (karat) offered. */
+  karats: [22, 18, 14],
 } as const;
 
 /** "3–5 business days" — reuse everywhere delivery time is shown. */

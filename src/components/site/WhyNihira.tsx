@@ -1,5 +1,5 @@
 import { Gem, ShieldCheck, Award, HeartHandshake, Truck, Gift } from "lucide-react";
-import { deliveryWindow } from "@/config/businessConfig";
+import { BUSINESS, deliveryWindow } from "@/config/businessConfig";
 
 const PILLARS = [
   {
@@ -10,12 +10,12 @@ const PILLARS = [
   {
     icon: Award,
     title: "BIS Hallmarked Gold",
-    body: "All our gold pieces carry the Bureau of Indian Standards hallmark, guaranteeing purity at every karat, 22K, 18K, or 14K.",
+    body: `All our gold pieces carry the Bureau of Indian Standards hallmark, guaranteeing purity at every karat, ${BUSINESS.karats[0]}K, ${BUSINESS.karats[1]}K, or ${BUSINESS.karats[2]}K.`,
   },
   {
     icon: ShieldCheck,
     title: "Premium Craftsmanship",
-    body: "Our master karigars average 30 years of experience. Each piece undergoes 48-point quality inspection before leaving our atelier.",
+    body: `Our master karigars average ${BUSINESS.craft.masterYears} years of experience. Each piece undergoes ${BUSINESS.craft.inspectionPoints}-point quality inspection before leaving our atelier.`,
   },
   {
     icon: HeartHandshake,
