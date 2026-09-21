@@ -3,6 +3,7 @@ import { createFileRoute, Link } from "@tanstack/react-router";
 import { ShieldCheck, Search, BadgeCheck, FileText, Gem, AlertCircle } from "lucide-react";
 import { Header } from "@/components/site/Header";
 import { Footer } from "@/components/site/Footer";
+import { STORE } from "@/data/brand";
 import { PRODUCTS } from "@/data/products";
 
 export const Route = createFileRoute("/verify")({
@@ -156,8 +157,8 @@ function VerifyPage() {
                 <p className="mt-3 text-sm text-muted-foreground max-w-sm mx-auto leading-relaxed">
                   We couldn't verify "{code}". Please check the number on your certificate card, or
                   contact us at{" "}
-                  <a href="mailto:hello@houseofnihira.com" className="underline underline-offset-4">
-                    hello@houseofnihira.com
+                  <a href={`mailto:${STORE.email}`} className="underline underline-offset-4">
+                    {STORE.email}
                   </a>{" "}
                   if you believe this is an error.
                 </p>

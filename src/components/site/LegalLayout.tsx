@@ -1,5 +1,6 @@
 import { Header } from "@/components/site/Header";
 import { Footer } from "@/components/site/Footer";
+import { STORE } from "@/data/brand";
 
 export interface LegalSection {
   heading: string;
@@ -45,12 +46,12 @@ export function LegalLayout({
           <p className="mt-14 pt-8 border-t border-border text-sm text-muted-foreground">
             Questions? Email{" "}
             <a
-              href="mailto:hello@houseofnihira.com"
+              href={`mailto:${STORE.email}`}
               className="text-primary underline underline-offset-4"
             >
-              hello@houseofnihira.com
+              {STORE.email}
             </a>{" "}
-            or call +91 81253 36696.
+            or call {STORE.phone}.
           </p>
         </div>
       </section>

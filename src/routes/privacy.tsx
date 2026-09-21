@@ -2,6 +2,7 @@ import { createFileRoute } from "@tanstack/react-router";
 import { LegalLayout } from "@/components/site/LegalLayout";
 import { CmsPage } from "@/components/site/CmsPage";
 import { publicPageFn } from "@/rpc";
+import { STORE } from "@/data/brand";
 
 export const Route = createFileRoute("/privacy")({
   component: PrivacyPage,
@@ -67,7 +68,7 @@ function PrivacyPage() {
         {
           heading: "Your Rights",
           body: [
-            "You may access, correct, or delete your personal information, and opt out of marketing, by emailing hello@houseofnihira.com.",
+            `You may access, correct, or delete your personal information, and opt out of marketing, by emailing ${STORE.email}.`,
             "Cookies: we use minimal cookies/local storage to remember your bag, wishlist, and preferences. You can clear these in your browser at any time.",
           ],
         },

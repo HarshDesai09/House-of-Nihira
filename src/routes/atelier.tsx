@@ -8,6 +8,7 @@ const hands = "/img/atelier-hands.jpg";
 const feature = "/img/p-ring-emerald.jpg";
 import { Header } from "@/components/site/Header";
 import { Footer } from "@/components/site/Footer";
+import { STORE } from "@/data/brand";
 
 export const Route = createFileRoute("/atelier")({
   // Custom Design deactivated, redirect any direct visits to the homepage.
@@ -156,7 +157,7 @@ function AtelierPage() {
               Pot Market, Near Monda Market, Old Jail, Secunderabad – 500003, Telangana.
             </h2>
             <p className="mt-5 text-ivory/80 max-w-md">
-              Mon–Sat: 10am–8pm · Sun: 11am–6pm. Walk in or call +91 81253 36696.
+              {STORE.hoursStore}. Walk in or call {STORE.phone}.
             </p>
             <Link
               to="/collection"

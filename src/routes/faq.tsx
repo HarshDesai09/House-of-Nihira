@@ -5,6 +5,7 @@ import { Header } from "@/components/site/Header";
 import { Footer } from "@/components/site/Footer";
 import { CmsPage } from "@/components/site/CmsPage";
 import { JsonLd, faqSchema } from "@/components/site/JsonLd";
+import { STORE } from "@/data/brand";
 import { publicPageFn } from "@/rpc";
 
 export const Route = createFileRoute("/faq")({
@@ -133,14 +134,14 @@ function FaqPage() {
           <p className="mt-7 text-base text-muted-foreground leading-relaxed">
             Can't find your answer? Call us at{" "}
             <a
-              href="tel:+918125336696"
+              href={STORE.phoneHref}
               className="underline underline-offset-4 hover:text-foreground transition-colors"
             >
-              +91 81253 36696
+              {STORE.phone}
             </a>{" "}
             or{" "}
             <a
-              href="mailto:hello@houseofnihira.com"
+              href={`mailto:${STORE.email}`}
               className="underline underline-offset-4 hover:text-foreground transition-colors"
             >
               email us
