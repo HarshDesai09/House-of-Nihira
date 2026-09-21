@@ -4,6 +4,7 @@ import { ChevronDown } from "lucide-react";
 import { Header } from "@/components/site/Header";
 import { Footer } from "@/components/site/Footer";
 import { CmsPage } from "@/components/site/CmsPage";
+import { JsonLd, faqSchema } from "@/components/site/JsonLd";
 import { publicPageFn } from "@/rpc";
 
 export const Route = createFileRoute("/faq")({
@@ -33,7 +34,7 @@ const FAQS: { q: string; a: string; category: string }[] = [
   {
     category: "Shipping & Delivery",
     q: "How long does delivery take?",
-    a: "All orders ship via insured, signature-required courier and arrive within 3–5 business days in the continental US. Expedited options are available upon request, contact us before placing your order.",
+    a: "All orders ship via insured, signature-required courier and arrive within 3–5 business days across India. Expedited options are available upon request, contact us before placing your order.",
   },
   {
     category: "Shipping & Delivery",
@@ -43,7 +44,7 @@ const FAQS: { q: string; a: string; category: string }[] = [
   {
     category: "Returns & Exchanges",
     q: "What is your return policy?",
-    a: "We accept returns within 14 days of delivery for unworn, unaltered pieces in original packaging. Custom-designed and engraved pieces are final sale. Contact us at timemachinekioskfc@gmail.com to initiate a return.",
+    a: "We accept returns within 14 days of delivery for unworn, unaltered pieces in original packaging. Custom-designed and engraved pieces are final sale. Contact us at hello@houseofnihira.com to initiate a return.",
   },
   {
     category: "Returns & Exchanges",
@@ -120,6 +121,7 @@ function FaqPage() {
 
   return (
     <main className="min-h-screen bg-background text-foreground">
+      <JsonLd data={faqSchema(FAQS)} />
       <Header />
 
       <section className="pt-36 lg:pt-44 pb-14 border-b border-border">
@@ -131,14 +133,14 @@ function FaqPage() {
           <p className="mt-7 text-base text-muted-foreground leading-relaxed">
             Can't find your answer? Call us at{" "}
             <a
-              href="tel:+13142435265"
+              href="tel:+918125336696"
               className="underline underline-offset-4 hover:text-foreground transition-colors"
             >
-              +1 314-243-5265
+              +91 81253 36696
             </a>{" "}
             or{" "}
             <a
-              href="mailto:timemachinekioskfc@gmail.com"
+              href="mailto:hello@houseofnihira.com"
               className="underline underline-offset-4 hover:text-foreground transition-colors"
             >
               email us

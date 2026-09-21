@@ -72,7 +72,7 @@ function TermsPage() {
           heading: "Limitation of Liability",
           body: [
             "To the extent permitted by law, House of Nihira is not liable for indirect or consequential losses. Our maximum liability is limited to the value of the product purchased.",
-            "These terms are governed by the laws of India, with jurisdiction in Mumbai, Maharashtra.",
+            "These terms are governed by the laws of India, with jurisdiction in Hyderabad, Telangana.",
           ],
         },
       ]}

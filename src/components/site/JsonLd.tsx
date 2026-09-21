@@ -78,6 +78,20 @@ export function organizationSchema() {
     },
     sameAs: ["https://www.instagram.com/house.of.nihira", "https://facebook.com/houseofnihira"],
     priceRange: "₹₹₹",
+    openingHoursSpecification: [
+      {
+        "@type": "OpeningHoursSpecification",
+        dayOfWeek: ["Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday"],
+        opens: "10:00",
+        closes: "20:00",
+      },
+      {
+        "@type": "OpeningHoursSpecification",
+        dayOfWeek: "Sunday",
+        opens: "11:00",
+        closes: "18:00",
+      },
+    ],
   };
 }
 
@@ -92,5 +106,32 @@ export function websiteSchema() {
       target: { "@type": "EntryPoint", urlTemplate: `${ORIGIN}/collection?q={search_term_string}` },
       "query-input": "required name=search_term_string",
     },
+  };
+}
+
+/** Breadcrumb trail for a page, as schema.org BreadcrumbList. */
+export function breadcrumbSchema(items: { name: string; url: string }[]) {
+  return {
+    "@context": "https://schema.org",
+    "@type": "BreadcrumbList",
+    itemListElement: items.map((it, i) => ({
+      "@type": "ListItem",
+      position: i + 1,
+      name: it.name,
+      item: it.url,
+    })),
+  };
+}
+
+/** FAQPage schema built from real question/answer pairs. */
+export function faqSchema(faqs: { q: string; a: string }[]) {
+  return {
+    "@context": "https://schema.org",
+    "@type": "FAQPage",
+    mainEntity: faqs.map((f) => ({
+      "@type": "Question",
+      name: f.q,
+      acceptedAnswer: { "@type": "Answer", text: f.a },
+    })),
   };
 }

@@ -69,7 +69,7 @@ function ConfirmPage() {
           <p className="eyebrow-gold mt-8">Order Confirmed</p>
           <h1 className="mt-4 font-display text-5xl lg:text-6xl">Thank you.</h1>
           <p className="mt-5 text-muted-foreground leading-relaxed">
-            Your piece is being prepared with care in our Mumbai atelier. A confirmation has been
+            Your piece is being prepared with care in our Secunderabad atelier. A confirmation has been
             sent to your inbox.
           </p>
           <div className="mt-10 inline-flex items-center gap-3 px-6 py-3 border border-border">

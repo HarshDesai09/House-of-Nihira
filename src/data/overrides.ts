@@ -136,7 +136,7 @@ export function addCustomProducts(items: RawCustomProduct[]) {
       gallery: c.images && c.images.length > 0 ? c.images : c.image ? [c.image] : [],
       description: c.description || "",
       details: [
-        "Handcrafted in our Mumbai atelier",
+        "Handcrafted in our Secunderabad atelier",
         "BIS Hallmarked gold",
         "Certificate of authenticity included",
       ],

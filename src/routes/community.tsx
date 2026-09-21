@@ -39,7 +39,7 @@ const BRIDES = [
   },
   {
     name: "Riya Kapoor",
-    location: "Mumbai Reception",
+    location: "Reception",
     image: necklace,
     piece: "Diamond Rivière Necklace",
     quote:

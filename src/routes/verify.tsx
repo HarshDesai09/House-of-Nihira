@@ -43,7 +43,7 @@ function lookupCertificate(code: string): CertResult {
       certification: product.certification,
       metal: metalSpec?.value,
       weight: product.weightGrams,
-      issued: "House of Nihira Atelier, Mumbai",
+      issued: "House of Nihira Atelier, Secunderabad",
       hallmark: "BIS 916 · HUID Verified",
     };
   }
@@ -55,7 +55,7 @@ function lookupCertificate(code: string): CertResult {
       name: "House of Nihira Certified Piece",
       certification: "IGI Certified",
       metal: "BIS Hallmarked Gold",
-      issued: "House of Nihira Atelier, Mumbai",
+      issued: "House of Nihira Atelier, Secunderabad",
       hallmark: "BIS 916 · HUID Verified",
     };
   }

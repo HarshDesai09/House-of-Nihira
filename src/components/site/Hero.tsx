@@ -1,3 +1,5 @@
+import { Link } from "@tanstack/react-router";
+
 const DEFAULT_POSTER = "/img/hero-necklace-still.jpg";
 const DEFAULT_VIDEO = "/hero-necklace.mp4";
 // Portrait (9:16) loop framed on the necklace — served to phones so the
@@ -30,14 +32,41 @@ export function Hero({ poster, videoSrc }: { poster?: string; videoSrc?: string 
           {/* Phones get a portrait crop framed on the necklace; larger screens
               get the landscape loop. Browser picks the first matching source. */}
           {usingDefaultVideo && (
-            <source
-              src={DEFAULT_VIDEO_PORTRAIT}
-              media="(max-width: 640px)"
-              type="video/mp4"
-            />
+            <source src={DEFAULT_VIDEO_PORTRAIT} media="(max-width: 640px)" type="video/mp4" />
           )}
           <source src={heroVideo} type="video/mp4" />
         </video>
+      </div>
+
+      {/* Legibility gradient — keeps the copy readable without washing the piece out */}
+      <div className="absolute inset-0 bg-gradient-to-t from-black/70 via-black/25 to-transparent" />
+
+      {/* Restrained overlay: one line of story + two clear paths. Bottom-left,
+          generous negative space so the jewellery stays the hero. */}
+      <div className="relative z-10 mx-auto flex min-h-[100svh] max-w-7xl items-end px-6 pb-20 lg:px-10 lg:pb-28">
+        <div className="max-w-xl">
+          <p className="text-[11px] uppercase tracking-[0.3em] text-ivory/80">House of Nihira</p>
+          <h2 className="mt-4 font-display text-4xl leading-[1.05] text-balance sm:text-5xl lg:text-6xl">
+            Jewellery, made to be inherited
+          </h2>
+          <p className="mt-5 max-w-md text-base leading-relaxed text-ivory/85 sm:text-lg">
+            Exceptional diamonds. Timeless gold. Crafted for life's most meaningful moments.
+          </p>
+          <div className="mt-8 flex flex-wrap gap-4">
+            <Link
+              to="/collection"
+              className="bg-ivory px-8 py-4 text-[11px] uppercase tracking-[0.26em] text-ink transition-colors duration-500 hover:bg-gold"
+            >
+              Explore Collection
+            </Link>
+            <Link
+              to="/consultation"
+              className="border border-ivory/40 px-8 py-4 text-[11px] uppercase tracking-[0.26em] text-ivory transition-colors duration-500 hover:border-ivory"
+            >
+              Book a Private Consultation
+            </Link>
+          </div>
+        </div>
       </div>
     </section>
   );

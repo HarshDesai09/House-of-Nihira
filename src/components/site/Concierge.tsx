@@ -55,7 +55,7 @@ export function Concierge() {
         {
           role: "assistant",
           content:
-            "I'm having trouble right now, please try again, or WhatsApp us at +91 88855 90577.",
+            "I'm having trouble right now, please try again, or WhatsApp us at +91 81253 36696.",
         },
       ]);
     } finally {

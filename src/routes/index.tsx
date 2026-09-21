@@ -5,12 +5,11 @@ import { FestivalBanner } from "@/components/site/FestivalBanner";
 import { Collections } from "@/components/site/Collections";
 import { FeaturedProducts } from "@/components/site/FeaturedProducts";
 import { BridalBanner } from "@/components/site/BridalBanner";
-import { BestSellers } from "@/components/site/BestSellers";
 import { WhyNihira } from "@/components/site/WhyNihira";
 import { Testimonials } from "@/components/site/Testimonials";
 import { InstagramGallery } from "@/components/site/InstagramGallery";
 import { DiscoverTools } from "@/components/site/DiscoverTools";
-import { PressSection } from "@/components/site/PressSection";
+import { JournalPreview } from "@/components/site/JournalPreview";
 import { RecentlyViewed } from "@/components/site/RecentlyViewed";
 import { TrustCards } from "@/components/site/TrustCards";
 import { VisitStore } from "@/components/site/VisitStore";
@@ -41,6 +40,7 @@ export const Route = createFileRoute("/")({
         { property: "og:description", content: description },
         { name: "keywords", content: keywords },
       ],
+      links: [{ rel: "canonical", href: "https://houseofnihira.com/" }],
     };
   },
 });
@@ -60,18 +60,17 @@ function Index() {
       </h1>
       <Hero poster={settings.home_hero_poster} videoSrc={settings.home_hero_video} />
       <FestivalBanner />
-      {show("featuredproducts") && <FeaturedProducts />}
       {show("collections") && <Collections />}
-      {show("bridal") && <BridalBanner />}
-      {show("bestsellers") && <BestSellers />}
-      {show("discover") && <DiscoverTools />}
+      {show("featuredproducts") && <FeaturedProducts />}
       {show("why") && <WhyNihira />}
+      {show("bridal") && <BridalBanner />}
       {show("testimonials") && <Testimonials />}
-      {show("instagram") && <InstagramGallery />}
-      {show("press") && <PressSection />}
-      <RecentlyViewed />
       {show("trust") && <TrustCards />}
+      {show("discover") && <DiscoverTools />}
+      {show("journal") && <JournalPreview />}
       {show("visit") && <VisitStore />}
+      {show("instagram") && <InstagramGallery />}
+      <RecentlyViewed />
       <Footer />
     </main>
   );

@@ -60,7 +60,7 @@ export async function sendOrderConfirmation(order: Order): Promise<void> {
   const html = `
     <div style="font-family:Inter,Arial,sans-serif;max-width:560px;margin:auto;color:#1a1a1a">
       <h1 style="font-family:Georgia,serif;color:#1B4332">Thank you for your order</h1>
-      <p>Your House of Nihira order <strong>${order.id}</strong> is confirmed and being prepared in our Mumbai atelier.</p>
+      <p>Your House of Nihira order <strong>${order.id}</strong> is confirmed and being prepared in our Secunderabad atelier.</p>
       <table width="100%" style="border-collapse:collapse;margin:16px 0">
         ${rows}
         <tr><td style="border-top:1px solid #eee;padding-top:8px">Subtotal</td><td align="right" style="border-top:1px solid #eee;padding-top:8px">${inr(order.subtotal)}</td></tr>
@@ -84,7 +84,7 @@ export async function sendCampaign(to: string, subject: string, bodyText: string
       <p style="font-family:Georgia,serif;font-size:22px;letter-spacing:2px;text-transform:uppercase;color:#1B4332">House of Nihira</p>
       <div style="font-size:15px;color:#1a1a1a">${paragraphs}</div>
       <p style="margin-top:24px"><a href="https://houseofnihira.com/collection" style="background:#1B4332;color:#fff;padding:12px 22px;text-decoration:none;font-size:12px;letter-spacing:2px;text-transform:uppercase">Shop the Collection</a></p>
-      <p style="color:#6b6358;font-size:12px;margin-top:24px">House of Nihira · Mumbai · ${STORE_EMAIL}</p>
+      <p style="color:#6b6358;font-size:12px;margin-top:24px">House of Nihira · Secunderabad · ${STORE_EMAIL}</p>
     </div>`;
   await send(to, subject, html);
 }

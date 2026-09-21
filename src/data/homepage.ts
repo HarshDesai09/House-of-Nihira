@@ -1,17 +1,16 @@
 // Homepage sections that can be shown/hidden from the admin panel.
 // Stored as settings keys `home_hide_<key>` ("1" = hidden). Default = shown.
 export const HOME_SECTIONS: { key: string; label: string }[] = [
-  { key: "featuredproducts", label: "Featured products strip" },
   { key: "collections", label: "Collections" },
+  { key: "featuredproducts", label: "Signature pieces" },
+  { key: "why", label: "Brand story" },
   { key: "bridal", label: "Bridal banner" },
-  { key: "bestsellers", label: "Best Sellers" },
+  { key: "testimonials", label: "Crafted with care (trust)" },
+  { key: "trust", label: "Confidence band" },
   { key: "discover", label: "Discover tools" },
-  { key: "why", label: "Why Nihira" },
-  { key: "testimonials", label: "Testimonials" },
+  { key: "journal", label: "Journal preview" },
+  { key: "visit", label: "Visit / consultation" },
   { key: "instagram", label: "Instagram gallery" },
-  { key: "press", label: "Press" },
-  { key: "newsletter", label: "Newsletter" },
-  { key: "visit", label: "Visit store" },
 ];
 
 // Hero banner media, editable from the admin Homepage panel.

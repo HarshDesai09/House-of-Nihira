@@ -156,7 +156,7 @@ function AtelierPage() {
               Pot Market, Near Monda Market, Old Jail, Secunderabad – 500003, Telangana.
             </h2>
             <p className="mt-5 text-ivory/80 max-w-md">
-              Mon–Sat: 10am–7pm · Sun: 12pm–6pm. Walk in or call +1 314-243-5265.
+              Mon–Sat: 10am–8pm · Sun: 11am–6pm. Walk in or call +91 81253 36696.
             </p>
             <Link
               to="/collection"

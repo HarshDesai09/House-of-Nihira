@@ -13,7 +13,7 @@ export const STORE = {
   country: "India",
   mapQuery: "Pot Market, Monda Market, Secunderabad, Telangana 500003",
   hoursStore: "Mon–Sat: 10am–8pm · Sun: 11am–6pm",
-  hoursContact: ["Mon–Fri: 10AM–7PM", "Saturday: 10AM–8PM", "Sunday: 11AM–6PM"],
+  hoursContact: ["Mon–Sat: 10AM–8PM", "Sunday: 11AM–6PM"],
   phone: "+91 81253 36696",
   phoneHref: "tel:+918125336696",
   whatsapp: "918125336696",

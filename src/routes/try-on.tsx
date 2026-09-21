@@ -313,7 +313,7 @@ function TryOnPage() {
           <Sparkles className="h-6 w-6 mx-auto text-primary mb-3" />
           <p className="text-sm text-muted-foreground leading-relaxed">
             Virtual try-on gives you a feel for scale and style. For the true experience, book a
-            free home trial or visit our Mumbai atelier to see the piece in person.
+            free home trial or visit our Secunderabad atelier to see the piece in person.
           </p>
           <Link
             to="/consultation"

@@ -64,7 +64,7 @@ function BuybackPage() {
               {
                 n: "01",
                 title: "Bring It In",
-                body: "Visit our Mumbai atelier or request a free insured pickup anywhere in India.",
+                body: "Visit our Secunderabad atelier or request a free insured pickup anywhere in India.",
               },
               {
                 n: "02",

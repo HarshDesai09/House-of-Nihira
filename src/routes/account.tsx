@@ -401,11 +401,11 @@ function AccountPage() {
                     </div>
                     <p className="text-sm font-medium">Home</p>
                     <p className="text-sm text-muted-foreground mt-2 leading-relaxed">
-                      A-1204, Lokhandwala Complex,
+                      12-3-456, Ashok Nagar,
                       <br />
-                      Andheri West, Mumbai 400053
+                      Secunderabad 500003
                       <br />
-                      Maharashtra, India
+                      Telangana, India
                     </p>
                   </div>
                   <button className="border border-dashed border-border p-6 hover:border-primary transition-colors flex flex-col items-center justify-center gap-2 text-muted-foreground hover:text-foreground min-h-[160px]">

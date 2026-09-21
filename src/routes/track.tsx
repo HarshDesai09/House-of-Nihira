@@ -154,8 +154,8 @@ function TrackPage() {
                 <p className="font-display text-2xl">Order not found</p>
                 <p className="mt-3 text-muted-foreground text-sm">
                   Double-check your order number or contact us at{" "}
-                  <a href="tel:+13142435265" className="underline underline-offset-4">
-                    +1 314-243-5265
+                  <a href="tel:+918125336696" className="underline underline-offset-4">
+                    +91 81253 36696
                   </a>
                   .
                 </p>
@@ -235,10 +235,10 @@ function TrackPage() {
               Orders ship within 1–2 business days. Custom pieces take 4–6 weeks. All shipments are
               fully insured and require a signature on delivery. Call us at{" "}
               <a
-                href="tel:+13142435265"
+                href="tel:+918125336696"
                 className="underline underline-offset-4 hover:text-foreground transition-colors"
               >
-                +1 314-243-5265
+                +91 81253 36696
               </a>{" "}
               with any questions.
             </p>

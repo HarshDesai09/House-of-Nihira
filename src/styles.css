@@ -179,6 +179,13 @@
   h3 { letter-spacing: -0.015em; line-height: 1.2; }
   p { text-wrap: pretty; }
   ::selection { background: var(--color-primary); color: var(--color-primary-foreground); }
+  /* Visible keyboard focus for accessibility. :focus-visible keeps it off for
+     mouse clicks, so it only appears for keyboard/AT users. */
+  :focus-visible {
+    outline: 2px solid var(--color-gold, #b8960c);
+    outline-offset: 2px;
+    border-radius: 2px;
+  }
 }
 
 @layer utilities {

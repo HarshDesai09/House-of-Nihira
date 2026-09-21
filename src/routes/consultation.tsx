@@ -44,7 +44,7 @@ function ConsultationPage() {
             Shop with an <em className="text-gold not-italic">expert</em>
           </h1>
           <p className="mt-7 text-base text-muted-foreground leading-relaxed">
-            Can't visit our Mumbai atelier? Browse our finest pieces over a private video call, or
+            Can't visit our Secunderabad atelier? Browse our finest pieces over a private video call, or
             have a curated selection delivered to your home to try before you buy.
           </p>
         </div>
@@ -113,7 +113,7 @@ function ConsultationPage() {
                     We bring a curated selection to your door. Try, then decide.
                   </p>
                   <p className="text-[11px] uppercase tracking-[0.2em] text-primary mt-3">
-                    Mumbai & Metros · Free
+                    Hyderabad–Secunderabad · Free
                   </p>
                 </button>
               </div>

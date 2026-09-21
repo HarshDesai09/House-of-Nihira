@@ -3,6 +3,7 @@ import { createFileRoute } from "@tanstack/react-router";
 import { MapPin, Phone, Clock, Navigation, Star } from "lucide-react";
 import { Header } from "@/components/site/Header";
 import { Footer } from "@/components/site/Footer";
+import { STORE } from "@/data/brand";
 
 export const Route = createFileRoute("/stores")({
   component: StoresPage,
@@ -12,7 +13,7 @@ export const Route = createFileRoute("/stores")({
       {
         name: "description",
         content:
-          "Visit a House of Nihira boutique in Mumbai, Delhi, Bangalore or Hyderabad. Find your nearest store.",
+          "Visit the House of Nihira atelier in Secunderabad, Telangana. Find our address, hours and directions.",
       },
     ],
   }),
@@ -31,41 +32,14 @@ interface StoreLoc {
 
 const STORES: StoreLoc[] = [
   {
-    city: "Mumbai",
-    name: "Zaveri Bazaar Flagship",
-    address: "Shop No. 12, Zaveri Bazaar, Bhuleshwar, Mumbai 400002",
-    phone: "+91 88855 90577",
-    phoneHref: "tel:+918885590577",
-    hours: "Mon–Sat: 10am–8pm · Sun: 11am–6pm",
+    city: "Secunderabad",
+    name: "House of Nihira Atelier",
+    address: `${STORE.addressLine1}, ${STORE.addressLine2}`,
+    phone: STORE.phone,
+    phoneHref: STORE.phoneHref,
+    hours: STORE.hoursStore,
     flagship: true,
-    mapQuery: "Zaveri Bazaar Mumbai",
-  },
-  {
-    city: "Delhi",
-    name: "Connaught Place Boutique",
-    address: "M-42, Inner Circle, Connaught Place, New Delhi 110001",
-    phone: "+91 98765 43211",
-    phoneHref: "tel:+919876543211",
-    hours: "Mon–Sat: 11am–8pm · Sun: 12pm–7pm",
-    mapQuery: "Connaught Place New Delhi",
-  },
-  {
-    city: "Bangalore",
-    name: "UB City Luxury Mall",
-    address: "Level 2, UB City, Vittal Mallya Road, Bangalore 560001",
-    phone: "+91 98765 43212",
-    phoneHref: "tel:+919876543212",
-    hours: "Mon–Sun: 11am–9pm",
-    mapQuery: "UB City Bangalore",
-  },
-  {
-    city: "Hyderabad",
-    name: "Banjara Hills Showroom",
-    address: "Road No. 12, Banjara Hills, Hyderabad 500034",
-    phone: "+91 98765 43213",
-    phoneHref: "tel:+919876543213",
-    hours: "Mon–Sat: 10:30am–8:30pm · Sun: 11am–7pm",
-    mapQuery: "Banjara Hills Hyderabad",
+    mapQuery: STORE.mapQuery,
   },
 ];
 
@@ -80,11 +54,11 @@ function StoresPage() {
       <section className="pt-36 lg:pt-44 pb-12 border-b border-border">
         <div className="mx-auto max-w-7xl px-6 lg:px-10 text-center">
           <MapPin className="h-10 w-10 mx-auto text-primary mb-6" />
-          <p className="eyebrow-gold">Four Cities, One House</p>
-          <h1 className="mt-5 font-display text-5xl sm:text-6xl text-balance">Visit a Boutique</h1>
+          <p className="eyebrow-gold">Our Atelier</p>
+          <h1 className="mt-5 font-display text-5xl sm:text-6xl text-balance">Visit Our Atelier</h1>
           <p className="mt-6 text-base text-muted-foreground max-w-lg mx-auto leading-relaxed">
-            Experience House of Nihira in person. Our consultants are ready to welcome you in
-            Mumbai, Delhi, Bangalore, and Hyderabad.
+            Experience House of Nihira in person. Our consultants are ready to welcome you at our
+            Secunderabad atelier.
           </p>
         </div>
       </section>

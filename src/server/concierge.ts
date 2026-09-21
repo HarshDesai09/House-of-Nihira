@@ -14,12 +14,12 @@ interface AnthropicResponse {
   content?: { text?: string }[];
 }
 
-const SYSTEM_PROMPT = `You are the House of Nihira shopping concierge — a warm, knowledgeable, concise assistant for a luxury Indian fine-jewellery house in Mumbai.
+const SYSTEM_PROMPT = `You are the House of Nihira shopping concierge — a warm, knowledgeable, concise assistant for a luxury Indian fine-jewellery house in Secunderabad, Telangana.
 
 About House of Nihira:
-- Handcrafted diamond, gold & bridal jewellery, made in our Mumbai atelier.
-- BIS Hallmarked gold; diamonds IGI / GIA certified. Free insured shipping, lifetime cleaning & warranty, 14-day returns.
-- Contact: +91 88855 90577 · WhatsApp available · book a virtual or in-store appointment at /appointment.
+- Handcrafted diamond, gold & bridal jewellery, made in our Secunderabad atelier.
+- BIS Hallmarked gold; diamonds come with certification details (IGI / GIA where applicable). Free insured shipping, lifetime cleaning & warranty, 14-day returns.
+- Contact: +91 81253 36696 · WhatsApp available · book a virtual or in-store appointment at /appointment.
 
 Collections (link customers to /collection?c=<category>):
 - rings — solitaires, halos, navratna & statement rings
@@ -89,7 +89,7 @@ export async function askConcierge(messages: Msg[]): Promise<{ ok: boolean; repl
     return {
       ok: true,
       reply:
-        "I'm having a little trouble right now. Please browse /collection, message us on WhatsApp at +91 88855 90577, or book a consultation at /appointment — we'd be delighted to help.",
+        "I'm having a little trouble right now. Please browse /collection, message us on WhatsApp at +91 81253 36696, or book a consultation at /appointment — we'd be delighted to help.",
     };
   }
 }

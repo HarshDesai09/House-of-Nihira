@@ -16,6 +16,7 @@ import { Route as AdminRouteImport } from './routes/admin'
 import { Route as AppointmentRouteImport } from './routes/appointment'
 import { Route as AtelierRouteImport } from './routes/atelier'
 import { Route as BirthstoneRouteImport } from './routes/birthstone'
+import { Route as BridalRouteImport } from './routes/bridal'
 import { Route as BridalPlannerRouteImport } from './routes/bridal-planner'
 import { Route as BuildRouteImport } from './routes/build'
 import { Route as BuybackRouteImport } from './routes/buyback'
@@ -92,6 +93,11 @@ const AtelierRoute = AtelierRouteImport.update({
 const BirthstoneRoute = BirthstoneRouteImport.update({
   id: '/birthstone',
   path: '/birthstone',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const BridalRoute = BridalRouteImport.update({
+  id: '/bridal',
+  path: '/bridal',
   getParentRoute: () => rootRouteImport,
 } as any)
 const BridalPlannerRoute = BridalPlannerRouteImport.update({
@@ -313,6 +319,7 @@ export interface FileRoutesByFullPath {
   '/appointment': typeof AppointmentRoute
   '/atelier': typeof AtelierRoute
   '/birthstone': typeof BirthstoneRoute
+  '/bridal': typeof BridalRoute
   '/bridal-planner': typeof BridalPlannerRoute
   '/build': typeof BuildRoute
   '/buyback': typeof BuybackRoute
@@ -364,6 +371,7 @@ export interface FileRoutesByTo {
   '/appointment': typeof AppointmentRoute
   '/atelier': typeof AtelierRoute
   '/birthstone': typeof BirthstoneRoute
+  '/bridal': typeof BridalRoute
   '/bridal-planner': typeof BridalPlannerRoute
   '/build': typeof BuildRoute
   '/buyback': typeof BuybackRoute
@@ -416,6 +424,7 @@ export interface FileRoutesById {
   '/appointment': typeof AppointmentRoute
   '/atelier': typeof AtelierRoute
   '/birthstone': typeof BirthstoneRoute
+  '/bridal': typeof BridalRoute
   '/bridal-planner': typeof BridalPlannerRoute
   '/build': typeof BuildRoute
   '/buyback': typeof BuybackRoute
@@ -469,6 +478,7 @@ export interface FileRouteTypes {
     | '/appointment'
     | '/atelier'
     | '/birthstone'
+    | '/bridal'
     | '/bridal-planner'
     | '/build'
     | '/buyback'
@@ -520,6 +530,7 @@ export interface FileRouteTypes {
     | '/appointment'
     | '/atelier'
     | '/birthstone'
+    | '/bridal'
     | '/bridal-planner'
     | '/build'
     | '/buyback'
@@ -571,6 +582,7 @@ export interface FileRouteTypes {
     | '/appointment'
     | '/atelier'
     | '/birthstone'
+    | '/bridal'
     | '/bridal-planner'
     | '/build'
     | '/buyback'
@@ -623,6 +635,7 @@ export interface RootRouteChildren {
   AppointmentRoute: typeof AppointmentRoute
   AtelierRoute: typeof AtelierRoute
   BirthstoneRoute: typeof BirthstoneRoute
+  BridalRoute: typeof BridalRoute
   BridalPlannerRoute: typeof BridalPlannerRoute
   BuildRoute: typeof BuildRoute
   BuybackRoute: typeof BuybackRoute
@@ -715,6 +728,13 @@ declare module '@tanstack/react-router' {
       path: '/birthstone'
       fullPath: '/birthstone'
       preLoaderRoute: typeof BirthstoneRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/bridal': {
+      id: '/bridal'
+      path: '/bridal'
+      fullPath: '/bridal'
+      preLoaderRoute: typeof BridalRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/bridal-planner': {
@@ -1033,6 +1053,7 @@ const rootRouteChildren: RootRouteChildren = {
   AppointmentRoute: AppointmentRoute,
   AtelierRoute: AtelierRoute,
   BirthstoneRoute: BirthstoneRoute,
+  BridalRoute: BridalRoute,
   BridalPlannerRoute: BridalPlannerRoute,
   BuildRoute: BuildRoute,
   BuybackRoute: BuybackRoute,

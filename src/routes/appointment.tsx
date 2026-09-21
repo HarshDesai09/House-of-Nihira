@@ -67,7 +67,7 @@ function AppointmentPage() {
           <p className="mt-7 text-base text-muted-foreground leading-relaxed max-w-lg">
             Spend an unhurried hour with one of our consultants, explore the collection, discuss a
             bespoke commission, or find the perfect piece for a milestone. Virtually or at our
-            Mumbai atelier.
+            Secunderabad atelier.
           </p>
         </div>
       </section>

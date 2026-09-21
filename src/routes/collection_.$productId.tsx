@@ -23,14 +23,15 @@ import {
   GitCompare,
 } from "lucide-react";
 import { copyToClipboard } from "@/lib/clipboard";
-import { getProduct, PRODUCTS, sellingPrice, type Product } from "@/data/products";
+import { getProduct, PRODUCTS, sellingPrice, CATEGORY_LABEL, type Product } from "@/data/products";
 import { PriceTag, PriceText } from "@/components/site/PriceTag";
 import { STORE } from "@/data/brand";
 import { Header } from "@/components/site/Header";
 import { Footer } from "@/components/site/Footer";
 import { RecentlyViewed } from "@/components/site/RecentlyViewed";
 import { EmiCalculator } from "@/components/site/EmiCalculator";
-import { JsonLd, productSchema, ORIGIN, absoluteUrl } from "@/components/site/JsonLd";
+import { JsonLd, productSchema, breadcrumbSchema, ORIGIN, absoluteUrl } from "@/components/site/JsonLd";
+import { track } from "@/lib/analytics";
 import {
   submitReviewFn,
   listReviewsFn,
@@ -85,6 +86,9 @@ export const Route = createFileRoute("/collection_/$productId")({
           { name: "twitter:description", content: loaderData.product.description },
           { name: "twitter:image", content: absoluteUrl(loaderData.product.gallery[0]) },
         ]
+      : [],
+    links: loaderData
+      ? [{ rel: "canonical", href: `${ORIGIN}/collection/${loaderData.product.id}` }]
       : [],
   }),
   component: ProductPage,
@@ -934,16 +938,37 @@ function ProductPage() {
     product.category === "bangles";
 
   // Pre-filled WhatsApp inquiry, the single primary call-to-action.
+  const productUrl = `https://houseofnihira.com/collection/${product.id}`;
   const inquiryText =
     `Hello House of Nihira! I'm interested in the *${product.name}* (${product.sku}).` +
     (size ? ` Size: ${size}.` : "") +
     (engravingEligible && engraving ? ` Engraving: "${engraving}".` : "") +
-    ` Could you please share more details, pricing and availability?`;
+    ` Could you please share more details, pricing and availability?` +
+    ` ${productUrl}`;
   const waHref = `https://wa.me/${waNumber}?text=${encodeURIComponent(inquiryText)}`;
+
+  useEffect(() => {
+    track("view_item", {
+      item_id: product.sku,
+      item_name: product.name,
+      item_category: product.category,
+    });
+  }, [product.id, product.sku, product.name, product.category]);
 
   return (
     <main className="min-h-screen bg-background text-foreground">
       <JsonLd data={productSchema(product)} />
+      <JsonLd
+        data={breadcrumbSchema([
+          { name: "Home", url: ORIGIN },
+          { name: "Collection", url: `${ORIGIN}/collection` },
+          {
+            name: CATEGORY_LABEL[product.category],
+            url: `${ORIGIN}/collection?c=${product.category}`,
+          },
+          { name: product.name, url: `${ORIGIN}/collection/${product.id}` },
+        ])}
+      />
       <Header />
       <StickyWhatsAppBar product={product} waHref={waHref} triggerRef={buyBtnRef} />
 
@@ -1161,6 +1186,9 @@ function ProductPage() {
                 href={waHref}
                 target="_blank"
                 rel="noopener noreferrer"
+                onClick={() =>
+                  track("whatsapp_click", { item_id: product.sku, item_name: product.name })
+                }
                 className="flex items-center justify-center gap-3 w-full bg-foreground text-gold px-8 py-5 min-h-[3.5rem] text-xs uppercase tracking-[0.24em] font-medium shadow-luxe hover:opacity-90 active:scale-[0.99] transition-all duration-300"
               >
                 <WhatsAppIcon className="h-5 w-5 fill-current" />
@@ -1169,6 +1197,15 @@ function ProductPage() {
               <p className="mt-3 text-center text-xs text-muted-foreground leading-relaxed">
                 Loved this piece? Message us on WhatsApp for pricing, availability and a personal
                 consultation, our atelier will help you make it yours.
+              </p>
+              <p className="mt-3 text-center text-[11px] uppercase tracking-[0.22em]">
+                <Link
+                  to="/consultation"
+                  onClick={() => track("consultation_click", { source: "product" })}
+                  className="link-underline text-primary"
+                >
+                  Or book a private consultation
+                </Link>
               </p>
 
               {/* Secondary, non-purchase actions */}

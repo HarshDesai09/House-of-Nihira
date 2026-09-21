@@ -18,6 +18,7 @@ import { PriceTag, SaleBadge } from "@/components/site/PriceTag";
 import { CardGallery } from "@/components/site/CardGallery";
 import { RecentlyViewed } from "@/components/site/RecentlyViewed";
 import { useWishlist, useCart, useCartDrawer } from "@/store/cart";
+import { track } from "@/lib/analytics";
 
 const searchSchema = z.object({
   c: z
@@ -50,6 +51,7 @@ export const Route = createFileRoute("/collection")({
           "Browse rings, chains, pendants, earrings and bracelets, handcrafted at House of Nihira, Secunderabad, Telangana.",
       },
     ],
+    links: [{ rel: "canonical", href: "https://houseofnihira.com/collection" }],
   }),
 });
 
@@ -73,6 +75,15 @@ const SORT_OPTIONS: { label: string; value: SortKey }[] = [
   { label: "Price: Low → High", value: "price-asc" },
   { label: "Price: High → Low", value: "price-desc" },
   { label: "Name: A → Z", value: "name-asc" },
+];
+
+const METAL_OPTIONS: { label: string; value: string }[] = [
+  { label: "All Metals", value: "" },
+  { label: "Yellow Gold", value: "yellow gold" },
+  { label: "White Gold", value: "white gold" },
+  { label: "Rose Gold", value: "rose gold" },
+  { label: "22K Gold", value: "22k" },
+  { label: "18K Gold", value: "18k" },
 ];
 
 function sortProducts(items: Product[], sort: SortKey) {
@@ -213,6 +224,8 @@ function ShopPage() {
   const { has, toggle } = useWishlist();
   const [sort, setSort] = useState<SortKey>("featured");
   const [sortOpen, setSortOpen] = useState(false);
+  const [metal, setMetal] = useState("");
+  const [metalOpen, setMetalOpen] = useState(false);
   const [quickView, setQuickView] = useState<Product | null>(null);
   const [query, setQuery] = useState(qParam ?? "");
   useProductOverrides(); // re-render once admin overrides load
@@ -222,6 +235,14 @@ function ShopPage() {
   useEffect(() => {
     setQuery(qParam ?? "");
   }, [qParam]);
+
+  // Report searches to analytics once typing settles (not on every keystroke).
+  useEffect(() => {
+    const t = query.trim();
+    if (t.length < 2) return;
+    const id = setTimeout(() => track("search", { search_term: t }), 800);
+    return () => clearTimeout(id);
+  }, [query]);
 
   const updateQuery = (v: string) => {
     setQuery(v);
@@ -242,6 +263,11 @@ function ShopPage() {
         .includes(q)
     )
       return false;
+    if (metal) {
+      const metalStr =
+        `${p.meta} ${p.specs.find((s) => s.label === "Metal")?.value ?? ""}`.toLowerCase();
+      if (!metalStr.includes(metal)) return false;
+    }
     return true;
   });
   const items = sortProducts(filtered, sort);
@@ -297,6 +323,35 @@ function ShopPage() {
                   aria-label="Search pieces"
                   className="w-40 sm:w-52 border border-border pl-9 pr-3 py-2.5 text-sm outline-none focus:border-foreground bg-background"
                 />
+              </div>
+
+              {/* Metal filter */}
+              <div className="relative">
+                <button
+                  onClick={() => setMetalOpen(!metalOpen)}
+                  className="flex items-center gap-2 px-5 py-2.5 text-[11px] uppercase tracking-[0.24em] border border-border hover:border-foreground transition-colors"
+                >
+                  {METAL_OPTIONS.find((o) => o.value === metal)?.label}
+                  <ChevronDown
+                    className={`h-3.5 w-3.5 transition-transform ${metalOpen ? "rotate-180" : ""}`}
+                  />
+                </button>
+                {metalOpen && (
+                  <div className="absolute right-0 top-full mt-1 bg-background border border-border shadow-soft z-20 min-w-[180px]">
+                    {METAL_OPTIONS.map((o) => (
+                      <button
+                        key={o.value}
+                        onClick={() => {
+                          setMetal(o.value);
+                          setMetalOpen(false);
+                        }}
+                        className={`block w-full text-left px-5 py-3 text-[11px] uppercase tracking-[0.24em] hover:bg-secondary transition-colors ${metal === o.value ? "text-primary" : ""}`}
+                      >
+                        {o.label}
+                      </button>
+                    ))}
+                  </div>
+                )}
               </div>
 
               {/* Sort */}
