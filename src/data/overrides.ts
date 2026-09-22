@@ -46,7 +46,11 @@ export function applyProductOverrides(overrides: RawOverride[]) {
   for (const o of overrides) {
     const p = PRODUCTS.find((x) => x.id === o.productId);
     if (!p) continue;
-    if (o.name != null && o.name !== "") p.name = o.name;
+    // A name change must refresh the URL slug so the link tracks the new name.
+    if (o.name != null && o.name !== "" && o.name !== p.name) {
+      p.name = o.name;
+      assignSlug(p);
+    }
     if (o.price != null) p.price = o.price;
     if (o.salePrice != null) p.salePrice = o.salePrice > 0 ? o.salePrice : undefined;
     // A full gallery override wins; otherwise a single image replaces the first.

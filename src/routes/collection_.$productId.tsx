@@ -33,7 +33,7 @@ import { RecentlyViewed } from "@/components/site/RecentlyViewed";
 import { EmiCalculator } from "@/components/site/EmiCalculator";
 import { JsonLd, productSchema, breadcrumbSchema, ORIGIN, absoluteUrl } from "@/components/site/JsonLd";
 import { track } from "@/lib/analytics";
-import { productOverridesFn } from "@/rpc";
+import { productOverridesFn, customProductsFn } from "@/rpc";
 import {
   submitReviewFn,
   listReviewsFn,
@@ -42,7 +42,7 @@ import {
   listQuestionsFn,
   publicSettingsFn,
 } from "@/rpc";
-import { useProductOverrides } from "@/data/overrides";
+import { useProductOverrides, applyProductOverrides, addCustomProducts } from "@/data/overrides";
 import { useWishlist, useCartDrawer, trackRecentlyViewed } from "@/store/cart";
 import { useCurrency } from "@/store/ui";
 import { useCompare } from "@/store/compare";
@@ -51,10 +51,24 @@ import { deliveryWindow } from "@/config/businessConfig";
 
 export const Route = createFileRoute("/collection_/$productId")({
   loader: async ({ params }) => {
+    // Apply admin overrides + custom products on the server too. Otherwise a
+    // renamed product (slug derived from its name) or an admin-created product
+    // would 404 on a direct load, and the canonical/redirect slug would be stale.
+    let overrides: Awaited<ReturnType<typeof productOverridesFn>> = [];
+    try {
+      const [ov, custom] = await Promise.all([productOverridesFn(), customProductsFn()]);
+      addCustomProducts(custom);
+      applyProductOverrides(ov);
+      overrides = ov;
+    } catch {
+      /* fall back to the static catalog */
+    }
+
     const product = getProduct(params.productId);
     if (!product) throw notFound();
     // Canonicalise to the name-based slug. Old id-based links (and any shared
-    // /collection/hon-… URLs) 301 to /collection/<slug> before any data fetch.
+    // /collection/hon-… URLs, or a previous slug after a rename) redirect to
+    // /collection/<current-slug> before any further work.
     if (product.slug && params.productId !== product.slug) {
       throw redirect({
         to: "/collection/$productId",
@@ -63,17 +77,11 @@ export const Route = createFileRoute("/collection_/$productId")({
       });
     }
     // Link-preview (og:image) must match the admin-uploaded photo, not the stock
-    // catalog image. Overrides are applied client-side, so on SSR we resolve the
-    // share image from the product override here.
+    // catalog image.
     let shareImage = product.gallery[0];
-    try {
-      const overrides = await productOverridesFn();
-      const o = overrides.find((x) => x.productId === product.id);
-      const img = o?.images && o.images.length > 0 ? o.images[0] : o?.image;
-      if (img && !img.startsWith("data:")) shareImage = img;
-    } catch {
-      /* fall back to the catalog image */
-    }
+    const o = overrides.find((x) => x.productId === product.id);
+    const img = o?.images && o.images.length > 0 ? o.images[0] : o?.image;
+    if (img && !img.startsWith("data:")) shareImage = img;
     return { product, shareImage };
   },
   notFoundComponent: () => (

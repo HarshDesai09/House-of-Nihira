@@ -2376,8 +2376,13 @@ const slugify = (s: string) =>
 
 const usedSlugs = new Set<string>();
 
-/** Assign a unique URL slug to a product, registering it against existing slugs. */
+/**
+ * Assign a unique URL slug to a product from its (unique) name, registering it
+ * against existing slugs. Safe to re-run when a product is renamed — it releases
+ * the product's previous slug first, so the URL tracks admin name changes.
+ */
 export const assignSlug = (p: Product) => {
+  if (p.slug) usedSlugs.delete(p.slug);
   const base = slugify(p.name) || p.id;
   let s = base;
   let i = 2;
