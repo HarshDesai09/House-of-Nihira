@@ -108,12 +108,10 @@ function WishlistPage() {
                       <p className="text-[10px] uppercase tracking-[0.24em] text-muted-foreground">
                         {p.collection}
                       </p>
-                      <div className="mt-1 flex items-start justify-between gap-3">
-                        <div>
-                          <h3 className="font-display text-xl leading-tight">{p.name}</h3>
-                          <p className="mt-1 text-xs text-muted-foreground">{p.meta}</p>
-                        </div>
-                        <span className="text-sm tabular-nums"><PriceText amount={sellingPrice(p)} format={convert} /></span>
+                      <div className="mt-1">
+                        <h3 className="font-display text-xl leading-tight">{p.name}</h3>
+                        <p className="mt-1 text-xs text-muted-foreground">{p.meta}</p>
+                        <span className="mt-2 block text-sm tabular-nums"><PriceText amount={sellingPrice(p)} format={convert} /></span>
                       </div>
                       {poa ? (
                         <Link

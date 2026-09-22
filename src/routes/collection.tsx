@@ -527,16 +527,14 @@ function ShopPage() {
                     <p className="text-[10px] uppercase tracking-[0.24em] text-muted-foreground">
                       {p.collection}
                     </p>
-                    <div className="mt-1 flex items-start justify-between gap-3">
-                      <div className="min-w-0">
-                        <h3
-                          className={`font-display leading-tight underline-gold ${featured ? "text-2xl lg:text-4xl" : "text-xl lg:text-2xl"}`}
-                        >
-                          {p.name}
-                        </h3>
-                        <p className="mt-1 text-xs text-muted-foreground">{p.meta}</p>
-                      </div>
-                      <PriceTag product={p} className="text-sm tabular-nums shrink-0" />
+                    <div className="mt-1">
+                      <h3
+                        className={`font-display leading-tight underline-gold ${featured ? "text-2xl lg:text-4xl" : "text-xl lg:text-2xl"}`}
+                      >
+                        {p.name}
+                      </h3>
+                      <p className="mt-1 text-xs text-muted-foreground">{p.meta}</p>
+                      <PriceTag product={p} className="mt-2 block text-sm tabular-nums" />
                     </div>
                   </Link>
                 </div>

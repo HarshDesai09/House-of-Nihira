@@ -181,12 +181,10 @@ function CollectionPage() {
                     </button>
                   </Link>
                   <Link to="/collection/$productId" params={{ productId: productPath(p.id) }} className="block mt-5">
-                    <div className="flex items-start justify-between gap-3">
-                      <div>
-                        <h3 className="font-display text-xl lg:text-2xl leading-tight">{p.name}</h3>
-                        <p className="mt-1 text-xs text-muted-foreground">{p.meta}</p>
-                      </div>
-                      <span className="text-sm tabular-nums"><PriceText amount={sellingPrice(p)} /></span>
+                    <div>
+                      <h3 className="font-display text-xl lg:text-2xl leading-tight">{p.name}</h3>
+                      <p className="mt-1 text-xs text-muted-foreground">{p.meta}</p>
+                      <span className="mt-2 block text-sm tabular-nums"><PriceText amount={sellingPrice(p)} /></span>
                     </div>
                   </Link>
                 </div>
