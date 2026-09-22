@@ -77,8 +77,8 @@ export const Route = createFileRoute("/collection_/$productId")({
       });
     }
     // Link-preview (og:image) must match the admin-uploaded photo, not the stock
-    // catalog image.
-    let shareImage = product.gallery[0];
+    // catalog image. Fall back to the site card when a product has no image.
+    let shareImage = product.gallery[0] || "/og-image.jpg";
     const o = overrides.find((x) => x.productId === product.id);
     const img = o?.images && o.images.length > 0 ? o.images[0] : o?.image;
     if (img && !img.startsWith("data:")) shareImage = img;

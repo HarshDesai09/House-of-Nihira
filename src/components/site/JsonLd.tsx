@@ -12,8 +12,10 @@ export const ORIGIN = "https://houseofnihira.com";
 
 /** Turn a site-relative asset path into an absolute URL (required by
  *  Open Graph / schema.org — WhatsApp & Google ignore relative image paths). */
-export const absoluteUrl = (path: string) =>
-  path.startsWith("http") ? path : `${ORIGIN}${path.startsWith("/") ? "" : "/"}${path}`;
+export const absoluteUrl = (path?: string | null) => {
+  if (!path) return `${ORIGIN}/og-image.jpg`;
+  return path.startsWith("http") ? path : `${ORIGIN}${path.startsWith("/") ? "" : "/"}${path}`;
+};
 
 /**
  * Build a full set of page head tags (title + description + Open Graph + Twitter
