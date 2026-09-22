@@ -4,6 +4,7 @@ import { Header } from "@/components/site/Header";
 import { Footer } from "@/components/site/Footer";
 import { useCart, lineProduct, useGift, GIFT_WRAP_PRICE } from "@/store/cart";
 import { formatPrice, sellingPrice } from "@/data/products";
+import { productPath } from "@/data/products";
 import { usePriceOnRequest } from "@/data/priceMode";
 import { EnquiryOnlyNotice } from "@/components/site/EnquiryOnlyNotice";
 import { CartCrossSell } from "@/components/site/CartCrossSell";
@@ -61,7 +62,7 @@ function CartPage() {
                     <li key={p.id + (l.size ?? "")} className="py-8 flex gap-6">
                       <Link
                         to="/collection/$productId"
-                        params={{ productId: p.id }}
+                        params={{ productId: productPath(p.id) }}
                         className="block w-28 sm:w-36 aspect-[4/5] bg-secondary/40 overflow-hidden shrink-0"
                       >
                         <img

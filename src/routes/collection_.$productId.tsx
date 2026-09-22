@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
-import { createFileRoute, Link, notFound } from "@tanstack/react-router";
+import { createFileRoute, Link, notFound, redirect } from "@tanstack/react-router";
 import {
   ArrowLeft,
   ShieldCheck,
@@ -24,6 +24,7 @@ import {
 } from "lucide-react";
 import { copyToClipboard } from "@/lib/clipboard";
 import { getProduct, PRODUCTS, sellingPrice, CATEGORY_LABEL, type Product } from "@/data/products";
+import { productPath } from "@/data/products";
 import { PriceTag, PriceText } from "@/components/site/PriceTag";
 import { STORE } from "@/data/brand";
 import { Header } from "@/components/site/Header";
@@ -52,6 +53,15 @@ export const Route = createFileRoute("/collection_/$productId")({
   loader: async ({ params }) => {
     const product = getProduct(params.productId);
     if (!product) throw notFound();
+    // Canonicalise to the name-based slug. Old id-based links (and any shared
+    // /collection/hon-… URLs) 301 to /collection/<slug> before any data fetch.
+    if (product.slug && params.productId !== product.slug) {
+      throw redirect({
+        to: "/collection/$productId",
+        params: { productId: product.slug },
+        replace: true,
+      });
+    }
     // Link-preview (og:image) must match the admin-uploaded photo, not the stock
     // catalog image. Overrides are applied client-side, so on SSR we resolve the
     // share image from the product override here.
@@ -94,7 +104,7 @@ export const Route = createFileRoute("/collection_/$productId")({
           // Absolute URLs — WhatsApp/Facebook ignore relative image/url paths,
           // which is why shared product links showed no preview card.
           { property: "og:image", content: absoluteUrl(loaderData.shareImage) },
-          { property: "og:url", content: `${ORIGIN}/collection/${loaderData.product.id}` },
+          { property: "og:url", content: `${ORIGIN}/collection/${loaderData.product.slug ?? loaderData.product.id}` },
           { name: "twitter:card", content: "summary_large_image" },
           { name: "twitter:title", content: loaderData.product.name },
           { name: "twitter:description", content: loaderData.product.description },
@@ -102,7 +112,7 @@ export const Route = createFileRoute("/collection_/$productId")({
         ]
       : [],
     links: loaderData
-      ? [{ rel: "canonical", href: `${ORIGIN}/collection/${loaderData.product.id}` }]
+      ? [{ rel: "canonical", href: `${ORIGIN}/collection/${loaderData.product.slug ?? loaderData.product.id}` }]
       : [],
   }),
   component: ProductPage,
@@ -688,7 +698,7 @@ function BundleSection({ product }: { product: Product }) {
             </div>
             <Link
               to="/collection/$productId"
-              params={{ productId: p.id }}
+              params={{ productId: productPath(p.id) }}
               className="shrink-0 px-4 py-2 text-[10px] uppercase tracking-[0.22em] border border-border hover:bg-foreground hover:text-background hover:border-foreground transition-colors"
             >
               View
@@ -952,7 +962,7 @@ function ProductPage() {
     product.category === "bangles";
 
   // Pre-filled WhatsApp inquiry, the single primary call-to-action.
-  const productUrl = `https://houseofnihira.com/collection/${product.id}`;
+  const productUrl = `https://houseofnihira.com/collection/${product.slug ?? product.id}`;
   const inquiryText =
     `Hello House of Nihira! I'm interested in the *${product.name}* (${product.sku}).` +
     (size ? ` Size: ${size}.` : "") +
@@ -980,7 +990,7 @@ function ProductPage() {
             name: CATEGORY_LABEL[product.category],
             url: `${ORIGIN}/collection?c=${product.category}`,
           },
-          { name: product.name, url: `${ORIGIN}/collection/${product.id}` },
+          { name: product.name, url: `${ORIGIN}/collection/${product.slug ?? product.id}` },
         ])}
       />
       <Header />
@@ -1332,7 +1342,7 @@ function ProductPage() {
                 <Link
                   key={p.id}
                   to="/collection/$productId"
-                  params={{ productId: p.id }}
+                  params={{ productId: productPath(p.id) }}
                   className="group block"
                 >
                   <div className="relative overflow-hidden bg-secondary/40 aspect-[4/5] transition-shadow duration-700 group-hover:shadow-luxe">

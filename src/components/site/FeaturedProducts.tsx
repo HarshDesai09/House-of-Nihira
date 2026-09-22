@@ -1,5 +1,6 @@
 import { Link } from "@tanstack/react-router";
 import { PRODUCTS, sellingPrice } from "@/data/products";
+import { productPath } from "@/data/products";
 import { isActive, useProductOverrides } from "@/data/overrides";
 import { PriceText } from "@/components/site/PriceTag";
 import { CardGallery } from "@/components/site/CardGallery";
@@ -38,7 +39,7 @@ export function FeaturedProducts() {
                 />
                 <Link
                   to="/collection/$productId"
-                  params={{ productId: p.id }}
+                  params={{ productId: productPath(p.id) }}
                   aria-label={p.name}
                   className="absolute inset-0 z-10"
                 />
@@ -46,7 +47,7 @@ export function FeaturedProducts() {
                   Featured
                 </span>
               </div>
-              <Link to="/collection/$productId" params={{ productId: p.id }} className="block mt-5">
+              <Link to="/collection/$productId" params={{ productId: productPath(p.id) }} className="block mt-5">
                 <h3 className="font-display text-lg leading-tight underline-gold">{p.name}</h3>
                 <PriceText
                   amount={sellingPrice(p)}

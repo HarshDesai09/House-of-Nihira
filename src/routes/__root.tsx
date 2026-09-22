@@ -16,6 +16,7 @@ import { PwaRegister } from "@/components/site/PwaRegister";
 import { Header } from "@/components/site/Header";
 import { Footer } from "@/components/site/Footer";
 import { PRODUCTS, formatPrice } from "@/data/products";
+import { productPath } from "@/data/products";
 import { PriceText } from "@/components/site/PriceTag";
 import { applyProductOverrides, addCustomProducts, applyProductMedia } from "@/data/overrides";
 import { productOverridesFn, customProductsFn, publicSettingsFn, productMediaFn } from "@/rpc";
@@ -164,7 +165,7 @@ function NotFoundComponent() {
                   <Link
                     key={p.id}
                     to="/collection/$productId"
-                    params={{ productId: p.id }}
+                    params={{ productId: productPath(p.id) }}
                     className="group block"
                   >
                     <div className="relative overflow-hidden bg-secondary/40 aspect-[4/5]">

@@ -7,6 +7,7 @@ import { X, Minus, Plus, Trash2, ShoppingBag } from "lucide-react";
 import { useEffect } from "react";
 import { useCart, useCartDrawer, lineProduct } from "@/store/cart";
 import { formatPrice, sellingPrice } from "@/data/products";
+import { productPath } from "@/data/products";
 
 import { useProductOverrides } from "@/data/overrides";
 
@@ -76,7 +77,7 @@ export function CartDrawer() {
                   <li key={p.id + (l.size ?? "")} className="py-5 flex gap-4">
                     <Link
                       to="/collection/$productId"
-                      params={{ productId: p.id }}
+                      params={{ productId: productPath(p.id) }}
                       onClick={() => setOpen(false)}
                       className="block w-20 h-24 bg-secondary/50 overflow-hidden shrink-0"
                     >

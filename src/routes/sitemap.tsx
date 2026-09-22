@@ -2,6 +2,7 @@ import { createFileRoute, Link } from "@tanstack/react-router";
 import { Header } from "@/components/site/Header";
 import { Footer } from "@/components/site/Footer";
 import { PRODUCTS } from "@/data/products";
+import { productPath } from "@/data/products";
 import { publishedPagesFn } from "@/rpc";
 import { POSTS } from "@/data/content/journal";
 
@@ -117,7 +118,7 @@ function SitemapPage() {
                 <Link
                   key={p.id}
                   to="/collection/$productId"
-                  params={{ productId: p.id }}
+                  params={{ productId: productPath(p.id) }}
                   className="text-sm text-muted-foreground hover:text-foreground transition-colors py-1 link-underline"
                 >
                   {p.name}

@@ -11,7 +11,7 @@
  * once the overrides have been applied.
  */
 import { useSyncExternalStore } from "react";
-import { PRODUCTS, type Product, type Category } from "./products";
+import { PRODUCTS, assignSlug, type Product, type Category } from "./products";
 
 export interface RawOverride {
   productId: string;
@@ -163,6 +163,7 @@ export function addCustomProducts(items: RawCustomProduct[]) {
             ],
       active: c.active ?? true,
     });
+    assignSlug(PRODUCTS[PRODUCTS.length - 1]);
     changed = true;
   }
   if (changed) {

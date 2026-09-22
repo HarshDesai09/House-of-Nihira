@@ -1,6 +1,7 @@
 import { createFileRoute, Link, notFound } from "@tanstack/react-router";
 import { Heart } from "lucide-react";
 import { PRODUCTS, formatPrice, sellingPrice, type Product } from "@/data/products";
+import { productPath } from "@/data/products";
 import { PriceText } from "@/components/site/PriceTag";
 import { Header } from "@/components/site/Header";
 import { Footer } from "@/components/site/Footer";
@@ -148,7 +149,7 @@ function CollectionPage() {
                 <div key={p.id} className="group">
                   <Link
                     to="/collection/$productId"
-                    params={{ productId: p.id }}
+                    params={{ productId: productPath(p.id) }}
                     className="block relative overflow-hidden bg-secondary/40 aspect-[4/5]"
                   >
                     <img
@@ -177,7 +178,7 @@ function CollectionPage() {
                       />
                     </button>
                   </Link>
-                  <Link to="/collection/$productId" params={{ productId: p.id }} className="block mt-5">
+                  <Link to="/collection/$productId" params={{ productId: productPath(p.id) }} className="block mt-5">
                     <div className="flex items-start justify-between gap-3">
                       <div>
                         <h3 className="font-display text-xl lg:text-2xl leading-tight">{p.name}</h3>

@@ -5,6 +5,7 @@ import { Header } from "@/components/site/Header";
 import { Footer } from "@/components/site/Footer";
 import { STORE } from "@/data/brand";
 import { PRODUCTS } from "@/data/products";
+import { productPath } from "@/data/products";
 
 export const Route = createFileRoute("/verify")({
   component: VerifyPage,
@@ -142,7 +143,7 @@ function VerifyPage() {
                   {result.sku && PRODUCTS.find((p) => p.sku === result.sku) && (
                     <Link
                       to="/collection/$productId"
-                      params={{ productId: PRODUCTS.find((p) => p.sku === result.sku)!.id }}
+                      params={{ productId: productPath(PRODUCTS.find((p) => p.sku === result.sku)!.id) }}
                       className="inline-block link-underline text-[11px] uppercase tracking-[0.28em] text-primary"
                     >
                       View this piece →

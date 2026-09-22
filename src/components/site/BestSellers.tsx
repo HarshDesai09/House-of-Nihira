@@ -1,6 +1,7 @@
 import { Link } from "@tanstack/react-router";
 import { Heart } from "lucide-react";
 import { BESTSELLERS, sellingPrice } from "@/data/products";
+import { productPath } from "@/data/products";
 import { useProductOverrides, isActive } from "@/data/overrides";
 import { useWishlist } from "@/store/cart";
 import { useCurrency } from "@/store/ui";
@@ -39,7 +40,7 @@ export function BestSellers() {
                 />
                 <Link
                   to="/collection/$productId"
-                  params={{ productId: p.id }}
+                  params={{ productId: productPath(p.id) }}
                   aria-label={p.name}
                   className="absolute inset-0 z-10"
                 />
@@ -61,14 +62,14 @@ export function BestSellers() {
                 <div className="absolute inset-x-0 bottom-0 z-30 translate-y-full group-hover:translate-y-0 transition-transform duration-400 bg-black/90 backdrop-blur-sm py-3 text-center">
                   <Link
                     to="/collection/$productId"
-                    params={{ productId: p.id }}
+                    params={{ productId: productPath(p.id) }}
                     className="text-[10px] uppercase tracking-[0.28em] text-gold"
                   >
                     View Details
                   </Link>
                 </div>
               </div>
-              <Link to="/collection/$productId" params={{ productId: p.id }} className="block mt-4">
+              <Link to="/collection/$productId" params={{ productId: productPath(p.id) }} className="block mt-4">
                 <p className="text-[9px] uppercase tracking-[0.26em] text-gold-ink mb-1">
                   {p.collection}
                 </p>

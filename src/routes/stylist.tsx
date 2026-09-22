@@ -4,6 +4,7 @@ import { Sparkles, ArrowRight, RotateCcw, Heart } from "lucide-react";
 import { Header } from "@/components/site/Header";
 import { Footer } from "@/components/site/Footer";
 import { PRODUCTS, formatPrice, sellingPrice, type Category } from "@/data/products";
+import { productPath } from "@/data/products";
 import { PriceText } from "@/components/site/PriceTag";
 import { useWishlist } from "@/store/cart";
 import { QUESTIONS, type Question, type QOption } from "@/data/content/quiz";
@@ -120,7 +121,7 @@ function StylistPage() {
                     <div className="relative overflow-hidden bg-secondary aspect-[3/4]">
                       <Link
                         to="/collection/$productId"
-                        params={{ productId: p.id }}
+                        params={{ productId: productPath(p.id) }}
                         className="block absolute inset-0"
                       >
                         <img
@@ -138,7 +139,7 @@ function StylistPage() {
                         />
                       </button>
                     </div>
-                    <Link to="/collection/$productId" params={{ productId: p.id }} className="block mt-3">
+                    <Link to="/collection/$productId" params={{ productId: productPath(p.id) }} className="block mt-3">
                       <p className="font-display text-base leading-tight">{p.name}</p>
                       <p className="text-xs text-primary mt-1"><PriceText amount={sellingPrice(p)} /></p>
                     </Link>

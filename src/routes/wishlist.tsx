@@ -6,6 +6,7 @@ import { Footer } from "@/components/site/Footer";
 import { useWishlist, useCart } from "@/store/cart";
 import { copyToClipboard } from "@/lib/clipboard";
 import { PRODUCTS, sellingPrice } from "@/data/products";
+import { productPath } from "@/data/products";
 import { PriceText } from "@/components/site/PriceTag";
 import { usePriceOnRequest } from "@/data/priceMode";
 import { useCurrency } from "@/store/ui";
@@ -83,7 +84,7 @@ function WishlistPage() {
                   <div key={p.id} className="group">
                     <Link
                       to="/collection/$productId"
-                      params={{ productId: p.id }}
+                      params={{ productId: productPath(p.id) }}
                       className="block relative overflow-hidden bg-secondary/40 aspect-[4/5]"
                     >
                       <img
@@ -117,7 +118,7 @@ function WishlistPage() {
                       {poa ? (
                         <Link
                           to="/collection/$productId"
-                          params={{ productId: p.id }}
+                          params={{ productId: productPath(p.id) }}
                           className="mt-4 block w-full text-center border border-border py-3 text-[11px] uppercase tracking-[0.24em] hover:bg-foreground hover:text-background hover:border-foreground transition-colors"
                         >
                           View &amp; Enquire

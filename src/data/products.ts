@@ -31,6 +31,8 @@ export interface Product {
   id: string;
   sku: string;
   name: string;
+  /** URL slug derived from the product name (no "hon-" prefix). Set at load time. */
+  slug?: string;
   category: Category;
   collection: string;
   meta: string;
@@ -2360,7 +2362,45 @@ export const isOnSale = (p: Pick<Product, "price" | "salePrice">) =>
 export const sellingPrice = (p: Pick<Product, "price" | "salePrice">) =>
   isOnSale(p) ? (p.salePrice as number) : p.price;
 
-export const getProduct = (id: string) => PRODUCTS.find((p) => p.id === id);
+// ── URL slugs ────────────────────────────────────────────────────────────────
+// Product URLs use a name-derived slug (e.g. "flower-01") instead of the internal
+// id ("hon-royal-emerald-halo"). Ids still key overrides, images, cart & SEO —
+// only the public URL changes. Names are unique, so slugs are too (with a numeric
+// fallback if slugifying ever collides).
+const slugify = (s: string) =>
+  s
+    .toLowerCase()
+    .trim()
+    .replace(/[^a-z0-9]+/g, "-")
+    .replace(/^-+|-+$/g, "");
+
+const usedSlugs = new Set<string>();
+
+/** Assign a unique URL slug to a product, registering it against existing slugs. */
+export const assignSlug = (p: Product) => {
+  const base = slugify(p.name) || p.id;
+  let s = base;
+  let i = 2;
+  while (usedSlugs.has(s)) s = `${base}-${i++}`;
+  usedSlugs.add(s);
+  p.slug = s;
+  return s;
+};
+
+for (const p of PRODUCTS) assignSlug(p);
+
+/** The public URL segment for a product — accepts a product or a raw id/slug. */
+export const productPath = (x: string | Product): string => {
+  if (typeof x === "string") {
+    const p = PRODUCTS.find((q) => q.id === x || q.slug === x);
+    return p?.slug ?? x;
+  }
+  return x.slug ?? x.id;
+};
+
+/** Resolve a product by either its slug (preferred URL) or its internal id. */
+export const getProduct = (idOrSlug: string) =>
+  PRODUCTS.find((p) => p.slug === idOrSlug) ?? PRODUCTS.find((p) => p.id === idOrSlug);
 export const getByCategory = (c: Category) => PRODUCTS.filter((p) => p.category === c);
 
 export const CATEGORY_LABEL: Record<Category, string> = {

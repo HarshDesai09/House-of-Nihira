@@ -10,6 +10,7 @@ import {
   type Category,
   type Product,
 } from "@/data/products";
+import { productPath } from "@/data/products";
 import { useProductOverrides, isActive } from "@/data/overrides";
 import { usePriceOnRequest } from "@/data/priceMode";
 import { Header } from "@/components/site/Header";
@@ -178,7 +179,7 @@ function QuickViewModal({ product, onClose }: { product: Product; onClose: () =>
               {poa ? (
                 <Link
                   to="/collection/$productId"
-                  params={{ productId: product.id }}
+                  params={{ productId: productPath(product.id) }}
                   onClick={onClose}
                   className="flex items-center justify-center gap-2 bg-foreground text-background py-3.5 text-[11px] uppercase tracking-[0.28em] hover:bg-primary transition-colors duration-500"
                 >
@@ -204,7 +205,7 @@ function QuickViewModal({ product, onClose }: { product: Product; onClose: () =>
               </button>
               <Link
                 to="/collection/$productId"
-                params={{ productId: product.id }}
+                params={{ productId: productPath(product.id) }}
                 onClick={onClose}
                 className="text-center text-[11px] uppercase tracking-[0.24em] text-muted-foreground hover:text-foreground transition-colors py-2"
               >
@@ -442,7 +443,7 @@ function ShopPage() {
                     />
                     <Link
                       to="/collection/$productId"
-                      params={{ productId: p.id }}
+                      params={{ productId: productPath(p.id) }}
                       aria-label={p.name}
                       className="absolute inset-0 z-10"
                     />
@@ -475,7 +476,7 @@ function ShopPage() {
                       Quick View
                     </button>
                   </div>
-                  <Link to="/collection/$productId" params={{ productId: p.id }} className="block mt-5">
+                  <Link to="/collection/$productId" params={{ productId: productPath(p.id) }} className="block mt-5">
                     <p className="text-[10px] uppercase tracking-[0.24em] text-muted-foreground">
                       {p.collection}
                     </p>

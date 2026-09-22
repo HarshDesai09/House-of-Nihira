@@ -16,6 +16,7 @@ import {
 import { Header } from "@/components/site/Header";
 import { Footer } from "@/components/site/Footer";
 import { PRODUCTS, formatPrice } from "@/data/products";
+import { productPath } from "@/data/products";
 import { useWishlist } from "@/store/cart";
 import { useAuth } from "@/store/auth";
 import { myOrdersFn, myPointsFn, getMyProfileFn, updateMyProfileFn } from "@/rpc";
@@ -266,7 +267,7 @@ function AccountPage() {
                       <Link
                         key={p.id}
                         to="/collection/$productId"
-                        params={{ productId: p.id }}
+                        params={{ productId: productPath(p.id) }}
                         className="group"
                       >
                         <div className="bg-secondary aspect-[3/4] overflow-hidden">

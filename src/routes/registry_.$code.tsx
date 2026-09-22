@@ -4,6 +4,7 @@ import { Gift, Check, ShoppingBag } from "lucide-react";
 import { Header } from "@/components/site/Header";
 import { Footer } from "@/components/site/Footer";
 import { PRODUCTS, formatPrice, sellingPrice } from "@/data/products";
+import { productPath } from "@/data/products";
 import { PriceText } from "@/components/site/PriceTag";
 import { getRegistryFn, reserveRegistryItemFn } from "@/rpc";
 import type { Registry } from "@/server/db";
@@ -102,7 +103,7 @@ function PublicRegistry() {
                     >
                       <Link
                         to="/collection/$productId"
-                        params={{ productId: p.id }}
+                        params={{ productId: productPath(p.id) }}
                         className="block relative aspect-[3/4] bg-secondary overflow-hidden group"
                       >
                         <img
@@ -129,7 +130,7 @@ function PublicRegistry() {
                           <div className="mt-3 flex flex-col gap-2">
                             <Link
                               to="/collection/$productId"
-                              params={{ productId: p.id }}
+                              params={{ productId: productPath(p.id) }}
                               className="inline-flex items-center justify-center gap-2 bg-foreground text-background py-2.5 text-[10px] uppercase tracking-[0.22em] hover:bg-primary transition-colors"
                             >
                               <ShoppingBag className="h-3.5 w-3.5" /> Shop this gift

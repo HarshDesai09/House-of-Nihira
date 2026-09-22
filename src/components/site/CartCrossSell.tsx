@@ -1,6 +1,7 @@
 import { Link } from "@tanstack/react-router";
 import { Plus } from "lucide-react";
 import { PRODUCTS, sellingPrice, formatPrice, type Product } from "@/data/products";
+import { productPath } from "@/data/products";
 import { isActive, useProductOverrides } from "@/data/overrides";
 import { useCart } from "@/store/cart";
 
@@ -56,7 +57,7 @@ export function CartCrossSell() {
           <div key={p.id} className="group">
             <Link
               to="/collection/$productId"
-              params={{ productId: p.id }}
+              params={{ productId: productPath(p.id) }}
               className="block aspect-[4/5] bg-secondary/40 overflow-hidden"
             >
               <img
@@ -69,7 +70,7 @@ export function CartCrossSell() {
             <p className="mt-3 text-[10px] uppercase tracking-[0.22em] text-muted-foreground">
               {p.collection}
             </p>
-            <Link to="/collection/$productId" params={{ productId: p.id }}>
+            <Link to="/collection/$productId" params={{ productId: productPath(p.id) }}>
               <h3 className="mt-1 font-display text-lg leading-tight underline-gold">{p.name}</h3>
             </Link>
             <div className="mt-2 flex items-center justify-between gap-2">

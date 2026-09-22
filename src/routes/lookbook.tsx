@@ -1,4 +1,5 @@
 import { createFileRoute, Link } from "@tanstack/react-router";
+import { productPath } from "@/data/products";
 import { Header } from "@/components/site/Header";
 import { Footer } from "@/components/site/Footer";
 import { LOOKS, EDITORIALS } from "@/data/content/lookbook";
@@ -43,7 +44,7 @@ function LookbookPage() {
               <Link
                 key={look.id}
                 to="/collection/$productId"
-                params={{ productId: look.id }}
+                params={{ productId: productPath(look.id) }}
                 className={`group relative overflow-hidden bg-secondary/40 ${look.span}`}
               >
                 <img

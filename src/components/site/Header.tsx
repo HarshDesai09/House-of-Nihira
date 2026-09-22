@@ -7,6 +7,7 @@ import { useCurrency } from "@/store/ui";
 import { useAuth } from "@/store/auth";
 import { useCompare } from "@/store/compare";
 import { PRODUCTS, formatPrice, type Category } from "@/data/products";
+import { productPath } from "@/data/products";
 import { publicSettingsFn } from "@/rpc";
 import { usePriceOnRequest } from "@/data/priceMode";
 import { PriceText } from "@/components/site/PriceTag";
@@ -74,7 +75,7 @@ function SearchOverlay({ onClose }: { onClose: () => void }) {
                 <li key={p.id}>
                   <Link
                     to="/collection/$productId"
-                    params={{ productId: p.id }}
+                    params={{ productId: productPath(p.id) }}
                     onClick={onClose}
                     className="flex items-center gap-5 py-4 hover:bg-secondary -mx-3 px-3 transition-colors group"
                   >

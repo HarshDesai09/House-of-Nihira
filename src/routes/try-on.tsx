@@ -4,6 +4,7 @@ import { Camera, Upload, Move, Maximize2, X, Sparkles, RotateCcw } from "lucide-
 import { Header } from "@/components/site/Header";
 import { Footer } from "@/components/site/Footer";
 import { PRODUCTS, formatPrice, sellingPrice, type Category } from "@/data/products";
+import { productPath } from "@/data/products";
 import { PriceText } from "@/components/site/PriceTag";
 
 export const Route = createFileRoute("/try-on")({
@@ -279,7 +280,7 @@ function TryOnPage() {
               <p className="eyebrow-gold">Choose a Piece</p>
               <Link
                 to="/collection/$productId"
-                params={{ productId: selected.id }}
+                params={{ productId: productPath(selected.id) }}
                 className="text-[11px] uppercase tracking-[0.2em] text-primary link-underline"
               >
                 View →

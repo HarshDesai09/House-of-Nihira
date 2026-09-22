@@ -1,5 +1,6 @@
 import { createFileRoute, Link } from "@tanstack/react-router";
 import { PRODUCTS } from "@/data/products";
+import { productPath } from "@/data/products";
 import { Header } from "@/components/site/Header";
 import { Footer } from "@/components/site/Footer";
 import { JsonLd, breadcrumbSchema, ORIGIN } from "@/components/site/JsonLd";
@@ -35,7 +36,7 @@ import { useProductOverrides } from "@/data/overrides";
 function ProductCard({ p }: { p: (typeof PRODUCTS)[number] }) {
   useProductOverrides();
   return (
-    <Link to="/collection/$productId" params={{ productId: p.id }} className="group block">
+    <Link to="/collection/$productId" params={{ productId: productPath(p.id) }} className="group block">
       <div className="aspect-[4/5] overflow-hidden bg-secondary/40">
         <img
           src={p.gallery[0]}

@@ -17,6 +17,7 @@ export const absoluteUrl = (path: string) =>
 
 export function productSchema(p: {
   id: string;
+  slug?: string;
   name: string;
   sku: string;
   description: string;
@@ -46,7 +47,7 @@ export function productSchema(p: {
       : {}),
     offers: {
       "@type": "Offer",
-      url: `${ORIGIN}/collection/${p.id}`,
+      url: `${ORIGIN}/collection/${p.slug ?? p.id}`,
       priceCurrency: "INR",
       price: p.price,
       availability:

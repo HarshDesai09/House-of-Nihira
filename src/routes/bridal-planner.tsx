@@ -4,6 +4,7 @@ import { Check, Crown, Wallet, Sparkles } from "lucide-react";
 import { Header } from "@/components/site/Header";
 import { Footer } from "@/components/site/Footer";
 import { PRODUCTS, formatPrice, sellingPrice, type Category } from "@/data/products";
+import { productPath } from "@/data/products";
 import { usePriceOnRequest } from "@/data/priceMode";
 import { CHECKLIST, BUDGETS, type ChecklistItem } from "@/data/content/bridalPlanner";
 import { SEO } from "@/config/seo";
@@ -186,7 +187,7 @@ function BridalPlannerPage() {
                     <li key={item.id} className="p-4 flex items-center gap-4">
                       <Link
                         to="/collection/$productId"
-                        params={{ productId: product.id }}
+                        params={{ productId: productPath(product.id) }}
                         className="w-14 h-14 bg-secondary overflow-hidden shrink-0"
                       >
                         <img
@@ -201,7 +202,7 @@ function BridalPlannerPage() {
                         </p>
                         <Link
                           to="/collection/$productId"
-                          params={{ productId: product.id }}
+                          params={{ productId: productPath(product.id) }}
                           className="text-sm font-medium hover:text-primary transition-colors truncate block"
                         >
                           {product.name}

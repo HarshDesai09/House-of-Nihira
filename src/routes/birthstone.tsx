@@ -4,6 +4,7 @@ import { Gem, Star, Sparkles } from "lucide-react";
 import { Header } from "@/components/site/Header";
 import { Footer } from "@/components/site/Footer";
 import { PRODUCTS, formatPrice, sellingPrice } from "@/data/products";
+import { productPath } from "@/data/products";
 import { PriceText } from "@/components/site/PriceTag";
 import { RASHIS, type Rashi } from "@/data/content/birthstones";
 import { SEO } from "@/config/seo";
@@ -152,7 +153,7 @@ function BirthstonePage() {
                     <Link
                       key={p.id}
                       to="/collection/$productId"
-                      params={{ productId: p.id }}
+                      params={{ productId: productPath(p.id) }}
                       className="group"
                     >
                       <div className="bg-background aspect-[3/4] overflow-hidden">

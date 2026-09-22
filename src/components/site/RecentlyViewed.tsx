@@ -2,6 +2,7 @@ import { useEffect, useState } from "react";
 import { Link } from "@tanstack/react-router";
 import { getRecentlyViewed } from "@/store/cart";
 import { PRODUCTS, sellingPrice } from "@/data/products";
+import { productPath } from "@/data/products";
 import { PriceText } from "@/components/site/PriceTag";
 import { CardGallery } from "@/components/site/CardGallery";
 
@@ -34,12 +35,12 @@ export function RecentlyViewed({ excludeId }: { excludeId?: string }) {
                 />
                 <Link
                   to="/collection/$productId"
-                  params={{ productId: p.id }}
+                  params={{ productId: productPath(p.id) }}
                   aria-label={p.name}
                   className="absolute inset-0 z-10"
                 />
               </div>
-              <Link to="/collection/$productId" params={{ productId: p.id }} className="block mt-3">
+              <Link to="/collection/$productId" params={{ productId: productPath(p.id) }} className="block mt-3">
                 <h3 className="font-display text-base leading-tight">{p.name}</h3>
                 <PriceText
                   amount={sellingPrice(p)}
