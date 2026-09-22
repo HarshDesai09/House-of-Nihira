@@ -7,10 +7,12 @@ import {
   formatPrice,
   isOnSale,
   CATEGORY_LABEL,
+  CATEGORY_DESCRIPTION,
   type Category,
   type Product,
 } from "@/data/products";
 import { productPath } from "@/data/products";
+import { absoluteUrl } from "@/components/site/JsonLd";
 import { useProductOverrides, isActive } from "@/data/overrides";
 import { usePriceOnRequest } from "@/data/priceMode";
 import { Header } from "@/components/site/Header";
@@ -41,20 +43,57 @@ const searchSchema = z.object({
   q: z.string().optional(),
 });
 
+const COLLECTION_URL = "https://houseofnihira.com/collection";
+
 export const Route = createFileRoute("/collection")({
   validateSearch: searchSchema,
   component: ShopPage,
-  head: () => ({
-    meta: [
-      { title: "Fine Jewelry, House of Nihira" },
-      {
-        name: "description",
-        content:
-          "Browse rings, chains, pendants, earrings and bracelets, handcrafted at House of Nihira, Secunderabad, Telangana.",
-      },
-    ],
-    links: [{ rel: "canonical", href: "https://houseofnihira.com/collection" }],
-  }),
+  // Expose the active category to the loader so a shared category link gets its
+  // own preview (title/description/image) instead of the generic homepage card.
+  loaderDeps: ({ search }) => ({ c: search.c }),
+  loader: ({ deps }) => {
+    const c = deps.c;
+    if (!c) return { c: undefined as Category | undefined, image: undefined as string | undefined };
+    const rep = PRODUCTS.find((p) => p.category === c && p.gallery[0]);
+    return { c, image: rep?.gallery[0] };
+  },
+  head: ({ loaderData }) => {
+    const c = loaderData?.c;
+    if (!c) {
+      return {
+        meta: [
+          { title: "Fine Jewellery, House of Nihira" },
+          {
+            name: "description",
+            content:
+              "Browse rings, chains, pendants, earrings and bracelets, handcrafted at House of Nihira, Secunderabad, Telangana.",
+          },
+        ],
+        links: [{ rel: "canonical", href: COLLECTION_URL }],
+      };
+    }
+    const label = CATEGORY_LABEL[c];
+    const title = `${label}, House of Nihira`;
+    const description = `${CATEGORY_DESCRIPTION[c]}. Handcrafted fine jewellery at House of Nihira.`;
+    const url = `${COLLECTION_URL}?c=${c}`;
+    const image = absoluteUrl(loaderData?.image || "/og-image.jpg");
+    return {
+      meta: [
+        { title },
+        { name: "description", content: description },
+        { property: "og:type", content: "website" },
+        { property: "og:title", content: title },
+        { property: "og:description", content: description },
+        { property: "og:url", content: url },
+        { property: "og:image", content: image },
+        { name: "twitter:card", content: "summary_large_image" },
+        { name: "twitter:title", content: title },
+        { name: "twitter:description", content: description },
+        { name: "twitter:image", content: image },
+      ],
+      links: [{ rel: "canonical", href: url }],
+    };
+  },
 });
 
 const FILTERS: { label: string; value: Category | undefined }[] = [
