@@ -17,6 +17,7 @@ import { Header } from "@/components/site/Header";
 import { Footer } from "@/components/site/Footer";
 import { PriceTag, SaleBadge } from "@/components/site/PriceTag";
 import { CardGallery } from "@/components/site/CardGallery";
+import { ShareButtons } from "@/components/site/ShareButtons";
 import { RecentlyViewed } from "@/components/site/RecentlyViewed";
 import { useWishlist, useCart, useCartDrawer } from "@/store/cart";
 import { track } from "@/lib/analytics";
@@ -289,6 +290,13 @@ function ShopPage() {
             Each piece is hand-finished in our atelier at Secunderabad. Browse the full collection
             or refine by category.
           </p>
+
+          {/* Share the current view (respects the active category / search filter). */}
+          <ShareButtons
+            title={heading}
+            text={`Discover ${heading} at House of Nihira`}
+            className="mt-7"
+          />
 
           {/* Filters row */}
           <div className="mt-10 flex flex-wrap items-center justify-between gap-4">
