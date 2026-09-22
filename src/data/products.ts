@@ -116,7 +116,7 @@ export const PRODUCTS: Product[] = [
   {
     id: "hon-royal-emerald-halo",
     sku: "HON-RNG-002",
-    name: "Flower",
+    name: "Flower 01",
     category: "rings",
     collection: "Heritage",
     meta: "18K Rose Gold · Colombian Emerald",
@@ -141,7 +141,7 @@ export const PRODUCTS: Product[] = [
   {
     id: "hon-sapphire-navratna",
     sku: "HON-RNG-003",
-    name: "Flower",
+    name: "Flower 02",
     category: "rings",
     collection: "Heritage",
     meta: "18K Rose Gold · Nine Sacred Stones",
@@ -1292,7 +1292,7 @@ export const PRODUCTS: Product[] = [
   {
     id: "hon-polki-bracelet",
     sku: "HON-BRC-004",
-    name: "Sleek",
+    name: "Sleek 01",
     category: "bracelets",
     collection: "Polki",
     meta: "18K Rose Gold · Kundan & Polki",
@@ -1375,7 +1375,7 @@ export const PRODUCTS: Product[] = [
   {
     id: "hon-charm-bracelet",
     sku: "HON-BRC-008",
-    name: "Half Bangle",
+    name: "Half Bangle 01",
     category: "bracelets",
     collection: "Modern",
     meta: "18K Rose Gold · Lucky Charms",
@@ -1397,7 +1397,7 @@ export const PRODUCTS: Product[] = [
   {
     id: "hon-sapphire-bracelet",
     sku: "HON-BRC-009",
-    name: "Sleek",
+    name: "Sleek 02",
     category: "bracelets",
     collection: "Royale",
     meta: "18K Rose Gold · Ceylon Sapphires",
@@ -1419,7 +1419,7 @@ export const PRODUCTS: Product[] = [
   {
     id: "hon-rose-gold-bracelet",
     sku: "HON-BRC-010",
-    name: "Sleek",
+    name: "Sleek 03",
     category: "bracelets",
     collection: "Modern",
     meta: "18K Rose Gold · Diamond Cuff",
