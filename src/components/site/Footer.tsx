@@ -111,7 +111,6 @@ export function Footer() {
                 { label: "Bridal Planner", to: "/bridal-planner" },
                 { label: "Price Calculators", to: "/tools" },
                 { label: "Shop by Occasion", to: "/occasions" },
-                { label: "#MyNihira", to: "/community" },
                 { label: "Gold Savings Plan", to: "/savings" },
                 { label: "Journal", to: "/journal" },
               ].map((item) => (

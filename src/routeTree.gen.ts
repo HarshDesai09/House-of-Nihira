@@ -24,7 +24,6 @@ import { Route as CareRouteImport } from './routes/care'
 import { Route as CartRouteImport } from './routes/cart'
 import { Route as CheckoutRouteImport } from './routes/checkout'
 import { Route as CollectionRouteImport } from './routes/collection'
-import { Route as CommunityRouteImport } from './routes/community'
 import { Route as CompareRouteImport } from './routes/compare'
 import { Route as ConfirmationRouteImport } from './routes/confirmation'
 import { Route as ConsultationRouteImport } from './routes/consultation'
@@ -133,11 +132,6 @@ const CheckoutRoute = CheckoutRouteImport.update({
 const CollectionRoute = CollectionRouteImport.update({
   id: '/collection',
   path: '/collection',
-  getParentRoute: () => rootRouteImport,
-} as any)
-const CommunityRoute = CommunityRouteImport.update({
-  id: '/community',
-  path: '/community',
   getParentRoute: () => rootRouteImport,
 } as any)
 const CompareRoute = CompareRouteImport.update({
@@ -327,7 +321,6 @@ export interface FileRoutesByFullPath {
   '/cart': typeof CartRoute
   '/checkout': typeof CheckoutRoute
   '/collection': typeof CollectionRoute
-  '/community': typeof CommunityRoute
   '/compare': typeof CompareRoute
   '/confirmation': typeof ConfirmationRoute
   '/consultation': typeof ConsultationRoute
@@ -379,7 +372,6 @@ export interface FileRoutesByTo {
   '/cart': typeof CartRoute
   '/checkout': typeof CheckoutRoute
   '/collection': typeof CollectionRoute
-  '/community': typeof CommunityRoute
   '/compare': typeof CompareRoute
   '/confirmation': typeof ConfirmationRoute
   '/consultation': typeof ConsultationRoute
@@ -432,7 +424,6 @@ export interface FileRoutesById {
   '/cart': typeof CartRoute
   '/checkout': typeof CheckoutRoute
   '/collection': typeof CollectionRoute
-  '/community': typeof CommunityRoute
   '/compare': typeof CompareRoute
   '/confirmation': typeof ConfirmationRoute
   '/consultation': typeof ConsultationRoute
@@ -486,7 +477,6 @@ export interface FileRouteTypes {
     | '/cart'
     | '/checkout'
     | '/collection'
-    | '/community'
     | '/compare'
     | '/confirmation'
     | '/consultation'
@@ -538,7 +528,6 @@ export interface FileRouteTypes {
     | '/cart'
     | '/checkout'
     | '/collection'
-    | '/community'
     | '/compare'
     | '/confirmation'
     | '/consultation'
@@ -590,7 +579,6 @@ export interface FileRouteTypes {
     | '/cart'
     | '/checkout'
     | '/collection'
-    | '/community'
     | '/compare'
     | '/confirmation'
     | '/consultation'
@@ -643,7 +631,6 @@ export interface RootRouteChildren {
   CartRoute: typeof CartRoute
   CheckoutRoute: typeof CheckoutRoute
   CollectionRoute: typeof CollectionRoute
-  CommunityRoute: typeof CommunityRoute
   CompareRoute: typeof CompareRoute
   ConfirmationRoute: typeof ConfirmationRoute
   ConsultationRoute: typeof ConsultationRoute
@@ -784,13 +771,6 @@ declare module '@tanstack/react-router' {
       path: '/collection'
       fullPath: '/collection'
       preLoaderRoute: typeof CollectionRouteImport
-      parentRoute: typeof rootRouteImport
-    }
-    '/community': {
-      id: '/community'
-      path: '/community'
-      fullPath: '/community'
-      preLoaderRoute: typeof CommunityRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/compare': {
@@ -1061,7 +1041,6 @@ const rootRouteChildren: RootRouteChildren = {
   CartRoute: CartRoute,
   CheckoutRoute: CheckoutRoute,
   CollectionRoute: CollectionRoute,
-  CommunityRoute: CommunityRoute,
   CompareRoute: CompareRoute,
   ConfirmationRoute: ConfirmationRoute,
   ConsultationRoute: ConsultationRoute,

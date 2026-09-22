@@ -418,7 +418,6 @@ export function Header() {
                 { label: "Gold Savings Plan", to: "/savings" },
                 { label: "Book Consultation", to: "/consultation" },
                 { label: "Repair & Restoration", to: "/repair" },
-                { label: "#MyNihira Community", to: "/community" },
                 { label: "Verify Certificate", to: "/verify" },
                 { label: "Buyback & Exchange", to: "/buyback" },
                 { label: "Our Stores", to: "/stores" },
