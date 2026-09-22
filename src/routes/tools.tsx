@@ -3,22 +3,20 @@ import { createFileRoute, Link } from "@tanstack/react-router";
 import { Calculator, Gem, TrendingUp, Info } from "lucide-react";
 import { Header } from "@/components/site/Header";
 import { Footer } from "@/components/site/Footer";
+import { pageHead } from "@/components/site/JsonLd";
 import { useGoldRates } from "@/store/ui";
 import { usePriceOnRequest } from "@/data/priceMode";
 import { EnquiryOnlyNotice } from "@/components/site/EnquiryOnlyNotice";
 
 export const Route = createFileRoute("/tools")({
   component: ToolsPage,
-  head: () => ({
-    meta: [
-      { title: "Jewellery Calculators, House of Nihira" },
-      {
-        name: "description",
-        content:
-          "Live gold price estimator and diamond 4C price calculator. Transparent jewellery pricing.",
-      },
-    ],
-  }),
+  head: () =>
+    pageHead({
+      title: "Jewellery Calculators, House of Nihira",
+      description:
+        "Live gold price estimator and diamond 4C price calculator. Transparent jewellery pricing.",
+      path: "/tools",
+    }),
 });
 
 // ── Gold Estimator ─────────────────────────────────────────────────────────

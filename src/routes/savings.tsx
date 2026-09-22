@@ -3,6 +3,7 @@ import { createFileRoute, Link } from "@tanstack/react-router";
 import { Sparkles, Check, TrendingUp, Calendar, Gift, ShieldCheck } from "lucide-react";
 import { Header } from "@/components/site/Header";
 import { Footer } from "@/components/site/Footer";
+import { pageHead } from "@/components/site/JsonLd";
 import { useAuth } from "@/store/auth";
 import { enrollSavingsFn } from "@/rpc";
 import { usePriceOnRequest } from "@/data/priceMode";
@@ -10,16 +11,13 @@ import { EnquiryOnlyNotice } from "@/components/site/EnquiryOnlyNotice";
 
 export const Route = createFileRoute("/savings")({
   component: SavingsPage,
-  head: () => ({
-    meta: [
-      { title: "Gold Savings Plan, House of Nihira" },
-      {
-        name: "description",
-        content:
-          "Save monthly, redeem in gold jewellery. The House of Nihira Golden Future savings plan with bonus instalment.",
-      },
-    ],
-  }),
+  head: () =>
+    pageHead({
+      title: "Gold Savings Plan, House of Nihira",
+      description:
+        "Save monthly, redeem in gold jewellery. The House of Nihira Golden Future savings plan with bonus instalment.",
+      path: "/savings",
+    }),
 });
 
 import { SAVINGS_MONTHLY_OPTIONS as MONTHLY_OPTIONS } from "@/config/formOptions";

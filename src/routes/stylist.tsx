@@ -9,15 +9,16 @@ import { PriceText } from "@/components/site/PriceTag";
 import { useWishlist } from "@/store/cart";
 import { QUESTIONS, type Question, type QOption } from "@/data/content/quiz";
 import { SEO } from "@/config/seo";
+import { pageHead } from "@/components/site/JsonLd";
 
 export const Route = createFileRoute("/stylist")({
   component: StylistPage,
-  head: () => ({
-    meta: [
-      { title: SEO["/stylist"].title },
-      { name: "description", content: SEO["/stylist"].description },
-    ],
-  }),
+  head: () =>
+    pageHead({
+      title: SEO["/stylist"].title,
+      description: SEO["/stylist"].description,
+      path: "/stylist",
+    }),
 });
 
 

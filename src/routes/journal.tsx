@@ -2,16 +2,18 @@ import { createFileRoute, Link } from "@tanstack/react-router";
 import { Header } from "@/components/site/Header";
 import { Footer } from "@/components/site/Footer";
 import { POSTS } from "@/data/content/journal";
+import { pageHead } from "@/components/site/JsonLd";
 import { SEO } from "@/config/seo";
 
 export const Route = createFileRoute("/journal")({
   component: JournalPage,
-  head: () => ({
-    meta: [
-      { title: SEO["/journal"].title },
-      { name: "description", content: SEO["/journal"].description },
-    ],
-  }),
+  head: () =>
+    pageHead({
+      title: SEO["/journal"].title,
+      description: SEO["/journal"].description,
+      path: "/journal",
+      image: POSTS[0]?.image,
+    }),
 });
 
 

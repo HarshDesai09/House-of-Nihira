@@ -8,15 +8,16 @@ import { productPath } from "@/data/products";
 import { PriceText } from "@/components/site/PriceTag";
 import { RASHIS, type Rashi } from "@/data/content/birthstones";
 import { SEO } from "@/config/seo";
+import { pageHead } from "@/components/site/JsonLd";
 
 export const Route = createFileRoute("/birthstone")({
   component: BirthstonePage,
-  head: () => ({
-    meta: [
-      { title: SEO["/birthstone"].title },
-      { name: "description", content: SEO["/birthstone"].description },
-    ],
-  }),
+  head: () =>
+    pageHead({
+      title: SEO["/birthstone"].title,
+      description: SEO["/birthstone"].description,
+      path: "/birthstone",
+    }),
 });
 
 

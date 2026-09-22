@@ -8,15 +8,16 @@ import { productPath } from "@/data/products";
 import { usePriceOnRequest } from "@/data/priceMode";
 import { CHECKLIST, BUDGETS, type ChecklistItem } from "@/data/content/bridalPlanner";
 import { SEO } from "@/config/seo";
+import { pageHead } from "@/components/site/JsonLd";
 
 export const Route = createFileRoute("/bridal-planner")({
   component: BridalPlannerPage,
-  head: () => ({
-    meta: [
-      { title: SEO["/bridal-planner"].title },
-      { name: "description", content: SEO["/bridal-planner"].description },
-    ],
-  }),
+  head: () =>
+    pageHead({
+      title: SEO["/bridal-planner"].title,
+      description: SEO["/bridal-planner"].description,
+      path: "/bridal-planner",
+    }),
 });
 
 const CHECKLIST_KEY = "hon_bridal_checklist_v1";

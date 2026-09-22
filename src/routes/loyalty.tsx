@@ -4,16 +4,17 @@ import { Header } from "@/components/site/Header";
 import { Footer } from "@/components/site/Footer";
 import { TIERS, HOW } from "@/data/content/loyalty";
 import { SEO } from "@/config/seo";
+import { pageHead } from "@/components/site/JsonLd";
 const feature = "/img/collection-feature.jpg";
 
 export const Route = createFileRoute("/loyalty")({
   component: LoyaltyPage,
-  head: () => ({
-    meta: [
-      { title: SEO["/loyalty"].title },
-      { name: "description", content: SEO["/loyalty"].description },
-    ],
-  }),
+  head: () =>
+    pageHead({
+      title: SEO["/loyalty"].title,
+      description: SEO["/loyalty"].description,
+      path: "/loyalty",
+    }),
 });
 
 

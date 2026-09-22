@@ -5,16 +5,17 @@ import { Footer } from "@/components/site/Footer";
 import { PRODUCTS, formatPrice, type Category } from "@/data/products";
 import { OCCASIONS, MUHURAT_DATES, type Occasion } from "@/data/content/occasions";
 import { SEO } from "@/config/seo";
+import { pageHead } from "@/components/site/JsonLd";
 const feature = "/img/collection-feature.jpg";
 
 export const Route = createFileRoute("/occasions")({
   component: OccasionsPage,
-  head: () => ({
-    meta: [
-      { title: SEO["/occasions"].title },
-      { name: "description", content: SEO["/occasions"].description },
-    ],
-  }),
+  head: () =>
+    pageHead({
+      title: SEO["/occasions"].title,
+      description: SEO["/occasions"].description,
+      path: "/occasions",
+    }),
 });
 
 

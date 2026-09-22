@@ -2,6 +2,7 @@ import { createFileRoute, Link, notFound } from "@tanstack/react-router";
 import { ArrowLeft } from "lucide-react";
 import { Header } from "@/components/site/Header";
 import { Footer } from "@/components/site/Footer";
+import { pageHead } from "@/components/site/JsonLd";
 import { POSTS } from "@/data/content/journal";
 
 const CONTENT: Record<string, string> = {
@@ -140,14 +141,16 @@ export const Route = createFileRoute("/journal/$slug")({
       </Link>
     </div>
   ),
-  head: ({ loaderData }) => ({
-    meta: loaderData
-      ? [
-          { title: `${loaderData.post.title}, House of Nihira Journal` },
-          { name: "description", content: loaderData.post.excerpt },
-        ]
-      : [],
-  }),
+  head: ({ loaderData }) =>
+    loaderData
+      ? pageHead({
+          title: `${loaderData.post.title}, House of Nihira Journal`,
+          description: loaderData.post.excerpt,
+          path: `/journal/${loaderData.post.slug}`,
+          image: loaderData.post.image,
+          type: "article",
+        })
+      : {},
   component: PostPage,
 });
 

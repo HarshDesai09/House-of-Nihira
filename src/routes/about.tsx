@@ -2,6 +2,7 @@ import { createFileRoute, Link } from "@tanstack/react-router";
 import { Header } from "@/components/site/Header";
 import { Footer } from "@/components/site/Footer";
 import { CmsPage } from "@/components/site/CmsPage";
+import { pageHead } from "@/components/site/JsonLd";
 import { publicPageFn } from "@/rpc";
 import { MILESTONES } from "@/data/content/milestones";
 const workshop = "/img/atelier-workshop.jpg";
@@ -14,20 +15,16 @@ export const Route = createFileRoute("/about")({
     const r = await publicPageFn({ data: { slug: "about" } });
     return { cms: r?.ok ? r.page : null };
   },
-  head: ({ loaderData }) => ({
-    meta: loaderData?.cms
-      ? [
-          { title: `${loaderData.cms.seoTitle || loaderData.cms.title}, House of Nihira` },
-          { name: "description", content: loaderData.cms.seoDescription || loaderData.cms.title },
-        ]
-      : [
-          { title: "Our Story, House of Nihira" },
-          {
-            name: "description",
-            content: "The story behind House of Nihira, a family-run fine jewellery atelier.",
-          },
-        ],
-  }),
+  head: ({ loaderData }) =>
+    pageHead({
+      title: loaderData?.cms
+        ? `${loaderData.cms.seoTitle || loaderData.cms.title}, House of Nihira`
+        : "Our Story, House of Nihira",
+      description: loaderData?.cms
+        ? loaderData.cms.seoDescription || loaderData.cms.title
+        : "The story behind House of Nihira, a family-run fine jewellery atelier.",
+      path: "/about",
+    }),
 });
 
 

@@ -3,20 +3,18 @@ import { createFileRoute } from "@tanstack/react-router";
 import { MapPin, Phone, Clock, Navigation, Star } from "lucide-react";
 import { Header } from "@/components/site/Header";
 import { Footer } from "@/components/site/Footer";
+import { pageHead } from "@/components/site/JsonLd";
 import { STORE } from "@/data/brand";
 
 export const Route = createFileRoute("/stores")({
   component: StoresPage,
-  head: () => ({
-    meta: [
-      { title: "Our Stores, House of Nihira" },
-      {
-        name: "description",
-        content:
-          "Visit the House of Nihira atelier in Secunderabad, Telangana. Find our address, hours and directions.",
-      },
-    ],
-  }),
+  head: () =>
+    pageHead({
+      title: "Our Stores, House of Nihira",
+      description:
+        "Visit the House of Nihira atelier in Secunderabad, Telangana. Find our address, hours and directions.",
+      path: "/stores",
+    }),
 });
 
 interface StoreLoc {

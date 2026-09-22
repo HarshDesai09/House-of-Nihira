@@ -15,6 +15,38 @@ export const ORIGIN = "https://houseofnihira.com";
 export const absoluteUrl = (path: string) =>
   path.startsWith("http") ? path : `${ORIGIN}${path.startsWith("/") ? "" : "/"}${path}`;
 
+/**
+ * Build a full set of page head tags (title + description + Open Graph + Twitter
+ * + canonical) so a shared link shows a page-specific preview card instead of
+ * the generic site default. `path` is the site-relative route (e.g. "/about").
+ */
+export function pageHead(opts: {
+  title: string;
+  description: string;
+  path: string;
+  image?: string;
+  type?: "website" | "article";
+}) {
+  const url = `${ORIGIN}${opts.path}`;
+  const image = absoluteUrl(opts.image || "/og-image.jpg");
+  return {
+    meta: [
+      { title: opts.title },
+      { name: "description", content: opts.description },
+      { property: "og:type", content: opts.type ?? "website" },
+      { property: "og:title", content: opts.title },
+      { property: "og:description", content: opts.description },
+      { property: "og:url", content: url },
+      { property: "og:image", content: image },
+      { name: "twitter:card", content: "summary_large_image" },
+      { name: "twitter:title", content: opts.title },
+      { name: "twitter:description", content: opts.description },
+      { name: "twitter:image", content: image },
+    ],
+    links: [{ rel: "canonical", href: url }],
+  };
+}
+
 export function productSchema(p: {
   id: string;
   slug?: string;

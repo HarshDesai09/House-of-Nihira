@@ -2,15 +2,16 @@ import { createFileRoute } from "@tanstack/react-router";
 import { LegalLayout } from "@/components/site/LegalLayout";
 import { deliveryWindow } from "@/config/businessConfig";
 import { SEO } from "@/config/seo";
+import { pageHead } from "@/components/site/JsonLd";
 
 export const Route = createFileRoute("/shipping-policy")({
   component: ShippingPolicyPage,
-  head: () => ({
-    meta: [
-      { title: SEO["/shipping-policy"].title },
-      { name: "description", content: SEO["/shipping-policy"].description },
-    ],
-  }),
+  head: () =>
+    pageHead({
+      title: SEO["/shipping-policy"].title,
+      description: SEO["/shipping-policy"].description,
+      path: "/shipping-policy",
+    }),
 });
 
 function ShippingPolicyPage() {

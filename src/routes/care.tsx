@@ -4,16 +4,17 @@ import { Header } from "@/components/site/Header";
 import { Footer } from "@/components/site/Footer";
 import { GUIDES } from "@/data/content/careGuides";
 import { SEO } from "@/config/seo";
+import { pageHead } from "@/components/site/JsonLd";
 const hands = "/img/atelier-hands.jpg";
 
 export const Route = createFileRoute("/care")({
   component: CarePage,
-  head: () => ({
-    meta: [
-      { title: SEO["/care"].title },
-      { name: "description", content: SEO["/care"].description },
-    ],
-  }),
+  head: () =>
+    pageHead({
+      title: SEO["/care"].title,
+      description: SEO["/care"].description,
+      path: "/care",
+    }),
 });
 
 

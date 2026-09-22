@@ -5,6 +5,7 @@ import { productPath } from "@/data/products";
 import { PriceText } from "@/components/site/PriceTag";
 import { Header } from "@/components/site/Header";
 import { Footer } from "@/components/site/Footer";
+import { pageHead } from "@/components/site/JsonLd";
 import { useWishlist } from "@/store/cart";
 const workshop = "/img/atelier-workshop.jpg";
 const feature = "/img/collection-feature.jpg";
@@ -75,14 +76,15 @@ export const Route = createFileRoute("/collections/$slug")({
       </Link>
     </div>
   ),
-  head: ({ loaderData }) => ({
-    meta: loaderData
-      ? [
-          { title: `${loaderData.meta.name} Collection, House of Nihira` },
-          { name: "description", content: loaderData.meta.description },
-        ]
-      : [],
-  }),
+  head: ({ loaderData }) =>
+    loaderData
+      ? pageHead({
+          title: `${loaderData.meta.name} Collection, House of Nihira`,
+          description: loaderData.meta.description,
+          path: `/collections/${loaderData.slug}`,
+          image: loaderData.meta.image,
+        })
+      : {},
   component: CollectionPage,
 });
 

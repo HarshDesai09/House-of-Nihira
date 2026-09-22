@@ -2,19 +2,18 @@ import { createFileRoute, Link } from "@tanstack/react-router";
 import { productPath } from "@/data/products";
 import { Header } from "@/components/site/Header";
 import { Footer } from "@/components/site/Footer";
+import { pageHead } from "@/components/site/JsonLd";
 import { LOOKS, EDITORIALS } from "@/data/content/lookbook";
 
 export const Route = createFileRoute("/lookbook")({
   component: LookbookPage,
-  head: () => ({
-    meta: [
-      { title: "Lookbook, House of Nihira" },
-      {
-        name: "description",
-        content: "Editorial lookbook, fine jewelry worn and styled. Browse the collection.",
-      },
-    ],
-  }),
+  head: () =>
+    pageHead({
+      title: "Lookbook, House of Nihira",
+      description: "Editorial lookbook, fine jewelry worn and styled. Browse the collection.",
+      path: "/lookbook",
+      image: LOOKS[0]?.image,
+    }),
 });
 
 

@@ -6,15 +6,16 @@ import { Footer } from "@/components/site/Footer";
 import { submitBuybackFn } from "@/rpc";
 import { BUSINESS } from "@/config/businessConfig";
 import { SEO } from "@/config/seo";
+import { pageHead } from "@/components/site/JsonLd";
 
 export const Route = createFileRoute("/buyback")({
   component: BuybackPage,
-  head: () => ({
-    meta: [
-      { title: SEO["/buyback"].title },
-      { name: "description", content: SEO["/buyback"].description },
-    ],
-  }),
+  head: () =>
+    pageHead({
+      title: SEO["/buyback"].title,
+      description: SEO["/buyback"].description,
+      path: "/buyback",
+    }),
 });
 
 function BuybackPage() {

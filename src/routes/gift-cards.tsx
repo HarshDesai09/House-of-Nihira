@@ -3,20 +3,18 @@ import { createFileRoute, Link } from "@tanstack/react-router";
 import { Gift, Copy, Check } from "lucide-react";
 import { Header } from "@/components/site/Header";
 import { Footer } from "@/components/site/Footer";
+import { pageHead } from "@/components/site/JsonLd";
 import { issueGiftCardFn } from "@/rpc";
 import { copyToClipboard } from "@/lib/clipboard";
 
 export const Route = createFileRoute("/gift-cards")({
   component: GiftCardsPage,
-  head: () => ({
-    meta: [
-      { title: "Gift Cards, House of Nihira" },
-      {
-        name: "description",
-        content: "Give the gift of fine jewelry. Digital gift cards from $100 to $1,000.",
-      },
-    ],
-  }),
+  head: () =>
+    pageHead({
+      title: "Gift Cards, House of Nihira",
+      description: "Give the gift of fine jewelry. Digital gift cards from $100 to $1,000.",
+      path: "/gift-cards",
+    }),
 });
 
 import { GIFT_CARD_AMOUNTS as AMOUNTS } from "@/config/formOptions";
