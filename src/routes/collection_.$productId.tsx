@@ -32,6 +32,7 @@ import { RecentlyViewed } from "@/components/site/RecentlyViewed";
 import { EmiCalculator } from "@/components/site/EmiCalculator";
 import { JsonLd, productSchema, breadcrumbSchema, ORIGIN, absoluteUrl } from "@/components/site/JsonLd";
 import { track } from "@/lib/analytics";
+import { productOverridesFn } from "@/rpc";
 import {
   submitReviewFn,
   listReviewsFn,
@@ -48,10 +49,22 @@ import type { Review as DbReview } from "@/server/db";
 import { deliveryWindow } from "@/config/businessConfig";
 
 export const Route = createFileRoute("/collection_/$productId")({
-  loader: ({ params }) => {
+  loader: async ({ params }) => {
     const product = getProduct(params.productId);
     if (!product) throw notFound();
-    return { product };
+    // Link-preview (og:image) must match the admin-uploaded photo, not the stock
+    // catalog image. Overrides are applied client-side, so on SSR we resolve the
+    // share image from the product override here.
+    let shareImage = product.gallery[0];
+    try {
+      const overrides = await productOverridesFn();
+      const o = overrides.find((x) => x.productId === product.id);
+      const img = o?.images && o.images.length > 0 ? o.images[0] : o?.image;
+      if (img && !img.startsWith("data:")) shareImage = img;
+    } catch {
+      /* fall back to the catalog image */
+    }
+    return { product, shareImage };
   },
   notFoundComponent: () => (
     <div className="min-h-screen flex flex-col items-center justify-center bg-background text-foreground p-6 text-center">
@@ -80,12 +93,12 @@ export const Route = createFileRoute("/collection_/$productId")({
           { property: "og:description", content: loaderData.product.description },
           // Absolute URLs — WhatsApp/Facebook ignore relative image/url paths,
           // which is why shared product links showed no preview card.
-          { property: "og:image", content: absoluteUrl(loaderData.product.gallery[0]) },
+          { property: "og:image", content: absoluteUrl(loaderData.shareImage) },
           { property: "og:url", content: `${ORIGIN}/collection/${loaderData.product.id}` },
           { name: "twitter:card", content: "summary_large_image" },
           { name: "twitter:title", content: loaderData.product.name },
           { name: "twitter:description", content: loaderData.product.description },
-          { name: "twitter:image", content: absoluteUrl(loaderData.product.gallery[0]) },
+          { name: "twitter:image", content: absoluteUrl(loaderData.shareImage) },
         ]
       : [],
     links: loaderData
