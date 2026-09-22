@@ -27,7 +27,10 @@ export const Route = createFileRoute("/try-on")({
 // Pieces best suited to try-on
 const TRYABLE: Category[] = ["necklaces", "earrings", "pendants", "mangalsutra"];
 
+import { useProductOverrides } from "@/data/overrides";
+
 function TryOnPage() {
+  useProductOverrides();
   const [mode, setMode] = useState<"camera" | "upload">("camera");
   const [bgImage, setBgImage] = useState<string | null>(null);
   const [cameraOn, setCameraOn] = useState(false);

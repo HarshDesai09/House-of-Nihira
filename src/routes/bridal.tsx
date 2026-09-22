@@ -30,7 +30,10 @@ export const Route = createFileRoute("/bridal")({
 const bridal = PRODUCTS.filter((p) => p.category === "bridal" && p.active !== false);
 const mangalsutra = PRODUCTS.filter((p) => p.category === "mangalsutra" && p.active !== false);
 
+import { useProductOverrides } from "@/data/overrides";
+
 function ProductCard({ p }: { p: (typeof PRODUCTS)[number] }) {
+  useProductOverrides();
   return (
     <Link to="/collection/$productId" params={{ productId: p.id }} className="group block">
       <div className="aspect-[4/5] overflow-hidden bg-secondary/40">

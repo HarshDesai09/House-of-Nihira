@@ -26,7 +26,10 @@ export const Route = createFileRoute("/registry")({
 
 import { REGISTRY_EVENTS as EVENTS } from "@/config/formOptions";
 
+import { useProductOverrides } from "@/data/overrides";
+
 function RegistryPage() {
+  useProductOverrides();
   const { token, isLoggedIn, user } = useAuth();
   const { ids } = useWishlist();
   const [registry, setRegistry] = useState<Registry | null>(null);

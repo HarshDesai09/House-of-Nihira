@@ -19,7 +19,10 @@ export const Route = createFileRoute("/birthstone")({
 });
 
 
+import { useProductOverrides } from "@/data/overrides";
+
 function BirthstonePage() {
+  useProductOverrides();
   const [selected, setSelected] = useState<Rashi | null>(null);
 
   const matches = selected

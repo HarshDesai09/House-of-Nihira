@@ -21,7 +21,10 @@ export const Route = createFileRoute("/bridal-planner")({
 const CHECKLIST_KEY = "hon_bridal_checklist_v1";
 
 
+import { useProductOverrides } from "@/data/overrides";
+
 function BridalPlannerPage() {
+  useProductOverrides();
   const [checked, setChecked] = useState<Record<string, boolean>>({});
   const [budget, setBudget] = useState(500000);
   const poa = usePriceOnRequest();

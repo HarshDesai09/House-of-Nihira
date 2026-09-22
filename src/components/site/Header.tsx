@@ -11,12 +11,14 @@ import { publicSettingsFn } from "@/rpc";
 import { usePriceOnRequest } from "@/data/priceMode";
 import { PriceText } from "@/components/site/PriceTag";
 import { SHOP_NAV } from "@/config/navigation";
+import { useProductOverrides } from "@/data/overrides";
 
 const BRAND = BRAND_INFO.name;
 
 const NAV_SHOP: { label: string; c: Category }[] = SHOP_NAV;
 
 function SearchOverlay({ onClose }: { onClose: () => void }) {
+  useProductOverrides();
   const [query, setQuery] = useState("");
   const inputRef = useRef<HTMLInputElement>(null);
   const { convert } = useCurrency();

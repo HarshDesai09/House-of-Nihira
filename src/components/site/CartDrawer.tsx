@@ -8,7 +8,10 @@ import { useEffect } from "react";
 import { useCart, useCartDrawer, lineProduct } from "@/store/cart";
 import { formatPrice, sellingPrice } from "@/data/products";
 
+import { useProductOverrides } from "@/data/overrides";
+
 export function CartDrawer() {
+  useProductOverrides();
   const { open, setOpen } = useCartDrawer();
   const { items, setQty, remove, subtotal, count } = useCart();
 

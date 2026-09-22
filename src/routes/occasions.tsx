@@ -18,7 +18,10 @@ export const Route = createFileRoute("/occasions")({
 });
 
 
+import { useProductOverrides } from "@/data/overrides";
+
 function OccasionsPage() {
+  useProductOverrides();
   return (
     <main className="min-h-screen bg-background text-foreground">
       <Header />

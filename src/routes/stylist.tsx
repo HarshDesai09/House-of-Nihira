@@ -20,7 +20,10 @@ export const Route = createFileRoute("/stylist")({
 });
 
 
+import { useProductOverrides } from "@/data/overrides";
+
 function StylistPage() {
+  useProductOverrides();
   const [step, setStep] = useState(0);
   const [answers, setAnswers] = useState<Record<string, string>>({});
   const [done, setDone] = useState(false);

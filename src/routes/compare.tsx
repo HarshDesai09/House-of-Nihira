@@ -36,7 +36,10 @@ const SPEC_KEYS = [
   "Colour",
 ];
 
+import { useProductOverrides } from "@/data/overrides";
+
 function ComparePage() {
+  useProductOverrides();
   const { ids, remove, clear } = useCompare();
   const { add } = useCart();
   const { convert } = useCurrency();

@@ -18,7 +18,10 @@ export const Route = createFileRoute("/cart")({
   }),
 });
 
+import { useProductOverrides } from "@/data/overrides";
+
 function CartPage() {
+  useProductOverrides();
   const { items, setQty, remove, subtotal, count } = useCart();
   const { giftWrap, setGiftWrap, giftNote, setGiftNote } = useGift();
   const poa = usePriceOnRequest();

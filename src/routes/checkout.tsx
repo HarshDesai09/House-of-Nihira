@@ -105,7 +105,10 @@ function loadRazorpay(): Promise<boolean> {
   });
 }
 
+import { useProductOverrides } from "@/data/overrides";
+
 function CheckoutPage() {
+  useProductOverrides();
   const { items, subtotal, clear } = useCart();
   const { giftWrap, giftNote } = useGift();
   const { convert } = useCurrency();

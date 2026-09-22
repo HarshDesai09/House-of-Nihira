@@ -58,7 +58,10 @@ interface AccountOrder {
 }
 
 // Sample orders shown only if the user has no real purchases yet.
+import { useProductOverrides } from "@/data/overrides";
+
 function AccountPage() {
+  useProductOverrides();
   const [tab, setTab] = useState<Tab>("overview");
   const { ids } = useWishlist();
   const { user, isLoggedIn, logout, token } = useAuth();

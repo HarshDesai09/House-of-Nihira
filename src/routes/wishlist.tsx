@@ -20,7 +20,10 @@ export const Route = createFileRoute("/wishlist")({
   }),
 });
 
+import { useProductOverrides } from "@/data/overrides";
+
 function WishlistPage() {
+  useProductOverrides();
   const { ids, toggle } = useWishlist();
   const { add } = useCart();
   const { convert } = useCurrency();

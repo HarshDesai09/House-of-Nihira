@@ -1,7 +1,7 @@
 import { Link } from "@tanstack/react-router";
 import { Plus } from "lucide-react";
 import { PRODUCTS, sellingPrice, formatPrice, type Product } from "@/data/products";
-import { isActive } from "@/data/overrides";
+import { isActive, useProductOverrides } from "@/data/overrides";
 import { useCart } from "@/store/cart";
 
 /**
@@ -11,6 +11,7 @@ import { useCart } from "@/store/cart";
  * Anything already in the bag is excluded.
  */
 export function CartCrossSell() {
+  useProductOverrides();
   const { items, add } = useCart();
 
   if (items.length === 0) return null;

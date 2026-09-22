@@ -85,7 +85,10 @@ export const Route = createFileRoute("/collections/$slug")({
   component: CollectionPage,
 });
 
+import { useProductOverrides } from "@/data/overrides";
+
 function CollectionPage() {
+  useProductOverrides();
   const { meta, products } = Route.useLoaderData() as {
     meta: CollectionMeta;
     products: Product[];
