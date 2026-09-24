@@ -13,7 +13,13 @@ import {
 } from "@/data/products";
 import { productPath } from "@/data/products";
 import { absoluteUrl } from "@/components/site/JsonLd";
-import { useProductOverrides, isActive } from "@/data/overrides";
+import {
+  useProductOverrides,
+  isActive,
+  applyProductOverrides,
+  addCustomProducts,
+} from "@/data/overrides";
+import { productOverridesFn, customProductsFn } from "@/rpc";
 import { usePriceOnRequest } from "@/data/priceMode";
 import { Header } from "@/components/site/Header";
 import { Footer } from "@/components/site/Footer";
@@ -51,10 +57,20 @@ export const Route = createFileRoute("/collection")({
   // Expose the active category to the loader so a shared category link gets its
   // own preview (title/description/image) instead of the generic homepage card.
   loaderDeps: ({ search }) => ({ c: search.c }),
-  loader: ({ deps }) => {
+  loader: async ({ deps }) => {
+    // Apply admin overrides + custom products on the server so the grid is
+    // rendered from the real catalog on first paint — deactivated placeholder
+    // products (and their old stock images) never flash in before hydration.
+    try {
+      const [ov, custom] = await Promise.all([productOverridesFn(), customProductsFn()]);
+      addCustomProducts(custom);
+      applyProductOverrides(ov);
+    } catch {
+      /* fall back to the static catalog */
+    }
     const c = deps.c;
     if (!c) return { c: undefined as Category | undefined, image: undefined as string | undefined };
-    const rep = PRODUCTS.find((p) => p.category === c && p.gallery[0]);
+    const rep = PRODUCTS.find((p) => p.category === c && isActive(p) && p.gallery[0]);
     return { c, image: rep?.gallery[0] };
   },
   head: ({ loaderData }) => {
