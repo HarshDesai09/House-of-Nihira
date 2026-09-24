@@ -549,7 +549,7 @@ function ShopPage() {
               </div>
             </div>
           ) : (
-            <div className="grid grid-cols-2 lg:grid-cols-3 gap-6 lg:gap-10">
+            <div className="grid grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-6 lg:gap-10">
               {items.slice(0, visibleCount).map((p, i) => {
                 // On the full, unfiltered, Featured-sorted view, lead with one
                 // piece as a wide hero tile so the grid reads editorial, not
