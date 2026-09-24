@@ -179,6 +179,18 @@ export function addCustomProducts(items: RawCustomProduct[]) {
 /** A product is shown on the storefront unless explicitly deactivated. */
 export const isActive = (p: Product) => p.active !== false;
 
+/**
+ * Categories that currently have at least one active product. Used to hide
+ * empty categories (all products deactivated) from the shop menus. Reactive —
+ * call `useProductOverrides()` in the component so it recomputes once overrides
+ * load (e.g. a category reappears when a real product is added to it).
+ */
+export function activeCategories(): Set<Category> {
+  const s = new Set<Category>();
+  for (const p of PRODUCTS) if (isActive(p)) s.add(p.category);
+  return s;
+}
+
 function subscribe(cb: () => void) {
   listeners.add(cb);
   return () => {

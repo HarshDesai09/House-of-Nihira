@@ -12,7 +12,7 @@ import { publicSettingsFn } from "@/rpc";
 import { usePriceOnRequest } from "@/data/priceMode";
 import { PriceText } from "@/components/site/PriceTag";
 import { SHOP_NAV } from "@/config/navigation";
-import { useProductOverrides } from "@/data/overrides";
+import { useProductOverrides, activeCategories } from "@/data/overrides";
 
 const BRAND = BRAND_INFO.name;
 
@@ -149,6 +149,9 @@ export function Header() {
   const { isLoggedIn } = useAuth();
   const { count: compareCount } = useCompare();
   const poa = usePriceOnRequest();
+  // Recompute when overrides load; hide categories with no active products.
+  useProductOverrides();
+  const shopNav = NAV_SHOP.filter((item) => activeCategories().has(item.c));
 
   const onHome = location.pathname === "/";
 
@@ -222,7 +225,7 @@ export function Header() {
                       >
                         All
                       </Link>
-                      {NAV_SHOP.map((item) => (
+                      {shopNav.map((item) => (
                         <Link
                           key={item.c}
                           to="/collection"
@@ -393,7 +396,7 @@ export function Header() {
               >
                 All
               </Link>
-              {NAV_SHOP.map((item) => (
+              {shopNav.map((item) => (
                 <Link
                   key={item.c}
                   to="/collection"

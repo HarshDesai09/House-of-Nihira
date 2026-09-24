@@ -16,6 +16,7 @@ import { absoluteUrl } from "@/components/site/JsonLd";
 import {
   useProductOverrides,
   isActive,
+  activeCategories,
   applyProductOverrides,
   addCustomProducts,
 } from "@/data/overrides";
@@ -329,6 +330,9 @@ function ShopPage() {
   });
   const items = sortProducts(filtered, sort);
   const heading = c ? CATEGORY_LABEL[c] : "The Collection";
+  // Hide empty categories (all products deactivated) from the filter pills.
+  const shownCats = activeCategories();
+  const visibleFilters = FILTERS.filter((f) => f.value === undefined || shownCats.has(f.value));
 
   return (
     <main className="min-h-screen bg-background text-foreground">
@@ -356,7 +360,7 @@ function ShopPage() {
           {/* Filters row */}
           <div className="mt-10 flex flex-wrap items-center justify-between gap-4">
             <div className="flex flex-wrap items-center gap-2">
-              {FILTERS.map((f) => {
+              {visibleFilters.map((f) => {
                 const active = f.value === c;
                 return (
                   <Link

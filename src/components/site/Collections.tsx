@@ -1,14 +1,20 @@
 import { Link } from "@tanstack/react-router";
 import { ArrowUpRight } from "lucide-react";
 import { CATEGORY_TILES as CATEGORIES } from "@/data/content/categoryTiles";
+import { useProductOverrides, activeCategories } from "@/data/overrides";
 
 export function Collections() {
+  // Only show categories that currently have active products.
+  useProductOverrides();
+  const shownCats = activeCategories();
+  const tiles = CATEGORIES.filter((cat) => shownCats.has(cat.c));
+  if (tiles.length === 0) return null;
   return (
     <section id="collections" className="bg-background section-y-lg">
       <div className="mx-auto max-w-7xl px-6 lg:px-10">
         <div className="flex flex-col items-center text-center mb-14 lg:mb-20">
           <h2 className="mt-5 font-display font-normal text-4xl sm:text-5xl lg:text-[3.5rem] leading-[1.05] text-balance max-w-2xl text-foreground">
-            Ten categories. One <em className="text-gold-ink not-italic">House</em>.
+            Our categories. One <em className="text-gold-ink not-italic">House</em>.
           </h2>
           <span className="mt-7 block h-px w-16 bg-gold/50" />
           <p className="mt-6 text-muted-foreground max-w-md text-sm leading-relaxed">
@@ -17,7 +23,7 @@ export function Collections() {
         </div>
 
         <div className="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-5 gap-4 lg:gap-5">
-          {CATEGORIES.map((cat) => (
+          {tiles.map((cat) => (
             <Link
               key={cat.title}
               to="/collection"

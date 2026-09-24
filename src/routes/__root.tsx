@@ -194,6 +194,18 @@ function NotFoundComponent() {
 }
 
 export const Route = createRootRoute({
+  // Apply admin overrides + custom products on the server before anything
+  // renders, so the shop menu (and every page) reflects the real catalog on
+  // first paint — deactivated/empty categories never flash into the nav.
+  loader: async () => {
+    try {
+      const [ov, custom] = await Promise.all([productOverridesFn(), customProductsFn()]);
+      addCustomProducts(custom);
+      applyProductOverrides(ov);
+    } catch {
+      /* fall back to the static catalog */
+    }
+  },
   head: () => ({
     meta: [
       { charSet: "utf-8" },

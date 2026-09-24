@@ -4,8 +4,12 @@ import { Instagram, Facebook, Youtube } from "lucide-react";
 import { BRAND, STORE } from "@/data/brand";
 import { footerPagesFn, publicSettingsFn } from "@/rpc";
 import { SHOP_NAV } from "@/config/navigation";
+import { useProductOverrides, activeCategories } from "@/data/overrides";
 
 export function Footer() {
+  // Recompute when overrides load; hide categories with no active products.
+  useProductOverrides();
+  const shopNav = SHOP_NAV.filter((item) => activeCategories().has(item.c));
   const [cmsPages, setCmsPages] = useState<{ slug: string; title: string }[]>([]);
   const [s, setS] = useState<Record<string, string>>({});
   useEffect(() => {
@@ -81,7 +85,7 @@ export function Footer() {
               Collections
             </h3>
             <ul className="space-y-2.5">
-              {SHOP_NAV.map((item) => (
+              {shopNav.map((item) => (
                 <li key={item.label}>
                   <Link
                     to="/collection"
