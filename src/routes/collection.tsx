@@ -286,7 +286,21 @@ function ShopPage() {
   const [metalOpen, setMetalOpen] = useState(false);
   const [quickView, setQuickView] = useState<Product | null>(null);
   const [query, setQuery] = useState(qParam ?? "");
+  const [visibleCount, setVisibleCount] = useState(12);
+  const poa = usePriceOnRequest();
   useProductOverrides(); // re-render once admin overrides load
+
+  // Prices are hidden in price-on-request mode, so drop the price sort options.
+  const sortOptions = poa
+    ? SORT_OPTIONS.filter((o) => !o.value.startsWith("price"))
+    : SORT_OPTIONS;
+  useEffect(() => {
+    if (poa && sort.startsWith("price")) setSort("featured");
+  }, [poa, sort]);
+  // Reset the lazy-load window whenever the filters change.
+  useEffect(() => {
+    setVisibleCount(12);
+  }, [c, query, metal, sort]);
 
   // Keep the input in step with the URL (back/forward, refresh, category change
   // that drops ?q). Local state stays the source of truth for instant filtering.
@@ -339,7 +353,7 @@ function ShopPage() {
       {quickView && <QuickViewModal product={quickView} onClose={() => setQuickView(null)} />}
       <Header />
 
-      <section className="pt-36 lg:pt-44 pb-14 lg:pb-20 border-b border-border">
+      <section className="pt-36 lg:pt-44 pb-8 lg:pb-10">
         <div className="mx-auto max-w-7xl px-6 lg:px-10">
           <p className="eyebrow">{c ? "Category" : "The Maison"}</p>
           <h1 className="mt-5 font-display text-5xl sm:text-6xl lg:text-7xl text-balance max-w-3xl">
@@ -356,9 +370,13 @@ function ShopPage() {
             text={`Discover ${heading} at House of Nihira`}
             className="mt-7"
           />
+        </div>
+      </section>
 
-          {/* Filters row */}
-          <div className="mt-10 flex flex-wrap items-center justify-between gap-4">
+      {/* Sticky browse bar — filters, search, metal & sort stay reachable while scrolling. */}
+      <div className="sticky top-16 lg:top-[72px] z-40 bg-background/95 backdrop-blur-md border-y border-border">
+        <div className="mx-auto max-w-7xl px-6 lg:px-10 py-4">
+          <div className="flex flex-wrap items-center justify-between gap-4">
             <div className="flex flex-wrap items-center gap-2">
               {visibleFilters.map((f) => {
                 const active = f.value === c;
@@ -435,7 +453,7 @@ function ShopPage() {
                 </button>
                 {sortOpen && (
                   <div className="absolute right-0 top-full mt-1 bg-background border border-border shadow-soft z-20 min-w-[200px]">
-                    {SORT_OPTIONS.map((o) => (
+                    {sortOptions.map((o) => (
                       <button
                         key={o.value}
                         onClick={() => {
@@ -453,13 +471,56 @@ function ShopPage() {
             </div>
           </div>
         </div>
-      </section>
+      </div>
 
       <section className="py-14 lg:py-20">
         <div className="mx-auto max-w-7xl px-6 lg:px-10">
-          <p className="text-[11px] uppercase tracking-[0.24em] text-muted-foreground mb-8">
-            {items.length} {items.length === 1 ? "piece" : "pieces"}
-          </p>
+          {/* Result count + active-filter chips */}
+          <div className="mb-8 flex flex-wrap items-center gap-x-4 gap-y-2">
+            <p className="text-[11px] uppercase tracking-[0.24em] text-muted-foreground">
+              {items.length} {items.length === 1 ? "piece" : "pieces"}
+            </p>
+            {(c || query.trim() || metal) && (
+              <div className="flex flex-wrap items-center gap-2">
+                {c && (
+                  <Link
+                    to="/collection"
+                    search={(prev) => ({ ...prev, c: undefined })}
+                    className="inline-flex items-center gap-1.5 border border-border px-3 py-1 text-[10px] uppercase tracking-[0.2em] text-muted-foreground hover:border-foreground hover:text-foreground transition-colors"
+                  >
+                    {CATEGORY_LABEL[c]} <X className="h-3 w-3" />
+                  </Link>
+                )}
+                {query.trim() && (
+                  <button
+                    onClick={() => updateQuery("")}
+                    className="inline-flex items-center gap-1.5 border border-border px-3 py-1 text-[10px] uppercase tracking-[0.2em] text-muted-foreground hover:border-foreground hover:text-foreground transition-colors"
+                  >
+                    "{query.trim()}" <X className="h-3 w-3" />
+                  </button>
+                )}
+                {metal && (
+                  <button
+                    onClick={() => setMetal("")}
+                    className="inline-flex items-center gap-1.5 border border-border px-3 py-1 text-[10px] uppercase tracking-[0.2em] text-muted-foreground hover:border-foreground hover:text-foreground transition-colors"
+                  >
+                    {METAL_OPTIONS.find((o) => o.value === metal)?.label} <X className="h-3 w-3" />
+                  </button>
+                )}
+                <Link
+                  to="/collection"
+                  search={{ c: undefined }}
+                  onClick={() => {
+                    setQuery("");
+                    setMetal("");
+                  }}
+                  className="text-[10px] uppercase tracking-[0.2em] text-primary hover:opacity-70 transition-opacity"
+                >
+                  Clear all
+                </Link>
+              </div>
+            )}
+          </div>
           {items.length === 0 ? (
             <div className="max-w-md py-4">
               <p className="font-display text-2xl lg:text-3xl">Nothing matches just yet.</p>
@@ -489,7 +550,7 @@ function ShopPage() {
             </div>
           ) : (
             <div className="grid grid-cols-2 lg:grid-cols-3 gap-6 lg:gap-10">
-              {items.map((p, i) => {
+              {items.slice(0, visibleCount).map((p, i) => {
                 // On the full, unfiltered, Featured-sorted view, lead with one
                 // piece as a wide hero tile so the grid reads editorial, not
                 // catalogued. Gated to the default sort so the hero is an
@@ -560,6 +621,19 @@ function ShopPage() {
                 </div>
                 );
               })}
+            </div>
+          )}
+          {items.length > visibleCount && (
+            <div className="mt-14 flex flex-col items-center gap-4">
+              <p className="text-[11px] uppercase tracking-[0.24em] text-muted-foreground">
+                Showing {Math.min(visibleCount, items.length)} of {items.length}
+              </p>
+              <button
+                onClick={() => setVisibleCount((n) => n + 12)}
+                className="border border-foreground px-10 py-4 text-[11px] uppercase tracking-[0.28em] hover:bg-foreground hover:text-background transition-colors duration-500"
+              >
+                Load more
+              </button>
             </div>
           )}
         </div>
