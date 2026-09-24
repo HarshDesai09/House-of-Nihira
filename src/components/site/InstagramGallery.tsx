@@ -1,28 +1,20 @@
-const heroRing = "/img/hero-ring-still.jpg";
-const emeraldRing = "/img/p-ring-emerald.jpg";
-const sapphireRing = "/img/p-ring-sapphire.jpg";
-const necklace = "/img/p-necklace-1.jpg";
-const earrings = "/img/p-earrings-1.jpg";
-const bracelet = "/img/p-bracelet-1.jpg";
-const pearlEarrings = "/img/p-earrings-pearl.jpg";
-const hands = "/img/atelier-hands.jpg";
-const feature = "/img/collection-feature.jpg";
 import { useEffect, useState } from "react";
 import { Instagram, Play } from "lucide-react";
 import { STORE } from "@/data/brand";
 import { instagramFeedFn } from "@/rpc";
 import type { InstaPost } from "@/server/instagram";
 
+// Fallback grid uses real uploaded product photos (until the live IG feed loads).
 const PHOTOS = [
-  heroRing,
-  emeraldRing,
-  necklace,
-  sapphireRing,
-  earrings,
-  bracelet,
-  pearlEarrings,
-  hands,
-  feature,
+  "/img/uploads/hon-royal-emerald-halo-0.jpg",
+  "/img/uploads/hon-diamond-tennis-bracelet-0.jpg",
+  "/img/uploads/hon-classic-diamond-pendant-0.jpg",
+  "/img/uploads/hon-sapphire-navratna-0.jpg",
+  "/img/uploads/hon-diamond-drop-earrings-0.jpg",
+  "/img/uploads/hon-emerald-bracelet-0.jpg",
+  "/img/uploads/hon-emerald-chandbali-0.jpg",
+  "/img/uploads/hon-om-gold-pendant-0.jpg",
+  "/img/uploads/hon-diamond-cluster-ring-0.jpg",
 ];
 
 // Built-in fallback shown until the live feed loads (or if no feed URL is set).

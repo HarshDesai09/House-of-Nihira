@@ -1,8 +1,9 @@
 // Journal / blog articles. Single source consumed by the /journal route and
 // the homepage JournalPreview. (Content data — edit here, not in components.)
-const heroRing = "/img/hero-ring-still.jpg";
+// Article covers use real product photos; atelier shots stay editorial.
+const heroRing = "/img/uploads/hon-eternal-diamond-solitaire-0.jpg";
+const emeraldRing = "/img/uploads/hon-royal-emerald-halo-0.jpg";
 const hands = "/img/atelier-hands.jpg";
-const emeraldRing = "/img/p-ring-emerald.jpg";
 const workshop = "/img/atelier-workshop.jpg";
 const feature = "/img/collection-feature.jpg";
 
