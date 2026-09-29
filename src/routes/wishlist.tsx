@@ -105,9 +105,6 @@ function WishlistPage() {
                       </button>
                     </Link>
                     <div className="mt-5">
-                      <p className="text-[10px] uppercase tracking-[0.24em] text-muted-foreground">
-                        {p.collection}
-                      </p>
                       <div className="mt-1">
                         <h3 className="font-display text-xl leading-tight">{p.name}</h3>
                         <p className="mt-1 text-xs text-muted-foreground">{p.meta}</p>

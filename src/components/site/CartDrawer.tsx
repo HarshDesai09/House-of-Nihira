@@ -88,7 +88,7 @@ export function CartDrawer() {
                         <div className="min-w-0">
                           <h4 className="font-display text-lg leading-tight truncate">{p.name}</h4>
                           <p className="mt-0.5 text-xs text-muted-foreground truncate">
-                            {p.collection}
+                            {p.meta}
                             {l.size ? ` · Size ${l.size}` : ""}
                           </p>
                           {l.engraving && (

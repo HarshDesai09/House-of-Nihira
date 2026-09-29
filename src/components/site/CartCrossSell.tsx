@@ -67,11 +67,8 @@ export function CartCrossSell() {
                 className="h-full w-full object-cover transition-transform duration-[1400ms] ease-out group-hover:scale-105"
               />
             </Link>
-            <p className="mt-3 text-[10px] uppercase tracking-[0.22em] text-muted-foreground">
-              {p.collection}
-            </p>
             <Link to="/collection/$productId" params={{ productId: productPath(p.id) }}>
-              <h3 className="mt-1 font-display text-lg leading-tight underline-gold">{p.name}</h3>
+              <h3 className="mt-3 font-display text-lg leading-tight underline-gold">{p.name}</h3>
             </Link>
             <div className="mt-2 flex items-center justify-between gap-2">
               <span className="text-sm tabular-nums">{formatPrice(sellingPrice(p))}</span>

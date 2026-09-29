@@ -190,7 +190,7 @@ function QuickViewModal({ product, onClose }: { product: Product; onClose: () =>
     >
       <div className="bg-background w-full max-w-2xl max-h-[90vh] overflow-y-auto shadow-luxe">
         <div className="flex items-center justify-between p-5 border-b border-border">
-          <p className="eyebrow">{product.collection}</p>
+          <p className="eyebrow">{CATEGORY_LABEL[product.category]}</p>
           <button onClick={onClose} className="p-2 hover:bg-secondary transition-colors">
             <X className="h-5 w-5" />
           </button>
@@ -605,10 +605,7 @@ function ShopPage() {
                     </button>
                   </div>
                   <Link to="/collection/$productId" params={{ productId: productPath(p.id) }} className="block mt-5">
-                    <p className="text-[10px] uppercase tracking-[0.24em] text-muted-foreground">
-                      {p.collection}
-                    </p>
-                    <div className="mt-1">
+                    <div>
                       <h3
                         className={`font-display leading-tight underline-gold ${featured ? "text-2xl lg:text-4xl" : "text-xl lg:text-2xl"}`}
                       >

@@ -9,7 +9,6 @@ import { CompareProvider } from "@/store/compare";
 import { CartDrawer } from "@/components/site/CartDrawer";
 import { GoldRateTicker } from "@/components/site/GoldRateTicker";
 import { CookieConsent } from "@/components/site/CookieConsent";
-import { WhatsAppButton } from "@/components/site/WhatsAppButton";
 import { BackToTop } from "@/components/site/BackToTop";
 import { CompareBar } from "@/components/site/CompareBar";
 import { PwaRegister } from "@/components/site/PwaRegister";
@@ -281,7 +280,6 @@ function RootComponent() {
               <Outlet />
               <CartDrawer />
               <CompareBar />
-              <WhatsAppButton />
               <BackToTop />
               <PwaRegister />
               <CookieConsent />
