@@ -21,44 +21,52 @@ export function Hero({ poster, videoSrc }: { poster?: string; videoSrc?: string 
       className="relative min-h-[100svh] w-full overflow-hidden text-ivory"
       style={{ backgroundColor: INK }}
     >
-      {/* Background stills sit behind the video so the correct crop shows before
-          it paints (and if autoplay is blocked). Phones get the portrait still,
-          larger screens the landscape one. Only for the default hero — a custom
-          video keeps its own single poster. */}
-      <div className="absolute inset-0">
-        {usingDefaultVideo && (
+      <div className="absolute inset-0 overflow-hidden">
+        {usingDefaultVideo ? (
           <>
-            <img
-              src={DEFAULT_POSTER_PORTRAIT}
-              alt=""
+            {/* Blurred backdrop of the same clip — fills the wide desktop frame
+                that the vertical video can't. Only loaded on ≥sm (media query),
+                so phones never download it. */}
+            <video
               aria-hidden
-              className="absolute inset-0 h-full w-full object-cover object-center sm:hidden"
-            />
-            <img
-              src={DEFAULT_POSTER}
-              alt=""
-              aria-hidden
-              className="absolute inset-0 hidden h-full w-full object-cover object-center sm:block"
-            />
+              autoPlay
+              muted
+              loop
+              playsInline
+              preload="auto"
+              poster={DEFAULT_POSTER_PORTRAIT}
+              className="absolute inset-0 hidden h-full w-full scale-110 object-cover blur-2xl brightness-[0.8] sm:block"
+            >
+              <source src={DEFAULT_VIDEO_PORTRAIT} media="(min-width: 641px)" type="video/mp4" />
+            </video>
+            {/* Main video — fills phones (cover); full & centred on desktop (contain). */}
+            <video
+              className="relative h-full w-full object-cover object-center sm:object-contain"
+              poster={DEFAULT_POSTER_PORTRAIT}
+              autoPlay
+              muted
+              loop
+              playsInline
+              preload="auto"
+              aria-label="House of Nihira, Luxury Indian Jewellery"
+            >
+              <source src={DEFAULT_VIDEO_PORTRAIT} type="video/mp4" />
+            </video>
           </>
+        ) : (
+          <video
+            className="relative h-full w-full object-cover object-center"
+            poster={heroPoster}
+            autoPlay
+            muted
+            loop
+            playsInline
+            preload="auto"
+            aria-label="House of Nihira, Luxury Indian Jewellery"
+          >
+            <source src={heroVideo} type="video/mp4" />
+          </video>
         )}
-        <video
-          className="relative h-full w-full object-cover object-center"
-          poster={usingDefaultVideo ? undefined : heroPoster}
-          autoPlay
-          muted
-          loop
-          playsInline
-          preload="auto"
-          aria-label="House of Nihira, Luxury Indian Jewellery"
-        >
-          {/* Phones get a portrait crop framed on the necklace; larger screens
-              get the landscape loop. Browser picks the first matching source. */}
-          {usingDefaultVideo && (
-            <source src={DEFAULT_VIDEO_PORTRAIT} media="(max-width: 640px)" type="video/mp4" />
-          )}
-          <source src={heroVideo} type="video/mp4" />
-        </video>
       </div>
 
       {/* Scroll cue — invites visitors past the full-height video. */}
