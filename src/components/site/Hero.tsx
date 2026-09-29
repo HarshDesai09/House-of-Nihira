@@ -1,3 +1,4 @@
+import { ChevronDown } from "lucide-react";
 
 const DEFAULT_POSTER = "/img/hero-necklace-still.jpg";
 // Portrait still framed on the necklace — shown to phones before the video
@@ -59,6 +60,15 @@ export function Hero({ poster, videoSrc }: { poster?: string; videoSrc?: string 
         </video>
       </div>
 
+      {/* Scroll cue — invites visitors past the full-height video. */}
+      <a
+        href="#collections"
+        aria-label="Scroll to explore"
+        className="absolute inset-x-0 bottom-7 z-10 mx-auto flex w-max flex-col items-center gap-2 text-ivory/70 hover:text-ivory transition-colors"
+      >
+        <span className="text-[9px] uppercase tracking-[0.35em]">Explore</span>
+        <ChevronDown className="h-5 w-5 animate-bounce" strokeWidth={1.4} />
+      </a>
     </section>
   );
 }
