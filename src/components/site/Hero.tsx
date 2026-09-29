@@ -68,15 +68,8 @@ export function Hero({ poster, videoSrc }: { poster?: string; videoSrc?: string 
       {/* Restrained overlay: one line of story + two clear paths. Bottom-left,
           generous negative space so the jewellery stays the hero. */}
       <div className="relative z-10 mx-auto flex min-h-[100svh] max-w-7xl items-end px-6 pb-20 lg:px-10 lg:pb-28">
-        <div className="max-w-xl [text-shadow:0_2px_16px_rgba(0,0,0,0.85)] sm:[text-shadow:none]">
-          <p className="text-[11px] uppercase tracking-[0.3em] text-ivory/80">House of Nihira</p>
-          <h2 className="mt-4 font-display text-4xl leading-[1.05] text-balance sm:text-5xl lg:text-6xl">
-            Jewellery, made to be inherited
-          </h2>
-          <p className="mt-5 max-w-md text-base leading-relaxed text-ivory/85 sm:text-lg">
-            Exceptional diamonds. Timeless gold. Crafted for life's most meaningful moments.
-          </p>
-          <div className="mt-8 flex flex-wrap gap-4">
+        <div className="max-w-xl">
+          <div className="flex flex-wrap gap-4">
             <Link
               to="/collection"
               className="bg-ivory px-8 py-4 text-[11px] uppercase tracking-[0.26em] text-ink transition-colors duration-500 hover:bg-gold"
