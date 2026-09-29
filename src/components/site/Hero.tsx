@@ -1,4 +1,3 @@
-import { Link } from "@tanstack/react-router";
 
 const DEFAULT_POSTER = "/img/hero-necklace-still.jpg";
 // Portrait still framed on the necklace — shown to phones before the video
@@ -60,31 +59,6 @@ export function Hero({ poster, videoSrc }: { poster?: string; videoSrc?: string 
         </video>
       </div>
 
-      {/* Legibility gradient — keeps the copy readable without washing the piece
-          out. Stronger on phones, where the copy sits over the bright necklace;
-          lighter on larger screens where there's more empty space beside it. */}
-      <div className="absolute inset-0 bg-gradient-to-t from-black/90 via-black/55 to-transparent sm:from-black/70 sm:via-black/25" />
-
-      {/* Restrained overlay: one line of story + two clear paths. Bottom-left,
-          generous negative space so the jewellery stays the hero. */}
-      <div className="relative z-10 mx-auto flex min-h-[100svh] max-w-7xl items-end px-6 pb-20 lg:px-10 lg:pb-28">
-        <div className="max-w-xl">
-          <div className="flex flex-wrap gap-4">
-            <Link
-              to="/collection"
-              className="bg-ivory px-8 py-4 text-[11px] uppercase tracking-[0.26em] text-ink transition-colors duration-500 hover:bg-gold"
-            >
-              Explore Collection
-            </Link>
-            <Link
-              to="/consultation"
-              className="border border-ivory/40 px-8 py-4 text-[11px] uppercase tracking-[0.26em] text-ivory transition-colors duration-500 hover:border-ivory"
-            >
-              Book a Private Consultation
-            </Link>
-          </div>
-        </div>
-      </div>
     </section>
   );
 }
