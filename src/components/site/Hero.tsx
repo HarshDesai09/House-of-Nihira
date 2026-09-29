@@ -22,51 +22,20 @@ export function Hero({ poster, videoSrc }: { poster?: string; videoSrc?: string 
       style={{ backgroundColor: INK }}
     >
       <div className="absolute inset-0 overflow-hidden">
-        {usingDefaultVideo ? (
-          <>
-            {/* Blurred backdrop of the same clip — fills the wide desktop frame
-                that the vertical video can't. Only loaded on ≥sm (media query),
-                so phones never download it. */}
-            <video
-              aria-hidden
-              autoPlay
-              muted
-              loop
-              playsInline
-              preload="auto"
-              poster={DEFAULT_POSTER_PORTRAIT}
-              className="absolute inset-0 hidden h-full w-full scale-110 object-cover blur-2xl brightness-[0.8] sm:block"
-            >
-              <source src={DEFAULT_VIDEO_PORTRAIT} media="(min-width: 641px)" type="video/mp4" />
-            </video>
-            {/* Main video — fills phones (cover); full & centred on desktop (contain). */}
-            <video
-              className="relative h-full w-full object-cover object-center sm:object-contain"
-              poster={DEFAULT_POSTER_PORTRAIT}
-              autoPlay
-              muted
-              loop
-              playsInline
-              preload="auto"
-              aria-label="House of Nihira, Luxury Indian Jewellery"
-            >
-              <source src={DEFAULT_VIDEO_PORTRAIT} type="video/mp4" />
-            </video>
-          </>
-        ) : (
-          <video
-            className="relative h-full w-full object-cover object-center"
-            poster={heroPoster}
-            autoPlay
-            muted
-            loop
-            playsInline
-            preload="auto"
-            aria-label="House of Nihira, Luxury Indian Jewellery"
-          >
-            <source src={heroVideo} type="video/mp4" />
-          </video>
-        )}
+        {/* The vertical clip fills every screen (cover); on desktop it zooms to
+            fill the wide frame, cropping the top/bottom, centred on the piece. */}
+        <video
+          className="relative h-full w-full object-cover object-center"
+          poster={usingDefaultVideo ? DEFAULT_POSTER_PORTRAIT : heroPoster}
+          autoPlay
+          muted
+          loop
+          playsInline
+          preload="auto"
+          aria-label="House of Nihira, Luxury Indian Jewellery"
+        >
+          <source src={usingDefaultVideo ? DEFAULT_VIDEO_PORTRAIT : heroVideo} type="video/mp4" />
+        </video>
       </div>
 
       {/* Scroll cue — invites visitors past the full-height video. */}
