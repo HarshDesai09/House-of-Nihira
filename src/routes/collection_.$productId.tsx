@@ -26,6 +26,7 @@ import { copyToClipboard } from "@/lib/clipboard";
 import { getProduct, PRODUCTS, sellingPrice, CATEGORY_LABEL, type Product } from "@/data/products";
 import { productPath } from "@/data/products";
 import { PriceTag, PriceText } from "@/components/site/PriceTag";
+import { usePriceOnRequest } from "@/data/priceMode";
 import { STORE } from "@/data/brand";
 import { Header } from "@/components/site/Header";
 import { Footer } from "@/components/site/Footer";
@@ -678,6 +679,7 @@ function Lightbox({
 // ── Complete the Set (Bundles) ────────────────────────────────────────────────
 function BundleSection({ product }: { product: Product }) {
   const { convert } = useCurrency();
+  const poa = usePriceOnRequest();
   const bundleProducts = (product.bundlesWith ?? [])
     .map((id) => PRODUCTS.find((p) => p.id === id))
     .filter(Boolean) as Product[];
@@ -698,11 +700,13 @@ function BundleSection({ product }: { product: Product }) {
             </div>
             <div className="flex-1 min-w-0">
               <p className="text-sm font-display leading-tight truncate">{p.name}</p>
-              <PriceText
-                amount={sellingPrice(p)}
-                format={convert}
-                className="text-xs text-muted-foreground mt-0.5 block"
-              />
+              {!poa && (
+                <PriceText
+                  amount={sellingPrice(p)}
+                  format={convert}
+                  className="text-xs text-muted-foreground mt-0.5 block"
+                />
+              )}
             </div>
             <Link
               to="/collection/$productId"
@@ -927,6 +931,7 @@ function ProductPage() {
   const product = getProduct(loaded.id) ?? loaded;
   const liveVideo = product.video;
   const unavailable = product.active === false;
+  const poa = usePriceOnRequest();
   const { has, toggle } = useWishlist();
 
   const [active, setActive] = useState(0);
@@ -1160,12 +1165,16 @@ function ProductPage() {
             </h1>
             <p className="mt-3 text-sm text-muted-foreground">{product.meta}</p>
 
-            <p className="mt-6 font-display text-3xl tabular-nums text-foreground">
-              <PriceTag product={product} />
-            </p>
-            <p className="mt-1.5 text-[11px] uppercase tracking-[0.18em] text-muted-foreground">
-              Inclusive of taxes · Free insured delivery
-            </p>
+            {!poa && (
+              <>
+                <p className="mt-6 font-display text-3xl tabular-nums text-foreground">
+                  <PriceTag product={product} />
+                </p>
+                <p className="mt-1.5 text-[11px] uppercase tracking-[0.18em] text-muted-foreground">
+                  Inclusive of taxes · Free insured delivery
+                </p>
+              </>
+            )}
 
             <hr className="hairline-gold mt-7" />
 
