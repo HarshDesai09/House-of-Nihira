@@ -25,7 +25,7 @@ export function Hero({ poster, videoSrc }: { poster?: string; videoSrc?: string 
         {/* The vertical clip fills every screen (cover); on desktop it zooms to
             fill the wide frame, cropping the top/bottom, centred on the piece. */}
         <video
-          className="relative h-full w-full object-cover object-center"
+          className="relative h-full w-full object-cover [object-position:50%_35%]"
           poster={usingDefaultVideo ? DEFAULT_POSTER_PORTRAIT : heroPoster}
           autoPlay
           muted
