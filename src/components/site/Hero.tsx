@@ -3,11 +3,11 @@ import { Link } from "@tanstack/react-router";
 const DEFAULT_POSTER = "/img/hero-necklace-still.jpg";
 // Portrait still framed on the necklace — shown to phones before the video
 // paints (and if autoplay is blocked) so the landscape crop doesn't cut it.
-const DEFAULT_POSTER_PORTRAIT = "/img/hero-necklace-portrait-still.jpg";
+const DEFAULT_POSTER_PORTRAIT = "/img/hero-necklace-portrait-still-2.jpg";
 const DEFAULT_VIDEO = "/hero-necklace.mp4";
-// Portrait (9:16) loop framed on the necklace — served to phones so the
-// landscape crop doesn't cut the subject. Only used with the default video.
-const DEFAULT_VIDEO_PORTRAIT = "/hero-necklace-portrait.mp4";
+// Portrait (9:16) loop served to phones so the landscape crop doesn't cut the
+// subject. Only used with the default video. Versioned filename busts caches.
+const DEFAULT_VIDEO_PORTRAIT = "/hero-necklace-portrait-2.mp4";
 
 const INK = "#0A0A0A";
 
