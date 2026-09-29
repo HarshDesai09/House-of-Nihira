@@ -202,9 +202,11 @@ function QuickViewModal({ product, onClose }: { product: Product; onClose: () =>
           <div className="p-6 flex flex-col">
             <h2 className="font-display text-3xl leading-tight">{product.name}</h2>
             <p className="mt-1 text-sm text-muted-foreground">{product.meta}</p>
-            <p className="mt-4 text-2xl tabular-nums">
-              <PriceTag product={product} />
-            </p>
+            {!poa && (
+              <p className="mt-4 text-2xl tabular-nums">
+                <PriceTag product={product} />
+              </p>
+            )}
             <p className="mt-4 text-sm text-muted-foreground leading-relaxed line-clamp-3">
               {product.description}
             </p>
@@ -612,7 +614,7 @@ function ShopPage() {
                         {p.name}
                       </h3>
                       <p className="mt-1 text-xs text-muted-foreground">{p.meta}</p>
-                      <PriceTag product={p} className="mt-2 block text-sm tabular-nums" />
+                      {!poa && <PriceTag product={p} className="mt-2 block text-sm tabular-nums" />}
                     </div>
                   </Link>
                 </div>
