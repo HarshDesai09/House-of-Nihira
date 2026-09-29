@@ -5,9 +5,12 @@ const DEFAULT_POSTER = "/img/hero-necklace-still.jpg";
 // paints (and if autoplay is blocked) so the landscape crop doesn't cut it.
 const DEFAULT_POSTER_PORTRAIT = "/img/hero-necklace-portrait-still-4.jpg";
 const DEFAULT_VIDEO = "/hero-necklace.mp4";
-// Portrait (9:16) hero loop, shown on all screens. Versioned filename busts caches.
-// v4: native Full-HD source (1080×1920) — genuinely sharp, no upscaling.
+// Portrait (9:16) hero loop for phones. v4: native Full-HD (1080×1920), genuinely sharp.
 const DEFAULT_VIDEO_PORTRAIT = "/hero-necklace-portrait-4.mp4";
+// Landscape (16:9) loop for desktop — a wide crop of the same footage so it fills wide
+// screens with real footage instead of a zoomed/cropped portrait.
+const DEFAULT_VIDEO_LANDSCAPE = "/hero-necklace-landscape.mp4";
+const DEFAULT_POSTER_LANDSCAPE = "/img/hero-necklace-landscape-still.jpg";
 
 const INK = "#0A0A0A";
 
@@ -21,11 +24,27 @@ export function Hero({ poster, videoSrc }: { poster?: string; videoSrc?: string 
       style={{ backgroundColor: INK }}
     >
       <div className="absolute inset-0 overflow-hidden">
-        {/* The vertical clip fills every screen (cover); on desktop it zooms to
-            fill the wide frame, cropping the top/bottom, centred on the piece. */}
+        {usingDefaultVideo && (
+          <>
+            {/* Poster stills behind the video (correct crop before it paints). */}
+            <img
+              src={DEFAULT_POSTER_PORTRAIT}
+              alt=""
+              aria-hidden
+              className="absolute inset-0 h-full w-full object-cover [object-position:50%_35%] sm:hidden"
+            />
+            <img
+              src={DEFAULT_POSTER_LANDSCAPE}
+              alt=""
+              aria-hidden
+              className="absolute inset-0 hidden h-full w-full object-cover object-center sm:block"
+            />
+          </>
+        )}
+        {/* Phones get the vertical loop (cover); wider screens get the landscape crop. */}
         <video
-          className="relative h-full w-full object-cover [object-position:50%_35%]"
-          poster={usingDefaultVideo ? DEFAULT_POSTER_PORTRAIT : heroPoster}
+          className="relative h-full w-full object-cover [object-position:50%_35%] sm:[object-position:50%_50%]"
+          poster={usingDefaultVideo ? undefined : heroPoster}
           autoPlay
           muted
           loop
@@ -33,7 +52,14 @@ export function Hero({ poster, videoSrc }: { poster?: string; videoSrc?: string 
           preload="auto"
           aria-label="House of Nihira, Luxury Indian Jewellery"
         >
-          <source src={usingDefaultVideo ? DEFAULT_VIDEO_PORTRAIT : heroVideo} type="video/mp4" />
+          {usingDefaultVideo ? (
+            <>
+              <source src={DEFAULT_VIDEO_PORTRAIT} media="(max-width: 640px)" type="video/mp4" />
+              <source src={DEFAULT_VIDEO_LANDSCAPE} type="video/mp4" />
+            </>
+          ) : (
+            <source src={heroVideo} type="video/mp4" />
+          )}
         </video>
       </div>
 
