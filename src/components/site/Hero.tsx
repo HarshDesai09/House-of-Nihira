@@ -1,3 +1,4 @@
+import { useEffect, useRef } from "react";
 import { ChevronDown } from "lucide-react";
 
 const DEFAULT_POSTER = "/img/hero-necklace-still.jpg";
@@ -18,6 +19,41 @@ export function Hero({ poster, videoSrc }: { poster?: string; videoSrc?: string 
   const heroPoster = poster?.trim() ? poster : DEFAULT_POSTER;
   const usingDefaultVideo = !videoSrc?.trim();
   const heroVideo = usingDefaultVideo ? DEFAULT_VIDEO : videoSrc!;
+
+  // Keep the hero video always playing & looping. Browsers pause background video
+  // on tab-switch, low-power mode, or blocked autoplay — resume it whenever that
+  // happens (and on the first user interaction, which unblocks autoplay).
+  const videoRef = useRef<HTMLVideoElement>(null);
+  useEffect(() => {
+    const v = videoRef.current;
+    if (!v) return;
+    const play = () => {
+      const p = v.play();
+      if (p && typeof p.catch === "function") p.catch(() => {});
+    };
+    const onVisible = () => {
+      if (document.visibilityState === "visible") play();
+    };
+    play();
+    v.addEventListener("pause", play);
+    v.addEventListener("stalled", play);
+    v.addEventListener("loadeddata", play);
+    document.addEventListener("visibilitychange", onVisible);
+    window.addEventListener("pointerdown", play, { passive: true });
+    // Belt-and-suspenders: periodically resume if it's ever paused while visible.
+    const guard = window.setInterval(() => {
+      if (v.paused && document.visibilityState === "visible") play();
+    }, 1500);
+    return () => {
+      clearInterval(guard);
+      v.removeEventListener("pause", play);
+      v.removeEventListener("stalled", play);
+      v.removeEventListener("loadeddata", play);
+      document.removeEventListener("visibilitychange", onVisible);
+      window.removeEventListener("pointerdown", play);
+    };
+  }, []);
+
   return (
     <section
       className="relative min-h-[100svh] w-full overflow-hidden text-ivory"
@@ -43,6 +79,7 @@ export function Hero({ poster, videoSrc }: { poster?: string; videoSrc?: string 
         )}
         {/* Phones get the vertical loop (cover); wider screens get the landscape crop. */}
         <video
+          ref={videoRef}
           className="relative h-full w-full object-cover [object-position:50%_35%] sm:[object-position:50%_50%]"
           poster={usingDefaultVideo ? undefined : heroPoster}
           autoPlay
