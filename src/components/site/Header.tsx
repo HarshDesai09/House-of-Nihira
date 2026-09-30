@@ -311,21 +311,6 @@ export function Header() {
                 <Search className="h-[18px] w-[18px]" />
               </button>
 
-              {/* Compare */}
-              <Link
-                to="/compare"
-                aria-label="Compare"
-                title="Compare pieces"
-                className="relative hidden sm:block hover:text-gold transition-colors"
-              >
-                <GitCompare className="h-[18px] w-[18px]" />
-                {compareCount > 0 && (
-                  <span className="absolute -top-1.5 -right-2 text-[9px] font-medium tabular-nums text-gold">
-                    {compareCount}
-                  </span>
-                )}
-              </Link>
-
               {/* Account, auth aware */}
               <Link
                 to={isLoggedIn ? "/account" : "/login"}
@@ -351,22 +336,6 @@ export function Header() {
                 )}
               </Link>
 
-              {/* Cart (hidden in Price-on-request mode) */}
-              {!poa && (
-                <button
-                  aria-label="Bag"
-                  title="Bag"
-                  onClick={() => setCartOpen(true)}
-                  className="relative inline-flex items-center justify-center h-11 w-11 -m-2.5 hover:text-gold transition-colors"
-                >
-                  <ShoppingBag className="h-[18px] w-[18px]" />
-                  {count > 0 && (
-                    <span className="absolute -top-1.5 -right-2 text-[9px] font-medium tabular-nums text-gold">
-                      {count}
-                    </span>
-                  )}
-                </button>
-              )}
             </div>
           </div>
         </div>
@@ -413,13 +382,10 @@ export function Header() {
                   to: isLoggedIn ? "/account" : "/login",
                 },
                 { label: "Find Your Style", to: "/stylist" },
-                { label: "Compare Pieces", to: "/compare" },
                 { label: "Birthstone Finder", to: "/birthstone" },
                 { label: "Bridal Planner", to: "/bridal-planner" },
-                { label: "Price Calculators", to: "/tools" },
                 { label: "Shop by Occasion", to: "/occasions" },
                 { label: "Ring Builder", to: "/build" },
-                { label: "Gold Savings Plan", to: "/savings" },
                 { label: "Book Consultation", to: "/consultation" },
                 { label: "Repair & Restoration", to: "/repair" },
                 { label: "Verify Certificate", to: "/verify" },
@@ -429,7 +395,6 @@ export function Header() {
                 { label: "About Us", to: "/about" },
                 { label: "FAQ", to: "/faq" },
                 { label: "Wishlist", to: "/wishlist" },
-                { label: "Bag", to: "/cart" },
               ].map((item) => (
                 <Link
                   key={item.label}

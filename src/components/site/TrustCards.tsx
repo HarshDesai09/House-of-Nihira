@@ -1,4 +1,4 @@
-import { Lock, RotateCcw, ShieldCheck, Gift } from "lucide-react";
+import { Truck, RotateCcw, ShieldCheck, Gift } from "lucide-react";
 
 /**
  * Post-purchase confidence band, shown just before conversion. Deliberately
@@ -7,7 +7,7 @@ import { Lock, RotateCcw, ShieldCheck, Gift } from "lucide-react";
  * story: checkout, returns, aftercare, packaging. Four signals, one row.
  */
 const SIGNALS = [
-  { icon: Lock, title: "Secure Checkout", body: "Encrypted payments, trusted gateways" },
+  { icon: Truck, title: "Insured Delivery", body: "Complimentary, fully insured across India" },
   { icon: RotateCcw, title: "30-Day Returns", body: "Hassle-free, fully refunded" },
   { icon: ShieldCheck, title: "Lifetime Care", body: "Warranty and servicing, always" },
   { icon: Gift, title: "Signature Packaging", body: "Every order in a keepsake box" },

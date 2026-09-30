@@ -108,14 +108,10 @@ export function Footer() {
               {[
                 { label: "Our Story", to: "/about" },
                 { label: "Book Appointment", to: "/appointment" },
-                { label: "Gift Registry", to: "/registry" },
-                { label: "Refer a Friend", to: "/refer" },
                 { label: "Find Your Style", to: "/stylist" },
                 { label: "Birthstone Finder", to: "/birthstone" },
                 { label: "Bridal Planner", to: "/bridal-planner" },
-                { label: "Price Calculators", to: "/tools" },
                 { label: "Shop by Occasion", to: "/occasions" },
-                { label: "Gold Savings Plan", to: "/savings" },
                 { label: "Journal", to: "/journal" },
               ].map((item) => (
                 <li key={item.label}>
@@ -145,8 +141,6 @@ export function Footer() {
                 { label: "FAQ", to: "/faq" },
                 { label: "Care Guide", to: "/care" },
                 { label: "Returns", to: "/returns" },
-                { label: "Track Order", to: "/track" },
-                { label: "Compare", to: "/compare" },
               ].map((item) => (
                 <li key={item.label}>
                   <Link

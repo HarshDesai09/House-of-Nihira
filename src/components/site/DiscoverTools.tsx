@@ -1,5 +1,5 @@
 import { Link } from "@tanstack/react-router";
-import { Sparkles, Camera, Star, Crown, Calculator, ArrowRight } from "lucide-react";
+import { Sparkles, Camera, Star, Crown, ArrowRight } from "lucide-react";
 
 const TOOLS = [
   {
@@ -26,12 +26,6 @@ const TOOLS = [
     desc: "Plan your complete wedding jewellery, set by set.",
     to: "/bridal-planner",
   },
-  {
-    icon: Calculator,
-    title: "Price Calculators",
-    desc: "Live gold and diamond estimates, updated by the minute.",
-    to: "/tools",
-  },
 ] as const;
 
 export function DiscoverTools() {
@@ -45,7 +39,7 @@ export function DiscoverTools() {
               Find your perfect piece, <em className="text-gold-ink not-italic">your way</em>
             </h2>
             <p className="mt-6 text-muted-foreground leading-relaxed max-w-sm">
-              Five ways into the maison, from a quick style quiz to live gold pricing.
+              Four ways into the maison, from a quick style quiz to a full bridal plan.
             </p>
             <span className="mt-8 block h-px w-16 bg-gold/50" />
           </div>

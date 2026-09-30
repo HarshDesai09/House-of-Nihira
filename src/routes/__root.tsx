@@ -6,11 +6,8 @@ import { UIProvider } from "@/store/ui";
 import { AuthProvider } from "@/store/auth";
 import { LangProvider } from "@/store/lang";
 import { CompareProvider } from "@/store/compare";
-import { CartDrawer } from "@/components/site/CartDrawer";
-import { GoldRateTicker } from "@/components/site/GoldRateTicker";
 import { CookieConsent } from "@/components/site/CookieConsent";
 import { BackToTop } from "@/components/site/BackToTop";
-import { CompareBar } from "@/components/site/CompareBar";
 import { PwaRegister } from "@/components/site/PwaRegister";
 import { Header } from "@/components/site/Header";
 import { Footer } from "@/components/site/Footer";
@@ -19,7 +16,7 @@ import { productPath } from "@/data/products";
 import { PriceText } from "@/components/site/PriceTag";
 import { applyProductOverrides, addCustomProducts, applyProductMedia } from "@/data/overrides";
 import { productOverridesFn, customProductsFn, publicSettingsFn, productMediaFn } from "@/rpc";
-import { setPriceOnRequest, usePriceOnRequest } from "@/data/priceMode";
+import { setPriceOnRequest } from "@/data/priceMode";
 import { useEffect } from "react";
 
 // Analytics IDs are admin-set but still injected into inline scripts, so strip
@@ -263,23 +260,14 @@ function RootShell({ children }: { children: React.ReactNode }) {
 }
 
 function RootComponent() {
-  // Price-on-request stores don't advertise a ₹/gram rate; hide the ticker.
-  const poa = usePriceOnRequest();
   return (
     <LangProvider>
       <UIProvider>
         <AuthProvider>
           <StoreProvider>
             <CompareProvider>
-              {!poa && (
-                <div className="fixed top-0 inset-x-0 z-[55]">
-                  <GoldRateTicker />
-                </div>
-              )}
               <ProductOverridesLoader />
               <Outlet />
-              <CartDrawer />
-              <CompareBar />
               <BackToTop />
               <PwaRegister />
               <CookieConsent />
