@@ -1,10 +1,11 @@
 import { formatPrice, sellingPrice, isOnSale, type Product } from "@/data/products";
-import { usePriceOnRequest, PRICE_ON_REQUEST_LABEL } from "@/data/priceMode";
+import { usePriceOnRequest } from "@/data/priceMode";
 
 /**
  * Renders a product's price. When on sale, shows the regular price
- * struck-through next to the discounted price. When the store is in
- * "Price on request" mode, shows that label instead of any number.
+ * struck-through next to the discounted price. In price-on-request mode the
+ * price is hidden entirely (renders nothing) — the WhatsApp enquiry CTA is the
+ * price signal, so no "Price on request" clutter appears on cards.
  */
 export function PriceTag({
   product,
@@ -17,7 +18,7 @@ export function PriceTag({
   format?: (n: number) => string;
 }) {
   const poa = usePriceOnRequest();
-  if (poa) return <span className={className}>{PRICE_ON_REQUEST_LABEL}</span>;
+  if (poa) return null;
   if (!isOnSale(product)) return <span className={className}>{format(product.price)}</span>;
   return (
     <span className={className}>
@@ -30,9 +31,9 @@ export function PriceTag({
 }
 
 /**
- * Renders a single already-resolved amount (e.g. a selling price), or the
- * "Price on request" label when that mode is on. Drop-in for inline
- * `{formatPrice(...)}` / `{convert(...)}` spans so their wrapper stays intact.
+ * Renders a single already-resolved amount (e.g. a selling price). Renders
+ * nothing in price-on-request mode. Drop-in for inline `{formatPrice(...)}` /
+ * `{convert(...)}` spans.
  */
 export function PriceText({
   amount,
@@ -44,7 +45,8 @@ export function PriceText({
   format?: (n: number) => string;
 }) {
   const poa = usePriceOnRequest();
-  return <span className={className}>{poa ? PRICE_ON_REQUEST_LABEL : format(amount)}</span>;
+  if (poa) return null;
+  return <span className={className}>{format(amount)}</span>;
 }
 
 /** A small "Sale" pill for product cards. Hidden in Price-on-request mode. */
