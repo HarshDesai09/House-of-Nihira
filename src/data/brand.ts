@@ -19,6 +19,8 @@ export const STORE = {
   whatsapp: "918125336696",
   email: "hello@houseofnihira.com",
   instagram: "https://www.instagram.com/house.of.nihira",
-  facebook: "https://facebook.com/houseofnihira",
+  // No active Facebook presence — left blank so the footer icon is hidden.
+  // Re-add a URL here (or set `social_facebook` in admin Settings) to show it again.
+  facebook: "",
   pinterest: "https://pinterest.com/houseofnihira",
 };

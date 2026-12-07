@@ -919,6 +919,77 @@ function ProductVideo({ url }: { url: string }) {
   );
 }
 
+// ── Collapsible accordion + grouped specs ─────────────────────────────────────
+function Accordion({
+  title,
+  defaultOpen = false,
+  children,
+}: {
+  title: string;
+  defaultOpen?: boolean;
+  children: React.ReactNode;
+}) {
+  const [open, setOpen] = useState(defaultOpen);
+  return (
+    <div className="border-t border-border">
+      <button
+        type="button"
+        onClick={() => setOpen((o) => !o)}
+        aria-expanded={open}
+        className="flex w-full items-center justify-between gap-4 py-5 text-left"
+      >
+        <span className="eyebrow-gold">{title}</span>
+        <ChevronDown
+          className={`h-4 w-4 shrink-0 text-muted-foreground transition-transform ${open ? "rotate-180" : ""}`}
+        />
+      </button>
+      {open && <div className="pb-6">{children}</div>}
+    </div>
+  );
+}
+
+function SpecList({ specs }: { specs: { label: string; value: string }[] }) {
+  return (
+    <dl className="divide-y divide-border">
+      {specs.map((s) => (
+        <div key={s.label} className="grid grid-cols-2 gap-4 py-3">
+          <dt className="text-sm text-muted-foreground">{s.label}</dt>
+          <dd className="text-sm">{s.value}</dd>
+        </div>
+      ))}
+    </dl>
+  );
+}
+
+// Split a product's flat spec list into the named accordion sections. Anything
+// gemstone-related goes under "Diamond Details"; certification/hallmark lines go
+// under "Certification"; everything else (metal, weight, dimensions, craft) under
+// "Specifications".
+const GEM_SPEC_KEYS = [
+  "diamond",
+  "stone",
+  "clarity",
+  "colour",
+  "color",
+  "carat",
+  "accent",
+  "halo",
+  "sapphire",
+  "ruby",
+  "emerald",
+  "pearl",
+  "centre",
+  "center",
+];
+function groupSpecs(specs: { label: string; value: string }[]) {
+  const cert = specs.filter((s) => /certification|hallmark/i.test(s.label));
+  const gem = specs.filter(
+    (s) => !cert.includes(s) && GEM_SPEC_KEYS.some((k) => s.label.toLowerCase().includes(k)),
+  );
+  const other = specs.filter((s) => !cert.includes(s) && !gem.includes(s));
+  return { gem, other, cert };
+}
+
 // ── Main product page ─────────────────────────────────────────────────────────
 function ProductPage() {
   const { product: loaded } = Route.useLoaderData() as { product: Product };
@@ -967,6 +1038,8 @@ function ProductPage() {
         .slice(0, 3),
     [product.id, product.category],
   );
+
+  const { gem: gemSpecs, other: otherSpecs, cert: certSpecs } = groupSpecs(product.specs);
 
   const engravingEligible =
     product.category === "rings" ||
@@ -1290,31 +1363,7 @@ function ProductPage() {
             {/* Complete the Set — curated bundle partners */}
             <BundleSection product={product} />
 
-            {/* Specs */}
-            {product.specs.length > 0 && (
-              <div className="mt-10 pt-8 border-t border-border">
-                <p className="eyebrow-gold">Specifications</p>
-                <dl className="mt-5 divide-y divide-border">
-                  {product.specs.map((s) => (
-                    <div key={s.label} className="grid grid-cols-2 gap-4 py-3.5">
-                      <dt className="text-sm text-muted-foreground">{s.label}</dt>
-                      <dd className="text-sm">{s.value}</dd>
-                    </div>
-                  ))}
-                </dl>
-              </div>
-            )}
-
-            {/* Details */}
-            <ul className="mt-8 pt-8 border-t border-border space-y-3">
-              {product.details.map((d) => (
-                <li key={d} className="flex items-start gap-3 text-sm text-muted-foreground">
-                  <Sparkles className="h-3.5 w-3.5 text-primary mt-1 shrink-0" />
-                  {d}
-                </li>
-              ))}
-            </ul>
-
+            {/* Trust strip */}
             <div className="mt-10 grid grid-cols-3 gap-4 pt-8 border-t border-border">
               {[
                 { icon: Gem, label: product.certification ?? "Certified Authentic" },
@@ -1330,16 +1379,96 @@ function ProductPage() {
               ))}
             </div>
 
-            {/* Care guide link */}
-            <p className="mt-6 text-[11px] text-muted-foreground">
-              Not sure how to care for this piece?{" "}
-              <Link
-                to="/care"
-                className="underline underline-offset-4 hover:text-foreground transition-colors"
-              >
-                Read our care guide →
-              </Link>
-            </p>
+            {/* Product information — grouped into collapsible sections so the
+                essentials stay up top and the detail is one tap away. */}
+            <div className="mt-10 border-b border-border">
+              {gemSpecs.length > 0 && (
+                <Accordion title="Diamond Details" defaultOpen>
+                  <SpecList specs={gemSpecs} />
+                </Accordion>
+              )}
+
+              {(otherSpecs.length > 0 || product.details.length > 0) && (
+                <Accordion title="Specifications" defaultOpen={gemSpecs.length === 0}>
+                  {otherSpecs.length > 0 && <SpecList specs={otherSpecs} />}
+                  {product.details.length > 0 && (
+                    <ul
+                      className={`space-y-3 ${otherSpecs.length > 0 ? "mt-5 pt-5 border-t border-border" : ""}`}
+                    >
+                      {product.details.map((d) => (
+                        <li
+                          key={d}
+                          className="flex items-start gap-3 text-sm text-muted-foreground"
+                        >
+                          <Sparkles className="h-3.5 w-3.5 text-primary mt-1 shrink-0" />
+                          {d}
+                        </li>
+                      ))}
+                    </ul>
+                  )}
+                </Accordion>
+              )}
+
+              {(product.certification || certSpecs.length > 0) && (
+                <Accordion title="Certification">
+                  {product.certification && (
+                    <p className="flex items-center gap-2 text-sm">
+                      <ShieldCheck className="h-4 w-4 text-primary shrink-0" />
+                      {product.certification}
+                    </p>
+                  )}
+                  {certSpecs.length > 0 && (
+                    <div className={product.certification ? "mt-4" : ""}>
+                      <SpecList specs={certSpecs} />
+                    </div>
+                  )}
+                  <p className="mt-4 text-sm text-muted-foreground leading-relaxed">
+                    Every piece ships with its certificate of authenticity, which you can confirm
+                    online any time.
+                  </p>
+                  <Link
+                    to="/verify"
+                    className="mt-3 inline-block text-[11px] uppercase tracking-[0.22em] underline underline-offset-4 hover:text-foreground transition-colors"
+                  >
+                    Verify a certificate →
+                  </Link>
+                </Accordion>
+              )}
+
+              <Accordion title="Care">
+                <p className="text-sm text-muted-foreground leading-relaxed">
+                  Store each piece separately in its pouch, keep it away from perfume and moisture,
+                  and bring it to our atelier for complimentary lifetime cleaning and inspection.
+                </p>
+                <Link
+                  to="/care"
+                  className="mt-3 inline-block text-[11px] uppercase tracking-[0.22em] underline underline-offset-4 hover:text-foreground transition-colors"
+                >
+                  Read the full care guide →
+                </Link>
+              </Accordion>
+
+              <Accordion title="Shipping & Returns">
+                <p className="text-sm text-muted-foreground leading-relaxed">
+                  Complimentary insured delivery across India, arriving in {deliveryWindow}. Each
+                  order is presented in our signature packaging.
+                </p>
+                <div className="mt-3 flex flex-wrap gap-x-5 gap-y-2">
+                  <Link
+                    to="/shipping-policy"
+                    className="text-[11px] uppercase tracking-[0.22em] underline underline-offset-4 hover:text-foreground transition-colors"
+                  >
+                    Shipping policy →
+                  </Link>
+                  <Link
+                    to="/returns"
+                    className="text-[11px] uppercase tracking-[0.22em] underline underline-offset-4 hover:text-foreground transition-colors"
+                  >
+                    Returns →
+                  </Link>
+                </div>
+              </Accordion>
+            </div>
           </div>
         </div>
 

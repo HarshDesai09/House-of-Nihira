@@ -5,13 +5,7 @@ import { FestivalBanner } from "@/components/site/FestivalBanner";
 import { Collections } from "@/components/site/Collections";
 import { FeaturedProducts } from "@/components/site/FeaturedProducts";
 import { BridalBanner } from "@/components/site/BridalBanner";
-import { WhyNihira } from "@/components/site/WhyNihira";
 import { Testimonials } from "@/components/site/Testimonials";
-import { InstagramGallery } from "@/components/site/InstagramGallery";
-import { DiscoverTools } from "@/components/site/DiscoverTools";
-import { JournalPreview } from "@/components/site/JournalPreview";
-import { RecentlyViewed } from "@/components/site/RecentlyViewed";
-import { TrustCards } from "@/components/site/TrustCards";
 import { VisitStore } from "@/components/site/VisitStore";
 import { Footer } from "@/components/site/Footer";
 import { JsonLd, organizationSchema, websiteSchema } from "@/components/site/JsonLd";
@@ -62,15 +56,9 @@ function Index() {
       <FestivalBanner />
       {show("collections") && <Collections />}
       {show("featuredproducts") && <FeaturedProducts />}
-      {show("why") && <WhyNihira />}
       {show("bridal") && <BridalBanner />}
       {show("testimonials") && <Testimonials />}
-      {show("trust") && <TrustCards />}
-      {show("discover") && <DiscoverTools />}
-      {show("journal") && <JournalPreview />}
       {show("visit") && <VisitStore />}
-      {show("instagram") && <InstagramGallery />}
-      <RecentlyViewed />
       <Footer />
     </main>
   );
