@@ -5,6 +5,7 @@ import { BRAND, STORE } from "@/data/brand";
 import { footerPagesFn, publicSettingsFn } from "@/rpc";
 import { SHOP_NAV } from "@/config/navigation";
 import { useProductOverrides, activeCategories } from "@/data/overrides";
+import { useLoginEnabled } from "@/store/login-enabled";
 
 export function Footer() {
   // Recompute when overrides load; hide categories with no active products.
@@ -21,6 +22,7 @@ export function Footer() {
       .catch(() => {});
   }, []);
   const year = new Date().getFullYear();
+  const loginEnabled = useLoginEnabled();
   const socials = [
     { Icon: Instagram, href: s.social_instagram || STORE.instagram, label: "Instagram" },
     { Icon: Facebook, href: s.social_facebook || STORE.facebook, label: "Facebook" },
@@ -133,7 +135,7 @@ export function Footer() {
             </h3>
             <ul className="space-y-2.5 mb-8">
               {[
-                { label: "My Account", to: "/account" },
+                ...(loginEnabled ? [{ label: "My Account", to: "/account" }] : []),
                 { label: "Our Stores", to: "/stores" },
                 { label: "Repair & Restoration", to: "/repair" },
                 { label: "Verify Certificate", to: "/verify" },

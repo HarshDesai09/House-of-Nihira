@@ -5,6 +5,7 @@ import { BRAND as BRAND_INFO } from "@/data/brand";
 import { useCart, useCartDrawer, useWishlist } from "@/store/cart";
 import { useCurrency } from "@/store/ui";
 import { useAuth } from "@/store/auth";
+import { useLoginEnabled } from "@/store/login-enabled";
 import { useCompare } from "@/store/compare";
 import { PRODUCTS, formatPrice, type Category } from "@/data/products";
 import { productPath } from "@/data/products";
@@ -147,6 +148,7 @@ export function Header() {
   const { ids } = useWishlist();
   const { setOpen: setCartOpen } = useCartDrawer();
   const { isLoggedIn } = useAuth();
+  const showAccount = useLoginEnabled() || isLoggedIn;
   const { count: compareCount } = useCompare();
   const poa = usePriceOnRequest();
   // Recompute when overrides load; hide categories with no active products.
@@ -311,15 +313,17 @@ export function Header() {
                 <Search className="h-[18px] w-[18px]" />
               </button>
 
-              {/* Account, auth aware */}
-              <Link
-                to={isLoggedIn ? "/account" : "/login"}
-                aria-label="My account"
-                title={isLoggedIn ? "My account" : "Sign in"}
-                className="hidden sm:block hover:text-gold transition-colors"
-              >
-                <User className="h-[18px] w-[18px]" />
-              </Link>
+              {/* Account, auth aware. Hidden while customer sign-in is paused. */}
+              {showAccount && (
+                <Link
+                  to={isLoggedIn ? "/account" : "/login"}
+                  aria-label="My account"
+                  title={isLoggedIn ? "My account" : "Sign in"}
+                  className="hidden sm:block hover:text-gold transition-colors"
+                >
+                  <User className="h-[18px] w-[18px]" />
+                </Link>
+              )}
 
               {/* Wishlist */}
               <Link
@@ -335,7 +339,6 @@ export function Header() {
                   </span>
                 )}
               </Link>
-
             </div>
           </div>
         </div>
@@ -377,10 +380,14 @@ export function Header() {
               ))}
               <div className="my-5 border-t border-border" />
               {[
-                {
-                  label: isLoggedIn ? "My Account" : "Login / Sign Up",
-                  to: isLoggedIn ? "/account" : "/login",
-                },
+                ...(showAccount
+                  ? [
+                      {
+                        label: isLoggedIn ? "My Account" : "Login / Sign Up",
+                        to: isLoggedIn ? "/account" : "/login",
+                      },
+                    ]
+                  : []),
                 { label: "Find Your Style", to: "/stylist" },
                 { label: "Birthstone Finder", to: "/birthstone" },
                 { label: "Bridal Planner", to: "/bridal-planner" },

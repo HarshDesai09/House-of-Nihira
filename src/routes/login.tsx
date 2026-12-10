@@ -1,9 +1,11 @@
 import { useState, useRef, useEffect } from "react";
 import { createFileRoute, useNavigate, Link } from "@tanstack/react-router";
-import { Phone, ShieldCheck, ArrowLeft, Sparkles } from "lucide-react";
+import { Phone, ShieldCheck, ArrowLeft, Sparkles, MessageCircle } from "lucide-react";
 import { Header } from "@/components/site/Header";
 import { Footer } from "@/components/site/Footer";
 import { useAuth } from "@/store/auth";
+import { useLoginEnabled } from "@/store/login-enabled";
+import { STORE } from "@/data/brand";
 
 export const Route = createFileRoute("/login")({
   component: LoginPage,
@@ -18,7 +20,50 @@ export const Route = createFileRoute("/login")({
   }),
 });
 
+/** Shown instead of the form while customer sign-in is paused (no SMS gateway). */
+function LoginPaused() {
+  const wa = `https://wa.me/${STORE.whatsapp}?text=${encodeURIComponent(
+    "Hello House of Nihira! I'd like some help with my account.",
+  )}`;
+  return (
+    <main className="min-h-screen bg-background text-foreground">
+      <Header />
+      <section className="pt-36 lg:pt-44 pb-20 lg:pb-28">
+        <div className="mx-auto max-w-md px-6 lg:px-10 text-center">
+          <div className="h-14 w-14 rounded-full bg-primary/10 flex items-center justify-center mx-auto mb-5">
+            <MessageCircle className="h-6 w-6 text-primary" />
+          </div>
+          <p className="eyebrow-gold">My Account</p>
+          <h1 className="mt-3 font-display text-4xl">Sign-in is paused</h1>
+          <p className="mt-4 text-sm text-muted-foreground leading-relaxed">
+            Customer accounts are coming soon. In the meantime, our team is happy to help with
+            enquiries, orders and appointments on WhatsApp. Your wishlist is saved on this device.
+          </p>
+          <div className="mt-8 flex flex-col gap-3">
+            <a
+              href={wa}
+              target="_blank"
+              rel="noopener noreferrer"
+              className="bg-foreground text-background px-7 py-3.5 text-[11px] uppercase tracking-[0.28em] hover:bg-primary transition-colors"
+            >
+              Message us on WhatsApp
+            </a>
+            <Link
+              to="/collection"
+              className="border border-border px-7 py-3.5 text-[11px] uppercase tracking-[0.28em] hover:border-foreground transition-colors"
+            >
+              Browse the Collection
+            </Link>
+          </div>
+        </div>
+      </section>
+      <Footer />
+    </main>
+  );
+}
+
 function LoginPage() {
+  const loginEnabled = useLoginEnabled();
   const { sendOtp, verify, isLoggedIn } = useAuth();
   const navigate = useNavigate();
   const [step, setStep] = useState<"phone" | "otp">("phone");
@@ -87,6 +132,8 @@ function LoginPage() {
     setOtp(["", "", "", ""]);
     setError("");
   };
+
+  if (!loginEnabled) return <LoginPaused />;
 
   return (
     <main className="min-h-screen bg-background text-foreground">

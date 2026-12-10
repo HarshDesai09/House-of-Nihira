@@ -30,6 +30,10 @@ export const instagramFeedFn = createServerFn({ method: "GET" }).handler(async (
 );
 
 // ── Auth ─────────────────────────────────────────────────────────────────
+export const authConfigFn = createServerFn({ method: "GET" }).handler(async () =>
+  (await import("@/server/auth")).getAuthConfig(),
+);
+
 export const sendOtpFn = createServerFn({ method: "POST" })
   .validator((d: { phone: string }) => d)
   .handler(async ({ data }) => (await import("@/server/auth")).requestOtp(data.phone));

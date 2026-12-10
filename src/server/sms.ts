@@ -9,6 +9,13 @@ import { env } from "./env";
 const isProd = env("NODE_ENV") === "production";
 const MSG91_KEY = env("MSG91_AUTH_KEY");
 
+/**
+ * Whether customers can sign in. Login codes go out by SMS, so in production
+ * login is only available once an SMS gateway key is configured. In dev the
+ * code is shown on screen instead.
+ */
+export const smsConfigured = !isProd || !!MSG91_KEY;
+
 export async function sendSms(phone: string, message: string): Promise<{ delivered: boolean }> {
   if (isProd && MSG91_KEY) {
     // Production: send via MSG91 (example). Replace with your gateway of choice.
@@ -23,6 +30,9 @@ export async function sendSms(phone: string, message: string): Promise<{ deliver
       return { delivered: false };
     }
   }
+  // Production without a gateway: nothing can be delivered. Don't log the
+  // message either, since it contains a live login code.
+  if (isProd) return { delivered: false };
   // Dev: log it
   console.log(`[SMS → +91 ${phone}] ${message}`);
   return { delivered: true };

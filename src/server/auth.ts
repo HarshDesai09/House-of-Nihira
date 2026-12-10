@@ -4,7 +4,15 @@
  */
 import { getStore } from "./db";
 import { signToken, verifyToken } from "./crypto";
-import { sendSms, exposeOtpInResponse } from "./sms";
+import { sendSms, exposeOtpInResponse, smsConfigured } from "./sms";
+
+export const LOGIN_PAUSED_MESSAGE =
+  "Account sign-in is paused for now. Please message us on WhatsApp and we'll help right away.";
+
+/** Public auth config for the storefront (no secrets). */
+export function getAuthConfig(): { loginEnabled: boolean } {
+  return { loginEnabled: smsConfigured };
+}
 
 const OTP_TTL_MS = 1000 * 60 * 5; // 5 minutes
 const MAX_ATTEMPTS = 5;
@@ -18,11 +26,19 @@ function genOtp(): string {
 export async function requestOtp(
   phone: string,
 ): Promise<{ ok: boolean; devOtp?: string; error?: string }> {
+  if (!smsConfigured) return { ok: false, error: LOGIN_PAUSED_MESSAGE };
   if (!/^\d{10}$/.test(phone)) return { ok: false, error: "Invalid phone number" };
   const store = getStore();
   const code = genOtp();
   await store.setOtp({ phone, code, expiresAt: Date.now() + OTP_TTL_MS, attempts: 0 });
-  await sendSms(phone, `Your House of Nihira verification code is ${code}. Valid for 5 minutes.`);
+  const sent = await sendSms(
+    phone,
+    `Your House of Nihira verification code is ${code}. Valid for 5 minutes.`,
+  );
+  if (!sent.delivered) {
+    await store.deleteOtp(phone);
+    return { ok: false, error: "We couldn't send the code. Please try again in a moment." };
+  }
   return { ok: true, ...(exposeOtpInResponse ? { devOtp: code } : {}) };
 }
 

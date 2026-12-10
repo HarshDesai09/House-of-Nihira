@@ -15,7 +15,13 @@ import { PRODUCTS, formatPrice } from "@/data/products";
 import { productPath } from "@/data/products";
 import { PriceText } from "@/components/site/PriceTag";
 import { applyProductOverrides, addCustomProducts, applyProductMedia } from "@/data/overrides";
-import { productOverridesFn, customProductsFn, publicSettingsFn, productMediaFn } from "@/rpc";
+import {
+  productOverridesFn,
+  customProductsFn,
+  publicSettingsFn,
+  productMediaFn,
+  authConfigFn,
+} from "@/rpc";
 import { setPriceOnRequest } from "@/data/priceMode";
 import { useEffect, useState } from "react";
 
@@ -200,14 +206,19 @@ export const Route = createRootRoute({
   // React would throw a hydration mismatch (#418) wherever an override changed
   // a name, price or visibility.
   loader: async () => {
+    // Customer login needs an SMS gateway in production; the header and
+    // login page read this to show a "paused" notice instead of a dead form.
+    const loginEnabled = authConfigFn()
+      .then((c) => c.loginEnabled)
+      .catch(() => true);
     try {
       const [ov, custom] = await Promise.all([productOverridesFn(), customProductsFn()]);
       addCustomProducts(custom);
       applyProductOverrides(ov);
-      return { ov, custom };
+      return { ov, custom, loginEnabled: await loginEnabled };
     } catch {
       /* fall back to the static catalog */
-      return { ov: [], custom: [] };
+      return { ov: [], custom: [], loginEnabled: await loginEnabled };
     }
   },
   head: () => ({
