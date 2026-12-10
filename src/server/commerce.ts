@@ -506,12 +506,14 @@ export async function listReviews(productId: string) {
 // ── Admin ────────────────────────────────────────────────────────────────────
 import { signToken, verifyToken } from "./crypto";
 
-// Last-resort dev default only. In production ALWAYS override with the
-// ADMIN_PIN secret (or Settings → admin_pin); this repo is public so this value
-// is not secret and must not be relied on for security.
-const ENV_ADMIN_PIN = () => env("ADMIN_PIN") || "HoN-1f48ea1d";
+// The admin PIN comes from Settings → admin_pin or the ADMIN_PIN secret. There
+// is deliberately no built-in fallback in production: a default written in the
+// source is not a secret, so with neither set, PIN login is disabled.
+const DEV_ADMIN_PIN = "dev-admin-pin";
+const ENV_ADMIN_PIN = () =>
+  env("ADMIN_PIN") || (env("NODE_ENV") === "production" ? "" : DEV_ADMIN_PIN);
 
-/** Current admin PIN: a value set in Settings wins, else the env/default. */
+/** Current admin PIN, or "" when none is configured (PIN login disabled). */
 async function currentAdminPin(): Promise<string> {
   const s = await settingsMap();
   return s.admin_pin || ENV_ADMIN_PIN();
@@ -540,7 +542,11 @@ export async function adminLogin(
     return { ok: false, error: `Too many attempts. Try again in ${mins} min.` };
   }
 
-  if (pin !== (await currentAdminPin())) {
+  const expectedPin = await currentAdminPin();
+  if (!expectedPin) {
+    return { ok: false, error: "Admin PIN login isn't configured. Set the ADMIN_PIN secret." };
+  }
+  if (pin !== expectedPin) {
     const attempts = (active?.attempts ?? 0) + 1;
     await store.setOtp({
       phone: ADMIN_THROTTLE_KEY,
@@ -1800,7 +1806,8 @@ export async function adminUpdateProduct(
   // When gold-linked pricing is on, recompute the price from the merged config.
   if (updated && updated.dynamicPricing && updated.weightGrams && updated.karat) {
     const dyn = computeDynamicPrice(updated, await getGoldRates());
-    if (dyn != null && dyn !== updated.price) await getStore().updateCustomProduct(id, { price: dyn });
+    if (dyn != null && dyn !== updated.price)
+      await getStore().updateCustomProduct(id, { price: dyn });
   }
   if (stock != null && Number.isFinite(stock))
     await getStore().setStock(id, Math.max(0, Math.round(stock)));

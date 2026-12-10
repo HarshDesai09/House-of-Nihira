@@ -6,7 +6,19 @@
 
 import { env } from "./env";
 
-const SECRET = env("SESSION_SECRET") || "hon-dev-secret-change-in-production";
+const IS_PROD = env("NODE_ENV") === "production";
+const RAW_SECRET = env("SESSION_SECRET") || "";
+// Session tokens (including admin sessions) are only as strong as this key.
+// In production refuse to sign or accept tokens with a missing or short
+// secret rather than fall back to a value anyone can read in the source.
+const MIN_SECRET_LENGTH = 32;
+const SECRET_OK = !IS_PROD || RAW_SECRET.length >= MIN_SECRET_LENGTH;
+const SECRET = RAW_SECRET || "hon-dev-secret-change-in-production";
+if (!SECRET_OK) {
+  console.error(
+    `SESSION_SECRET is missing or shorter than ${MIN_SECRET_LENGTH} characters; logins are disabled until it is set.`,
+  );
+}
 const TOKEN_TTL_MS = 1000 * 60 * 60 * 24 * 30; // 30 days
 
 export interface TokenPayload {
@@ -39,6 +51,7 @@ async function hmac(data: string): Promise<Uint8Array> {
 }
 
 export async function signToken(sub: string, phone: string): Promise<string> {
+  if (!SECRET_OK) throw new Error("Sign-in is temporarily unavailable. Please try again later.");
   const payload: TokenPayload = { sub, phone, exp: Date.now() + TOKEN_TTL_MS };
   const payloadB64 = b64urlEncode(new TextEncoder().encode(JSON.stringify(payload)));
   const sig = b64urlEncode(await hmac(payloadB64));
@@ -46,6 +59,7 @@ export async function signToken(sub: string, phone: string): Promise<string> {
 }
 
 export async function verifyToken(token: string): Promise<TokenPayload | null> {
+  if (!SECRET_OK) return null;
   const [payloadB64, sig] = token.split(".");
   if (!payloadB64 || !sig) return null;
   const expected = b64urlEncode(await hmac(payloadB64));

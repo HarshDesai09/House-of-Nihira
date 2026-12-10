@@ -28,15 +28,22 @@ export const Route = createFileRoute("/bridal")({
   }),
 });
 
-const bridal = PRODUCTS.filter((p) => p.category === "bridal" && p.active !== false);
-const mangalsutra = PRODUCTS.filter((p) => p.category === "mangalsutra" && p.active !== false);
-
 import { useProductOverrides } from "@/data/overrides";
+
+// Computed per render, not at module load: admin overrides (e.g. deactivating
+// a product) are applied to PRODUCTS after this module is first evaluated, so a
+// module-level list would be stale and mismatch the server-rendered HTML.
+const activeIn = (category: string) =>
+  PRODUCTS.filter((p) => p.category === category && p.active !== false);
 
 function ProductCard({ p }: { p: (typeof PRODUCTS)[number] }) {
   useProductOverrides();
   return (
-    <Link to="/collection/$productId" params={{ productId: productPath(p.id) }} className="group block">
+    <Link
+      to="/collection/$productId"
+      params={{ productId: productPath(p.id) }}
+      className="group block"
+    >
       <div className="aspect-[4/5] overflow-hidden bg-secondary/40">
         <img
           src={p.gallery[0]}
@@ -53,6 +60,9 @@ function ProductCard({ p }: { p: (typeof PRODUCTS)[number] }) {
 }
 
 function BridalPage() {
+  useProductOverrides();
+  const bridal = activeIn("bridal");
+  const mangalsutra = activeIn("mangalsutra");
   return (
     <main className="min-h-screen bg-background text-foreground">
       <JsonLd
@@ -188,7 +198,9 @@ function BridalPage() {
                 className="group flex items-center justify-between border border-border p-6 transition-colors hover:border-gold/50"
               >
                 <span className="font-display text-2xl">{cat.label}</span>
-                <span className="text-[11px] uppercase tracking-[0.28em] text-primary">Explore</span>
+                <span className="text-[11px] uppercase tracking-[0.28em] text-primary">
+                  Explore
+                </span>
               </Link>
             ))}
           </div>
@@ -203,8 +215,8 @@ function BridalPage() {
             Dreaming of something entirely your own?
           </h2>
           <p className="mt-6 leading-relaxed text-ivory/75">
-            Commission a one-of-a-kind bridal set with our design team — from the first sketch to the
-            finished heirloom.
+            Commission a one-of-a-kind bridal set with our design team — from the first sketch to
+            the finished heirloom.
           </p>
           <div className="mt-9 flex flex-wrap justify-center gap-4">
             <Link

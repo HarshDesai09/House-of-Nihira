@@ -41,11 +41,55 @@ export interface RawOverride {
 let version = 0;
 const listeners = new Set<() => void>();
 
+/** Fields an admin override can change. */
+const OVERRIDABLE = [
+  "name",
+  "price",
+  "salePrice",
+  "gallery",
+  "description",
+  "collection",
+  "certification",
+  "sizes",
+  "weightGrams",
+  "specs",
+  "active",
+  "featured",
+  "video",
+  "dynamicPricing",
+  "karat",
+  "makingPct",
+  "stoneValue",
+] as const;
+type Overridable = Pick<Product, (typeof OVERRIDABLE)[number]>;
+
+/**
+ * Each product's values before any override touched it. `overrides` is always
+ * the full current set, so every apply first restores these and then
+ * re-applies. Without this, a cleared field (or a deleted override row) would
+ * keep its old value in a long-lived server process until it restarted.
+ */
+const baseline = new Map<string, Overridable>();
+
+function snapshot(p: Product): Overridable {
+  const s = {} as Record<string, unknown>;
+  for (const k of OVERRIDABLE) s[k] = p[k];
+  return s as Overridable;
+}
+
 /** Mutate the in-memory catalog with admin overrides, then notify subscribers. */
 export function applyProductOverrides(overrides: RawOverride[]) {
+  for (const [id, base] of baseline) {
+    const p = PRODUCTS.find((x) => x.id === id);
+    if (!p) continue;
+    const renamed = p.name !== base.name;
+    Object.assign(p, base);
+    if (renamed) assignSlug(p);
+  }
   for (const o of overrides) {
     const p = PRODUCTS.find((x) => x.id === o.productId);
     if (!p) continue;
+    if (!baseline.has(p.id)) baseline.set(p.id, snapshot(p));
     // A name change must refresh the URL slug so the link tracks the new name.
     if (o.name != null && o.name !== "" && o.name !== p.name) {
       p.name = o.name;
@@ -126,54 +170,87 @@ export interface RawCustomProduct {
 /** Append admin-created products to the in-memory catalog (idempotent). */
 export function addCustomProducts(items: RawCustomProduct[]) {
   let changed = false;
+  // `items` is the full current list. Drop custom products that were deleted
+  // in admin since the last call, so a long-lived server process stops
+  // showing them.
+  const current = new Set(items.map((c) => c.id));
+  for (const id of [...customIds]) {
+    if (current.has(id)) continue;
+    const i = PRODUCTS.findIndex((p) => p.id === id);
+    if (i >= 0) PRODUCTS.splice(i, 1);
+    customIds.delete(id);
+    baseline.delete(id);
+    changed = true;
+  }
   for (const c of items) {
-    if (PRODUCTS.some((p) => p.id === c.id)) continue;
-    PRODUCTS.push({
-      id: c.id,
-      sku: c.sku,
-      name: c.name,
-      category: (c.category as Category) || "rings",
-      collection: c.collection || "Bespoke",
-      meta: c.material?.trim() || "Bespoke creation",
-      price: c.price,
-      salePrice: c.salePrice && c.salePrice > 0 ? c.salePrice : undefined,
-      gallery: c.images && c.images.length > 0 ? c.images : c.image ? [c.image] : [],
-      description: c.description || "",
-      details: [
-        "Handcrafted in our Secunderabad atelier",
-        "BIS Hallmarked gold",
-        "Certificate of authenticity included",
-      ],
-      weightGrams: c.weightGrams != null && c.weightGrams > 0 ? c.weightGrams : undefined,
-      certification: c.certification?.trim() || undefined,
-      sizes: c.sizes && c.sizes.length > 0 ? c.sizes : undefined,
-      video: c.video?.trim() || undefined,
-      featured: c.featured || undefined,
-      dynamicPricing: c.dynamicPricing || undefined,
-      karat: c.karat ?? undefined,
-      makingPct: c.makingPct ?? undefined,
-      stoneValue: c.stoneValue ?? undefined,
-      badge: c.badge === "new" || c.badge === "bestseller" ? c.badge : undefined,
-      // Admin-provided spec rows win; otherwise derive a basic sheet.
-      specs:
-        c.specs && c.specs.length > 0
-          ? c.specs
-          : [
-              ...(c.material?.trim() ? [{ label: "Metal", value: c.material.trim() }] : []),
-              ...(c.weightGrams != null && c.weightGrams > 0
-                ? [{ label: "Weight", value: `${c.weightGrams} g` }]
-                : []),
-              ...(c.sku ? [{ label: "SKU", value: c.sku }] : []),
-            ],
-      active: c.active ?? true,
-    });
-    assignSlug(PRODUCTS[PRODUCTS.length - 1]);
+    const existing = PRODUCTS.findIndex((p) => p.id === c.id);
+    // A static catalog product with the same id always wins.
+    if (existing >= 0 && !customIds.has(c.id)) continue;
+    const built = buildCustomProduct(c);
+    if (existing >= 0) {
+      // Refresh an already-added custom product with its latest admin edits.
+      const p = PRODUCTS[existing];
+      const renamed = p.name !== built.name;
+      Object.assign(p, built, { slug: p.slug });
+      baseline.delete(p.id);
+      if (renamed) assignSlug(p);
+      changed = true;
+      continue;
+    }
+    PRODUCTS.push(built);
+    customIds.add(c.id);
+    assignSlug(built);
     changed = true;
   }
   if (changed) {
     version++;
     listeners.forEach((l) => l());
   }
+}
+
+/** Ids of products added by addCustomProducts (as opposed to the static catalog). */
+const customIds = new Set<string>();
+
+function buildCustomProduct(c: RawCustomProduct): Product {
+  return {
+    id: c.id,
+    sku: c.sku,
+    name: c.name,
+    category: (c.category as Category) || "rings",
+    collection: c.collection || "Bespoke",
+    meta: c.material?.trim() || "Bespoke creation",
+    price: c.price,
+    salePrice: c.salePrice && c.salePrice > 0 ? c.salePrice : undefined,
+    gallery: c.images && c.images.length > 0 ? c.images : c.image ? [c.image] : [],
+    description: c.description || "",
+    details: [
+      "Handcrafted in our Secunderabad atelier",
+      "BIS Hallmarked gold",
+      "Certificate of authenticity included",
+    ],
+    weightGrams: c.weightGrams != null && c.weightGrams > 0 ? c.weightGrams : undefined,
+    certification: c.certification?.trim() || undefined,
+    sizes: c.sizes && c.sizes.length > 0 ? c.sizes : undefined,
+    video: c.video?.trim() || undefined,
+    featured: c.featured || undefined,
+    dynamicPricing: c.dynamicPricing || undefined,
+    karat: c.karat ?? undefined,
+    makingPct: c.makingPct ?? undefined,
+    stoneValue: c.stoneValue ?? undefined,
+    badge: c.badge === "new" || c.badge === "bestseller" ? c.badge : undefined,
+    // Admin-provided spec rows win; otherwise derive a basic sheet.
+    specs:
+      c.specs && c.specs.length > 0
+        ? c.specs
+        : [
+            ...(c.material?.trim() ? [{ label: "Metal", value: c.material.trim() }] : []),
+            ...(c.weightGrams != null && c.weightGrams > 0
+              ? [{ label: "Weight", value: `${c.weightGrams} g` }]
+              : []),
+            ...(c.sku ? [{ label: "SKU", value: c.sku }] : []),
+          ],
+    active: c.active ?? true,
+  };
 }
 
 /** A product is shown on the storefront unless explicitly deactivated. */
