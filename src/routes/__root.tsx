@@ -17,7 +17,7 @@ import { PriceText } from "@/components/site/PriceTag";
 import { applyProductOverrides, addCustomProducts, applyProductMedia } from "@/data/overrides";
 import { productOverridesFn, customProductsFn, publicSettingsFn, productMediaFn } from "@/rpc";
 import { setPriceOnRequest } from "@/data/priceMode";
-import { useEffect } from "react";
+import { useEffect, useState } from "react";
 
 // Analytics IDs are admin-set but still injected into inline scripts, so strip
 // anything that isn't a valid id character to remove any code-injection surface.
@@ -193,13 +193,21 @@ export const Route = createRootRoute({
   // Apply admin overrides + custom products on the server before anything
   // renders, so the shop menu (and every page) reflects the real catalog on
   // first paint — deactivated/empty categories never flash into the nav.
+  //
+  // The rows are also returned as loader data, so they are serialized into the
+  // SSR payload. The client applies them before its first render (see
+  // RootComponent); otherwise it would hydrate against the static catalog and
+  // React would throw a hydration mismatch (#418) wherever an override changed
+  // a name, price or visibility.
   loader: async () => {
     try {
       const [ov, custom] = await Promise.all([productOverridesFn(), customProductsFn()]);
       addCustomProducts(custom);
       applyProductOverrides(ov);
+      return { ov, custom };
     } catch {
       /* fall back to the static catalog */
+      return { ov: [], custom: [] };
     }
   },
   head: () => ({
@@ -260,6 +268,16 @@ function RootShell({ children }: { children: React.ReactNode }) {
 }
 
 function RootComponent() {
+  const catalog = Route.useLoaderData();
+  // Runs once, during the first render and before any child renders, so the
+  // client catalog matches the server-rendered HTML at hydration time. Both
+  // calls are idempotent, so repeating them on the server is harmless.
+  useState(() => {
+    if (catalog) {
+      addCustomProducts(catalog.custom);
+      applyProductOverrides(catalog.ov);
+    }
+  });
   return (
     <LangProvider>
       <UIProvider>
