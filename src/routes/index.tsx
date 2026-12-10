@@ -1,6 +1,6 @@
 import { createFileRoute } from "@tanstack/react-router";
 import { Header } from "@/components/site/Header";
-import { Hero } from "@/components/site/Hero";
+import { Hero3D } from "@/components/site/Hero3D";
 import { TrustRibbon } from "@/components/site/TrustRibbon";
 import { FestivalBanner } from "@/components/site/FestivalBanner";
 import { Collections } from "@/components/site/Collections";
@@ -49,7 +49,7 @@ function Index() {
       <JsonLd data={organizationSchema()} />
       <JsonLd data={websiteSchema()} />
       <Header />
-      <Hero />
+      <Hero3D />
       <TrustRibbon />
       <FestivalBanner />
       <Collections />
