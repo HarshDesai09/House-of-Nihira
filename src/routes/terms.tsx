@@ -23,6 +23,7 @@ export const Route = createFileRoute("/terms")({
               "The terms and conditions governing your use of the House of Nihira website and purchases.",
           },
         ],
+    links: [{ rel: "canonical", href: "https://houseofnihira.com/terms" }],
   }),
 });
 

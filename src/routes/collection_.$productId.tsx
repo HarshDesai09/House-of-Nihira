@@ -32,7 +32,14 @@ import { Header } from "@/components/site/Header";
 import { Footer } from "@/components/site/Footer";
 import { RecentlyViewed } from "@/components/site/RecentlyViewed";
 import { EmiCalculator } from "@/components/site/EmiCalculator";
-import { JsonLd, productSchema, breadcrumbSchema, ORIGIN, absoluteUrl } from "@/components/site/JsonLd";
+import {
+  JsonLd,
+  productSchema,
+  breadcrumbSchema,
+  ORIGIN,
+  absoluteUrl,
+  productMetaDescription,
+} from "@/components/site/JsonLd";
 import { track } from "@/lib/analytics";
 import { productOverridesFn, customProductsFn } from "@/rpc";
 import {
@@ -106,22 +113,30 @@ export const Route = createFileRoute("/collection_/$productId")({
     meta: loaderData
       ? [
           { title: `${loaderData.product.name}, House of Nihira` },
-          { name: "description", content: loaderData.product.description },
+          { name: "description", content: productMetaDescription(loaderData.product) },
           { property: "og:type", content: "product" },
           { property: "og:title", content: loaderData.product.name },
-          { property: "og:description", content: loaderData.product.description },
+          { property: "og:description", content: productMetaDescription(loaderData.product) },
           // Absolute URLs — WhatsApp/Facebook ignore relative image/url paths,
           // which is why shared product links showed no preview card.
           { property: "og:image", content: absoluteUrl(loaderData.shareImage) },
-          { property: "og:url", content: `${ORIGIN}/collection/${loaderData.product.slug ?? loaderData.product.id}` },
+          {
+            property: "og:url",
+            content: `${ORIGIN}/collection/${loaderData.product.slug ?? loaderData.product.id}`,
+          },
           { name: "twitter:card", content: "summary_large_image" },
           { name: "twitter:title", content: loaderData.product.name },
-          { name: "twitter:description", content: loaderData.product.description },
+          { name: "twitter:description", content: productMetaDescription(loaderData.product) },
           { name: "twitter:image", content: absoluteUrl(loaderData.shareImage) },
         ]
       : [],
     links: loaderData
-      ? [{ rel: "canonical", href: `${ORIGIN}/collection/${loaderData.product.slug ?? loaderData.product.id}` }]
+      ? [
+          {
+            rel: "canonical",
+            href: `${ORIGIN}/collection/${loaderData.product.slug ?? loaderData.product.id}`,
+          },
+        ]
       : [],
   }),
   component: ProductPage,

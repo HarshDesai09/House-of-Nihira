@@ -16,6 +16,7 @@ export const Route = createFileRoute("/repair")({
           "Restore, repair, or redesign your treasured jewellery with House of Nihira's master craftsmen.",
       },
     ],
+    links: [{ rel: "canonical", href: "https://houseofnihira.com/repair" }],
   }),
 });
 

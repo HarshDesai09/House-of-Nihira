@@ -23,6 +23,7 @@ export const Route = createFileRoute("/privacy")({
             content: "How House of Nihira collects, uses, and protects your personal information.",
           },
         ],
+    links: [{ rel: "canonical", href: "https://houseofnihira.com/privacy" }],
   }),
 });
 

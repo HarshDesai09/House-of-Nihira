@@ -18,6 +18,7 @@ export const Route = createFileRoute("/verify")({
           "Verify the authenticity of your House of Nihira jewellery certificate, IGI, GIA, BIS Hallmark.",
       },
     ],
+    links: [{ rel: "canonical", href: "https://houseofnihira.com/verify" }],
   }),
 });
 
@@ -143,7 +144,9 @@ function VerifyPage() {
                   {result.sku && PRODUCTS.find((p) => p.sku === result.sku) && (
                     <Link
                       to="/collection/$productId"
-                      params={{ productId: productPath(PRODUCTS.find((p) => p.sku === result.sku)!.id) }}
+                      params={{
+                        productId: productPath(PRODUCTS.find((p) => p.sku === result.sku)!.id),
+                      }}
                       className="inline-block link-underline text-[11px] uppercase tracking-[0.28em] text-primary"
                     >
                       View this piece →

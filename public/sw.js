@@ -3,8 +3,10 @@
  * Network-first for navigations (always fresh when online), cache fallback
  * when offline. Static assets are cached stale-while-revalidate.
  */
-const CACHE = "nihira-v1";
-const OFFLINE_URLS = ["/", "/shop", "/manifest.webmanifest", "/icon.svg"];
+// Bump the version whenever OFFLINE_URLS or caching rules change, so old
+// caches (e.g. the redirecting /shop page) are dropped on activate.
+const CACHE = "nihira-v2";
+const OFFLINE_URLS = ["/", "/collection", "/manifest.webmanifest", "/icon.svg"];
 
 self.addEventListener("install", (e) => {
   e.waitUntil(
@@ -37,8 +39,12 @@ self.addEventListener("fetch", (e) => {
     e.respondWith(
       fetch(request)
         .then((res) => {
-          const copy = res.clone();
-          caches.open(CACHE).then((c) => c.put(request, copy));
+          // Only keep real pages: a cached redirect can't be served back for a
+          // navigation, and error pages shouldn't become the offline copy.
+          if (res.ok && !res.redirected) {
+            const copy = res.clone();
+            caches.open(CACHE).then((c) => c.put(request, copy));
+          }
           return res;
         })
         .catch(() => caches.match(request).then((r) => r || caches.match("/"))),

@@ -17,6 +17,43 @@ export const absoluteUrl = (path?: string | null) => {
   return path.startsWith("http") ? path : `${ORIGIN}${path.startsWith("/") ? "" : "/"}${path}`;
 };
 
+/** Search engines show roughly this many characters of a meta description. */
+export const META_DESCRIPTION_MAX = 160;
+
+/**
+ * Collapse whitespace and shorten text for a meta description, cutting at a
+ * word boundary and adding an ellipsis so search results aren't clipped
+ * mid-word.
+ */
+export function metaDescription(text: string, max = META_DESCRIPTION_MAX): string {
+  const clean = text.replace(/\s+/g, " ").trim();
+  if (clean.length <= max) return clean;
+  const cut = clean.slice(0, max - 1);
+  const atWord = cut.slice(0, cut.lastIndexOf(" ")) || cut;
+  return `${atWord.replace(/[\s,;:.–-]+$/, "")}…`;
+}
+
+/**
+ * A product's meta description: its own description when set, otherwise one
+ * built from its name, materials and collection (admin-created products often
+ * have no description).
+ */
+export function productMetaDescription(p: {
+  name: string;
+  description?: string;
+  meta?: string;
+  collection?: string;
+}): string {
+  if (p.description?.trim()) return metaDescription(p.description);
+  const parts = [
+    `${p.name} by House of Nihira`,
+    p.meta?.trim() ? `, ${p.meta.trim()}` : "",
+    p.collection?.trim() ? `, from the ${p.collection.trim()} collection` : "",
+    ". Handcrafted in our Secunderabad atelier, BIS hallmarked and certified. Enquire on WhatsApp.",
+  ];
+  return metaDescription(parts.join(""));
+}
+
 /**
  * Build a full set of page head tags (title + description + Open Graph + Twitter
  * + canonical) so a shared link shows a page-specific preview card instead of
@@ -31,6 +68,7 @@ export function pageHead(opts: {
 }) {
   const url = `${ORIGIN}${opts.path}`;
   const image = absoluteUrl(opts.image || "/og-image.jpg");
+  opts = { ...opts, description: metaDescription(opts.description) };
   return {
     meta: [
       { title: opts.title },

@@ -16,6 +16,7 @@ export const Route = createFileRoute("/appointment")({
           "Book a private virtual or in-store appointment with a House of Nihira jewellery consultant.",
       },
     ],
+    links: [{ rel: "canonical", href: "https://houseofnihira.com/appointment" }],
   }),
 });
 

@@ -16,6 +16,7 @@ export const Route = createFileRoute("/returns")({
         content: "Start a return or exchange for your House of Nihira order.",
       },
     ],
+    links: [{ rel: "canonical", href: "https://houseofnihira.com/returns" }],
   }),
 });
 
@@ -80,8 +81,8 @@ function ReturnsPage() {
           </h1>
           <p className="mt-7 text-base text-muted-foreground leading-relaxed max-w-lg">
             We accept returns within {BUSINESS.returns.returnDays} days of delivery for unworn,
-            unaltered pieces in original
-            packaging. Custom-designed and engraved pieces are final sale.
+            unaltered pieces in original packaging. Custom-designed and engraved pieces are final
+            sale.
           </p>
         </div>
       </section>
@@ -129,7 +130,9 @@ function ReturnsPage() {
                 <Check className="h-6 w-6 text-primary" />
               </div>
               <p className="eyebrow">Request Received</p>
-              <h2 className="font-display text-3xl">We'll be in touch within {BUSINESS.returns.responseHours} hours.</h2>
+              <h2 className="font-display text-3xl">
+                We'll be in touch within {BUSINESS.returns.responseHours} hours.
+              </h2>
               <p className="text-muted-foreground text-sm leading-relaxed max-w-sm">
                 Check your inbox for a confirmation. Your prepaid return label will be attached.
               </p>
@@ -140,7 +143,10 @@ function ReturnsPage() {
                 >
                   Start another
                 </button>
-                <Link to="/collection" className="text-[11px] uppercase tracking-[0.24em] link-underline">
+                <Link
+                  to="/collection"
+                  className="text-[11px] uppercase tracking-[0.24em] link-underline"
+                >
                   Browse Collection
                 </Link>
               </div>

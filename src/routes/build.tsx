@@ -21,6 +21,7 @@ export const Route = createFileRoute("/build")({
         content: "Design your own ring, choose your metal, stone, and size.",
       },
     ],
+    links: [{ rel: "canonical", href: "https://houseofnihira.com/build" }],
   }),
 });
 
