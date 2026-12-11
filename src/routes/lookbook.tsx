@@ -1,9 +1,24 @@
 import { createFileRoute, Link } from "@tanstack/react-router";
-import { productPath } from "@/data/products";
+import { getProduct, productPath } from "@/data/products";
 import { Header } from "@/components/site/Header";
 import { Footer } from "@/components/site/Footer";
 import { pageHead } from "@/components/site/JsonLd";
-import { LOOKS, EDITORIALS } from "@/data/content/lookbook";
+import { LOOKS, EDITORIALS, type Look } from "@/data/content/lookbook";
+import { activeCategories, isActive, useProductOverrides } from "@/data/overrides";
+
+/**
+ * Where a look links to: its product page when that product exists and is
+ * shown, otherwise its category, or the whole collection when the category
+ * is hidden. Lookbook pieces are editorial and need not be catalogue items.
+ */
+function lookLink(look: Look) {
+  const p = getProduct(look.id);
+  if (p && isActive(p))
+    return { to: "/collection/$productId", params: { productId: productPath(p) } } as const;
+  if (activeCategories().has(look.category))
+    return { to: "/collection", search: { c: look.category } } as const;
+  return { to: "/collection" } as const;
+}
 
 export const Route = createFileRoute("/lookbook")({
   component: LookbookPage,
@@ -16,8 +31,9 @@ export const Route = createFileRoute("/lookbook")({
     }),
 });
 
-
 function LookbookPage() {
+  // Re-render once admin overrides (hidden products/categories) are applied.
+  useProductOverrides();
   return (
     <main className="min-h-screen bg-background text-foreground">
       <Header />
@@ -42,8 +58,7 @@ function LookbookPage() {
             {LOOKS.map((look) => (
               <Link
                 key={look.id}
-                to="/collection/$productId"
-                params={{ productId: productPath(look.id) }}
+                {...lookLink(look)}
                 className={`group relative overflow-hidden bg-secondary/40 ${look.span}`}
               >
                 <img

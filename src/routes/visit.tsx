@@ -297,6 +297,7 @@ export const Route = createFileRoute("/visit")({
       },
       { property: "og:image", content: workshop },
     ],
+    links: [{ rel: "canonical", href: "https://houseofnihira.com/visit" }],
   }),
 });
 

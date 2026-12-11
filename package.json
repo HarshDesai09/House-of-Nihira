@@ -17,8 +17,7 @@
     "db:migrate": "wrangler d1 migrations apply nihira-db --remote",
     "deploy": "vite build && wrangler deploy",
     "cf:login": "wrangler login",
-    "cf:secrets": "node scripts/set-secrets.mjs",
-    "gen:sitemap": "node scripts/gen-sitemap.mjs"
+    "cf:secrets": "node scripts/set-secrets.mjs"
   },
   "dependencies": {
     "@cloudflare/vite-plugin": "^1.25.5",

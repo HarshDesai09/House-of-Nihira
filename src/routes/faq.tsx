@@ -28,6 +28,7 @@ export const Route = createFileRoute("/faq")({
               "Frequently asked questions about shipping, returns, ring sizing, custom orders, and more.",
           },
         ],
+    links: [{ rel: "canonical", href: "https://houseofnihira.com/faq" }],
   }),
 });
 

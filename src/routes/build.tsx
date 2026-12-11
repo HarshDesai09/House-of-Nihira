@@ -4,7 +4,6 @@ import { Check, ChevronRight } from "lucide-react";
 import { Header } from "@/components/site/Header";
 import { Footer } from "@/components/site/Footer";
 import { formatPrice } from "@/data/products";
-import { useCart } from "@/store/cart";
 import { usePriceOnRequest, PRICE_ON_REQUEST_LABEL } from "@/data/priceMode";
 import { STORE } from "@/data/brand";
 const heroRing = "/img/hero-ring-still.jpg";
@@ -117,21 +116,12 @@ function BuildPage() {
   const [metal, setMetal] = useState<Metal | null>(null);
   const [stone, setStone] = useState<Stone | null>(null);
   const [size, setSize] = useState<string | null>(null);
-  const [added, setAdded] = useState(false);
-  const { add } = useCart();
   const poa = usePriceOnRequest();
 
   const price = BASE_PRICE + (metal?.priceAdd ?? 0) + (stone?.priceAdd ?? 0);
 
   const canNext = [!!metal, !!stone, !!size, true];
 
-  const handleAdd = () => {
-    add("celestia-diamond-ring", { qty: 1, size: size ?? undefined });
-    setAdded(true);
-  };
-
-  // In price-on-request mode, custom builds route to a WhatsApp enquiry
-  // instead of the (disabled) cart, with the chosen options prefilled.
   const waText =
     `Hello House of Nihira! I'd like to enquire about a custom ring.` +
     (metal ? ` Metal: ${metal.name}.` : "") +
@@ -325,28 +315,16 @@ function BuildPage() {
                     stone selection and final pricing before production begins. Lead time: 4–6
                     weeks.
                   </p>
-                  {poa ? (
-                    <a
-                      href={waHref}
-                      target="_blank"
-                      rel="noopener noreferrer"
-                      className="mt-8 block w-full text-center bg-foreground text-background py-4 text-[11px] uppercase tracking-[0.28em] hover:bg-primary transition-colors duration-500"
-                    >
-                      Enquire on WhatsApp
-                    </a>
-                  ) : added ? (
-                    <div className="mt-8 bg-primary/10 border border-primary/20 px-6 py-4 text-sm text-primary flex items-center gap-2">
-                      <Check className="h-4 w-4" />
-                      Added to your bag. Our team will confirm your custom order within 24 hours.
-                    </div>
-                  ) : (
-                    <button
-                      onClick={handleAdd}
-                      className="mt-8 w-full bg-foreground text-background py-4 text-[11px] uppercase tracking-[0.28em] hover:bg-primary transition-colors duration-500"
-                    >
-                      Add Custom Ring to Bag, {formatPrice(price)}
-                    </button>
-                  )}
+                  {/* The store is enquiry-only (no cart), so custom builds always
+                      go to a WhatsApp enquiry with the chosen options prefilled. */}
+                  <a
+                    href={waHref}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className="mt-8 block w-full text-center bg-foreground text-background py-4 text-[11px] uppercase tracking-[0.28em] hover:bg-primary transition-colors duration-500"
+                  >
+                    Enquire on WhatsApp
+                  </a>
                 </div>
               )}
 

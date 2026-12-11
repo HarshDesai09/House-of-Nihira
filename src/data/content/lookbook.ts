@@ -1,4 +1,6 @@
 // Lookbook editorial pieces + editorial features. Content data (images map here).
+import type { Category } from "@/data/products";
+
 const heroRing = "/img/hero-ring-still.jpg";
 const workshop = "/img/atelier-workshop.jpg";
 const hands = "/img/atelier-hands.jpg";
@@ -11,7 +13,10 @@ const pearlEarrings = "/img/p-earrings-pearl.jpg";
 const feature = "/img/collection-feature.jpg";
 
 export interface Look {
+  /** Catalogue product id, if this look is a real product. */
   id: string;
+  /** Category to fall back to when the product is missing or hidden. */
+  category: Category;
   title: string;
   caption: string;
   image: string;
@@ -21,6 +26,7 @@ export interface Look {
 export const LOOKS: Look[] = [
   {
     id: "celestia-diamond-ring",
+    category: "rings",
     title: "Celestia Diamond Ring",
     caption: "The solitaire that says everything without a word.",
     image: heroRing,
@@ -28,6 +34,7 @@ export const LOOKS: Look[] = [
   },
   {
     id: "vellore-emerald-halo",
+    category: "rings",
     title: "Vellore Emerald Halo",
     caption: "Colombia, set in Secunderabad.",
     image: emeraldRing,
@@ -35,6 +42,7 @@ export const LOOKS: Look[] = [
   },
   {
     id: "noir-sapphire-signet",
+    category: "rings",
     title: "Noir Sapphire Signet",
     caption: "Quiet authority.",
     image: sapphireRing,
@@ -42,6 +50,7 @@ export const LOOKS: Look[] = [
   },
   {
     id: "solstice-diamond-necklace",
+    category: "necklaces",
     title: "Solstice Rivière",
     caption: "Light, multiplied.",
     image: necklace,
@@ -49,6 +58,7 @@ export const LOOKS: Look[] = [
   },
   {
     id: "etoile-diamond-studs",
+    category: "earrings",
     title: "Étoile Diamond Studs",
     caption: "The studs you reach for every morning.",
     image: earrings,
@@ -56,6 +66,7 @@ export const LOOKS: Look[] = [
   },
   {
     id: "perla-pearl-drops",
+    category: "earrings",
     title: "Perla South Sea Drops",
     caption: "Baroque, luminous, unmistakable.",
     image: pearlEarrings,
@@ -63,6 +74,7 @@ export const LOOKS: Look[] = [
   },
   {
     id: "noir-royale-bracelet",
+    category: "bracelets",
     title: "Noir Royale Tennis",
     caption: "Fifty brilliants, one wrist.",
     image: bracelet,
