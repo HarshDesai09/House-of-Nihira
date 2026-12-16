@@ -22,8 +22,7 @@ export const Route = createFileRoute("/bridal-planner")({
 
 const CHECKLIST_KEY = "hon_bridal_checklist_v1";
 
-
-import { useProductOverrides } from "@/data/overrides";
+import { useProductOverrides, visibleProducts } from "@/data/overrides";
 
 function BridalPlannerPage() {
   useProductOverrides();
@@ -51,7 +50,7 @@ function BridalPlannerPage() {
   // Budget allocation, suggest one piece per essential category within budget
   const perCategory = budget / essentialCount;
   const suggestions = CHECKLIST.filter((c) => c.essential).map((item) => {
-    const inCategory = PRODUCTS.filter((p) => p.category === item.category);
+    const inCategory = visibleProducts().filter((p) => p.category === item.category);
     const best =
       inCategory.filter((p) => p.price <= perCategory * 1.5).sort((a, b) => b.price - a.price)[0] ||
       inCategory.sort((a, b) => a.price - b.price)[0];
@@ -186,10 +185,14 @@ function BridalPlannerPage() {
                 ({ item, product }) =>
                   product && (
                     <li key={item.id} className="p-4 flex items-center gap-4">
+                      {/* Same destination as the name link beside it, so it's
+                          hidden from screen readers and skipped by Tab. */}
                       <Link
                         to="/collection/$productId"
                         params={{ productId: productPath(product.id) }}
                         className="w-14 h-14 bg-secondary overflow-hidden shrink-0"
+                        aria-hidden="true"
+                        tabIndex={-1}
                       >
                         <img
                           src={product.gallery[0]}

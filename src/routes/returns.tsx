@@ -209,10 +209,14 @@ function ReturnsPage() {
               />
 
               <div>
-                <label className="block text-[11px] uppercase tracking-[0.22em] text-muted-foreground mb-2">
+                <label
+                  htmlFor="return-reason"
+                  className="block text-[11px] uppercase tracking-[0.22em] text-muted-foreground mb-2"
+                >
                   Reason
                 </label>
                 <select
+                  id="return-reason"
                   required
                   value={reason}
                   onChange={(e) => setReason(e.target.value)}

@@ -1,8 +1,9 @@
 import { createFileRoute, Link } from "@tanstack/react-router";
 import { Header } from "@/components/site/Header";
 import { Footer } from "@/components/site/Footer";
-import { PRODUCTS } from "@/data/products";
-import { productPath } from "@/data/products";
+import { CATEGORY_LABEL, productPath } from "@/data/products";
+import { activeCategories, useProductOverrides, visibleProducts } from "@/data/overrides";
+import { liveCollections } from "@/data/content/collections";
 import { publishedPagesFn } from "@/rpc";
 import { POSTS } from "@/data/content/journal";
 
@@ -20,63 +21,66 @@ export const Route = createFileRoute("/sitemap")({
   }),
 });
 
-const SECTIONS = [
-  {
-    title: "Shop",
-    links: [
-      { label: "All Jewelry", to: "/collection" },
-      { label: "Rings", to: "/collection?c=rings" },
-      { label: "Chains & Necklaces", to: "/collection?c=necklaces" },
-      { label: "Pendants", to: "/collection?c=pendants" },
-      { label: "Earrings", to: "/collection?c=earrings" },
-      { label: "Bracelets", to: "/collection?c=bracelets" },
-      { label: "Ring Builder", to: "/build" },
-      { label: "Lookbook", to: "/lookbook" },
-    ],
-  },
-  {
-    title: "Collections",
-    links: [
-      { label: "Maison Signature", to: "/collections/maison-signature" },
-      { label: "Heritage", to: "/collections/heritage" },
-      { label: "Celestial", to: "/collections/celestial" },
-      { label: "Noir Royale", to: "/collections/noir-royale" },
-      { label: "Eternity", to: "/collections/eternity" },
-    ],
-  },
-  {
-    title: "Services",
-    links: [
-      { label: "Custom Design", to: "/atelier" },
-      { label: "Gift Cards", to: "/gift-cards" },
-      { label: "Gift Registry", to: "/registry" },
-      { label: "Refer a Friend", to: "/refer" },
-      { label: "Maison Members", to: "/loyalty" },
-    ],
-  },
-  {
-    title: "Help",
-    links: [
-      { label: "FAQ", to: "/faq" },
-      { label: "Care Guide", to: "/care" },
-      { label: "Returns & Exchanges", to: "/returns" },
-      { label: "Track Order", to: "/track" },
-      { label: "Visit Our Store", to: "/visit" },
-    ],
-  },
-  {
-    title: "Company",
-    links: [
-      { label: "Our Story", to: "/about" },
-      { label: "Journal", to: "/journal" },
-      { label: "Wishlist", to: "/wishlist" },
-      { label: "Your Bag", to: "/cart" },
-    ],
-  },
+type SitemapLink = { label: string; to: string };
+
+/** Fixed sections. Only pages that are switched on (the disabled shop pages
+ *  redirect home, so they're left out). Shop and Collections are added at
+ *  render time from what's actually visible. */
+const SERVICES: SitemapLink[] = [
+  { label: "Book an Appointment", to: "/appointment" },
+  { label: "Repair & Restoration", to: "/repair" },
+  { label: "Buyback & Exchange", to: "/buyback" },
+  { label: "Verify Certificate", to: "/verify" },
+  { label: "Find Your Style", to: "/stylist" },
+  { label: "Birthstone Finder", to: "/birthstone" },
+  { label: "Bridal Planner", to: "/bridal-planner" },
+];
+const HELP: SitemapLink[] = [
+  { label: "FAQ", to: "/faq" },
+  { label: "Care Guide", to: "/care" },
+  { label: "Returns & Exchanges", to: "/returns" },
+  { label: "Shipping & Refunds", to: "/shipping-policy" },
+  { label: "Visit Our Store", to: "/visit" },
+  { label: "Our Stores", to: "/stores" },
+];
+const COMPANY: SitemapLink[] = [
+  { label: "Our Story", to: "/about" },
+  { label: "Journal", to: "/journal" },
+  { label: "Wishlist", to: "/wishlist" },
+  { label: "Privacy Policy", to: "/privacy" },
+  { label: "Terms of Service", to: "/terms" },
 ];
 
+function sitemapSections(): { title: string; links: SitemapLink[] }[] {
+  const shop: SitemapLink[] = [
+    { label: "All Jewellery", to: "/collection" },
+    ...[...activeCategories()].map((c) => ({
+      label: CATEGORY_LABEL[c],
+      to: `/collection?c=${c}`,
+    })),
+    { label: "The Bridal Edit", to: "/bridal" },
+    { label: "Shop by Occasion", to: "/occasions" },
+    { label: "Ring Builder", to: "/build" },
+    { label: "Lookbook", to: "/lookbook" },
+  ];
+  const collections = liveCollections().map(([slug, m]) => ({
+    label: m.name,
+    to: `/collections/${slug}`,
+  }));
+  return [
+    { title: "Shop", links: shop },
+    ...(collections.length > 0 ? [{ title: "Collections", links: collections }] : []),
+    { title: "Services", links: SERVICES },
+    { title: "Help", links: HELP },
+    { title: "Company", links: COMPANY },
+  ];
+}
+
 function SitemapPage() {
+  useProductOverrides();
   const { pages } = Route.useLoaderData() as { pages: { slug: string; title: string }[] };
+  const sections = sitemapSections();
+  const products = visibleProducts();
   return (
     <main className="min-h-screen bg-background text-foreground">
       <Header />
@@ -91,7 +95,7 @@ function SitemapPage() {
       <section className="py-16 lg:py-24">
         <div className="mx-auto max-w-7xl px-6 lg:px-10">
           <div className="grid sm:grid-cols-2 lg:grid-cols-5 gap-10">
-            {SECTIONS.map((section) => (
+            {sections.map((section) => (
               <div key={section.title}>
                 <p className="eyebrow mb-6">{section.title}</p>
                 <ul className="space-y-3">
@@ -112,9 +116,9 @@ function SitemapPage() {
 
           {/* Products */}
           <div className="mt-16 border-t border-border pt-12">
-            <p className="eyebrow mb-8">All Products ({PRODUCTS.length})</p>
+            <p className="eyebrow mb-8">All Products ({products.length})</p>
             <div className="grid sm:grid-cols-2 lg:grid-cols-4 gap-x-8 gap-y-2">
-              {PRODUCTS.map((p) => (
+              {products.map((p) => (
                 <Link
                   key={p.id}
                   to="/collection/$productId"

@@ -7,13 +7,13 @@ import { useCurrency } from "@/store/ui";
 import { useAuth } from "@/store/auth";
 import { useLoginEnabled } from "@/store/login-enabled";
 import { useCompare } from "@/store/compare";
-import { PRODUCTS, formatPrice, type Category } from "@/data/products";
+import { formatPrice, type Category } from "@/data/products";
 import { productPath } from "@/data/products";
 import { publicSettingsFn } from "@/rpc";
 import { usePriceOnRequest } from "@/data/priceMode";
 import { PriceText } from "@/components/site/PriceTag";
 import { SHOP_NAV } from "@/config/navigation";
-import { useProductOverrides, activeCategories } from "@/data/overrides";
+import { useProductOverrides, activeCategories, visibleProducts } from "@/data/overrides";
 
 const BRAND = BRAND_INFO.name;
 
@@ -36,13 +36,15 @@ function SearchOverlay({ onClose }: { onClose: () => void }) {
 
   const results =
     query.trim().length >= 2
-      ? PRODUCTS.filter(
-          (p) =>
-            p.name.toLowerCase().includes(query.toLowerCase()) ||
-            p.category.toLowerCase().includes(query.toLowerCase()) ||
-            p.meta.toLowerCase().includes(query.toLowerCase()) ||
-            (p.sku && p.sku.toLowerCase().includes(query.toLowerCase())),
-        ).slice(0, 6)
+      ? visibleProducts()
+          .filter(
+            (p) =>
+              p.name.toLowerCase().includes(query.toLowerCase()) ||
+              p.category.toLowerCase().includes(query.toLowerCase()) ||
+              p.meta.toLowerCase().includes(query.toLowerCase()) ||
+              (p.sku && p.sku.toLowerCase().includes(query.toLowerCase())),
+          )
+          .slice(0, 6)
       : [];
 
   return (

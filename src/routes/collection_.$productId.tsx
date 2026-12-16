@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useMemo, useRef, useState } from "react";
+import { useCallback, useEffect, useRef, useState } from "react";
 import { createFileRoute, Link, notFound, redirect } from "@tanstack/react-router";
 import {
   ArrowLeft,
@@ -41,7 +41,7 @@ import {
   productMetaDescription,
 } from "@/components/site/JsonLd";
 import { track } from "@/lib/analytics";
-import { productOverridesFn, customProductsFn } from "@/rpc";
+import { loadCatalog } from "@/data/catalog-loader";
 import {
   submitReviewFn,
   listReviewsFn,
@@ -50,7 +50,7 @@ import {
   listQuestionsFn,
   publicSettingsFn,
 } from "@/rpc";
-import { useProductOverrides, applyProductOverrides, addCustomProducts } from "@/data/overrides";
+import { useProductOverrides, visibleProducts } from "@/data/overrides";
 import { useWishlist, useCartDrawer, trackRecentlyViewed } from "@/store/cart";
 import { useCurrency } from "@/store/ui";
 import { useCompare } from "@/store/compare";
@@ -62,15 +62,7 @@ export const Route = createFileRoute("/collection_/$productId")({
     // Apply admin overrides + custom products on the server too. Otherwise a
     // renamed product (slug derived from its name) or an admin-created product
     // would 404 on a direct load, and the canonical/redirect slug would be stale.
-    let overrides: Awaited<ReturnType<typeof productOverridesFn>> = [];
-    try {
-      const [ov, custom] = await Promise.all([productOverridesFn(), customProductsFn()]);
-      addCustomProducts(custom);
-      applyProductOverrides(ov);
-      overrides = ov;
-    } catch {
-      /* fall back to the static catalog */
-    }
+    const { ov: overrides } = await loadCatalog();
 
     const product = getProduct(params.productId);
     if (!product) throw notFound();
@@ -113,6 +105,9 @@ export const Route = createFileRoute("/collection_/$productId")({
     meta: loaderData
       ? [
           { title: `${loaderData.product.name}, House of Nihira` },
+          // Products hidden in admin stay viewable by direct link (admin's
+          // "View on storefront", old shared links) but shouldn't be indexed.
+          ...(loaderData.product.active === false ? [{ name: "robots", content: "noindex" }] : []),
           { name: "description", content: productMetaDescription(loaderData.product) },
           { property: "og:type", content: "product" },
           { property: "og:title", content: loaderData.product.name },
@@ -1046,13 +1041,13 @@ function ProductPage() {
       .catch(() => {});
   }, []);
 
-  const related = useMemo(
-    () =>
-      PRODUCTS.filter((p) => p.id !== product.id && p.category === product.category)
-        .concat(PRODUCTS.filter((p) => p.id !== product.id && p.category !== product.category))
-        .slice(0, 3),
-    [product.id, product.category],
-  );
+  // Same category first, then others; computed each render (cheap) so it
+  // follows admin changes such as newly hidden products.
+  const others = visibleProducts().filter((p) => p.id !== product.id);
+  const related = others
+    .filter((p) => p.category === product.category)
+    .concat(others.filter((p) => p.category !== product.category))
+    .slice(0, 3);
 
   const { gem: gemSpecs, other: otherSpecs, cert: certSpecs } = groupSpecs(product.specs);
 

@@ -1,6 +1,11 @@
 import { describe, expect, it } from "vitest";
 import { PRODUCTS } from "./products";
-import { addCustomProducts, applyProductOverrides, type RawCustomProduct } from "./overrides";
+import {
+  addCustomProducts,
+  applyProductOverrides,
+  visibleProducts,
+  type RawCustomProduct,
+} from "./overrides";
 
 const ID = "hon-royal-emerald-halo";
 const product = () => PRODUCTS.find((p) => p.id === ID)!;
@@ -64,5 +69,14 @@ describe("addCustomProducts", () => {
     expect(product().name).toBe(name);
     addCustomProducts([]);
     expect(product()).toBeDefined();
+  });
+});
+
+describe("visibleProducts", () => {
+  it("leaves out products hidden in admin", () => {
+    applyProductOverrides([{ productId: ID, active: false }]);
+    expect(visibleProducts().some((p) => p.id === ID)).toBe(false);
+    applyProductOverrides([]);
+    expect(visibleProducts().some((p) => p.id === ID)).toBe(true);
   });
 });

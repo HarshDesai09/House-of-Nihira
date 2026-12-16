@@ -2,6 +2,7 @@ import { useEffect, useState } from "react";
 import { Link } from "@tanstack/react-router";
 import { getRecentlyViewed } from "@/store/cart";
 import { PRODUCTS, sellingPrice } from "@/data/products";
+import { isActive, useProductOverrides } from "@/data/overrides";
 import { productPath } from "@/data/products";
 import { PriceText } from "@/components/site/PriceTag";
 import { CardGallery } from "@/components/site/CardGallery";
@@ -14,9 +15,10 @@ export function RecentlyViewed({ excludeId }: { excludeId?: string }) {
     setIds(recent.slice(0, 4));
   }, [excludeId]);
 
+  useProductOverrides();
   const products = ids
     .map((id) => PRODUCTS.find((p) => p.id === id))
-    .filter(Boolean) as typeof PRODUCTS;
+    .filter((p): p is (typeof PRODUCTS)[number] => !!p && isActive(p));
 
   if (products.length === 0) return null;
 
@@ -40,7 +42,11 @@ export function RecentlyViewed({ excludeId }: { excludeId?: string }) {
                   className="absolute inset-0 z-10"
                 />
               </div>
-              <Link to="/collection/$productId" params={{ productId: productPath(p.id) }} className="block mt-3">
+              <Link
+                to="/collection/$productId"
+                params={{ productId: productPath(p.id) }}
+                className="block mt-3"
+              >
                 <h3 className="font-display text-base leading-tight">{p.name}</h3>
                 <PriceText
                   amount={sellingPrice(p)}

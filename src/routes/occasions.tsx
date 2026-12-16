@@ -18,8 +18,7 @@ export const Route = createFileRoute("/occasions")({
     }),
 });
 
-
-import { useProductOverrides } from "@/data/overrides";
+import { useProductOverrides, visibleProducts } from "@/data/overrides";
 
 function OccasionsPage() {
   useProductOverrides();
@@ -158,6 +157,7 @@ function OccasionsPage() {
 }
 
 function OCCASIONS_PRODUCTS(occ: Occasion) {
-  const matched = PRODUCTS.filter((p) => occ.categories.includes(p.category));
-  return matched.length >= 3 ? matched : PRODUCTS.slice(0, 3);
+  const visible = visibleProducts();
+  const matched = visible.filter((p) => occ.categories.includes(p.category));
+  return matched.length >= 3 ? matched : visible.slice(0, 3);
 }

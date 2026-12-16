@@ -257,6 +257,15 @@ function buildCustomProduct(c: RawCustomProduct): Product {
 export const isActive = (p: Product) => p.active !== false;
 
 /**
+ * Products shown on the storefront: everything except those hidden in admin.
+ * Use this, not PRODUCTS, for any list a visitor sees (search, suggestions,
+ * collections, related pieces). PRODUCTS is only for lookups by id/slug and
+ * admin. Call `useProductOverrides()` in the component so it re-renders when
+ * admin changes load.
+ */
+export const visibleProducts = (): Product[] => PRODUCTS.filter(isActive);
+
+/**
  * Categories that currently have at least one active product. Used to hide
  * empty categories (all products deactivated) from the shop menus. Reactive —
  * call `useProductOverrides()` in the component so it recomputes once overrides

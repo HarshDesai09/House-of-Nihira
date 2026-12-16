@@ -20,20 +20,21 @@ export const Route = createFileRoute("/birthstone")({
     }),
 });
 
-
-import { useProductOverrides } from "@/data/overrides";
+import { useProductOverrides, visibleProducts } from "@/data/overrides";
 
 function BirthstonePage() {
   useProductOverrides();
   const [selected, setSelected] = useState<Rashi | null>(null);
 
   const matches = selected
-    ? PRODUCTS.filter(
-        (p) =>
-          p.name.toLowerCase().includes(selected.keyword) ||
-          p.meta.toLowerCase().includes(selected.keyword) ||
-          p.description.toLowerCase().includes(selected.keyword),
-      ).slice(0, 4)
+    ? visibleProducts()
+        .filter(
+          (p) =>
+            p.name.toLowerCase().includes(selected.keyword) ||
+            p.meta.toLowerCase().includes(selected.keyword) ||
+            p.description.toLowerCase().includes(selected.keyword),
+        )
+        .slice(0, 4)
     : [];
 
   return (
@@ -165,7 +166,9 @@ function BirthstonePage() {
                         />
                       </div>
                       <p className="mt-3 font-display text-base leading-tight">{p.name}</p>
-                      <p className="text-xs text-primary mt-1"><PriceText amount={sellingPrice(p)} /></p>
+                      <p className="text-xs text-primary mt-1">
+                        <PriceText amount={sellingPrice(p)} />
+                      </p>
                     </Link>
                   ))}
                 </div>

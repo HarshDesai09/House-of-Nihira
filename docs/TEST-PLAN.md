@@ -59,6 +59,33 @@ Last run: 11 Dec 2026, against houseofnihira.com (live version `4e4b1bdd`) and
 6. Customer login is broken on live until `da75630` is deployed (paused page)
    or an SMS key is set.
 
+## 2b. Follow-up run, 16–17 Dec 2026
+
+Content checks (not just status codes) found:
+
+1. ✅ *Fixed:* **Journal articles showed the Journal list.** `journal.$slug.tsx`
+   was nested under `journal.tsx`, which never renders `<Outlet />`. Renamed to
+   `journal_.$slug.tsx`. This also removed a second, conflicting canonical.
+   Guarded by a test: nested pages need a parent that renders `<Outlet />`.
+2. ✅ *Fixed:* **Hidden products appeared on the storefront** (header search,
+   `/collections/heritage`, Bridal Planner, HTML sitemap, and the Birthstone,
+   Occasions, Style quiz and "You may also like" lists). Lists now use
+   `visibleProducts()`; a test fails if storefront code lists `PRODUCTS`
+   without filtering hidden ones. Hidden products' own pages stay viewable
+   (admin's "View on storefront") but are `noindex`.
+3. ✅ *Fixed:* **4 of 5 collection pages were empty** but linked and in the
+   sitemap. Only collections with visible products are linked or listed;
+   empty ones are `noindex`.
+4. ✅ *Fixed:* HTML sitemap page linked to disabled pages (gift cards,
+   registry, refer, loyalty, track, bag) and the hidden Necklaces category.
+5. ✅ *Fixed:* Bridal Planner thumbnail links had no accessible name; 3
+   Buyback/Returns dropdowns weren't connected to their labels.
+6. Collection pages now wait for admin changes before listing products
+   (shared `loadCatalog()`), as product pages already did.
+
+Crawler gap: it followed redirects, so internal links to disabled pages
+(which redirect home) counted as OK. Flag internal links that redirect.
+
 ## 3. Gaps and what to add (in priority order)
 
 1. **CI runs only unit tests.** Add `npx tsc --noEmit` and `npm run build` to

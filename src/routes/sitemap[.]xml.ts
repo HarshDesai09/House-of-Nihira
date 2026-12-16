@@ -6,15 +6,11 @@
  * renamed products appear under their current URL, with no manual step.
  */
 import { createFileRoute } from "@tanstack/react-router";
-import { PRODUCTS, productPath } from "@/data/products";
+import { productPath } from "@/data/products";
 import { POSTS } from "@/data/content/journal";
-import {
-  activeCategories,
-  addCustomProducts,
-  applyProductOverrides,
-  isActive,
-} from "@/data/overrides";
-import { customProductsFn, productOverridesFn } from "@/rpc";
+import { liveCollections } from "@/data/content/collections";
+import { activeCategories, visibleProducts } from "@/data/overrides";
+import { loadCatalog } from "@/data/catalog-loader";
 
 const ORIGIN = "https://houseofnihira.com";
 
@@ -45,8 +41,6 @@ const STATIC_PAGES: [path: string, priority: string, freq: string][] = [
   ["/terms", "0.3", "yearly"],
 ];
 
-const COLLECTION_SLUGS = ["maison-signature", "heritage", "celestial", "noir-royale", "eternity"];
-
 const xmlEscape = (s: string) =>
   s.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;");
 
@@ -54,19 +48,14 @@ const entry = (path: string, priority: string, freq: string) =>
   `  <url>\n    <loc>${xmlEscape(ORIGIN + path)}</loc>\n    <changefreq>${freq}</changefreq>\n    <priority>${priority}</priority>\n  </url>`;
 
 export async function buildSitemap(): Promise<string> {
-  try {
-    const [ov, custom] = await Promise.all([productOverridesFn(), customProductsFn()]);
-    addCustomProducts(custom);
-    applyProductOverrides(ov);
-  } catch {
-    /* fall back to the static catalogue */
-  }
+  await loadCatalog();
   const categories = [...activeCategories()];
-  const products = PRODUCTS.filter(isActive);
+  const products = visibleProducts();
   const urls = [
     ...STATIC_PAGES.map(([p, pr, f]) => entry(p, pr, f)),
     ...categories.map((c) => entry(`/collection?c=${c}`, "0.8", "daily")),
-    ...COLLECTION_SLUGS.map((s) => entry(`/collections/${s}`, "0.7", "weekly")),
+    // Only collections with visible products; empty ones are dead ends.
+    ...liveCollections().map(([slug]) => entry(`/collections/${slug}`, "0.7", "weekly")),
     ...products.map((p) => entry(`/collection/${productPath(p)}`, "0.8", "weekly")),
     ...POSTS.map((post) => entry(`/journal/${post.slug}`, "0.6", "monthly")),
   ];

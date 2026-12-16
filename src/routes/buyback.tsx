@@ -254,10 +254,14 @@ function BuybackForm() {
       />
       <div className="grid sm:grid-cols-3 gap-4">
         <div>
-          <label className="block text-[10px] uppercase tracking-[0.2em] text-muted-foreground mb-1.5">
+          <label
+            htmlFor="buyback-item"
+            className="block text-[10px] uppercase tracking-[0.2em] text-muted-foreground mb-1.5"
+          >
             Item
           </label>
           <select
+            id="buyback-item"
             value={f.itemType}
             onChange={(e) => set("itemType", e.target.value)}
             className="w-full bg-background border border-border px-3 py-3 text-sm outline-none focus:border-foreground capitalize"
@@ -270,10 +274,14 @@ function BuybackForm() {
           </select>
         </div>
         <div>
-          <label className="block text-[10px] uppercase tracking-[0.2em] text-muted-foreground mb-1.5">
+          <label
+            htmlFor="buyback-purity"
+            className="block text-[10px] uppercase tracking-[0.2em] text-muted-foreground mb-1.5"
+          >
             Purity
           </label>
           <select
+            id="buyback-purity"
             value={f.purity}
             onChange={(e) => set("purity", e.target.value)}
             className="w-full bg-background border border-border px-3 py-3 text-sm outline-none focus:border-foreground"
@@ -286,10 +294,14 @@ function BuybackForm() {
           </select>
         </div>
         <div>
-          <label className="block text-[10px] uppercase tracking-[0.2em] text-muted-foreground mb-1.5">
+          <label
+            htmlFor="buyback-weight"
+            className="block text-[10px] uppercase tracking-[0.2em] text-muted-foreground mb-1.5"
+          >
             Weight (g)
           </label>
           <input
+            id="buyback-weight"
             value={f.weight}
             onChange={(e) => set("weight", e.target.value.replace(/[^0-9.]/g, ""))}
             placeholder="Approx."

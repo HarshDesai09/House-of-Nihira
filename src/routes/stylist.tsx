@@ -21,8 +21,7 @@ export const Route = createFileRoute("/stylist")({
     }),
 });
 
-
-import { useProductOverrides } from "@/data/overrides";
+import { useProductOverrides, visibleProducts } from "@/data/overrides";
 
 function StylistPage() {
   useProductOverrides();
@@ -140,9 +139,15 @@ function StylistPage() {
                         />
                       </button>
                     </div>
-                    <Link to="/collection/$productId" params={{ productId: productPath(p.id) }} className="block mt-3">
+                    <Link
+                      to="/collection/$productId"
+                      params={{ productId: productPath(p.id) }}
+                      className="block mt-3"
+                    >
                       <p className="font-display text-base leading-tight">{p.name}</p>
-                      <p className="text-xs text-primary mt-1"><PriceText amount={sellingPrice(p)} /></p>
+                      <p className="text-xs text-primary mt-1">
+                        <PriceText amount={sellingPrice(p)} />
+                      </p>
                     </Link>
                   </div>
                 ))}
@@ -190,7 +195,8 @@ function computeResults(answers: Record<string, string>) {
     max = hi;
   }
 
-  let pool = PRODUCTS.filter((p) => p.price >= min && p.price <= max);
+  const visible = visibleProducts();
+  let pool = visible.filter((p) => p.price >= min && p.price <= max);
   if (cats.size > 0) {
     const preferred = pool.filter((p) => cats.has(p.category));
     if (preferred.length >= 3) pool = preferred;
@@ -200,5 +206,5 @@ function computeResults(answers: Record<string, string>) {
   const sorted = [...pool].sort(
     (a, b) => (b.badge === "bestseller" ? 1 : 0) - (a.badge === "bestseller" ? 1 : 0),
   );
-  return sorted.slice(0, 3).length >= 3 ? sorted.slice(0, 3) : PRODUCTS.slice(0, 3);
+  return sorted.slice(0, 3).length >= 3 ? sorted.slice(0, 3) : visible.slice(0, 3);
 }

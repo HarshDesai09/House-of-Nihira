@@ -127,7 +127,7 @@ Both are beautiful. The right choice depends on what you're buying it for.
   `,
 };
 
-export const Route = createFileRoute("/journal/$slug")({
+export const Route = createFileRoute("/journal_/$slug")({
   loader: ({ params }) => {
     const post = POSTS.find((p) => p.slug === params.slug);
     if (!post) throw notFound();

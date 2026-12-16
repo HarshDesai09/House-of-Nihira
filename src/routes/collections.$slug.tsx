@@ -1,90 +1,53 @@
 import { createFileRoute, Link, notFound } from "@tanstack/react-router";
 import { Heart } from "lucide-react";
-import { PRODUCTS, formatPrice, sellingPrice, type Product } from "@/data/products";
+import { formatPrice, sellingPrice, type Product } from "@/data/products";
+import {
+  COLLECTION_META,
+  collectionProducts,
+  liveCollections,
+  type CollectionMeta,
+} from "@/data/content/collections";
+import { loadCatalog } from "@/data/catalog-loader";
 import { productPath } from "@/data/products";
 import { PriceText } from "@/components/site/PriceTag";
 import { Header } from "@/components/site/Header";
 import { Footer } from "@/components/site/Footer";
 import { pageHead } from "@/components/site/JsonLd";
 import { useWishlist } from "@/store/cart";
-const workshop = "/img/atelier-workshop.jpg";
-const feature = "/img/collection-feature.jpg";
-const heroRing = "/img/hero-ring-still.jpg";
-
-interface CollectionMeta {
-  name: string;
-  headline: string;
-  description: string;
-  image: string;
-}
-
-const COLLECTION_META: Record<string, CollectionMeta> = {
-  "maison-signature": {
-    name: "Maison Signature",
-    headline: "The signature of the house.",
-    description:
-      "Our most refined pieces, each one a quiet statement of craft and restraint. The Maison Signature collection represents the highest expression of our atelier.",
-    image: heroRing,
-  },
-  heritage: {
-    name: "Heritage",
-    headline: "Built to outlive the moment.",
-    description:
-      "Inspired by centuries of goldsmithing tradition. Heritage pieces draw from Byzantine, Mughal, and Art Deco references, filtered through our modern atelier.",
-    image: workshop,
-  },
-  celestial: {
-    name: "Celestial",
-    headline: "Light caught in stone.",
-    description:
-      "Moonstones, opals, and sapphires, the Celestial collection works with stones that seem to hold their own inner light.",
-    image: feature,
-  },
-  "noir-royale": {
-    name: "Noir Royale",
-    headline: "Authority, quietly worn.",
-    description:
-      "Deep sapphires, dark settings, maximum diamonds. Noir Royale is for those who prefer their statement pieces to do the speaking.",
-    image: feature,
-  },
-  eternity: {
-    name: "Eternity",
-    headline: "The symbol, perfected.",
-    description:
-      "Continuous diamond settings, worn alone or stacked. The Eternity collection is our most enduring category, bands that never age.",
-    image: heroRing,
-  },
-};
-
-function slugify(s: string) {
-  return s.toLowerCase().replace(/\s+/g, "-");
-}
 
 export const Route = createFileRoute("/collections/$slug")({
-  loader: ({ params }) => {
+  loader: async ({ params }) => {
     const meta = COLLECTION_META[params.slug];
     if (!meta) throw notFound();
-    const products = PRODUCTS.filter((p) => slugify(p.collection) === params.slug);
-    return { meta, products, slug: params.slug };
+    // Admin changes (hidden or added products) must be applied before listing.
+    await loadCatalog();
+    return { meta, products: collectionProducts(params.slug), slug: params.slug };
   },
   notFoundComponent: () => (
     <div className="min-h-screen flex flex-col items-center justify-center bg-background text-foreground p-6 text-center">
       <p className="eyebrow">404</p>
       <h1 className="mt-4 font-display text-5xl">Collection not found</h1>
-      <Link to="/collection" className="mt-8 link-underline text-[11px] uppercase tracking-[0.28em]">
+      <Link
+        to="/collection"
+        className="mt-8 link-underline text-[11px] uppercase tracking-[0.28em]"
+      >
         Browse the full collection
       </Link>
     </div>
   ),
-  head: ({ loaderData }) =>
-    loaderData
-      ? pageHead({
-          title: `${loaderData.meta.name} Collection, House of Nihira`,
-          description: loaderData.meta.description,
-          path: `/collections/${loaderData.slug}`,
-          image: loaderData.meta.image,
-        })
-      : {},
+  head: ({ loaderData }) => {
+    if (!loaderData) return {};
+    const head = pageHead({
+      title: `${loaderData.meta.name} Collection, House of Nihira`,
+      description: loaderData.meta.description,
+      path: `/collections/${loaderData.slug}`,
+      image: loaderData.meta.image,
+    });
+    // An empty collection is a dead end; keep it out of search results.
+    if (loaderData.products.length === 0)
+      head.meta.push({ name: "robots", content: "noindex" } as (typeof head.meta)[number]);
+    return head;
+  },
   component: CollectionPage,
 });
 
@@ -180,11 +143,17 @@ function CollectionPage() {
                       />
                     </button>
                   </Link>
-                  <Link to="/collection/$productId" params={{ productId: productPath(p.id) }} className="block mt-5">
+                  <Link
+                    to="/collection/$productId"
+                    params={{ productId: productPath(p.id) }}
+                    className="block mt-5"
+                  >
                     <div>
                       <h3 className="font-display text-xl lg:text-2xl leading-tight">{p.name}</h3>
                       <p className="mt-1 text-xs text-muted-foreground">{p.meta}</p>
-                      <span className="mt-2 block text-sm tabular-nums"><PriceText amount={sellingPrice(p)} /></span>
+                      <span className="mt-2 block text-sm tabular-nums">
+                        <PriceText amount={sellingPrice(p)} />
+                      </span>
                     </div>
                   </Link>
                 </div>
@@ -199,7 +168,7 @@ function CollectionPage() {
         <div className="mx-auto max-w-7xl px-6 lg:px-10">
           <p className="eyebrow mb-6">More Collections</p>
           <div className="flex flex-wrap gap-3">
-            {Object.entries(COLLECTION_META).map(([slug, m]) => (
+            {liveCollections().map(([slug, m]) => (
               <Link
                 key={slug}
                 to="/collections/$slug"

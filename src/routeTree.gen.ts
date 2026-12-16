@@ -55,7 +55,7 @@ import { Route as VisitRouteImport } from './routes/visit'
 import { Route as WishlistRouteImport } from './routes/wishlist'
 import { Route as CollectionProductIdRouteImport } from './routes/collection_.$productId'
 import { Route as CollectionsSlugRouteImport } from './routes/collections.$slug'
-import { Route as JournalSlugRouteImport } from './routes/journal.$slug'
+import { Route as JournalSlugRouteImport } from './routes/journal_.$slug'
 import { Route as PagesSlugRouteImport } from './routes/pages.$slug'
 import { Route as RegistryCodeRouteImport } from './routes/registry_.$code'
 import { Route as ShopProductIdRouteImport } from './routes/shop_.$productId'
@@ -291,9 +291,9 @@ const CollectionsSlugRoute = CollectionsSlugRouteImport.update({
   getParentRoute: () => rootRouteImport,
 } as any)
 const JournalSlugRoute = JournalSlugRouteImport.update({
-  id: '/$slug',
-  path: '/$slug',
-  getParentRoute: () => JournalRoute,
+  id: '/journal_/$slug',
+  path: '/journal/$slug',
+  getParentRoute: () => rootRouteImport,
 } as any)
 const PagesSlugRoute = PagesSlugRouteImport.update({
   id: '/pages/$slug',
@@ -332,7 +332,7 @@ export interface FileRoutesByFullPath {
   '/consultation': typeof ConsultationRoute
   '/faq': typeof FaqRoute
   '/gift-cards': typeof GiftCardsRoute
-  '/journal': typeof JournalRouteWithChildren
+  '/journal': typeof JournalRoute
   '/login': typeof LoginRoute
   '/lookbook': typeof LookbookRoute
   '/loyalty': typeof LoyaltyRoute
@@ -384,7 +384,7 @@ export interface FileRoutesByTo {
   '/consultation': typeof ConsultationRoute
   '/faq': typeof FaqRoute
   '/gift-cards': typeof GiftCardsRoute
-  '/journal': typeof JournalRouteWithChildren
+  '/journal': typeof JournalRoute
   '/login': typeof LoginRoute
   '/lookbook': typeof LookbookRoute
   '/loyalty': typeof LoyaltyRoute
@@ -437,7 +437,7 @@ export interface FileRoutesById {
   '/consultation': typeof ConsultationRoute
   '/faq': typeof FaqRoute
   '/gift-cards': typeof GiftCardsRoute
-  '/journal': typeof JournalRouteWithChildren
+  '/journal': typeof JournalRoute
   '/login': typeof LoginRoute
   '/lookbook': typeof LookbookRoute
   '/loyalty': typeof LoyaltyRoute
@@ -463,7 +463,7 @@ export interface FileRoutesById {
   '/wishlist': typeof WishlistRoute
   '/collection_/$productId': typeof CollectionProductIdRoute
   '/collections/$slug': typeof CollectionsSlugRoute
-  '/journal/$slug': typeof JournalSlugRoute
+  '/journal_/$slug': typeof JournalSlugRoute
   '/pages/$slug': typeof PagesSlugRoute
   '/registry_/$code': typeof RegistryCodeRoute
   '/shop_/$productId': typeof ShopProductIdRoute
@@ -621,7 +621,7 @@ export interface FileRouteTypes {
     | '/wishlist'
     | '/collection_/$productId'
     | '/collections/$slug'
-    | '/journal/$slug'
+    | '/journal_/$slug'
     | '/pages/$slug'
     | '/registry_/$code'
     | '/shop_/$productId'
@@ -648,7 +648,7 @@ export interface RootRouteChildren {
   ConsultationRoute: typeof ConsultationRoute
   FaqRoute: typeof FaqRoute
   GiftCardsRoute: typeof GiftCardsRoute
-  JournalRoute: typeof JournalRouteWithChildren
+  JournalRoute: typeof JournalRoute
   LoginRoute: typeof LoginRoute
   LookbookRoute: typeof LookbookRoute
   LoyaltyRoute: typeof LoyaltyRoute
@@ -674,6 +674,7 @@ export interface RootRouteChildren {
   WishlistRoute: typeof WishlistRoute
   CollectionProductIdRoute: typeof CollectionProductIdRoute
   CollectionsSlugRoute: typeof CollectionsSlugRoute
+  JournalSlugRoute: typeof JournalSlugRoute
   PagesSlugRoute: typeof PagesSlugRoute
   RegistryCodeRoute: typeof RegistryCodeRoute
   ShopProductIdRoute: typeof ShopProductIdRoute
@@ -1003,12 +1004,12 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof CollectionsSlugRouteImport
       parentRoute: typeof rootRouteImport
     }
-    '/journal/$slug': {
-      id: '/journal/$slug'
-      path: '/$slug'
+    '/journal_/$slug': {
+      id: '/journal_/$slug'
+      path: '/journal/$slug'
       fullPath: '/journal/$slug'
       preLoaderRoute: typeof JournalSlugRouteImport
-      parentRoute: typeof JournalRoute
+      parentRoute: typeof rootRouteImport
     }
     '/pages/$slug': {
       id: '/pages/$slug'
@@ -1034,17 +1035,6 @@ declare module '@tanstack/react-router' {
   }
 }
 
-interface JournalRouteChildren {
-  JournalSlugRoute: typeof JournalSlugRoute
-}
-
-const JournalRouteChildren: JournalRouteChildren = {
-  JournalSlugRoute: JournalSlugRoute,
-}
-
-const JournalRouteWithChildren =
-  JournalRoute._addFileChildren(JournalRouteChildren)
-
 const rootRouteChildren: RootRouteChildren = {
   IndexRoute: IndexRoute,
   AboutRoute: AboutRoute,
@@ -1066,7 +1056,7 @@ const rootRouteChildren: RootRouteChildren = {
   ConsultationRoute: ConsultationRoute,
   FaqRoute: FaqRoute,
   GiftCardsRoute: GiftCardsRoute,
-  JournalRoute: JournalRouteWithChildren,
+  JournalRoute: JournalRoute,
   LoginRoute: LoginRoute,
   LookbookRoute: LookbookRoute,
   LoyaltyRoute: LoyaltyRoute,
@@ -1092,6 +1082,7 @@ const rootRouteChildren: RootRouteChildren = {
   WishlistRoute: WishlistRoute,
   CollectionProductIdRoute: CollectionProductIdRoute,
   CollectionsSlugRoute: CollectionsSlugRoute,
+  JournalSlugRoute: JournalSlugRoute,
   PagesSlugRoute: PagesSlugRoute,
   RegistryCodeRoute: RegistryCodeRoute,
   ShopProductIdRoute: ShopProductIdRoute,

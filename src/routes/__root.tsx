@@ -11,10 +11,16 @@ import { BackToTop } from "@/components/site/BackToTop";
 import { PwaRegister } from "@/components/site/PwaRegister";
 import { Header } from "@/components/site/Header";
 import { Footer } from "@/components/site/Footer";
-import { PRODUCTS, formatPrice } from "@/data/products";
+import { formatPrice } from "@/data/products";
 import { productPath } from "@/data/products";
 import { PriceText } from "@/components/site/PriceTag";
-import { applyProductOverrides, addCustomProducts, applyProductMedia } from "@/data/overrides";
+import {
+  applyProductOverrides,
+  addCustomProducts,
+  applyProductMedia,
+  useProductOverrides,
+  visibleProducts,
+} from "@/data/overrides";
 import {
   productOverridesFn,
   customProductsFn,
@@ -23,6 +29,7 @@ import {
   authConfigFn,
 } from "@/rpc";
 import { setPriceOnRequest } from "@/data/priceMode";
+import { loadCatalog } from "@/data/catalog-loader";
 import { useEffect, useState } from "react";
 
 // Analytics IDs are admin-set but still injected into inline scripts, so strip
@@ -132,7 +139,10 @@ function ProductOverridesLoader() {
 }
 
 function NotFoundComponent() {
-  const featured = PRODUCTS.filter((p) => p.badge).slice(0, 4);
+  useProductOverrides();
+  const featured = visibleProducts()
+    .filter((p) => p.badge)
+    .slice(0, 4);
   return (
     <div className="min-h-screen bg-background text-foreground">
       <Header />
@@ -211,15 +221,8 @@ export const Route = createRootRoute({
     const loginEnabled = authConfigFn()
       .then((c) => c.loginEnabled)
       .catch(() => true);
-    try {
-      const [ov, custom] = await Promise.all([productOverridesFn(), customProductsFn()]);
-      addCustomProducts(custom);
-      applyProductOverrides(ov);
-      return { ov, custom, loginEnabled: await loginEnabled };
-    } catch {
-      /* fall back to the static catalog */
-      return { ov: [], custom: [], loginEnabled: await loginEnabled };
-    }
+    const { ov, custom } = await loadCatalog();
+    return { ov, custom, loginEnabled: await loginEnabled };
   },
   head: () => ({
     meta: [

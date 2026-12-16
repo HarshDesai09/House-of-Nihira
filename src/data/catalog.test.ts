@@ -49,4 +49,44 @@ describe("catalogue integrity", () => {
     }
     expect(missing).toEqual([]);
   });
+
+  // Storefront lists must leave out products hidden in admin: build them with
+  // visibleProducts(), or filter isActive inline. Admin, the visitor's own
+  // saved wishlist, and the disabled try-on page are exempt.
+  it("never lists hidden products on the storefront", () => {
+    const exempt = [
+      "routes/admin.tsx",
+      "routes/wishlist.tsx",
+      "routes/account.tsx",
+      "routes/try-on.tsx",
+    ];
+    const offenders: string[] = [];
+    for (const file of sourceFiles()) {
+      if (!/src\/(routes|components)\//.test(file) || exempt.some((e) => file.endsWith(e)))
+        continue;
+      const src = readFileSync(file, "utf8");
+      for (const m of src.matchAll(/PRODUCTS\.(?:filter|slice|map)\(/g)) {
+        const statement = src.slice(m.index, src.indexOf(";", m.index));
+        if (!/isActive\(|active !== false/.test(statement))
+          offenders.push(`${file}: ${statement.slice(0, 80)}`);
+      }
+    }
+    expect(offenders).toEqual([]);
+  });
+
+  // "x.$param.tsx" is nested inside "x.tsx", which must render <Outlet /> or
+  // the child page never shows (the journal articles bug). A page that should
+  // stand on its own is named "x_.$param.tsx".
+  it("only nests pages under parents that display them", () => {
+    const routes = readdirSync("src/routes");
+    const broken = routes
+      .filter((f) => /^[a-z-]+\.\$[A-Za-z]+\.tsx$/.test(f))
+      .map((f) => f.split(".")[0])
+      .filter(
+        (parent) =>
+          routes.includes(`${parent}.tsx`) &&
+          !readFileSync(join("src/routes", `${parent}.tsx`), "utf8").includes("<Outlet"),
+      );
+    expect(broken).toEqual([]);
+  });
 });
